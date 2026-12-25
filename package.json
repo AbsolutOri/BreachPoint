@@ -1,0 +1,69 @@
+{
+  "name": "breachpoint",
+  "version": "0.1.0",
+  "description": "Breachpoint — learn cybersecurity by doing it (attack & defense) in a safe simulated lab (TAyriBox). Electron desktop app.",
+  "main": "src/main.cjs",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "electron .",
+    "dist": "electron-builder --win"
+  },
+  "keywords": [],
+  "author": "AbsolutOri",
+  "license": "ISC",
+  "devDependencies": {
+    "@fontsource/ibm-plex-sans": "^6.0.0",
+    "@fontsource/jetbrains-mono": "^6.0.0",
+    "@noble/hashes": "^2.5.1",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
+    "resedit": "^3.1.1",
+    "sql.js": "^1.17.0"
+  },
+  "type": "module",
+  "productName": "Breachpoint",
+  "build": {
+    "appId": "app.breachpoint.tayribox",
+    "productName": "Breachpoint",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/main.cjs",
+      "static/**/*",
+      "package.json"
+    ],
+    "compression": "maximum",
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "${productName}-${version}-${arch}.${ext}"
+    },
+    "portable": {
+      "artifactName": "Breachpoint-${version}-portable.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "artifactName": "Breachpoint-${version}-setup.exe",
+      "shortcutName": "Breachpoint"
+    }
+  }
+}

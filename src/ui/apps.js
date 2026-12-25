@@ -1,0 +1,162 @@
+import { h, md, ansi, esc, el } from './dom.js';
+import { ICON, roleIcon } from './icons.js';
+import { Terminal } from './term.js';
+import { runQuery } from '../engine/siem.js';
+import { strip } from '../engine/util.js';
+
+/* Each app returns { icon, title, sub, node, focus?, dispose? } */
+
+export function TermApp(session, entry, wm) {
+  const t = new Terminal(session, entry, { onEdit: (ctx) => wm.open(EditorApp(session, ctx, wm)) });
+  session.terms.push(t);
+  return { icon: ICON.term, title: 'Terminal', sub: `${entry.user}@${entry.host}`, node: t.root, focus: () => t.focus(), term: t, dispose: () => { const i = session.terms.indexOf(t); if (i >= 0) session.terms.splice(i, 1); } };
+}
+
+export function EditorApp(session, ctx, wm) {
+  const { host, path, user, fs } = ctx; const canWrite = fs.canCreate(user, path);
+  const ta = h('textarea', { spellcheck: 'false' }, fs.read(path) || '');
+  if (!canWrite) ta.readOnly = true;
+  const node = h('div', { class: 'editor' },
+    h('div', { class: 'eh' }, ICON_span(ICON.edit), h('span', {}, path), h('span', { class: 'muted' }, canWrite ? `${host.name} — editing` : `${host.name} — read only`)),
+    ta,
+    h('div', { class: 'ef' },
+      h('button', { class: 'cancel', onclick: () => win.close() }, 'Close'),
+      canWrite && h('button', { class: 'save', onclick: () => { fs.put(path, ta.value, fs.get(path) ? {} : { owner: user.name }); session.w.emit('fs', { host: host.name, path }); wm.toast('Saved ' + path, 'good'); win.close(); } }, 'Save (write)')),
+  );
+  const app = { icon: ICON.edit, title: 'Editor', sub: path.split('/').pop(), node, focus: () => ta.focus() };
+  const win = { close: () => wm.closeApp(app) }; app._win = win; app.bindWin = (w) => (win.close = () => wm.close(w));
+  return app;
+}
+const ICON_span = (i) => h('span', { class: 'ic', html: i });
+
+export function LessonApp(session, wm) {
+  const m = session.mission;
+  const stepsEl = h('ul', { class: 'steps' });
+  const progFill = h('i'); const badge = h('div', { class: 'win-badge' }, ICON_span(ICON.check), 'Mission complete!');
+  const steps = m.steps.map((st, i) => {
+    const box = h('div', { class: 'box' }, String(i + 1));
+    const hint = h('div', { class: 'hint', html: md(st.hint || '') });
+    const hb = h('button', { class: 'hintbtn', onclick: () => hint.classList.toggle('show') }, 'Show hint');
+    const row = h('li', { class: 'step', 'data-i': i }, box, h('div', { class: 'txt' }, h('div', { class: 'do', html: md(st.do) }), hb, hint));
+    stepsEl.append(row); return { row, box, st };
+  });
+  const node = h('div', { class: 'lesson' },
+    h('div', { class: 'lesson-h' }, h('div', { class: 'track' }, `${m.track} · Level ${m.level}`), h('h2', {}, m.title)),
+    h('div', { class: 'lesson-body' }, h('div', { html: md(m.brief) }), stepsEl),
+    h('div', { class: 'lesson-foot' }, h('div', { class: 'bar-prog' }, progFill), badge),
+  );
+  let doneCount = -1;
+  const refresh = () => {
+    let done = 0, firstOpen = -1;
+    steps.forEach((s, i) => {
+      const ok = session.stepDone(i);
+      s.row.classList.toggle('done', ok);
+      if (ok) { done++; s.box.innerHTML = ICON.check; } else { s.box.textContent = String(i + 1); if (firstOpen < 0) firstOpen = i; }
+      s.row.classList.toggle('active', i === firstOpen);
+    });
+    progFill.style.width = `${(done / steps.length) * 100}%`;
+    if (done > doneCount && done > 0) { doneCount = done; if (done < steps.length) wm.toast(`Step ${done} done ✓`, 'good'); }
+    if (done === steps.length) { badge.classList.add('show'); if (!session._won) { session.win(); } }
+  };
+  const off = session.w.on(() => refresh());
+  session.onCheck = refresh; refresh();
+  return { icon: m.track === 'Defense' ? ICON.shield : m.track === 'Attack' ? ICON.target : ICON.book, title: 'Lesson', sub: m.title, node, focus: refresh, dispose: () => off() };
+}
+
+export function LogApp(session, wm) {
+  const w = session.w;
+  const input = h('input', { placeholder: 'e.g.  type:ssh_fail | count by ip > 5 in 60s', spellcheck: 'false' });
+  const result = h('div', { class: 'result' }); const summary = h('div', { class: 'summary', style: { display: 'none' } });
+  const chips = ['type:ssh_fail | count by ip > 5 in 60s', 'source:auth "Failed password"', 'type:ssh_ok', 'type:privesc', 'type:useradd', 'source:web status:404', '"union select"'];
+  let last = '';
+  const render = (q) => {
+    last = q; result.innerHTML = '';
+    let r; try { r = runQuery(q || '', w.events); } catch (e) { summary.style.display = 'block'; summary.textContent = e.message; return; }
+    const hits = r.hits.slice(-400);
+    summary.style.display = 'block';
+    if (r.groups) {
+      summary.innerHTML = `${r.hits.length} events match. ${r.alerts.length ? `<span class="an-yellow">⚠ ${r.alerts.length} group(s) cross the threshold.</span>` : 'No group crosses the threshold.'}`;
+      r.groups.slice(0, 30).forEach(([k, n]) => { const hot = r.alerts.some((a) => a.key === k); result.append(h('div', { class: 'grp' }, h('span', { class: hot ? 'an-yellow' : '' }, k || '(all)'), h('b', {}, String(n)))); });
+      session.onLogQuery?.(q, r);
+    } else {
+      summary.textContent = `${r.hits.length} matching events${q ? '' : ' (showing recent)'}`;
+      (q ? hits : w.events.slice(-250)).forEach((e) => result.append(logLine(e, r.hits.includes(e))));
+      session.onLogQuery?.(q, r);
+    }
+    result.scrollTop = result.scrollHeight;
+  };
+  const go = () => render(input.value.trim());
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+  const node = h('div', { class: 'logv' },
+    h('div', { class: 'q' }, input, h('button', { onclick: go }, 'Search')),
+    h('div', { class: 'chips' }, ...chips.map((c) => h('button', { onclick: () => { input.value = c; go(); } }, c))),
+    summary, result);
+  const off = w.on((e) => { if (e.type === 'log' && (!last || last)) { if (!last) render(''); } });
+  render('');
+  return { icon: ICON.log, title: 'Log Search', sub: 'SOC', node, focus: () => input.focus(), dispose: () => off() };
+}
+function logLine(e, hit) {
+  const t = new Date(e.t); const hh = `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}:${String(t.getSeconds()).padStart(2, '0')}`;
+  return h('div', { class: 'le' + (hit ? ' hit' : ''), html: `<span class="t">${hh}</span><span class="s">${esc(e.source)}</span><span>${esc(e.host)} ${esc(e.msg)}</span>` });
+}
+
+export function AlertApp(session, wm) {
+  const w = session.w; const list = h('div', {});
+  const node = h('div', { class: 'alerts' }, list);
+  const empty = h('div', { class: 'pad muted tiny' }, 'No alerts yet. Detection rules are watching the live logs.');
+  list.append(empty);
+  const add = (a) => { empty.remove(); list.prepend(h('div', { class: 'alert ' + a.sev }, h('div', { class: 'top' }, h('span', { class: 'pill ' + a.sev }, a.sev.toUpperCase()), h('span', { class: 'nm' }, a.rule), a.ip && h('span', { class: 'ip' }, a.ip)), h('div', { class: 'tip' }, a.tip || ''))); };
+  w.alerts.forEach(add);
+  const off = w.on((e) => { if (e.type === 'alert') { add(e.alert); wm.toast(`⚠ ${e.alert.rule}${e.alert.ip ? ' — ' + e.alert.ip : ''}`, 'warn'); } });
+  return { icon: ICON.bell, title: 'Alerts', sub: 'live', node, dispose: () => off() };
+}
+
+export function MapApp(session, wm) {
+  const w = session.w; const links = h('div', { class: 'links', style: {} });
+  const node = h('div', { class: 'map' });
+  const render = () => {
+    node.innerHTML = '';
+    const hosts = Object.values(w.hosts); const W = node.clientWidth || 520, H = node.clientHeight || 360;
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'links');
+    node.append(svg);
+    const you = hosts.filter((x) => x.kind === 'you'); const servers = hosts.filter((x) => x.kind !== 'you');
+    const pos = {}; const cx = W / 2;
+    you.forEach((hh, i) => pos[hh.name] = [W * 0.5 + (i - (you.length - 1) / 2) * 150, H - 64]);
+    servers.forEach((hh, i) => { const a = Math.PI * (0.18 + 0.64 * (servers.length === 1 ? 0.5 : i / (servers.length - 1))); pos[hh.name] = [cx + Math.cos(a - Math.PI) * Math.min(W, 560) * 0.37, 70 + (i % 2) * 36]; });
+    for (const hh of servers) for (const y of you) { if (!w.routable(y.ips[0], hh.ips[0]) && !y.ips.some((i) => w.routable(i, hh.ips[0]))) continue; const [x1, y1] = pos[y.name], [x2, y2] = pos[hh.name]; const ln = document.createElementNS(svg.namespaceURI, 'line'); ln.setAttribute('x1', x1); ln.setAttribute('y1', y1); ln.setAttribute('x2', x2); ln.setAttribute('y2', y2); ln.setAttribute('stroke', hh.isolated ? '#ffd43b' : '#2d384a'); ln.setAttribute('stroke-width', '1.3'); if (hh.isolated) ln.setAttribute('stroke-dasharray', '4 4'); svg.append(ln); }
+    for (const hh of hosts) { const [x, y] = pos[hh.name] || [cx, H / 2]; const owned = hh.sessions.some((sx) => /203\.0\.113|198\.51/.test(sx.src)) || hh._owned; const cls = 'node' + (hh.kind === 'you' ? ' you' : '') + (hh.down ? ' down' : '') + (hh.isolated ? ' iso' : '') + (owned ? ' owned' : ''); node.append(h('div', { class: cls, style: { left: x + 'px', top: y + 'px' } }, h('div', { class: 'box', html: roleIcon(hh) }), h('div', { class: 'lab' }, hh.name), h('div', { class: 'ip' }, hh.ips[0]))); }
+  };
+  const off = w.on((e) => { if (['hosts', 'fw', 'isolate', 'login', 'priv', 'svc'].includes(e.type)) render(); });
+  setTimeout(render, 30); window.addEventListener('resize', render);
+  return { icon: ICON.map, title: 'Network Map', sub: 'lab', node, focus: render, dispose: () => off() };
+}
+
+export function ScoreApp(session, wm) {
+  const node = h('div', { class: 'score' });
+  const render = () => { node.innerHTML = ''; const got = session.flagsFound; node.append(h('div', { class: 'pad tiny muted' }, `${got.size} of ${session.targets.length} flags found. Use  submit FLAG{...}  in the terminal.`)); session.targets.forEach((t) => { const has = got.has(t.flag); node.append(h('div', { class: 'row score ' + (has ? 'got' : ''), style: {} }, ICON_span(ICON.flag), h('div', {}, h('div', { class: 'fl' }, t.name), has ? h('div', { class: 'tiny', style: { color: 'var(--green)', fontFamily: 'var(--mono)' } }, t.flag) : null), h('span', { class: 'st' }, has ? 'captured' : 'hidden'))); }); };
+  const off = session.w.on((e) => { if (e.type === 'flag') render(); }); render();
+  return { icon: ICON.flag, title: 'Flags', sub: `${session.flagsFound.size}/${session.targets.length}`, node, focus: render, dispose: () => off() };
+}
+
+export function HelpApp() {
+  const node = h('div', { class: 'help-sc' });
+  node.innerHTML = `
+  <h3>What is this?</h3>
+  <p>Breachpoint teaches cybersecurity by letting you <strong>do it</strong>. Everything runs inside a self-contained simulation called <strong>TAyriBox</strong> — a fake network of fake machines. Nothing you type here can reach a real computer, so you can attack and defend freely and legally.</p>
+  <h3>Keyboard</h3>
+  <table>
+  <tr><td>Super+D / Ctrl+Space</td><td>Open the app launcher</td></tr>
+  <tr><td>Super+1..5</td><td>Switch workspace</td></tr>
+  <tr><td>Super+Enter</td><td>New terminal</td></tr>
+  <tr><td>Super+W</td><td>Close the focused window</td></tr>
+  <tr><td>Alt+Tab</td><td>Cycle focus between windows</td></tr>
+  <tr><td>Tab (in terminal)</td><td>Auto-complete commands and paths</td></tr>
+  <tr><td>Ctrl+C</td><td>Stop a running command</td></tr>
+  </table>
+  <h3>In the terminal</h3>
+  <p>Type <code>help</code> to list every command on the machine, and <code>man nmap</code> (or any command) for how to use it with examples. Start with the <strong>Foundations</strong> missions if the terminal is new to you.</p>
+  <h3>Flags</h3>
+  <p>Challenges hide a <code>FLAG{...}</code>. When you find one, hand it in with <code>submit FLAG{...}</code>.</p>`;
+  return { icon: ICON.help, title: 'Help', sub: 'getting started', node };
+}
+export { ICON_span };

@@ -1,0 +1,114 @@
+import { h, el, fmtClock } from './dom.js';
+import { ICON } from './icons.js';
+import { ICON_span } from './apps.js';
+
+/* A small i3/sway-style tiling window manager across 5 workspaces. */
+export class WM {
+  constructor(root) {
+    this.root = root; this.wss = Array.from({ length: 5 }, () => []); this.cur = 0; this.focus = null; this.launcherItems = [];
+    this.bar = h('div', { id: 'bar' }); this.desk = h('div', { id: 'desk' }); this.tiles = h('div', { id: 'tiles' });
+    this.launch = h('div', { id: 'launch' }); this.toasts = h('div', { id: 'toasts' });
+    this.desk.append(this.tiles, this.toasts, this.launch);
+    root.append(this.bar, this.desk);
+    this.title = h('div', { class: 'title' });
+    this.clock = h('div', { class: 'clock' }, fmtClock());
+    this.trayEls = h('div', { class: 'right' });
+    this.wsBtns = h('div', { class: 'ws' });
+    this.bar.append(h('div', { class: 'logo' }, ICON_span(ICON.arch), 'Breachpoint'), this.wsBtns, this.title, this.trayEls);
+    this.trayEls.append(this.clock);
+    this.renderWs();
+    setInterval(() => (this.clock.textContent = fmtClock()), 15000);
+    this.buildLauncher();
+    window.addEventListener('keydown', (e) => this.key(e), true);
+    this.launch.addEventListener('mousedown', (e) => { if (e.target === this.launch) this.hideLauncher(); });
+  }
+  renderWs() {
+    this.wsBtns.innerHTML = '';
+    this.wss.forEach((ws, i) => {
+      if (!ws.length && i !== this.cur && i > 0) return;
+      this.wsBtns.append(h('button', { class: i === this.cur ? 'active' : '', onclick: () => this.goWs(i) }, h('span', { class: 'n' }, String(i + 1)), ws[0]?.tag || (i === 0 ? 'main' : 'ws')));
+    });
+  }
+  goWs(i) { if (i === this.cur) return; this.cur = i; this.layout(); this.renderWs(); const f = this.wss[i][0]; if (f) this.setFocus(f); }
+  open(app, { ws = this.cur, tag } = {}) {
+    const win = { app, id: Math.random().toString(36).slice(2), tag };
+    win.el = this.render(win);
+    this.wss[ws].push(win);
+    if (ws === this.cur) { this.layout(); this.setFocus(win); } else this.renderWs();
+    if (app.bindWin) app.bindWin(win);
+    return win;
+  }
+  render(win) {
+    const a = win.app;
+    const titlebar = h('div', { class: 'wt' },
+      h('span', { class: 'ic', html: a.icon }), h('span', { class: 'nm' }, a.title), a.sub && h('span', { class: 'sub' }, a.sub),
+      h('div', { class: 'btns' },
+        h('button', { title: 'Move to next workspace', onclick: (e) => { e.stopPropagation(); this.moveWs(win); } }, ICON_span(ICON.grid)),
+        h('button', { class: 'x', title: 'Close', onclick: (e) => { e.stopPropagation(); this.close(win); } }, ICON_span(ICON.x))));
+    const body = h('div', { class: 'wb' }, a.node);
+    const w = h('div', { class: 'win', onmousedown: () => this.setFocus(win) }, titlebar, body);
+    win._sub = a.sub ? titlebar.querySelector('.sub') : null;
+    return w;
+  }
+  layout() {
+    this.tiles.innerHTML = ''; const ws = this.wss[this.cur];
+    if (!ws.length) { this.tiles.style.gridTemplate = ''; this.tiles.append(this.emptyHint()); this.title.textContent = ''; return; }
+    const n = ws.length;
+    let cols = n === 1 ? 1 : n === 2 ? 2 : n <= 4 ? 2 : 3;
+    const rows = Math.ceil(n / cols);
+    this.tiles.style.gridTemplateColumns = `repeat(${cols},1fr)`;
+    this.tiles.style.gridTemplateRows = `repeat(${rows},1fr)`;
+    ws.forEach((win) => { if (win._sub && win.app.sub !== undefined) win._sub.textContent = win.app.sub; this.tiles.append(win.el); });
+    // let a single terminal + lesson feel natural: lesson narrower
+    if (n === 2 && ws.some((x) => x.app.title === 'Lesson')) this.tiles.style.gridTemplateColumns = ws[0].app.title === 'Lesson' ? '0.82fr 1.18fr' : '1.18fr 0.82fr';
+    this.renderWs();
+  }
+  emptyHint() { return h('div', { class: 'empty' }, ICON_span(ICON.arch), h('div', {}, 'Empty workspace'), h('div', { class: 'tiny muted' }, 'Press ', h('kbd', {}, 'Super'), ' + ', h('kbd', {}, 'D'), ' or ', h('kbd', {}, 'Ctrl'), '+', h('kbd', {}, 'Space'), ' to open an app')); }
+  setFocus(win) {
+    this.focus = win; this.title.textContent = win ? `${win.app.title}${win.app.sub ? ' — ' + win.app.sub : ''}` : '';
+    for (const w of this.wss[this.cur]) w.el.classList.toggle('focus', w === win);
+    win?.app.focus?.();
+  }
+  close(win) {
+    const ws = this.wss[this.cur]; const i = ws.indexOf(win); if (i < 0) { for (const s of this.wss) { const j = s.indexOf(win); if (j >= 0) s.splice(j, 1); } return; }
+    ws.splice(i, 1); win.app.dispose?.(); this.layout(); if (this.focus === win) this.setFocus(ws[Math.min(i, ws.length - 1)] || null);
+  }
+  closeApp(app) { for (const s of this.wss) { const w = s.find((x) => x.app === app); if (w) return this.close(w); } }
+  moveWs(win) { const from = this.wss.findIndex((s) => s.includes(win)); const to = (this.cur + 1) % 5; this.wss[from].splice(this.wss[from].indexOf(win), 1); this.wss[to].push(win); this.layout(); this.setFocus(this.wss[this.cur][0] || null); this.toast(`Moved to workspace ${to + 1}`); }
+  cycle(dir = 1) { const ws = this.wss[this.cur]; if (ws.length < 2) return; const i = ws.indexOf(this.focus); this.setFocus(ws[(i + dir + ws.length) % ws.length]); }
+  /* launcher */
+  addLaunch(item) { this.launcherItems.push(item); }
+  buildLauncher() {
+    this.lInput = h('input', { placeholder: 'Type to run — terminal, lesson, logs, map…', spellcheck: 'false' });
+    this.lOpts = h('div', { class: 'opts' });
+    this.launch.append(h('div', { class: 'box' }, this.lInput, this.lOpts));
+    this.lSel = 0;
+    this.lInput.addEventListener('input', () => this.renderLauncher());
+    this.lInput.addEventListener('keydown', (e) => {
+      const vis = this._lvis || [];
+      if (e.key === 'Escape') this.hideLauncher();
+      else if (e.key === 'ArrowDown') { e.preventDefault(); this.lSel = Math.min(this.lSel + 1, vis.length - 1); this.renderLauncher(true); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); this.lSel = Math.max(this.lSel - 1, 0); this.renderLauncher(true); }
+      else if (e.key === 'Enter') { const it = vis[this.lSel]; if (it) { this.hideLauncher(); it.run(this); } }
+    });
+  }
+  showLauncher() { this.launch.classList.add('show'); this.lInput.value = ''; this.lSel = 0; this.renderLauncher(); this.lInput.focus(); }
+  hideLauncher() { this.launch.classList.remove('show'); this.focus?.app.focus?.(); }
+  renderLauncher(keepSel) {
+    const q = this.lInput.value.toLowerCase();
+    const vis = this.launcherItems.filter((it) => !it.hide?.() && (it.name.toLowerCase().includes(q) || (it.desc || '').toLowerCase().includes(q)));
+    this._lvis = vis; if (!keepSel) this.lSel = 0; this.lSel = Math.min(this.lSel, Math.max(0, vis.length - 1));
+    this.lOpts.innerHTML = '';
+    vis.forEach((it, i) => this.lOpts.append(h('div', { class: 'opt' + (i === this.lSel ? ' sel' : ''), onmouseenter: () => { this.lSel = i; this.renderLauncher(true); }, onclick: () => { this.hideLauncher(); it.run(this); } }, h('span', { class: 'ic', html: it.icon }), h('span', { class: 'nm' }, it.name), h('span', { class: 'ds' }, it.desc || ''))));
+  }
+  toast(text, kind = '') { const t = h('div', { class: 'toast ' + kind, html: text }); this.toasts.append(t); setTimeout(() => { t.style.transition = 'opacity .4s'; t.style.opacity = '0'; setTimeout(() => t.remove(), 400); }, kind === 'bad' || kind === 'warn' ? 5200 : 3200); }
+  setTray(els) { this.trayEls.innerHTML = ''; els.forEach((e) => this.trayEls.append(e)); this.trayEls.append(this.clock); }
+  key(e) {
+    const sup = e.metaKey || (e.altKey && !e.ctrlKey && e.key.length === 1 && /[0-9dw]/i.test(e.key));
+    if ((e.ctrlKey && e.code === 'Space') || (e.metaKey && e.key.toLowerCase() === 'd')) { e.preventDefault(); this.launch.classList.contains('show') ? this.hideLauncher() : this.showLauncher(); return; }
+    if (e.altKey && e.key === 'Tab') { e.preventDefault(); this.cycle(e.shiftKey ? -1 : 1); return; }
+    if (e.metaKey && /^[1-5]$/.test(e.key)) { e.preventDefault(); this.goWs(+e.key - 1); return; }
+    if (e.metaKey && e.key === 'Enter') { e.preventDefault(); this.launcherItems.find((i) => i.name === 'Terminal')?.run(this); return; }
+    if (e.metaKey && e.key.toLowerCase() === 'w') { e.preventDefault(); if (this.focus) this.close(this.focus); return; }
+  }
+}
