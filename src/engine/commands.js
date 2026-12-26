@@ -338,7 +338,18 @@ def('tcpdump', async (x) => { x.root(); const { f, _ } = opt(x.args, 'i c w r s'
 def('submit', (x) => { const v = x.args[0]; if (!v) throw E('usage: submit FLAG{...}'); const r = { v, ok: false, msg: 'That flag is not valid.' }; x.w.emit('flag', r); x.out((r.ok ? c.green : c.red)(r.msg) + '\n'); return r.ok ? 0 : 1; });
 def('isolate', (x) => { x.root(); const [n, off] = x.args, h = x.w.hosts[n]; if (!h) throw E(`usage: isolate HOST [off]. Hosts: ${Object.keys(x.w.hosts).join(', ')}`); h.isolated = off !== 'off'; x.w.log(h, 'sys', `edr: host network isolation ${h.isolated ? 'ON' : 'OFF'}`, { type: 'isolate', sev: 'low' }); x.w.emit('fw', { host: n }); x.w.emit('isolate', { host: n, on: h.isolated }); x.out(`${n}: network isolation ${h.isolated ? c.yellow('ON') : c.green('OFF')}\n`); });
 def('newip', async (x) => { x.out('Switching to another lab address...\n'); await x.sleep(4000); const last = +x.h.ips[0].split('.')[3]; x.h.ips[0] = `10.10.14.${last + rand(3, 20) > 250 ? 9 : last + rand(3, 20)}`; x.out(`eth0 is now ${c.cyan(x.h.ips[0])}\n`); x.w.emit('hosts'); });
-def('neofetch fastfetch', (x) => { const a = ['      /\\      ', '     /  \\     ', '    / /\\ \\    ', '   / /  \\ \\   ', '  / / /\\ \\ \\  ', ' /_/ /  \\ \\_\\ ', '    /_/\\_\\    ']; const i = [`${c.blue(x.u.name)}@${c.blue(x.h.name)}`, '-------------', `${c.blue('OS')}      ${x.h.os}`, `${c.blue('Kernel')}  6.1.0 (simulated)`, `${c.blue('Shell')}   bash`, `${c.blue('IP')}      ${x.h.ips.join(', ')}`, `${c.blue('Scope')}   TAyriBox lab network only`]; a.forEach((l, k) => x.out(c.blue(l) + '  ' + i[k] + '\n')); });
+def('neofetch fastfetch', (x) => {
+  const art = ['                   -.', '                  .o+.', '                 `ooo/', '                `+oooo:', '               `+oooooo:', '               -+oooooo+:', '             `/:-:++oooo+:', '            `/++++/+++++++:', '           `/++++++++++++++:', '          `/+++ooooooooooooo/`', '         ./ooosssso++osssssso+`', '        .oossssso-````/ossssss+`', '       -osssssso.      :ssssssso.', '      :osssssss/        osssso+++.', '     /ossssssss/        +ssssooo/-', '   `/ossssso+/:-        -:/+osssso+-', '  `+sso+:-`                 `.-/+oso:', ' `++:.                           `-/+/', ' .`                                 `/'];
+  const h = x.h, up = '1 hour, ' + (12 + (h.name.length * 7) % 48) + ' mins';
+  const info = [`${c.red(c.bold('root'))}@${c.red(c.bold(h.name))}`, c.red('-----------------'),
+    `${c.red('OS')}: ${h.os}`, `${c.red('Kernel')}: 6.13.8-zen1-1-zen`, `${c.red('Uptime')}: ${up}`,
+    `${c.red('Packages')}: 383 (pacman)`, `${c.red('Shell')}: bash 5.2.37`, `${c.red('WM')}: Breachpoint (tiling)`,
+    `${c.red('Theme')}: BlackArch-red`, `${c.red('Terminal')}: breach-term`, `${c.red('CPU')}: AMD Ryzen 5 7500F (sim)`,
+    `${c.red('Memory')}: 333MiB / 3869MiB`, `${c.red('Local IP')}: ${h.ips[0]}`, '', `${c.red('Scope')}: TAyriBox lab network only`,
+    [c.dim, c.red, c.green, c.yellow, c.blue, c.magenta, c.cyan, c.bold].map((f) => f('\u2588\u2588\u2588')).join('')];
+  const n = Math.max(art.length, info.length);
+  for (let k = 0; k < n; k++) x.out(c.red(pad(art[k] || '', 38)) + '  ' + (info[k] || '') + '\n');
+});
 
 export const OFFENSIVE_BIN = ['nmap', 'gobuster', 'hydra', 'john', 'hashcat', 'whois', 'submit', 'hashid', 'newip'];
 export const BASE_BIN = Object.keys(COMMANDS).filter((k) => !COMMANDS[k].builtin && ![...OFFENSIVE_BIN, 'bash', 'sh', 'dash', 'isolate'].includes(k));

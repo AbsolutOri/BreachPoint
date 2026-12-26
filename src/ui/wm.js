@@ -8,7 +8,9 @@ export class WM {
     this.root = root; this.wss = Array.from({ length: 5 }, () => []); this.cur = 0; this.focus = null; this.launcherItems = [];
     this.bar = h('div', { id: 'bar' }); this.desk = h('div', { id: 'desk' }); this.tiles = h('div', { id: 'tiles' });
     this.launch = h('div', { id: 'launch' }); this.toasts = h('div', { id: 'toasts' });
-    this.desk.append(this.tiles, this.toasts, this.launch);
+    this.wall = h('div', { id: 'wall' });
+    this.desk.append(this.wall, this.tiles, this.toasts, this.launch);
+    this.buildWall();
     root.append(this.bar, this.desk);
     this.title = h('div', { class: 'title' });
     this.clock = h('div', { class: 'clock' }, fmtClock());
@@ -21,6 +23,12 @@ export class WM {
     this.buildLauncher();
     window.addEventListener('keydown', (e) => this.key(e), true);
     this.launch.addEventListener('mousedown', (e) => { if (e.target === this.launch) this.hideLauncher(); });
+  }
+  buildWall() {
+    const tools = ('nmap masscan rustscan hydra medusa john hashcat sqlmap gobuster ffuf dirb feroxbuster wfuzz nikto wpscan nuclei amass subfinder theharvester recon-ng maltego netcat socat tcpdump wireshark tshark ettercap bettercap responder mitm6 impacket crackmapexec evil-winrm mimikatz bloodhound kerbrute enum4linux smbclient smbmap ldapsearch snmpwalk dnsrecon dnsenum fierce whatweb httpx katana hakrawler arjun dalfox xsstrike commix tplmap jwt-tool hashid hash-identifier cewl crunch cupp aircrack-ng reaver wifite kismet bully hcxdumptool macchanger proxychains tor sshuttle chisel ligolo frp msfconsole msfvenom searchsploit exploitdb empire covenant sliver havoc villain pwncat radare2 ghidra gdb pwndbg ltrace strace binwalk volatility autopsy foremost steghide exiftool openvas nessus nexpose lynis chkrootkit rkhunter clamav yara snort suricata zeek fail2ban ufw iptables nftables wireguard hping3 scapy mitmproxy burpsuite zaproxy sqlninja beef setoolkit gophish king-phisher').split(' ');
+    const rows = [];
+    for (let i = 0; i < 90; i++) { let line = '', n = 0; while (line.length < 260 && n < 18) { line += tools[(i * 7 + n * 13) % tools.length] + '  ' + (520 + ((i * 29 + n * 101) % 480)) + ')  '; n++; } rows.push(line); }
+    this.wall.append(h('div', { class: 'moon' }), h('div', { class: 'names', text: rows.join('\n') }), h('div', { class: 'emblem', html: ICON.arch }));
   }
   renderWs() {
     this.wsBtns.innerHTML = '';

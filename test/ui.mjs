@@ -13,6 +13,9 @@ await page.goto(`http://localhost:${port}/index.html`, { waitUntil: 'load' });
 await page.waitForTimeout(2600); // boot animation
 const shot = async (n) => { await page.screenshot({ path: `/mnt/project-files/cyberhelper-shots/${n}.png` }); console.log('shot', n); };
 fs.mkdirSync('/mnt/project-files/cyberhelper-shots', { recursive: true });
+await page.evaluate(() => window.__ch.session.terms[0]?.focus());
+await page.keyboard.type('neofetch'); await page.keyboard.press('Enter');
+await page.waitForTimeout(700);
 await shot('01-desktop');
 // open a mission via the exposed API
 await page.evaluate(() => window.__ch.startMission(window.__ch.byId('web-sqli')));

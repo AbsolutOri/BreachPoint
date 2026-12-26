@@ -38,12 +38,19 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px so
 
 /* ===== desktop / tiling ===== */
 #desk{position:relative;flex:1;overflow:hidden;background:
-  radial-gradient(1200px 700px at 78% -8%,rgba(224,30,55,.1),transparent 60%),
-  radial-gradient(900px 600px at 5% 108%,rgba(224,30,55,.06),transparent 55%),var(--bg)}
-#tiles{position:absolute;inset:8px;display:grid;gap:8px}
-.win{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35)}
-.win.focus{border-color:var(--arch)}
-.win.focus .wt{background:linear-gradient(90deg,rgba(224,30,55,.22),var(--panel2))}
+  radial-gradient(760px 760px at 82% 2%,rgba(255,40,60,.22),rgba(150,10,25,.10) 40%,transparent 66%),
+  radial-gradient(1400px 900px at 82% 2%,rgba(180,15,35,.12),transparent 60%),
+  radial-gradient(900px 700px at 4% 112%,rgba(224,30,55,.08),transparent 55%),#040304}
+/* BlackArch-style backdrop: scattered tool names + a big faint emblem, behind the tiles */
+#wall{position:absolute;inset:0;overflow:hidden;z-index:0;pointer-events:none}
+#wall .names{position:absolute;inset:-2% -2% 0 -2%;font-family:var(--mono);font-size:11px;line-height:1.5;color:rgba(255,45,62,.09);white-space:pre-wrap;word-break:break-word;letter-spacing:.5px;text-shadow:0 0 6px rgba(224,30,55,.12);transform:rotate(-1deg)}
+#wall .emblem{position:absolute;right:3%;bottom:1%;width:min(42vh,420px);color:rgba(255,40,60,.13);filter:drop-shadow(0 0 30px rgba(224,30,55,.18))}
+#wall .moon{position:absolute;right:11%;top:5%;width:min(30vh,300px);height:min(30vh,300px);border-radius:50%;background:radial-gradient(circle at 42% 40%,rgba(255,70,90,.30),rgba(120,8,20,.14) 55%,transparent 72%);box-shadow:0 0 90px 20px rgba(200,20,40,.18)}
+#tiles{position:absolute;inset:8px;display:grid;gap:8px;z-index:1}
+.win{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--panel);border:1px solid rgba(224,30,55,.28);border-radius:7px;overflow:hidden;box-shadow:0 10px 34px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.4)}
+.win.focus{border-color:var(--arch);box-shadow:0 10px 36px rgba(0,0,0,.6),0 0 16px rgba(224,30,55,.22)}
+.win.focus .wt{background:linear-gradient(180deg,#3a0d14,#220a0f);border-bottom-color:rgba(224,30,55,.5)}
+.win.focus .wt .nm{color:#ff6b78}
 .wt{display:flex;align-items:center;gap:8px;height:30px;padding:0 6px 0 11px;background:var(--panel2);border-bottom:1px solid var(--line);flex:0 0 auto;font-size:12.5px}
 .wt .ic{color:var(--arch-ink);display:flex}.wt .ic svg{width:14px;height:14px}
 .wt .nm{font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -63,7 +70,7 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px so
 .term-line{min-height:1px}
 .term-inrow{display:flex;padding:1px 12px 11px}
 .prompt{white-space:pre;flex:0 0 auto}
-.prompt .u{color:var(--arch-ink)}.prompt .at{color:var(--faint)}.prompt .h{color:var(--green)}.prompt .d{color:var(--yellow)}.prompt .s{color:var(--dim)}
+.prompt .br{color:var(--arch-ink);font-weight:700}.prompt .u{color:var(--arch-ink)}.prompt .at{color:var(--faint)}.prompt .h{color:var(--green)}.prompt .d{color:var(--yellow)}.prompt .s{color:var(--dim)}
 .term-in{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--ink);font-family:inherit;font-size:inherit;caret-color:var(--arch-ink);margin-left:2px}
 .cur{color:var(--arch-ink)}
 .an-red{color:var(--red)}.an-green{color:var(--green)}.an-yellow{color:var(--yellow)}.an-blue{color:var(--arch-ink)}.an-magenta{color:var(--mag)}.an-cyan{color:var(--cyan)}.an-dim{color:var(--faint)}.an-bold{font-weight:700;color:#fff}

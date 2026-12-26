@@ -30,7 +30,7 @@ export class Terminal {
   setPrompt() {
     if (this.pendingPrompt || this.busy) return;
     const p = this.sh.ps1;
-    this.promptEl.innerHTML = `<span class="u">${p.user}</span><span class="at">@</span><span class="h">${p.host}</span><span class="s">:</span><span class="d">${p.dir}</span><span class="s">${p.root ? '# ' : '$ '}</span>`;
+    this.promptEl.innerHTML = `<span class="br">[ </span><span class="u">${p.user}</span><span class="at">@</span><span class="h">${p.host}</span><span class="d"> ${p.dir}</span><span class="br"> ]${p.root ? '#' : '$'}&nbsp;</span>`;
     this.input.type = 'text';
   }
   async key(e) {
@@ -46,7 +46,7 @@ export class Terminal {
     else if (e.key === 'c' && e.ctrlKey) { if (this.busy && this.abort) { this.abort.abort(); } else { this.write(this.rendered() + '^C\n'); this.input.value = ''; } }
     else if (e.key === 'l' && e.ctrlKey) { e.preventDefault(); this.out.innerHTML = ''; }
   }
-  rendered() { const p = this.sh.ps1; return `${p.user}@${p.host}:${p.dir}${p.root ? '# ' : '$ '}`; }
+  rendered() { const p = this.sh.ps1; return `\x1b[31m[ \x1b[0m\x1b[31m${p.user}\x1b[0m@\x1b[32m${p.host}\x1b[0m\x1b[33m ${p.dir}\x1b[0m\x1b[31m ]${p.root ? '#' : '$'} \x1b[0m`; }
   tab() {
     const { word, opts } = this.sh.complete(this.input.value);
     if (opts.length === 1) this.input.value = this.input.value.slice(0, this.input.value.length - word.length) + opts[0];

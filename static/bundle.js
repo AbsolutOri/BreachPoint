@@ -3014,9 +3014,28 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
     x.w.emit("hosts");
   });
   def("neofetch fastfetch", (x) => {
-    const a = ["      /\\      ", "     /  \\     ", "    / /\\ \\    ", "   / /  \\ \\   ", "  / / /\\ \\ \\  ", " /_/ /  \\ \\_\\ ", "    /_/\\_\\    "];
-    const i = [`${c.blue(x.u.name)}@${c.blue(x.h.name)}`, "-------------", `${c.blue("OS")}      ${x.h.os}`, `${c.blue("Kernel")}  6.1.0 (simulated)`, `${c.blue("Shell")}   bash`, `${c.blue("IP")}      ${x.h.ips.join(", ")}`, `${c.blue("Scope")}   TAyriBox lab network only`];
-    a.forEach((l, k) => x.out(c.blue(l) + "  " + i[k] + "\n"));
+    const art = ["                   -.", "                  .o+.", "                 `ooo/", "                `+oooo:", "               `+oooooo:", "               -+oooooo+:", "             `/:-:++oooo+:", "            `/++++/+++++++:", "           `/++++++++++++++:", "          `/+++ooooooooooooo/`", "         ./ooosssso++osssssso+`", "        .oossssso-````/ossssss+`", "       -osssssso.      :ssssssso.", "      :osssssss/        osssso+++.", "     /ossssssss/        +ssssooo/-", "   `/ossssso+/:-        -:/+osssso+-", "  `+sso+:-`                 `.-/+oso:", " `++:.                           `-/+/", " .`                                 `/"];
+    const h2 = x.h, up = "1 hour, " + (12 + h2.name.length * 7 % 48) + " mins";
+    const info = [
+      `${c.red(c.bold("root"))}@${c.red(c.bold(h2.name))}`,
+      c.red("-----------------"),
+      `${c.red("OS")}: ${h2.os}`,
+      `${c.red("Kernel")}: 6.13.8-zen1-1-zen`,
+      `${c.red("Uptime")}: ${up}`,
+      `${c.red("Packages")}: 383 (pacman)`,
+      `${c.red("Shell")}: bash 5.2.37`,
+      `${c.red("WM")}: Breachpoint (tiling)`,
+      `${c.red("Theme")}: BlackArch-red`,
+      `${c.red("Terminal")}: breach-term`,
+      `${c.red("CPU")}: AMD Ryzen 5 7500F (sim)`,
+      `${c.red("Memory")}: 333MiB / 3869MiB`,
+      `${c.red("Local IP")}: ${h2.ips[0]}`,
+      "",
+      `${c.red("Scope")}: TAyriBox lab network only`,
+      [c.dim, c.red, c.green, c.yellow, c.blue, c.magenta, c.cyan, c.bold].map((f) => f("\u2588\u2588\u2588")).join("")
+    ];
+    const n = Math.max(art.length, info.length);
+    for (let k = 0; k < n; k++) x.out(c.red(pad(art[k] || "", 38)) + "  " + (info[k] || "") + "\n");
   });
   var OFFENSIVE_BIN = ["nmap", "gobuster", "hydra", "john", "hashcat", "whois", "submit", "hashid", "newip"];
   var BASE_BIN = Object.keys(COMMANDS).filter((k) => !COMMANDS[k].builtin && ![...OFFENSIVE_BIN, "bash", "sh", "dash", "isolate"].includes(k));
@@ -3535,7 +3554,7 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
     setPrompt() {
       if (this.pendingPrompt || this.busy) return;
       const p = this.sh.ps1;
-      this.promptEl.innerHTML = `<span class="u">${p.user}</span><span class="at">@</span><span class="h">${p.host}</span><span class="s">:</span><span class="d">${p.dir}</span><span class="s">${p.root ? "# " : "$ "}</span>`;
+      this.promptEl.innerHTML = `<span class="br">[ </span><span class="u">${p.user}</span><span class="at">@</span><span class="h">${p.host}</span><span class="d"> ${p.dir}</span><span class="br"> ]${p.root ? "#" : "$"}&nbsp;</span>`;
       this.input.type = "text";
     }
     async key(e) {
@@ -3586,7 +3605,7 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
     }
     rendered() {
       const p = this.sh.ps1;
-      return `${p.user}@${p.host}:${p.dir}${p.root ? "# " : "$ "}`;
+      return `\x1B[31m[ \x1B[0m\x1B[31m${p.user}\x1B[0m@\x1B[32m${p.host}\x1B[0m\x1B[33m ${p.dir}\x1B[0m\x1B[31m ]${p.root ? "#" : "$"} \x1B[0m`;
     }
     tab() {
       const { word, opts } = this.sh.complete(this.input.value);
@@ -4023,7 +4042,9 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
       this.tiles = h("div", { id: "tiles" });
       this.launch = h("div", { id: "launch" });
       this.toasts = h("div", { id: "toasts" });
-      this.desk.append(this.tiles, this.toasts, this.launch);
+      this.wall = h("div", { id: "wall" });
+      this.desk.append(this.wall, this.tiles, this.toasts, this.launch);
+      this.buildWall();
       root.append(this.bar, this.desk);
       this.title = h("div", { class: "title" });
       this.clock = h("div", { class: "clock" }, fmtClock());
@@ -4038,6 +4059,19 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
       this.launch.addEventListener("mousedown", (e) => {
         if (e.target === this.launch) this.hideLauncher();
       });
+    }
+    buildWall() {
+      const tools = "nmap masscan rustscan hydra medusa john hashcat sqlmap gobuster ffuf dirb feroxbuster wfuzz nikto wpscan nuclei amass subfinder theharvester recon-ng maltego netcat socat tcpdump wireshark tshark ettercap bettercap responder mitm6 impacket crackmapexec evil-winrm mimikatz bloodhound kerbrute enum4linux smbclient smbmap ldapsearch snmpwalk dnsrecon dnsenum fierce whatweb httpx katana hakrawler arjun dalfox xsstrike commix tplmap jwt-tool hashid hash-identifier cewl crunch cupp aircrack-ng reaver wifite kismet bully hcxdumptool macchanger proxychains tor sshuttle chisel ligolo frp msfconsole msfvenom searchsploit exploitdb empire covenant sliver havoc villain pwncat radare2 ghidra gdb pwndbg ltrace strace binwalk volatility autopsy foremost steghide exiftool openvas nessus nexpose lynis chkrootkit rkhunter clamav yara snort suricata zeek fail2ban ufw iptables nftables wireguard hping3 scapy mitmproxy burpsuite zaproxy sqlninja beef setoolkit gophish king-phisher".split(" ");
+      const rows2 = [];
+      for (let i = 0; i < 90; i++) {
+        let line = "", n = 0;
+        while (line.length < 260 && n < 18) {
+          line += tools[(i * 7 + n * 13) % tools.length] + "  " + (520 + (i * 29 + n * 101) % 480) + ")  ";
+          n++;
+        }
+        rows2.push(line);
+      }
+      this.wall.append(h("div", { class: "moon" }), h("div", { class: "names", text: rows2.join("\n") }), h("div", { class: "emblem", html: ICON.arch }));
     }
     renderWs() {
       this.wsBtns.innerHTML = "";
