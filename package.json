@@ -9,7 +9,7 @@
     "dist": "electron-builder --win"
   },
   "keywords": [],
-  "author": "AbsolutOri",
+  "author": "ApparentlyDumb",
   "license": "ISC",
   "devDependencies": {
     "@fontsource/ibm-plex-sans": "^6.0.0",
