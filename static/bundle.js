@@ -1186,7 +1186,7 @@ ${tidy(r.out.replace(/\x1b\[\d+m/g, ""))}</pre>`;
   // src/ui/icons.js
   var s = (p, vb = "0 0 24 24") => `<svg viewBox="${vb}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
   var ICON = {
-    arch: s('<path d="M12 2 3.5 21h3.2L12 8.5 17.3 21h3.2z"/><path d="M8.3 16.5h7.4"/>'),
+    arch: s('<path d="M12 2.6 4 21h3.2L12 9.2 16.8 21H20z"/><path d="M8.6 16.6h6.8"/><path d="M21 3 8.4 16.2" stroke-width="2.2"/><path d="m16.6 4.8 2.9 2.9"/><circle cx="21.2" cy="2.9" r="1.05" fill="currentColor"/>'),
     term: s('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/>'),
     book: s('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M19 3v18"/>'),
     target: s('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/>'),
