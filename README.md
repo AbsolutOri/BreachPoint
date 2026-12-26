@@ -8,9 +8,10 @@ and legally.
 > **Alpha 0.1.0.** Built and fully tested on Linux (all 9 missions solve end-to-end; the UI
 > runs clean in the bundled Chromium). Not yet launched on real Windows from the build box.
 
-## What's inside
+## What's inside?
+(Come see for yourself ;>)
 
-- **Arch-Linux-style tiling desktop** — top bar, workspaces (`Super`+`1..5`), an app launcher
+ — top bar, workspaces (`Super`+`1..5`), an app launcher
   (`Super`+`D` / `Ctrl`+`Space`), and a working terminal with **90+ real commands** and
   tab-completion. Type `help`, or `man nmap` for any command.
 - **9 guided missions** with live per-step checking:
