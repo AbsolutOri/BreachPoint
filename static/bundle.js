@@ -4072,7 +4072,7 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
       this.clock = h("div", { class: "clock" }, fmtClock());
       this.trayEls = h("div", { class: "right" });
       this.wsBtns = h("div", { class: "ws" });
-      this.bar.append(h("div", { class: "logo" }, ICON_span(ICON.arch), "Breachpoint"), this.wsBtns, this.title, this.trayEls);
+      this.bar.append(h("div", { class: "logo" }, h("img", { class: "brandimg", src: "brand.png", alt: "" }), "Breachpoint"), this.wsBtns, this.title, this.trayEls);
       this.trayEls.append(this.clock);
       this.renderWs();
       setInterval(() => this.clock.textContent = fmtClock(), 15e3);
@@ -4093,7 +4093,7 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
         }
         rows2.push(line);
       }
-      this.wall.append(h("div", { class: "moon" }), h("div", { class: "names", text: rows2.join("\n") }), h("div", { class: "emblem", html: ICON.arch }));
+      this.wall.append(h("div", { class: "moon" }), h("div", { class: "names", text: rows2.join("\n") }), h("img", { class: "emblem", src: "brand.png", alt: "" }));
     }
     renderWs() {
       this.wsBtns.innerHTML = "";
@@ -4169,7 +4169,7 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
       this.renderWs();
     }
     emptyHint() {
-      return h("div", { class: "empty" }, ICON_span(ICON.arch), h("div", {}, "Empty workspace"), h("div", { class: "tiny muted" }, "Press ", h("kbd", {}, "Super"), " + ", h("kbd", {}, "D"), " or ", h("kbd", {}, "Ctrl"), "+", h("kbd", {}, "Space"), " to open an app"));
+      return h("div", { class: "empty" }, h("img", { class: "brandimg lg", src: "brand.png", alt: "" }), h("div", {}, "Empty workspace"), h("div", { class: "tiny muted" }, "Press ", h("kbd", {}, "Super"), " + ", h("kbd", {}, "D"), " or ", h("kbd", {}, "Ctrl"), "+", h("kbd", {}, "Space"), " to open an app"));
     }
     setFocus(win) {
       this.focus = win;

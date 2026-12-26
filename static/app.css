@@ -22,6 +22,8 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px so
 #bar{display:flex;align-items:center;gap:2px;height:30px;background:linear-gradient(#11161f,#0d121a);border-bottom:1px solid var(--line);padding:0 4px;flex:0 0 auto;font-size:12.5px;z-index:40}
 #bar .logo{display:flex;align-items:center;gap:7px;padding:0 10px 0 6px;font-weight:600;color:var(--arch-ink)}
 #bar .logo svg{height:19px;width:auto}
+#bar .logo .brandimg{height:22px;width:auto;margin:-4px 2px -4px 0;object-fit:contain}
+.empty .brandimg.lg{width:132px;height:auto;opacity:.92;margin-bottom:4px}
 .ws{display:flex;gap:2px}
 .ws button{padding:3px 10px;border-radius:4px;color:var(--dim);font-family:var(--mono);font-size:12px;transition:background .12s,color .12s}
 .ws button:hover{background:var(--panel2);color:var(--ink)}
@@ -202,7 +204,7 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px so
 
 /* boot + help */
 #boot{position:absolute;inset:0;background:var(--bg);z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;font-family:var(--mono);transition:opacity .5s}
-#boot .logo{width:74px;height:95px}
+#boot .logo{width:200px;height:auto}
 #boot .nm{font-size:22px;font-weight:600;color:var(--ink);letter-spacing:.02em}
 #boot .nm span{color:var(--arch-ink)}
 #boot .log{width:420px;max-width:86vw;height:118px;overflow:hidden;color:var(--faint);font-size:12px;line-height:1.7}

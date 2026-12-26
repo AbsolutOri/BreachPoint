@@ -16,7 +16,7 @@ export class WM {
     this.clock = h('div', { class: 'clock' }, fmtClock());
     this.trayEls = h('div', { class: 'right' });
     this.wsBtns = h('div', { class: 'ws' });
-    this.bar.append(h('div', { class: 'logo' }, ICON_span(ICON.arch), 'Breachpoint'), this.wsBtns, this.title, this.trayEls);
+    this.bar.append(h('div', { class: 'logo' }, h('img', { class: 'brandimg', src: 'brand.png', alt: '' }), 'Breachpoint'), this.wsBtns, this.title, this.trayEls);
     this.trayEls.append(this.clock);
     this.renderWs();
     setInterval(() => (this.clock.textContent = fmtClock()), 15000);
@@ -28,7 +28,7 @@ export class WM {
     const tools = ('nmap masscan rustscan hydra medusa john hashcat sqlmap gobuster ffuf dirb feroxbuster wfuzz nikto wpscan nuclei amass subfinder theharvester recon-ng maltego netcat socat tcpdump wireshark tshark ettercap bettercap responder mitm6 impacket crackmapexec evil-winrm mimikatz bloodhound kerbrute enum4linux smbclient smbmap ldapsearch snmpwalk dnsrecon dnsenum fierce whatweb httpx katana hakrawler arjun dalfox xsstrike commix tplmap jwt-tool hashid hash-identifier cewl crunch cupp aircrack-ng reaver wifite kismet bully hcxdumptool macchanger proxychains tor sshuttle chisel ligolo frp msfconsole msfvenom searchsploit exploitdb empire covenant sliver havoc villain pwncat radare2 ghidra gdb pwndbg ltrace strace binwalk volatility autopsy foremost steghide exiftool openvas nessus nexpose lynis chkrootkit rkhunter clamav yara snort suricata zeek fail2ban ufw iptables nftables wireguard hping3 scapy mitmproxy burpsuite zaproxy sqlninja beef setoolkit gophish king-phisher').split(' ');
     const rows = [];
     for (let i = 0; i < 90; i++) { let line = '', n = 0; while (line.length < 260 && n < 18) { line += tools[(i * 7 + n * 13) % tools.length] + '  ' + (520 + ((i * 29 + n * 101) % 480)) + ')  '; n++; } rows.push(line); }
-    this.wall.append(h('div', { class: 'moon' }), h('div', { class: 'names', text: rows.join('\n') }), h('div', { class: 'emblem', html: ICON.arch }));
+    this.wall.append(h('div', { class: 'moon' }), h('div', { class: 'names', text: rows.join('\n') }), h('img', { class: 'emblem', src: 'brand.png', alt: '' }));
   }
   renderWs() {
     this.wsBtns.innerHTML = '';
@@ -71,7 +71,7 @@ export class WM {
     if (n === 2 && ws.some((x) => x.app.title === 'Lesson')) this.tiles.style.gridTemplateColumns = ws[0].app.title === 'Lesson' ? '0.82fr 1.18fr' : '1.18fr 0.82fr';
     this.renderWs();
   }
-  emptyHint() { return h('div', { class: 'empty' }, ICON_span(ICON.arch), h('div', {}, 'Empty workspace'), h('div', { class: 'tiny muted' }, 'Press ', h('kbd', {}, 'Super'), ' + ', h('kbd', {}, 'D'), ' or ', h('kbd', {}, 'Ctrl'), '+', h('kbd', {}, 'Space'), ' to open an app')); }
+  emptyHint() { return h('div', { class: 'empty' }, h('img', { class: 'brandimg lg', src: 'brand.png', alt: '' }), h('div', {}, 'Empty workspace'), h('div', { class: 'tiny muted' }, 'Press ', h('kbd', {}, 'Super'), ' + ', h('kbd', {}, 'D'), ' or ', h('kbd', {}, 'Ctrl'), '+', h('kbd', {}, 'Space'), ' to open an app')); }
   setFocus(win) {
     this.focus = win; this.title.textContent = win ? `${win.app.title}${win.app.sub ? ' — ' + win.app.sub : ''}` : '';
     for (const w of this.wss[this.cur]) w.el.classList.toggle('focus', w === win);
