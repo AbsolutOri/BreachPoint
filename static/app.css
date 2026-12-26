@@ -21,7 +21,7 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px so
 /* ===== top bar (i3-style) ===== */
 #bar{display:flex;align-items:center;gap:2px;height:30px;background:linear-gradient(#11161f,#0d121a);border-bottom:1px solid var(--line);padding:0 4px;flex:0 0 auto;font-size:12.5px;z-index:40}
 #bar .logo{display:flex;align-items:center;gap:7px;padding:0 10px 0 6px;font-weight:600;color:var(--arch-ink)}
-#bar .logo svg{width:16px;height:16px;filter:drop-shadow(0 0 3px rgba(220,20,60,.75))}
+#bar .logo svg{height:19px;width:auto}
 .ws{display:flex;gap:2px}
 .ws button{padding:3px 10px;border-radius:4px;color:var(--dim);font-family:var(--mono);font-size:12px;transition:background .12s,color .12s}
 .ws button:hover{background:var(--panel2);color:var(--ink)}
@@ -44,7 +44,7 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px so
 /* BlackArch-style backdrop: scattered tool names + a big faint emblem, behind the tiles */
 #wall{position:absolute;inset:0;overflow:hidden;z-index:0;pointer-events:none}
 #wall .names{position:absolute;inset:-2% -2% 0 -2%;font-family:var(--mono);font-size:11px;line-height:1.5;color:rgba(255,45,62,.09);white-space:pre-wrap;word-break:break-word;letter-spacing:.5px;text-shadow:0 0 6px rgba(224,30,55,.12);transform:rotate(-1deg)}
-#wall .emblem{position:absolute;right:3%;bottom:1%;width:min(42vh,420px);color:rgba(255,45,70,.13);filter:drop-shadow(0 0 30px rgba(220,20,60,.2))}
+#wall .emblem{position:absolute;right:3%;bottom:1%;width:min(40vh,400px);opacity:.14}
 #wall .moon{position:absolute;right:11%;top:5%;width:min(30vh,300px);height:min(30vh,300px);border-radius:50%;background:radial-gradient(circle at 42% 40%,rgba(255,70,90,.30),rgba(120,8,20,.14) 55%,transparent 72%);box-shadow:0 0 90px 20px rgba(200,20,40,.18)}
 #tiles{position:absolute;inset:8px;display:grid;gap:8px;z-index:1}
 .win{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--panel);border:1px solid rgba(224,30,55,.28);border-radius:7px;overflow:hidden;box-shadow:0 10px 34px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.4)}
@@ -202,7 +202,7 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px so
 
 /* boot + help */
 #boot{position:absolute;inset:0;background:var(--bg);z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;font-family:var(--mono);transition:opacity .5s}
-#boot .logo{width:66px;height:66px;color:var(--arch-ink);filter:drop-shadow(0 0 10px rgba(220,20,60,.5))}
+#boot .logo{width:74px;height:95px}
 #boot .nm{font-size:22px;font-weight:600;color:var(--ink);letter-spacing:.02em}
 #boot .nm span{color:var(--arch-ink)}
 #boot .log{width:420px;max-width:86vw;height:118px;overflow:hidden;color:var(--faint);font-size:12px;line-height:1.7}
