@@ -1,11 +1,11 @@
-Breachpoint — TAyriBox  (Alpha 0.2.0)
+Breachpoint — TAyriBox  (Alpha 0.3.0)
 =====================================
 A Windows desktop app that teaches cybersecurity by doing it, attack and defense,
 in a safe simulated network called TAyriBox. Everything runs offline inside the app;
 nothing it does can reach a real computer or the internet.
 
 HOW TO RUN
-  Double-click  Breachpoint-0.2.0-portable.exe
+  Double-click  Breachpoint-0.3.0-portable.exe
   It needs no installation. On first launch Windows SmartScreen may warn because the
   file is not code-signed — click "More info" then "Run anyway".
   (64-bit Windows 10/11.)
