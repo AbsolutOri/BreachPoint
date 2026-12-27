@@ -47,7 +47,7 @@ export function packHome(c, host, home) {
   for (const p of host.fs.walk(home)) {
     const n = host.fs.get(p), rel = p.slice(home.length + 1);
     if (n.type !== 'f' || rel.startsWith('.ssh/') || rel === 'README.txt' || rel.startsWith('tickets/')) continue;
-    size += n.content.length; if (size > 200000) break;
+    size += n.content.length; if (size > 60000) break;
     out[rel] = { c: n.content, m: n.mode };
   }
   c.home = out;
@@ -61,4 +61,8 @@ export function unpackHome(c, host, user) {
     host.fs.put(`${home}/${rel}`, f.c, { owner: user, group: user, mode: f.m });
   }
 }
+/* a chapter can be replayed from the state it started in */
+const PARTS = ['done', 'evidence', 'choices', 'home', 'night', 'ending', 'wrong'];
+export function mark(c, i) { (c.marks ??= {})[i] = JSON.parse(JSON.stringify(Object.fromEntries(PARTS.map((k) => [k, c[k] ?? null])))); }
+export function rewind(c, i) { if (!c.marks?.[i]) return false; Object.assign(c, JSON.parse(JSON.stringify(c.marks[i]))); c.chapter = i; for (const k of Object.keys(c.marks)) if (+k > i) delete c.marks[k]; return true; }
 export const has = (c, id) => c.evidence.includes(id);

@@ -2,7 +2,9 @@ import { h, md, ansi, esc, el } from './dom.js';
 import { ICON, roleIcon } from './icons.js';
 import { Terminal } from './term.js';
 import { runQuery } from '../engine/siem.js';
-import { strip } from '../engine/util.js';
+import { MAN } from '../engine/man.js';
+import { progressOf, goalOf, mustOf, commandsIn } from '../missions/difficulty.js';
+import { DifficultyPicker } from './difficulty.js';
 
 /* Each app returns { icon, title, sub, node, focus?, dispose? } */
 
@@ -30,36 +32,50 @@ export function EditorApp(session, ctx, wm) {
 const ICON_span = (i) => h('span', { class: 'ic', html: i });
 
 export function LessonApp(session, wm) {
-  const m = session.mission;
-  const stepsEl = h('ul', { class: 'steps' });
-  const progFill = h('i'); const badge = h('div', { class: 'win-badge' }, ICON_span(ICON.check), 'Mission complete!');
-  const steps = m.steps.map((st, i) => {
-    const box = h('div', { class: 'box' }, String(i + 1));
-    const hint = h('div', { class: 'hint', html: md(st.hint || '') });
-    const hb = h('button', { class: 'hintbtn', onclick: () => hint.classList.toggle('show') }, 'Show hint');
-    const row = h('li', { class: 'step', 'data-i': i }, box, h('div', { class: 'txt' }, h('div', { class: 'do', html: md(st.do) }), hb, hint));
-    stepsEl.append(row); return { row, box, st };
-  });
+  const m = session.mission; const say = h('div', { class: 'radio-last', hidden: true });
+  const head = h('div', {}), stepsEl = h('ul', { class: 'steps' });
+  const progFill = h('i'); const badge = h('div', { class: 'win-badge' }, ICON_span(ICON.check), m.track === 'Campaign' ? 'Chapter complete' : 'Mission complete!');
+  let rows = [], doneCount = -1;
+  /* the same steps, drawn with as much guidance as the level allows */
+  const draw = () => {
+    const level = session.level; stepsEl.className = 'steps lv-' + level; stepsEl.innerHTML = ''; head.innerHTML = '';
+    if (level === 'expert') { head.append(h('div', { class: 'goal' }, h('b', {}, 'Your goal'), h('div', { html: md(goalOf(m)) })), h('div', { class: 'locked tiny' })); }
+    else head.append(h('div', { html: md(m.brief) }));
+    rows = m.steps.map((st, i) => {
+      const box = h('div', { class: 'box' }, String(i + 1)), txt = h('div', { class: 'txt' }, h('div', { class: 'do', html: md(st.do) }));
+      if (level !== 'expert' && st.hint) {
+        const hint = h('div', { class: 'hint', html: md(st.hint) }), open = level === 'beginner';
+        if (open) { hint.classList.add('show'); for (const k of commandsIn(st.hint, MAN)) hint.append(h('div', { class: 'cmd-note' }, h('code', {}, k), ' ' + MAN[k].d)); }
+        else txt.append(h('button', { class: 'hintbtn', onclick: () => hint.classList.toggle('show') }, 'Show hint'));
+        txt.append(hint);
+      }
+      const row = h('li', { class: 'step', 'data-i': i }, box, txt); stepsEl.append(row); return { row, box };
+    });
+    stepsEl.append(h('li', { class: 'later tiny muted' }));
+  };
+  const picker = DifficultyPicker({ compact: true, get: () => session.level, set: (id) => { session.setLevel(id); draw(); refresh(); } });
   const node = h('div', { class: 'lesson' },
-    h('div', { class: 'lesson-h' }, h('div', { class: 'track' }, `${m.track} · Level ${m.level}`), h('h2', {}, m.title)),
-    h('div', { class: 'lesson-body' }, h('div', { html: md(m.brief) }), stepsEl),
+    h('div', { class: 'lesson-h' }, h('div', { class: 'track' }, m.track === 'Campaign' ? `Chapter ${m.number} · ${m.place}` : `${m.track} · Level ${m.level}`), h('h2', {}, m.title), picker),
+    h('div', { class: 'lesson-body' }, say, head, stepsEl),
     h('div', { class: 'lesson-foot' }, h('div', { class: 'bar-prog' }, progFill), badge),
   );
-  let doneCount = -1;
   const refresh = () => {
-    let done = 0, firstOpen = -1;
-    steps.forEach((s, i) => {
-      const ok = session.stepDone(i);
-      s.row.classList.toggle('done', ok);
-      if (ok) { done++; s.box.innerHTML = ICON.check; } else { s.box.textContent = String(i + 1); if (firstOpen < 0) firstOpen = i; }
-      s.row.classList.toggle('active', i === firstOpen);
+    const ok = rows.map((_, i) => session.stepDone(i)), done = ok.filter(Boolean).length, firstOpen = ok.indexOf(false), expert = session.level === 'expert';
+    rows.forEach((s, i) => {
+      s.row.classList.toggle('done', ok[i]); if (ok[i]) s.box.innerHTML = ICON.check; else s.box.textContent = String(i + 1);
+      s.row.classList.toggle('active', !expert && i === firstOpen);
+      s.row.hidden = !ok[i] && (expert || (session.level === 'beginner' && i !== firstOpen));
     });
-    progFill.style.width = `${(done / steps.length) * 100}%`;
-    if (done > doneCount && done > 0) { doneCount = done; if (done < steps.length) wm.toast(`Step ${done} done ✓`, 'good'); }
-    if (done === steps.length) { badge.classList.add('show'); if (!session._won) { session.win(); } }
+    const later = session.level === 'beginner' ? rows.filter((s) => s.row.hidden).length : 0;
+    stepsEl.lastChild.hidden = !later; stepsEl.lastChild.textContent = later === 1 ? 'One more step after this.' : `${later} more steps after this.`;
+    const state = progressOf(m, session.level, (i) => ok[i]);
+    if (expert) { const need = new Set([...mustOf(m), m.steps.length - 1]).size; head.querySelector('.locked').textContent = state.won ? '' : state.flagOnly ? 'You have the flag, but the job is not finished. Read the goal again.' : `What you achieve shows up here. ${need - state.left.length} of ${need} done.`; }
+    progFill.style.width = `${(expert ? (state.won ? 1 : done / (rows.length + 1)) : done / rows.length) * 100}%`;
+    if (done > doneCount) { if (doneCount >= 0 && !state.won) wm.toast(expert ? 'That counted ✓' : `Step ${done} done ✓`, 'good'); doneCount = done; }
+    badge.classList.toggle('show', state.won); if (state.won && !session._won) session.win();
   };
-  const off = session.w.on(() => refresh());
-  session.onCheck = refresh; refresh();
+  session.onSay = (text) => { say.hidden = false; say.textContent = text; };
+  draw(); const off = session.w.on(() => refresh()); session.onCheck = refresh; refresh();
   return { icon: m.track === 'Defense' ? ICON.shield : m.track === 'Attack' ? ICON.target : ICON.book, title: 'Lesson', sub: m.title, node, focus: refresh, dispose: () => off() };
 }
 

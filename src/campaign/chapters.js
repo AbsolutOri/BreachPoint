@@ -37,7 +37,7 @@ const PROOF = ['vpn', 'ticket', 'reuse', 'draft'];
 export function verdict(c, who, picks) {
   const strong = picks.filter((x) => PROOF.includes(x)).length, n = c.night || { lost: [] };
   if (who !== CULPRIT) return { ending: 'wrong', strong };
-  return { ending: strong >= 2 && !n.lost.length && !n.shopDown ? 'clean' : 'scarred', strong };
+  return { ending: strong >= 2 && !n.lost.length && !n.shopDown && !c.wrong ? 'clean' : 'scarred', strong };
 }
 
 const keep = (net, path, text, mode = 0o644) => { const u = net.me.kind === 'you' && net.me.users.learner ? 'learner' : 'analyst', p = net.me.users[u].home + '/' + path; if (!net.me.fs.get(p)) net.me.fs.put(p, text, { owner: u, group: u, mode }); };
@@ -262,8 +262,7 @@ export const CHAPTERS = [
 
 export const ENDINGS = {
   clean: { title: 'Nothing left the building', lines: ['Elias Crane. Yes.', 'Your proof stands on its own. They will pick him up before lunch.', 'The orders are safe, the shop never closed, and a machine that should have been switched off six weeks ago is finally dark.', 'He warned them three times and nobody wrote it down. Put that in the report too.', 'You did this properly. I will not need to watch this network tonight.'] },
-  scarred: { title: 'The right name, and a bill', lines: ['Elias Crane. Yes.'] },
-  wrong: { title: 'The wrong name', lines: [] },
+  scarred: { title: 'The right name, and a bill' },
 };
 export function endingLines(c, v) {
   if (v.ending === 'clean') return ENDINGS.clean.lines;
@@ -272,6 +271,7 @@ export function endingLines(c, v) {
     if (v.strong < 2) L.push('But your proof is thin. A good lawyer walks him out by the evening. The name was right. The case was not.');
     if (n.lost.includes('files')) L.push('Eight nights of orders reached the buyer. Tayri Gear is calling every customer today, one by one.');
     else if (n.lost.includes('web')) L.push('The last night of orders reached the buyer. Tayri Gear is calling those customers today.');
+    if (c.wrong) L.push('You gave me an innocent name first. The client heard it. That person will not forget it either.');
     if (n.shopDown) L.push('And the shop was dark in the busiest week of the year. They will remember that part.');
     L.push('He warned them three times and nobody wrote it down. Put that in the report too.', 'It is over. It could have cost less. You know where.');
     return L;

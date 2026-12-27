@@ -1,11 +1,13 @@
 import { Progress } from '../missions/state.js';
 import { COMMANDS } from '../engine/commands.js';
 import { newWorld } from '../engine/kit.js';
+import { getLevel, setLevel, rank } from '../missions/difficulty.js';
 
 /* Wraps one running world for the UI: a mission, the free-play sandbox, or live mode.
    Owns flag validation (submit), step checks, and win/lose. */
 export class Session {
   constructor({ w, mission, entry, targets = [], flags = [], kind }) {
+    this.level = this.easiest = getLevel(); /* a run counts at the easiest level it used */
     this.w = w; this.mission = mission; this.entry = entry; this.kind = kind;
     this.targets = targets.length ? targets : (mission?._flag ? [{ name: mission.title, flag: mission._flag }] : []);
     this.validFlags = new Set([...flags, ...(mission?._flag ? [mission._flag] : []), ...this.targets.map((t) => t.flag)]);
@@ -27,6 +29,7 @@ export class Session {
     };
   }
   stepDone(i) { if (!this.mission) return false; try { return !!this.mission.steps[i].check(this.progress); } catch { return false; } }
+  setLevel(id) { this.level = id; setLevel(id); if (rank(id) < rank(this.easiest)) this.easiest = id; }
   win() { if (this._won) return; this._won = true; this.onWin?.(); }
   dispose() { this._offFlag?.(); this.progress?.dispose(); this.w.dispose(); }
 }

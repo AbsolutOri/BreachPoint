@@ -1,10 +1,13 @@
 import { h } from './dom.js';
 import { ICON } from './icons.js';
 import { MISSIONS, TRACKS } from '../missions/missions.js';
+import { bestLevel, levelName } from '../missions/difficulty.js';
+import { DifficultyPicker } from './difficulty.js';
 
 /* The mission picker (shown in a window). done = Set of completed mission ids. */
-export function BrowserApp(done, onPick) {
-  const node = h('div', { class: 'browser' });
+export function BrowserApp(done, onPick, onCampaign) {
+  const node = h('div', { class: 'browser' },
+    h('div', { class: 'browser-top' }, DifficultyPicker(), onCampaign && h('button', { class: 'camp-link', onclick: onCampaign }, h('img', { src: 'brand.png', alt: '' }), h('span', {}, h('b', {}, 'The Ninth Night'), h('span', {}, 'Story campaign in eight chapters')))));
   const dots = (lv) => h('span', { class: 'd' }, ...Array.from({ length: 5 }, (_, i) => h('i', { class: i < lv ? 'on' : '' })));
   TRACKS.forEach((track) => {
     const ms = MISSIONS.filter((m) => m.track === track); if (!ms.length) return;
@@ -13,7 +16,7 @@ export function BrowserApp(done, onPick) {
     ms.forEach((m) => cards.append(h('div', { class: 'card' + (done.has(m.id) ? ' done' : ''), onclick: () => onPick(m) },
       h('span', { class: 'lv' }, `L${m.level}`), h('h4', {}, m.title),
       h('p', {}, m.brief.replace(/[*`#]/g, '').split('\n')[0]),
-      h('div', { class: 'meta' }, dots(m.level), h('span', {}, `~${m.time} min`), h('span', {}, `${m.steps.length} steps`)))));
+      h('div', { class: 'meta' }, dots(m.level), h('span', {}, `~${m.time} min`), h('span', {}, `${m.steps.length} steps`), done.has(m.id) && bestLevel(m.id) && h('span', { class: 'best' }, levelName(bestLevel(m.id)))))));
     node.append(cards);
   });
   return { icon: ICON.book, title: 'Missions', sub: `${done.size}/${MISSIONS.length} done`, node };

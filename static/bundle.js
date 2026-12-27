@@ -1104,8 +1104,8 @@ Query: ${tidy(glued)}</div>`), { status: 500 });
           return P("Invoice", `<h1>Invoice ${tidy(r[0])}</h1><table><tr><th>Customer</th><td>${tidy(r[1])}</td></tr><tr><th>Total</th><td>${tidy(r[2])}</td></tr><tr><th>Card</th><td>${tidy(r[3])}</td></tr><tr><th>Note</th><td>${tidy(r[4])}</td></tr></table>`);
         }
         case "/download": {
-          const f = q.q.file || "";
-          const p = ("/var/www/shop/manuals/" + f).split("/").reduce((a, x) => x === ".." ? a.slice(0, -1) : x && x !== "." ? [...a, x] : a, []), full = "/" + p.join("/");
+          const f2 = q.q.file || "";
+          const p = ("/var/www/shop/manuals/" + f2).split("/").reduce((a, x) => x === ".." ? a.slice(0, -1) : x && x !== "." ? [...a, x] : a, []), full = "/" + p.join("/");
           if (!this.vuln.lfi && !full.startsWith("/var/www/shop/manuals/")) return { status: 400, body: "<h1>400</h1><p>Bad file name.</p>" };
           const n = h2.fs.get(full);
           if (!n || n.type === "d") return { status: 404, body: `<h1>404</h1><p>No file at ${tidy(full)}</p>` };
@@ -1417,7 +1417,7 @@ ${tidy(r.out.replace(/\x1b\[\d+m/g, ""))}</pre>`;
   });
   var E = (m2, code) => new ShErr(m2, code);
   function opt(args, val = "") {
-    const V = new Set(val.split(" ")), f = {}, _ = [];
+    const V = new Set(val.split(" ")), f2 = {}, _ = [];
     for (let i = 0; i < args.length; i++) {
       const a = args[i];
       if (a === "--") {
@@ -1426,22 +1426,22 @@ ${tidy(r.out.replace(/\x1b\[\d+m/g, ""))}</pre>`;
       }
       if (a.startsWith("--")) {
         const [k, v] = a.slice(2).split(/=(.*)/s);
-        f[k] = v ?? (V.has(k) ? args[++i] : true);
+        f2[k] = v ?? (V.has(k) ? args[++i] : true);
       } else if (a.length > 1 && a[0] === "-") {
         if (V.has(a.slice(1))) {
-          f[a.slice(1)] = args[++i];
+          f2[a.slice(1)] = args[++i];
           continue;
         }
         for (let j = 1; j < a.length; j++) {
           if (V.has(a[j])) {
-            f[a[j]] = a.slice(j + 1) || args[++i];
+            f2[a[j]] = a.slice(j + 1) || args[++i];
             break;
           }
-          f[a[j]] = true;
+          f2[a[j]] = true;
         }
       } else _.push(a);
     }
-    return { f, _ };
+    return { f: f2, _ };
   }
   var lines = (s2) => {
     const a = s2.split("\n");
@@ -1497,14 +1497,14 @@ ${tidy(r.out.replace(/\x1b\[\d+m/g, ""))}</pre>`;
   def("history", (x) => x.out(x.sh.hist.map((l, i) => `${lpad(i + 1, 5)}  ${l}`).join("\n") + "\n"), { builtin: 1 });
   def("exit logout", (x) => {
     if (x.sh.frames.length > 1) {
-      const f = x.sh.frames.pop();
-      if (f.pid) {
-        f.h.procs = f.h.procs.filter((p) => p.pid !== f.pid);
-        f.h.conns = f.h.conns.filter((k) => k.pid !== f.pid);
-        f.h.sessions = f.h.sessions.filter((k) => k.pid !== f.pid);
+      const f2 = x.sh.frames.pop();
+      if (f2.pid) {
+        f2.h.procs = f2.h.procs.filter((p) => p.pid !== f2.pid);
+        f2.h.conns = f2.h.conns.filter((k) => k.pid !== f2.pid);
+        f2.h.sessions = f2.h.sessions.filter((k) => k.pid !== f2.pid);
       }
-      if (f.via === "ssh") x.out(`logout
-Connection to ${f.h.name} closed.
+      if (f2.via === "ssh") x.out(`logout
+Connection to ${f2.h.name} closed.
 `);
     } else x.out(c.dim("This is your base shell. Close the window to end it.\n"));
   }, { builtin: 1 });
@@ -1553,7 +1553,7 @@ ${m2.e.map((l) => "    " + c.cyan(l)).join("\n")}
 `);
   }, { builtin: 1 });
   def("ls", (x) => {
-    const { f, _ } = opt(x.args), multi = _.length > 1;
+    const { f: f2, _ } = opt(x.args), multi = _.length > 1;
     let rc = 0;
     for (const a of _.length ? _ : ["."]) {
       const p = x.path(a), n = x.fs.get(p);
@@ -1564,38 +1564,38 @@ ${m2.e.map((l) => "    " + c.cyan(l)).join("\n")}
         continue;
       }
       let rows2;
-      if (n.type === "d" && !f.d) {
+      if (n.type === "d" && !f2.d) {
         if (!x.fs.can(x.u, p, "r")) {
           x.err(`ls: cannot open directory '${a}': Permission denied
 `);
           rc = 2;
           continue;
         }
-        rows2 = x.fs.list(p).filter((k) => f.a || f.A || k[0] !== ".").map((k) => [k, x.fs.get((p === "/" ? "" : p) + "/" + k)]);
-        if (f.a) rows2.unshift([".", n], ["..", x.fs.get(dirname(p)) || n]);
+        rows2 = x.fs.list(p).filter((k) => f2.a || f2.A || k[0] !== ".").map((k) => [k, x.fs.get((p === "/" ? "" : p) + "/" + k)]);
+        if (f2.a) rows2.unshift([".", n], ["..", x.fs.get(dirname(p)) || n]);
       } else rows2 = [[a, n]];
-      if (f.t) rows2.sort((q, r) => r[1].mtime - q[1].mtime);
+      if (f2.t) rows2.sort((q, r) => r[1].mtime - q[1].mtime);
       const col2 = ([k, m2]) => m2.type === "d" ? c.blue(k) : m2.mode & 2048 ? c.red(k) : m2.mode & 73 ? c.green(k) : k;
       if (multi && n.type === "d") x.out(`${a}:
 `);
-      if (f.l) {
+      if (f2.l) {
         if (n.type === "d") x.out(`total ${rows2.length * 4}
 `);
         const w = Math.max(4, ...rows2.map((r) => String((r[1].content || "").length).length));
         for (const r of rows2) x.out(`${modeStr(r[1])} 1 ${pad(r[1].owner, 8)} ${pad(r[1].group, 8)} ${lpad(r[1].type === "d" ? 4096 : r[1].content.length, w)} ${lsDate(r[1].mtime)} ${col2(r)}
 `);
-      } else if (rows2.length) x.out(rows2.map(col2).join(x.tty && !f[1] ? "  " : "\n") + "\n");
+      } else if (rows2.length) x.out(rows2.map(col2).join(x.tty && !f2[1] ? "  " : "\n") + "\n");
     }
     return rc;
   });
   def("cat", (x) => {
     if (!x.args.length) return x.out(x.stdin ?? "");
-    const { f, _ } = opt(x.args);
+    const { f: f2, _ } = opt(x.args);
     let rc = 0;
     for (const a of _) {
       try {
         let s2 = x.read(a);
-        if (f.n) s2 = lines(s2).map((l, i) => `${lpad(i + 1, 6)}  ${l}`).join("\n") + "\n";
+        if (f2.n) s2 = lines(s2).map((l, i) => `${lpad(i + 1, 6)}  ${l}`).join("\n") + "\n";
         x.out(s2.endsWith("\n") || !s2 || !x.tty ? s2 : s2 + "\n");
       } catch (e) {
         x.err(e.message + "\n");
@@ -1606,16 +1606,16 @@ ${m2.e.map((l) => "    " + c.cyan(l)).join("\n")}
   });
   def("less more", (x) => x.out(x.input(x.args)));
   def("head", (x) => {
-    const { f, _ } = opt(x.args.map((a) => a.replace(/^-(\d+)$/, "-n$1")), "n");
-    x.out(lines(x.input(_)).slice(0, +(f.n || 10)).join("\n") + "\n");
+    const { f: f2, _ } = opt(x.args.map((a) => a.replace(/^-(\d+)$/, "-n$1")), "n");
+    x.out(lines(x.input(_)).slice(0, +(f2.n || 10)).join("\n") + "\n");
   });
   def("tail", async (x) => {
-    const { f, _ } = opt(x.args.map((a) => a.replace(/^-(\d+)$/, "-n$1").replace(/^-(\d+)f$/, "-n$1")), "n");
-    const n = String(f.n || 10);
+    const { f: f2, _ } = opt(x.args.map((a) => a.replace(/^-(\d+)$/, "-n$1").replace(/^-(\d+)f$/, "-n$1")), "n");
+    const n = String(f2.n || 10);
     const L = lines(x.input(_));
     const s2 = n[0] === "+" ? L.slice(+n - 1) : L.slice(-n);
     if (s2.length) x.out(s2.join("\n") + "\n");
-    if ((f.f || f.F) && _.length) {
+    if ((f2.f || f2.F) && _.length) {
       const p = x.path(_[0]);
       let at = x.fs.read(p).length;
       for (; ; ) {
@@ -1627,36 +1627,36 @@ ${m2.e.map((l) => "    " + c.cyan(l)).join("\n")}
     }
   });
   def("grep egrep", (x) => {
-    const { f, _ } = opt(x.args, "e A B m");
-    let pat = f.e ?? _.shift();
+    const { f: f2, _ } = opt(x.args, "e A B m");
+    let pat = f2.e ?? _.shift();
     if (pat == null) throw E("usage: grep [OPTION]... PATTERN [FILE]...", 2);
-    if (f.F) pat = pat.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    else if (!f.E && !f.P && x.name !== "egrep") pat = bre(pat);
-    if (f.w) pat = `\\b(?:${pat})\\b`;
-    const re = rx(pat, "g" + (f.i ? "i" : ""));
+    if (f2.F) pat = pat.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    else if (!f2.E && !f2.P && x.name !== "egrep") pat = bre(pat);
+    if (f2.w) pat = `\\b(?:${pat})\\b`;
+    const re = rx(pat, "g" + (f2.i ? "i" : ""));
     let files = _;
-    if (f.r || f.R) files = (_.length ? _ : ["."]).flatMap((d) => x.fs.walk(x.path(d)).filter((p) => x.fs.get(p).type === "f" && x.fs.can(x.u, p, "r")));
+    if (f2.r || f2.R) files = (_.length ? _ : ["."]).flatMap((d) => x.fs.walk(x.path(d)).filter((p) => x.fs.get(p).type === "f" && x.fs.can(x.u, p, "r")));
     let hit = 0;
-    const multi = (files.length > 1 || f.r) && !f.h;
+    const multi = (files.length > 1 || f2.r) && !f2.h;
     const go = (name, text) => {
       const L = lines(text);
       let n = 0, until = -1;
       L.forEach((l, i) => {
         re.lastIndex = 0;
-        const ok = re.test(l) !== !!f.v;
+        const ok = re.test(l) !== !!f2.v;
         if (ok) {
           n++;
           hit++;
-          until = i + +(f.A || 0);
+          until = i + +(f2.A || 0);
         }
-        if (f.c || f.l || f.q || !ok && i > until) return;
-        const pre = (multi ? c.magenta(name) + ":" : "") + (f.n ? c.green(i + 1) + ":" : "");
-        if (f.o && !f.v) {
+        if (f2.c || f2.l || f2.q || !ok && i > until) return;
+        const pre = (multi ? c.magenta(name) + ":" : "") + (f2.n ? c.green(i + 1) + ":" : "");
+        if (f2.o && !f2.v) {
           for (const m2 of l.matchAll(re)) x.out(pre + m2[0] + "\n");
-        } else x.out(pre + (f.v || !x.tty ? l : l.replace(re, (m2) => m2 && c.red(m2))) + "\n");
+        } else x.out(pre + (f2.v || !x.tty ? l : l.replace(re, (m2) => m2 && c.red(m2))) + "\n");
       });
-      if (f.c) x.out((multi ? name + ":" : "") + n + "\n");
-      if (f.l && n) x.out(name + "\n");
+      if (f2.c) x.out((multi ? name + ":" : "") + n + "\n");
+      if (f2.l && n) x.out(name + "\n");
     };
     if (!files.length) go("(stdin)", x.stdin ?? "");
     for (const p of files) {
@@ -1737,42 +1737,42 @@ ${m2.e.map((l) => "    " + c.cyan(l)).join("\n")}
     return rc;
   });
   def("wc", (x) => {
-    const { f, _ } = opt(x.args), s2 = x.input(_), a = [];
-    const all = !(f.l || f.w || f.c);
-    if (f.l || all) a.push(lines(s2).length);
-    if (f.w || all) a.push(s2.split(/\s+/).filter(Boolean).length);
-    if (f.c || all) a.push(s2.length);
+    const { f: f2, _ } = opt(x.args), s2 = x.input(_), a = [];
+    const all = !(f2.l || f2.w || f2.c);
+    if (f2.l || all) a.push(lines(s2).length);
+    if (f2.w || all) a.push(s2.split(/\s+/).filter(Boolean).length);
+    if (f2.c || all) a.push(s2.length);
     x.out(a.join(" ") + (_[0] ? " " + _[0] : "") + "\n");
   });
   def("sort", (x) => {
-    const { f, _ } = opt(x.args, "k t");
+    const { f: f2, _ } = opt(x.args, "k t");
     let L = lines(x.input(_));
-    const k = f.k ? parseInt(f.k) - 1 : null, g = (l) => k == null ? l.trim() : l.trim().split(f.t || /\s+/)[k] || "";
-    L.sort((a, b) => f.n || f.h ? (parseFloat(g(a)) || 0) - (parseFloat(g(b)) || 0) : g(a) < g(b) ? -1 : g(a) > g(b) ? 1 : 0);
-    if (f.r) L.reverse();
-    if (f.u) L = [...new Set(L)];
+    const k = f2.k ? parseInt(f2.k) - 1 : null, g = (l) => k == null ? l.trim() : l.trim().split(f2.t || /\s+/)[k] || "";
+    L.sort((a, b) => f2.n || f2.h ? (parseFloat(g(a)) || 0) - (parseFloat(g(b)) || 0) : g(a) < g(b) ? -1 : g(a) > g(b) ? 1 : 0);
+    if (f2.r) L.reverse();
+    if (f2.u) L = [...new Set(L)];
     if (L.length) x.out(L.join("\n") + "\n");
   });
   def("uniq", (x) => {
-    const { f, _ } = opt(x.args), R = [];
+    const { f: f2, _ } = opt(x.args), R = [];
     for (const l of lines(x.input(_))) {
       const z = R[R.length - 1];
       if (z && z[0] === l) z[1]++;
       else R.push([l, 1]);
     }
-    const K2 = f.d ? R.filter((r) => r[1] > 1) : R;
-    if (K2.length) x.out(K2.map((r) => f.c ? `${lpad(r[1], 7)} ${r[0]}` : r[0]).join("\n") + "\n");
+    const K2 = f2.d ? R.filter((r) => r[1] > 1) : R;
+    if (K2.length) x.out(K2.map((r) => f2.c ? `${lpad(r[1], 7)} ${r[0]}` : r[0]).join("\n") + "\n");
   });
   def("cut", (x) => {
-    const { f, _ } = opt(x.args, "d f c");
-    const sel = (n) => (f.f || f.c || "1").split(",").some((r) => {
+    const { f: f2, _ } = opt(x.args, "d f c");
+    const sel = (n) => (f2.f || f2.c || "1").split(",").some((r) => {
       const [a, b] = r.split("-");
       return r.includes("-") ? n >= (+a || 1) && n <= (+b || 1e9) : n === +a;
     });
-    x.out(lines(x.input(_)).map((l) => f.c ? [...l].filter((_2, i) => sel(i + 1)).join("") : l.split(f.d || "	").filter((_2, i) => sel(i + 1)).join(f.d || "	")).join("\n") + "\n");
+    x.out(lines(x.input(_)).map((l) => f2.c ? [...l].filter((_2, i) => sel(i + 1)).join("") : l.split(f2.d || "	").filter((_2, i) => sel(i + 1)).join(f2.d || "	")).join("\n") + "\n");
   });
   def("tr", (x) => {
-    const { f, _ } = opt(x.args);
+    const { f: f2, _ } = opt(x.args);
     const ex = (s2) => s2.replace(/\\n/g, "\n").replace(/(.)-(.)/g, (m2, a2, b2) => {
       let o = "";
       for (let i = a2.charCodeAt(0); i <= b2.charCodeAt(0); i++) o += String.fromCharCode(i);
@@ -1781,11 +1781,11 @@ ${m2.e.map((l) => "    " + c.cyan(l)).join("\n")}
     const a = ex(_[0] || ""), b = ex(_[1] || "");
     x.out([...x.stdin ?? ""].map((ch) => {
       const i = a.indexOf(ch);
-      return i < 0 ? ch : f.d ? "" : b[Math.min(i, b.length - 1)] ?? ch;
+      return i < 0 ? ch : f2.d ? "" : b[Math.min(i, b.length - 1)] ?? ch;
     }).join(""));
   });
   def("awk", (x) => {
-    const { f, _ } = opt(x.args, "F");
+    const { f: f2, _ } = opt(x.args, "F");
     const prog = _.shift();
     if (!prog) throw E("usage: awk [-F sep] 'pattern {action}' [file]", 2);
     const m2 = prog.trim().match(/^(.*?)\s*(?:\{([\s\S]*)\})?$/s), cond = m2[1].trim(), act = (m2[2] ?? "print").trim();
@@ -1802,7 +1802,7 @@ ${m2.e.map((l) => "    " + c.cyan(l)).join("\n")}
       throw E(`awk: unsupported expression: ${e}`);
     };
     for (const l of lines(x.input(_))) {
-      const F = f.F ? l.split(f.F) : l.trim().split(/\s+/);
+      const F = f2.F ? l.split(f2.F) : l.trim().split(/\s+/);
       let ok = true, k;
       if (cond) {
         if (k = cond.match(/^(?:(\$\w+)\s*~\s*)?\/(.*)\/$/)) ok = rx(k[2]).test(k[1] ? val(k[1], F, l) : l);
@@ -1819,10 +1819,10 @@ ${m2.e.map((l) => "    " + c.cyan(l)).join("\n")}
     }
   });
   def("sed", (x) => {
-    const { f, _ } = opt(x.args, "e");
-    const prog = f.e ?? _.shift();
+    const { f: f2, _ } = opt(x.args, "e");
+    const prog = f2.e ?? _.shift();
     if (!prog) throw E("usage: sed [-i] SCRIPT [FILE]...");
-    const ere = f.E || f.r;
+    const ere = f2.E || f2.r;
     const S = [];
     for (const part of prog.split(/;(?![^/]*\/[gip]*$)/)) {
       const t = part.trim();
@@ -1834,16 +1834,16 @@ ${m2.e.map((l) => "    " + c.cyan(l)).join("\n")}
         const re = rx(ere ? k[1] : bre(k[1]));
         S.push((l) => re.test(l) ? null : l);
       } else if (k = t.match(/^(\d+)(?:,(\d+))?d$/)) S.push((l, i) => i >= +k[1] && i <= +(k[2] || k[1]) ? null : l);
-      else if ((k = t.match(/^(\d+)(?:,(\d+))?p$/)) && f.n) S.push((l, i) => i >= +k[1] && i <= +(k[2] || k[1]) ? l : null);
+      else if ((k = t.match(/^(\d+)(?:,(\d+))?p$/)) && f2.n) S.push((l, i) => i >= +k[1] && i <= +(k[2] || k[1]) ? l : null);
       else throw E(`sed: unsupported expression: ${t}`);
     }
     const go = (s2) => lines(s2).map((l, i) => S.reduce((a, g) => a === null ? null : g(a, i + 1), l)).filter((l) => l !== null).join("\n") + "\n";
-    if (f.i) for (const p of _) x.write(p, go(x.read(p)));
+    if (f2.i) for (const p of _) x.write(p, go(x.read(p)));
     else x.out(go(x.input(_)));
   });
   def("tee", (x) => {
-    const { f, _ } = opt(x.args);
-    for (const p of _) x.write(p, (f.a && x.fs.get(x.path(p)) ? x.read(p) : "") + (x.stdin ?? ""));
+    const { f: f2, _ } = opt(x.args);
+    for (const p of _) x.write(p, (f2.a && x.fs.get(x.path(p)) ? x.read(p) : "") + (x.stdin ?? ""));
     x.out(x.stdin ?? "");
   });
   def("mkdir", (x) => {
@@ -1859,14 +1859,14 @@ ${m2.e.map((l) => "    " + c.cyan(l)).join("\n")}
     for (const a of x.args) x.write(a, x.fs.read(x.path(a)));
   });
   def("rm rmdir", (x) => {
-    const { f, _ } = opt(x.args);
+    const { f: f2, _ } = opt(x.args);
     for (const a of _) {
       const p = x.path(a), n = x.fs.get(p);
       if (!n) {
-        if (f.f) continue;
+        if (f2.f) continue;
         throw E(`rm: cannot remove '${a}': No such file or directory`);
       }
-      if (n.type === "d" && !f.r && !f.R && x.name === "rm") throw E(`rm: cannot remove '${a}': Is a directory`);
+      if (n.type === "d" && !f2.r && !f2.R && x.name === "rm") throw E(`rm: cannot remove '${a}': Is a directory`);
       if (!x.fs.can(x.u, dirname(p), "w")) throw E(`rm: cannot remove '${a}': Permission denied`);
       if (["/", "/usr", "/bin", "/etc", "/usr/bin"].includes(p)) throw E("rm: refusing to remove a system directory");
       x.fs.rm(p);
@@ -1970,10 +1970,10 @@ Modify: ${new Date(n.mtime).toISOString()}
     x.out((s2.match(/[\x20-\x7e]{4,}/g) || []).join("\n") + "\n");
   });
   def("xxd hexdump", (x) => {
-    const { f, _ } = opt(x.args, "l");
-    if (f.r) return x.out((x.input(_).replace(/\s/g, "").match(/../g) || []).map((h2) => String.fromCharCode(parseInt(h2, 16))).join(""));
-    const s2 = x.input(_).slice(0, +(f.l || 512));
-    if (f.p) return x.out([...s2].map((ch) => ch.charCodeAt(0).toString(16).padStart(2, "0")).join("") + "\n");
+    const { f: f2, _ } = opt(x.args, "l");
+    if (f2.r) return x.out((x.input(_).replace(/\s/g, "").match(/../g) || []).map((h2) => String.fromCharCode(parseInt(h2, 16))).join(""));
+    const s2 = x.input(_).slice(0, +(f2.l || 512));
+    if (f2.p) return x.out([...s2].map((ch) => ch.charCodeAt(0).toString(16).padStart(2, "0")).join("") + "\n");
     for (let i = 0; i < s2.length; i += 16) {
       const k = s2.slice(i, i + 16);
       x.out(`${i.toString(16).padStart(8, "0")}: ${pad([...k].map((ch) => (ch.charCodeAt(0) & 255).toString(16).padStart(2, "0")).join("").replace(/(.{4})/g, "$1 "), 40)} ${k.replace(/[^\x20-\x7e]/g, ".")}
@@ -2012,18 +2012,18 @@ Modify: ${new Date(n.mtime).toISOString()}
 `));
   });
   def("base64", (x) => {
-    const { f, _ } = opt(x.args, "w");
+    const { f: f2, _ } = opt(x.args, "w");
     const s2 = x.input(_);
     try {
-      x.out(f.d || f.decode ? b64d(s2) : b64e(s2) + "\n");
+      x.out(f2.d || f2.decode ? b64d(s2) : b64e(s2) + "\n");
     } catch {
       throw E("base64: invalid input");
     }
   });
   var HF = { md5sum: md52, sha1sum: sha12, sha256sum: sha2562, sha512sum: sha5122 };
   for (const k in HF) def(k, (x) => {
-    const { f, _ } = opt(x.args);
-    if (f.c) {
+    const { f: f2, _ } = opt(x.args);
+    if (f2.c) {
       let bad = 0;
       for (const l of lines(x.input(_))) {
         const [h2, p] = l.split(/\s+\*?/);
@@ -2055,32 +2055,32 @@ ${t.map((q) => `[+] ${q}`).join("\n")}
   def("openssl", async (x) => {
     const [sub, ...r] = x.args;
     const V = "in out pass iter";
-    const f = {};
+    const f2 = {};
     const _ = [];
     for (let i = 0; i < r.length; i++) {
       const k = r[i].replace(/^-/, "");
-      if (r[i][0] === "-" && V.split(" ").includes(k)) f[k] = r[++i];
-      else if (r[i][0] === "-") f[k] = true;
+      if (r[i][0] === "-" && V.split(" ").includes(k)) f2[k] = r[++i];
+      else if (r[i][0] === "-") f2[k] = true;
       else _.push(r[i]);
     }
     if (sub === "rand") {
       const b = crypto.getRandomValues(new Uint8Array(+_[0] || 16));
-      return x.out((f.base64 ? btoa(String.fromCharCode(...b)) : [...b].map((q) => q.toString(16).padStart(2, "0")).join("")) + "\n");
+      return x.out((f2.base64 ? btoa(String.fromCharCode(...b)) : [...b].map((q) => q.toString(16).padStart(2, "0")).join("")) + "\n");
     }
     if (sub === "dgst") return x.out(`SHA2-256(${_[0] || "stdin"})= ${sha2562(x.input(_))}
 `);
     if (sub === "enc") {
-      if (!f["aes-256-cbc"]) throw E("openssl: this lab supports the -aes-256-cbc cipher");
-      const pw = String(f.pass || "").replace(/^pass:/, "") || await x.prompt("enter AES-256-CBC password:", true);
+      if (!f2["aes-256-cbc"]) throw E("openssl: this lab supports the -aes-256-cbc cipher");
+      const pw = String(f2.pass || "").replace(/^pass:/, "") || await x.prompt("enter AES-256-CBC password:", true);
       if (!pw) throw E("openssl: no password given");
-      const src = f.in ? x.read(f.in) : x.stdin ?? "", iter = +(f.iter || 1e4);
+      const src = f2.in ? x.read(f2.in) : x.stdin ?? "", iter = +(f2.iter || 1e4);
       const kd = async (salt) => {
         const k = await crypto.subtle.importKey("raw", enc(pw), "PBKDF2", false, ["deriveBits"]);
         const b = new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations: iter, hash: "SHA-256" }, k, 384));
         return [await crypto.subtle.importKey("raw", b.slice(0, 32), "AES-CBC", false, ["encrypt", "decrypt"]), b.slice(32)];
       };
       let o;
-      if (f.d) {
+      if (f2.d) {
         try {
           const raw = Uint8Array.from(atob(src.replace(/\s/g, "")), (q) => q.charCodeAt(0));
           const [k, iv] = await kd(raw.slice(8, 16));
@@ -2091,9 +2091,9 @@ ${t.map((q) => `[+] ${q}`).join("\n")}
       } else {
         const salt = crypto.getRandomValues(new Uint8Array(8)), [k, iv] = await kd(salt), ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-CBC", iv }, k, enc(src)));
         o = btoa(String.fromCharCode(...enc("Salted__"), ...salt, ...ct)).replace(/(.{64})/g, "$1\n").trim() + "\n";
-        if (!f.a) x.err(c.dim("note: output is base64 (-a) in this lab\n"));
+        if (!f2.a) x.err(c.dim("note: output is base64 (-a) in this lab\n"));
       }
-      if (f.out) x.write(f.out, o);
+      if (f2.out) x.write(f2.out, o);
       else x.out(o);
       return 0;
     }
@@ -2116,7 +2116,7 @@ ${t.map((q) => `[+] ${q}`).join("\n")}
     return { found, n };
   }
   def("john", async (x) => {
-    const { f, _ } = opt(x.args);
+    const { f: f2, _ } = opt(x.args);
     if (!_.length) throw E("usage: john --wordlist=FILE [--format=raw-md5|raw-sha256|simshadow] HASHFILE");
     const pot = x.h.pot ??= {};
     const H = lines(x.read(_[0])).filter(Boolean).map((l) => {
@@ -2124,7 +2124,7 @@ ${t.map((q) => `[+] ${q}`).join("\n")}
       const h2 = p.length > 1 ? p[1].replace(/^!/, "") : p[0];
       return { user: p.length > 1 ? p[0] : "", h: h2.trim() };
     }).filter((h2) => h2.h && h2.h !== "*" && h2.h.length > 20);
-    if (f.show) {
+    if (f2.show) {
       const K2 = H.filter((h2) => pot[h2.h]);
       K2.forEach((h2) => x.out(`${h2.user || "?"}:${pot[h2.h]}
 `));
@@ -2133,7 +2133,7 @@ ${K2.length} password hash${K2.length === 1 ? "" : "es"} cracked, ${H.length - K
 `);
     }
     if (!H.length) throw E("No password hashes loaded (see FAQ)");
-    const h0 = H[0].h, kind = f.format || (h0.startsWith("$sim$") ? "simshadow" : { 32: "raw-md5", 40: "raw-sha1", 64: "raw-sha256" }[h0.length]);
+    const h0 = H[0].h, kind = f2.format || (h0.startsWith("$sim$") ? "simshadow" : { 32: "raw-md5", 40: "raw-sha1", 64: "raw-sha256" }[h0.length]);
     const fn = { "raw-md5": (w, h2) => md52(w) === h2.h, "raw-sha1": (w, h2) => sha12(w) === h2.h, "raw-sha256": (w, h2) => sha2562(w) === h2.h, simshadow: (w, h2) => {
       const [, , s2, d] = h2.h.split("$");
       return sha2562(s2 + w) === d;
@@ -2142,7 +2142,7 @@ ${K2.length} password hash${K2.length === 1 ? "" : "es"} cracked, ${H.length - K
     x.out(`Loaded ${H.length} password hash${H.length > 1 ? "es" : ""} (${kind})
 `);
     await x.sleep(500);
-    const t = f.wordlist;
+    const t = f2.wordlist;
     if (!t || t === true) x.out(c.dim("No --wordlist given, using /usr/share/wordlists/common.txt\n"));
     const { found, n } = await crack(x, H, wl(x, t && t !== true ? t : "/usr/share/wordlists/common.txt"), fn);
     found.forEach((h2) => pot[h2.h] = h2.pw);
@@ -2151,8 +2151,8 @@ ${K2.length} password hash${K2.length === 1 ? "" : "es"} cracked, ${H.length - K
     x.w.emit("cracked", { users: found.map((h2) => h2.user), pws: found.map((h2) => h2.pw) });
   });
   def("hashcat", async (x) => {
-    const { f, _ } = opt(x.args, "m a o");
-    const fn = { 0: md52, 100: sha12, 1400: sha2562 }[f.m ?? 0];
+    const { f: f2, _ } = opt(x.args, "m a o");
+    const fn = { 0: md52, 100: sha12, 1400: sha2562 }[f2.m ?? 0];
     if (!fn) throw E("hashcat: this lab supports -m 0 (MD5), 100 (SHA1) and 1400 (SHA2-256)");
     if (_.length < 2) throw E("usage: hashcat -m MODE -a 0 HASHFILE WORDLIST");
     const H = lines(x.read(_[0])).filter(Boolean).map((l) => {
@@ -2269,8 +2269,8 @@ Progress.........: ${n}
     let u = x.u;
     if (x.u.suid) u = p ? x.u.suid : x.h.users[x.u.name];
     if (a[0] === "-c") {
-      const f = { ...x.sh.f, u };
-      x.sh.frames.push(f);
+      const f2 = { ...x.sh.f, u };
+      x.sh.frames.push(f2);
       const d = x.sh.frames.length;
       const rc = await x.sh.exec(a[1] || "", { ...x.io, out: x.out, nested: true });
       if (x.sh.frames.length === d) x.sh.frames.pop();
@@ -2280,7 +2280,7 @@ Progress.........: ${n}
     if (x.stdin) return x.sh.script(x.stdin, [], x, u);
     if (x.sh.quiet) return 0;
     x.sh.push(x.h, u.name, { cwd: x.sh.f.cwd, pid: x.sh.f.pid });
-    if (u.uid === 0 && x.sh.frames.slice(0, -1).every((f) => f.h !== x.h || f.u.uid !== 0) && x.h.name !== "tayri") {
+    if (u.uid === 0 && x.sh.frames.slice(0, -1).every((f2) => f2.h !== x.h || f2.u.uid !== 0) && x.h.name !== "tayri") {
       x.w.log(x.h, "proc", `audit: uid change ${x.sh.frames.at(-2).u.uid} -> 0 exe=/bin/${x.name}`, { type: "privesc", sev: "high", user: x.sh.frames.at(-2).u.name });
       x.w.emit("priv", { host: x.h.name, user: "root" });
     }
@@ -2373,8 +2373,8 @@ Progress.........: ${n}
     }
   });
   def("pkill killall", (x) => {
-    const { f, _ } = opt(x.args, "u");
-    const M = x.h.procs.filter((p) => (f.u ? p.user === f.u : true) && (_.length ? (f.f || x.name === "killall" ? p.cmd : p.cmd.split(" ")[0]).includes(_[0]) : !!f.u) && p.pid !== 1);
+    const { f: f2, _ } = opt(x.args, "u");
+    const M = x.h.procs.filter((p) => (f2.u ? p.user === f2.u : true) && (_.length ? (f2.f || x.name === "killall" ? p.cmd : p.cmd.split(" ")[0]).includes(_[0]) : !!f2.u) && p.pid !== 1);
     if (!M.length) return 1;
     M.forEach((p) => kill1(x, p));
   });
@@ -2429,24 +2429,24 @@ ${s2.active ? `   Main PID: ${s2.pid}
   });
   def("service", (x) => x.call(["systemctl", x.args[1] || "status", x.args[0]]));
   def("journalctl", (x) => {
-    const { f, _ } = opt(x.args, "u n");
-    const S = f.u ? { ssh: "auth", sshd: "auth", nginx: "web", fail2ban: "sys" }[f.u] || "sys" : null;
+    const { f: f2, _ } = opt(x.args, "u n");
+    const S = f2.u ? { ssh: "auth", sshd: "auth", nginx: "web", fail2ban: "sys" }[f2.u] || "sys" : null;
     if (x.u.uid !== 0 && !x.u.groups.includes("adm")) throw E("Hint: You are currently not seeing messages from other users and the system. Use sudo.");
     void _;
-    const L = x.w.events.filter((e) => e.host === x.h.name && (!S || e.source === S)).slice(-(+f.n || 200));
+    const L = x.w.events.filter((e) => e.host === x.h.name && (!S || e.source === S)).slice(-(+f2.n || 200));
     x.out(L.map((e) => e.source === "web" ? e.msg : `${syslogDate(e.t)} ${e.host} ${e.msg}`).join("\n") + "\n");
   });
   def("crontab", (x) => {
-    const { f } = opt(x.args, "u");
-    const n = f.u || x.u.name;
-    if (f.u && x.u.uid !== 0) throw E("must be privileged to use -u");
+    const { f: f2 } = opt(x.args, "u");
+    const n = f2.u || x.u.name;
+    if (f2.u && x.u.uid !== 0) throw E("must be privileged to use -u");
     const p = "/var/spool/cron/" + n;
-    if (f.r) {
+    if (f2.r) {
       x.fs.rm(p);
       x.w.emit("fs", { host: x.h.name, path: p, rm: true });
       return;
     }
-    if (f.e) {
+    if (f2.e) {
       x.io.edit?.({ host: x.h, path: p, user: x.h.users.root, fs: x.fs });
       return;
     }
@@ -2588,7 +2588,7 @@ Banned by fail2ban: ${[...F.bans].join(", ")}
 `));
   });
   def("ping", async (x) => {
-    const { f, _ } = opt(x.args, "c W i");
+    const { f: f2, _ } = opt(x.args, "c W i");
     const t = _[0];
     if (!t) throw E("usage: ping [-c count] host");
     const ip = x.w.resolve(t, x.h);
@@ -2596,7 +2596,7 @@ Banned by fail2ban: ${[...F.bans].join(", ")}
     const h2 = ip === "127.0.0.1" ? x.h : x.w.byIp(ip), up = h2 && !h2.down && !h2.isolated && (h2 === x.h || x.h.ips.some((i) => x.w.routable(i, ip)));
     x.out(`PING ${t} (${ip}) 56(84) bytes of data.
 `);
-    const n = +(f.c || 1e6);
+    const n = +(f2.c || 1e6);
     let ok = 0;
     for (let i = 1; i <= n; i++) {
       await x.sleep(i === 1 ? 100 : 900);
@@ -2645,14 +2645,14 @@ ${R.map((r) => `${r[2] || n}.	300	IN	${r[0]}	${r[1]}`).join("\n")}
   var PORTN = { 21: "ftp", 22: "ssh", 25: "smtp", 53: "domain", 80: "http", 443: "https", 445: "microsoft-ds", 3306: "mysql", 5432: "postgresql", 6379: "redis", 8080: "http-proxy", 8443: "https-alt", 31337: "Elite" };
   var COMMON = [21, 22, 23, 25, 53, 80, 110, 139, 143, 443, 445, 993, 3306, 3389, 5432, 6379, 8e3, 8080, 8443];
   def("nmap", async (x) => {
-    const { f, _ } = opt(x.args.flatMap((a) => /^-T\d$/.test(a) ? ["--T=" + a[2]] : /^-(sS|sT|sV|sC|sn|Pn|sU)$/.test(a) ? ["--" + a.slice(1)] : a === "-p-" ? ["--p=1-65535"] : /^-p.+/.test(a) ? ["--p=" + a.slice(2)] : a === "-p" ? ["-p"] : /^-oN$/.test(a) ? ["--oN"] : [a]), "p oN top-ports script");
+    const { f: f2, _ } = opt(x.args.flatMap((a) => /^-T\d$/.test(a) ? ["--T=" + a[2]] : /^-(sS|sT|sV|sC|sn|Pn|sU)$/.test(a) ? ["--" + a.slice(1)] : a === "-p-" ? ["--p=1-65535"] : /^-p.+/.test(a) ? ["--p=" + a.slice(2)] : a === "-p" ? ["-p"] : /^-oN$/.test(a) ? ["--oN"] : [a]), "p oN top-ports script");
     if (!_.length) throw E("usage: nmap [-sV] [-sS] [-p ports] [-T0-5] target");
-    if (f.sS && x.u.uid !== 0) throw E("You requested a scan type which requires root privileges. (try sudo)\nQUITTING!");
-    const T = +(f.T ?? 3);
+    if (f2.sS && x.u.uid !== 0) throw E("You requested a scan type which requires root privileges. (try sudo)\nQUITTING!");
+    const T = +(f2.T ?? 3);
     let ports = COMMON;
-    if (f.p) {
+    if (f2.p) {
       ports = null;
-      const R = String(f.p).split(",").map((r) => {
+      const R = String(f2.p).split(",").map((r) => {
         const [a, b] = r.split("-").map(Number);
         return [a, b || a];
       });
@@ -2681,7 +2681,7 @@ ${R.map((r) => `${r[2] || n}.	300	IN	${r[0]}	${r[1]}`).join("\n")}
 `);
     let up = 0;
     const t0 = Date.now();
-    const noise = f.sn ? 1 : { 0: 0.2, 1: 0.4, 2: 1, 3: 4, 4: 8, 5: 14 }[T] * (f.sV || f.A ? 1.5 : 1) * (f.sS ? 0.6 : 1) * (ports.count > 1e3 ? 2 : 1);
+    const noise = f2.sn ? 1 : { 0: 0.2, 1: 0.4, 2: 1, 3: 4, 4: 8, 5: 14 }[T] * (f2.sV || f2.A ? 1.5 : 1) * (f2.sS ? 0.6 : 1) * (ports.count > 1e3 ? 2 : 1);
     for (const [name, ip] of tgt) {
       await x.sleep({ 0: 6e3, 1: 4e3, 2: 2500, 3: 900, 4: 400, 5: 200 }[T]);
       const h2 = ip === "127.0.0.1" ? x.h : x.w.byIp(ip), src = x.h.ips.find((i) => x.w.routable(i, ip));
@@ -2694,11 +2694,11 @@ ${R.map((r) => `${r[2] || n}.	300	IN	${r[0]}	${r[1]}`).join("\n")}
       out(`Nmap scan report for ${name}${name !== ip ? ` (${ip})` : ""}
 Host is up (0.00${rand(21, 89)}s latency).
 `);
-      if (f.sn) {
+      if (f2.sn) {
         out("\n");
         continue;
       }
-      const cand = typeof ports === "function" ? [.../* @__PURE__ */ new Set([...ports.list, ...Object.values(h2.svc).map((s2) => s2.port).filter((p) => p && ports(p))])].sort((a, b) => a - b) : [...ports, ...f.p ? [] : []];
+      const cand = typeof ports === "function" ? [.../* @__PURE__ */ new Set([...ports.list, ...Object.values(h2.svc).map((s2) => s2.port).filter((p) => p && ports(p))])].sort((a, b) => a - b) : [...ports, ...f2.p ? [] : []];
       const n = typeof ports === "function" ? ports.count : 1e3;
       const list = [];
       let filt = 0;
@@ -2714,12 +2714,12 @@ Host is up (0.00${rand(21, 89)}s latency).
       if (hidden > 0) out(`Not shown: ${hidden} ${filt ? "filtered" : "closed"} tcp ports (${filt ? "no-response" : "reset"})
 `);
       if (list.length) {
-        out(`${pad("PORT", 10)}${pad("STATE", 9)}${pad("SERVICE", 14)}${f.sV || f.A ? "VERSION" : ""}
+        out(`${pad("PORT", 10)}${pad("STATE", 9)}${pad("SERVICE", 14)}${f2.sV || f2.A ? "VERSION" : ""}
 `);
-        for (const [p, st, s2] of list) out(`${pad(p + "/tcp", 10)}${(st === "open" ? c.green : c.dim)(pad(st, 9))}${pad(PORTN[p] || "unknown", 14)}${(f.sV || f.A) && s2 ? `${s2.product} ${s2.version}` : ""}
+        for (const [p, st, s2] of list) out(`${pad(p + "/tcp", 10)}${(st === "open" ? c.green : c.dim)(pad(st, 9))}${pad(PORTN[p] || "unknown", 14)}${(f2.sV || f2.A) && s2 ? `${s2.product} ${s2.version}` : ""}
 `);
       }
-      if (f.O || f.A) out(`OS details: ${h2.os}
+      if (f2.O || f2.A) out(`OS details: ${h2.os}
 `);
       out("\n");
       if (h2 !== x.h) {
@@ -2729,14 +2729,14 @@ Host is up (0.00${rand(21, 89)}s latency).
     }
     out(`Nmap done: ${_.join().includes("/") ? 256 : tgt.length} IP address${tgt.length === 1 ? "" : "es"} (${up} host${up === 1 ? "" : "s"} up) scanned in ${((Date.now() - t0) / 1e3 + 0.2).toFixed(2)} seconds
 `);
-    if (f.oN && f.oN !== true) x.write(f.oN, all);
+    if (f2.oN && f2.oN !== true) x.write(f2.oN, all);
   });
   def("curl wget", async (x) => {
-    const { f, _ } = opt(x.args, "X request d data data-urlencode H header b cookie o A user-agent c m u");
+    const { f: f2, _ } = opt(x.args, "X request d data data-urlencode H header b cookie o A user-agent c m u");
     const url = _[0];
     if (!url) throw E("curl: no URL specified");
-    let body = f.d ?? f.data ?? "";
-    const H = { "User-Agent": f.A || f["user-agent"] || "curl/8.9.1" };
+    let body = f2.d ?? f2.data ?? "";
+    const H = { "User-Agent": f2.A || f2["user-agent"] || "curl/8.9.1" };
     const D = [];
     x.args.forEach((a, i) => {
       if (a === "--data-urlencode") {
@@ -2751,16 +2751,16 @@ Host is up (0.00${rand(21, 89)}s latency).
     });
     if (D.length) body = D.join("&");
     let u = url;
-    if (f.G) {
+    if (f2.G) {
       u += (u.includes("?") ? "&" : "?") + body;
       body = "";
     }
-    const cookies = Object.fromEntries((f.b || f.cookie || "").split(/;\s*/).filter(Boolean).map((k) => k.split(/=(.*)/s)));
-    let method = f.X || f.request || (body ? "POST" : f.I ? "HEAD" : "GET"), r;
+    const cookies = Object.fromEntries((f2.b || f2.cookie || "").split(/;\s*/).filter(Boolean).map((k) => k.split(/=(.*)/s)));
+    let method = f2.X || f2.request || (body ? "POST" : f2.I ? "HEAD" : "GET"), r;
     for (let i = 0; i < 4; i++) {
       await x.sleep(120);
       r = await x.w.http(x.h, { url: u, method, body, headers: H, cookies });
-      if (f.L && r.headers?.Location) {
+      if (f2.L && r.headers?.Location) {
         u = new URL(r.headers.Location, /^http/.test(u) ? u : "http://" + u).href;
         method = "GET";
         body = "";
@@ -2769,12 +2769,12 @@ Host is up (0.00${rand(21, 89)}s latency).
       break;
     }
     if (!r.status) throw E(`curl: (7) ${r.err}`, 7);
-    if (f.i || f.I || f.v) x.out(`HTTP/1.1 ${r.status}
+    if (f2.i || f2.I || f2.v) x.out(`HTTP/1.1 ${r.status}
 ${Object.entries(r.headers).map(([k, v]) => `${c.blue(k)}: ${v}`).join("\n")}
 
 `);
-    if (f.I) return;
-    const o = f.o || f.O && basename(u) || x.name === "wget" && (basename(u) || "index.html");
+    if (f2.I) return;
+    const o = f2.o || f2.O && basename(u) || x.name === "wget" && (basename(u) || "index.html");
     if (o) {
       x.write(o, r.body || "");
       x.out(`saved ${o} (${(r.body || "").length} bytes)
@@ -2782,16 +2782,16 @@ ${Object.entries(r.headers).map(([k, v]) => `${c.blue(k)}: ${v}`).join("\n")}
     } else x.out((r.body || "") + (r.body?.endsWith("\n") ? "" : "\n"));
   });
   def("gobuster", async (x) => {
-    const { f, _ } = opt(x.args, "u w x t b");
-    if (_[0] !== "dir" || !f.u || !f.w) throw E("usage: gobuster dir -u URL -w WORDLIST [-x php,txt]");
-    const W = wl(x, f.w), base = f.u.replace(/\/$/, "");
+    const { f: f2, _ } = opt(x.args, "u w x t b");
+    if (_[0] !== "dir" || !f2.u || !f2.w) throw E("usage: gobuster dir -u URL -w WORDLIST [-x php,txt]");
+    const W = wl(x, f2.w), base = f2.u.replace(/\/$/, "");
     x.out(`===============================================================
 Gobuster v3.6
 [+] Url:       ${base}
-[+] Wordlist:  ${f.w} (${W.length} words)
+[+] Wordlist:  ${f2.w} (${W.length} words)
 ===============================================================
 `);
-    for (const w of W) for (const e of ["", ...f.x ? f.x.split(",").map((q) => "." + q) : []]) {
+    for (const w of W) for (const e of ["", ...f2.x ? f2.x.split(",").map((q) => "." + q) : []]) {
       await x.sleep(45);
       const r = await x.w.http(x.h, { url: `${base}/${w}${e}`, headers: { "User-Agent": "gobuster/3.6" } });
       if (!r.status) throw E(`Error: ${r.err}`);
@@ -2801,18 +2801,18 @@ Gobuster v3.6
     x.out("===============================================================\nFinished\n");
   });
   def("hydra", async (x) => {
-    const { f, _ } = opt(x.args, "l L p P t s");
+    const { f: f2, _ } = opt(x.args, "l L p P t s");
     let [t, proto] = _;
     const m2 = (t || "").match(/^(\w+):\/\/(.+)$/);
     if (m2) {
       proto = m2[1];
       t = m2[2];
     }
-    if (!t || !(f.l || f.L) || !(f.p || f.P)) throw E("usage: hydra -l USER -P WORDLIST ssh://TARGET");
+    if (!t || !(f2.l || f2.L) || !(f2.p || f2.P)) throw E("usage: hydra -l USER -P WORDLIST ssh://TARGET");
     if (proto && proto !== "ssh") throw E("hydra: this lab supports the ssh module");
     const ip = x.w.resolve(t, x.h);
     if (!ip) throw E(`hydra: could not resolve ${t}`);
-    const U = f.L ? wl(x, f.L) : [f.l], P = f.P ? wl(x, f.P) : [f.p];
+    const U = f2.L ? wl(x, f2.L) : [f2.l], P = f2.P ? wl(x, f2.P) : [f2.p];
     x.out(`Hydra v9.5 - for legal purposes only
 [DATA] attacking ssh://${t}:22/ (${U.length} user(s), ${P.length} password(s))
 `);
@@ -2838,7 +2838,7 @@ Gobuster v3.6
         got++;
         x.out(`[22][ssh] host: ${c.green(t)}   login: ${c.green(u)}   password: ${c.green(p)}
 `);
-        if (!f.L) break outer;
+        if (!f2.L) break outer;
         break;
       }
     }
@@ -2847,24 +2847,24 @@ Gobuster v3.6
     return got ? 0 : 1;
   });
   def("ssh", async (x) => {
-    const { f, _ } = opt(x.args, "i p l o");
+    const { f: f2, _ } = opt(x.args, "i p l o");
     const [t, ...r] = _;
     if (!t) throw E("usage: ssh [-i key] user@host [command]");
-    const [un, hn] = t.includes("@") ? t.split("@") : [f.l || x.sh.f.u.name, t];
+    const [un, hn] = t.includes("@") ? t.split("@") : [f2.l || x.sh.f.u.name, t];
     const ip = x.w.resolve(hn, x.h);
     if (!ip) throw E(`ssh: Could not resolve hostname ${hn}: Name or service not known`, 255);
     await x.sleep(300);
-    const z = x.w.reach(x.h, ip, +(f.p || 22));
+    const z = x.w.reach(x.h, ip, +(f2.p || 22));
     if (z.state !== "open") {
       if (z.state !== "closed") await x.sleep(900);
-      throw E(`ssh: connect to host ${hn} port ${f.p || 22}: ${z.state === "closed" ? "Connection refused" : z.state === "filtered" ? "Connection timed out" : "No route to host"}`, 255);
+      throw E(`ssh: connect to host ${hn} port ${f2.p || 22}: ${z.state === "closed" ? "Connection refused" : z.state === "filtered" ? "Connection timed out" : "No route to host"}`, 255);
     }
     let res = null;
-    const kp = f.i ? x.path(f.i) : x.sh.f.u.home + "/.ssh/id_ed25519", kn = x.fs.get(kp);
-    if (f.i && !kn) x.err(`Warning: Identity file ${f.i} not accessible: No such file or directory.
+    const kp = f2.i ? x.path(f2.i) : x.sh.f.u.home + "/.ssh/id_ed25519", kn = x.fs.get(kp);
+    if (f2.i && !kn) x.err(`Warning: Identity file ${f2.i} not accessible: No such file or directory.
 `);
     if (kn) {
-      if (!x.fs.can(x.u, kp, "r")) x.err(`Load key "${f.i}": Permission denied
+      if (!x.fs.can(x.u, kp, "r")) x.err(`Load key "${f2.i}": Permission denied
 `);
       else if (kn.mode & 63) x.err(c.red(`@@@ WARNING: UNPROTECTED PRIVATE KEY FILE! @@@
 Permissions 0${(kn.mode & 511).toString(8)} for '${kp}' are too open. This private key will be ignored.
@@ -2903,7 +2903,7 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
     x.sh.push(z.host, un, { via: "ssh", pid: res.pid });
   });
   def("scp", async (x) => {
-    const { f, _ } = opt(x.args, "i P");
+    const { f: f2, _ } = opt(x.args, "i P");
     if (_.length < 2) throw E("usage: scp [-i key] user@host:/remote/file localfile (or the other way round)");
     const [a, b] = _, rem = a.includes(":") ? a : b, [who, rp] = rem.split(/:(.*)/);
     const [un, hn] = who.split("@");
@@ -2913,14 +2913,14 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
     const ip = x.w.resolve(hn, x.h), z = ip && x.w.reach(x.h, ip, 22);
     if (!z || z.state !== "open") throw E(`scp: could not connect to ${hn}`);
     if (a.includes(":")) {
-      const cmd = [...f.i ? ["-i", f.i] : [], who, `cat ${path}`];
+      const cmd = [...f2.i ? ["-i", f2.i] : [], who, `cat ${path}`];
       const rc = await COMMANDS.ssh.run({ ...sub, args: cmd });
       if (rc) throw E(o.v.trim() || "scp: failed");
       const l = x.path(b), d = x.fs.get(l)?.type === "d" ? b.replace(/\/$/, "") + "/" + basename(path) : b;
       x.write(d, o.v);
     } else {
       const s2 = x.read(a);
-      const rc = await COMMANDS.ssh.run({ ...sub, args: [...f.i ? ["-i", f.i] : [], who, "pwd"] });
+      const rc = await COMMANDS.ssh.run({ ...sub, args: [...f2.i ? ["-i", f2.i] : [], who, "pwd"] });
       if (rc) throw E("scp: failed");
       const u = z.host.users[un];
       const p = norm(path, u.home, u.home), q = z.host.fs.get(p)?.type === "d" ? p + "/" + basename(a) : p;
@@ -2932,9 +2932,9 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
     x.w.emit("scp", { path, host: hn });
   });
   def("nc ncat netcat", async (x) => {
-    const { f, _ } = opt(x.args, "p e w");
-    if (f.l) {
-      const port = +(f.p || _[0]);
+    const { f: f2, _ } = opt(x.args, "p e w");
+    if (f2.l) {
+      const port = +(f2.p || _[0]);
       if (!port) throw E("usage: nc -lvnp PORT");
       if (port < 1024 && x.u.uid !== 0) throw E("nc: Permission denied (ports below 1024 need root)");
       const K2 = x.h.ips.map((i) => `${i}:${port}`);
@@ -2957,15 +2957,15 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
     }
     const [t, p] = _, ip = t && x.w.resolve(t, x.h);
     if (!ip || !p) throw E("usage: nc [-zv] host port   or   nc -lvnp port");
-    if (f.e) return x.sh.reverse(t, +p, x);
+    if (f2.e) return x.sh.reverse(t, +p, x);
     const r = x.w.reach(x.h, ip, +p);
     if (r.state !== "open") {
       if (r.state === "filtered") await x.sleep(800);
       throw E(`${t} [${ip}] ${p} : ${r.state === "closed" ? "Connection refused" : "Connection timed out"}`);
     }
-    x.out(f.z || f.v ? `${t} [${ip}] ${p} (${PORTN[p] || "?"}) open
+    x.out(f2.z || f2.v ? `${t} [${ip}] ${p} (${PORTN[p] || "?"}) open
 ` : "");
-    if (!f.z) x.out(r.svc.banner || (r.svc.name === "ssh" ? `SSH-2.0-OpenSSH_${r.svc.version} Debian
+    if (!f2.z) x.out(r.svc.banner || (r.svc.name === "ssh" ? `SSH-2.0-OpenSSH_${r.svc.version} Debian
 ` : `${r.svc.product} ${r.svc.version}
 `));
   });
@@ -2991,11 +2991,11 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
   });
   def("tcpdump", async (x) => {
     x.root();
-    const { f, _ } = opt(x.args, "i c w r s");
+    const { f: f2, _ } = opt(x.args, "i c w r s");
     const port = _.indexOf("port") >= 0 ? +_[_.indexOf("port") + 1] : null, host = _.indexOf("host") >= 0 ? _[_.indexOf("host") + 1] : null;
-    const max = +(f.c || 1e9);
+    const max = +(f2.c || 1e9);
     let n = 0, at = x.w.packets.length;
-    x.out(`listening on ${f.i || "eth0"}, link-type EN10MB (Ethernet)
+    x.out(`listening on ${f2.i || "eth0"}, link-type EN10MB (Ethernet)
 `);
     while (n < max) {
       await x.sleep(150);
@@ -3005,7 +3005,7 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
         n++;
         x.out(`${hms(p.t)} IP ${p.src}.${p.sport ?? ""} > ${p.dst}.${p.dport ?? ""}: ${p.proto} ${p.info}
 `);
-        if (f.A && p.data) x.out(p.data + "\n");
+        if (f2.A && p.data) x.out(p.data + "\n");
       }
     }
   });
@@ -3056,7 +3056,7 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
       `${c.accent("Local IP")}: ${h2.ips[0]}`,
       "",
       `${c.accent("Scope")}: TAyriBox lab network only`,
-      [c.dim, c.red, c.green, c.yellow, c.blue, c.magenta, c.cyan, c.bold].map((f) => f("\u2588\u2588\u2588")).join("")
+      [c.dim, c.red, c.green, c.yellow, c.blue, c.magenta, c.cyan, c.bold].map((f2) => f2("\u2588\u2588\u2588")).join("")
     ];
     const n = Math.max(art.length, info.length);
     for (let k = 0; k < n; k++) x.out(c.accent(pad(art[k] || "", 38)) + "  " + (info[k] || "") + "\n");
@@ -3209,17 +3209,17 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
       return this.frames[this.frames.length - 1];
     }
     get ps1() {
-      const f = this.f;
-      const d = f.cwd === f.u.home ? "~" : f.cwd.startsWith(f.u.home + "/") && f.u.home !== "/" ? "~" + f.cwd.slice(f.u.home.length) : f.cwd;
-      return { user: f.u.name, host: f.h.name, dir: d, root: f.u.uid === 0 };
+      const f2 = this.f;
+      const d = f2.cwd === f2.u.home ? "~" : f2.cwd.startsWith(f2.u.home + "/") && f2.u.home !== "/" ? "~" + f2.cwd.slice(f2.u.home.length) : f2.cwd;
+      return { user: f2.u.name, host: f2.h.name, dir: d, root: f2.u.uid === 0 };
     }
     path(p) {
       return norm(p, this.f.cwd, this.f.u.home);
     }
     checkAlive(out) {
       while (this.frames.length > 1 && this.f.pid && (!this.f.h.procs.some((p) => p.pid === this.f.pid) || this.f.h.isolated)) {
-        const f = this.frames.pop();
-        out(c.red(`Connection to ${f.h.name} closed by remote host.
+        const f2 = this.frames.pop();
+        out(c.red(`Connection to ${f2.h.name} closed by remote host.
 `));
         this.last = 255;
         return false;
@@ -3328,15 +3328,15 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
           continue;
         }
         if (r.op === ">&2") continue;
-        const [f] = await this.expand([r.w], io);
+        const [f2] = await this.expand([r.w], io);
         if (r.op === "<") {
-          const p = this.path(f);
-          this.need(p, "r", f);
+          const p = this.path(f2);
+          this.need(p, "r", f2);
           stdin = this.f.h.fs.read(p);
         } else if (r.op.startsWith("2")) errNull = true;
         else {
           if (r.op === "&>" || r.op === ">&") errOut = true;
-          outTo = f;
+          outTo = f2;
           app = r.op === ">>";
         }
       }
@@ -3395,8 +3395,8 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
         this.f.env[asg[1]] = asg[2];
         return words.length > 1 ? this.call(args, x, asUser) : 0;
       }
-      const f = this.f, h2 = f.h;
-      let u = asUser || f.u;
+      const f2 = this.f, h2 = f2.h;
+      let u = asUser || f2.u;
       const cmdName = basename(name);
       let def2 = COMMANDS[cmdName];
       if (!def2?.builtin) {
@@ -3442,16 +3442,16 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
         tty: x.tty,
         sleep: (ms) => this.w.sleep(ms, x.io.signal),
         prompt: (t, hidden) => x.io.prompt ? x.io.prompt(t, hidden) : null,
-        path: (p) => norm(p, f.cwd, f.u.home),
+        path: (p) => norm(p, f2.cwd, f2.u.home),
         read: (p) => {
-          const q = norm(p, f.cwd, f.u.home), n = h2.fs.get(q);
+          const q = norm(p, f2.cwd, f2.u.home), n = h2.fs.get(q);
           if (!n) throw new ShErr(`${cmdName}: ${p}: ${h2.fs.can(u, norm(q + "/.."), "x") || !h2.fs.get(norm(q + "/..")) ? "No such file or directory" : "Permission denied"}`);
           if (n.type === "d") throw new ShErr(`${cmdName}: ${p}: Is a directory`);
           if (!h2.fs.can(u, q, "r")) throw new ShErr(`${cmdName}: ${p}: Permission denied`);
           return n.content;
         },
         write: (p, s2, o) => {
-          const q = norm(p, f.cwd, f.u.home);
+          const q = norm(p, f2.cwd, f2.u.home);
           if (h2.fs.get(q)?.type === "d") throw new ShErr(`${cmdName}: ${p}: Is a directory`);
           if (!h2.fs.canCreate(u, q)) throw new ShErr(`${cmdName}: ${p}: ${h2.fs.get(norm(q + "/..")) ? "Permission denied" : "No such file or directory"}`);
           h2.fs.put(q, s2, h2.fs.get(q) ? {} : { owner: u.name, group: u.name, ...o });
@@ -3700,10 +3700,10 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
     }
     return { terms, agg };
   }
-  var field = (e, f) => {
-    if (f === "src") f = "ip";
-    if (f === "severity") f = "sev";
-    return e[f];
+  var field = (e, f2) => {
+    if (f2 === "src") f2 = "ip";
+    if (f2 === "severity") f2 = "sev";
+    return e[f2];
   };
   var match = (e, terms) => terms.every((t) => {
     let ok;
@@ -3796,6 +3796,95 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
     { name: "Files renamed in bulk", q: "type:encrypt | count by host > 2 in 60s", sev: "crit", tip: "Looks like ransomware. Cut the source off the network first." }
   ].map((r) => ({ on: true, ...r }));
 
+  // src/missions/difficulty.js
+  var LEVELS = [
+    { id: "beginner", name: "Beginner", line: "One step at a time, with the how-to already open." },
+    { id: "standard", name: "Standard", line: "All steps listed. Open a hint when you want one." },
+    { id: "expert", name: "Expert", line: "Only the goal. No steps, no hints." }
+  ];
+  var rank = (id) => LEVELS.findIndex((l) => l.id === id);
+  var levelName = (id) => LEVELS[rank(id)]?.name || "";
+  var store = () => globalThis.localStorage;
+  var readMap = () => {
+    try {
+      return JSON.parse(store()?.getItem("bp-levels") || "{}") || {};
+    } catch {
+      return {};
+    }
+  };
+  function getLevel() {
+    const v = store()?.getItem("bp-difficulty");
+    return rank(v) >= 0 ? v : "standard";
+  }
+  function setLevel(id) {
+    if (rank(id) < 0) return;
+    store()?.setItem("bp-difficulty", id);
+    globalThis.dispatchEvent?.(new CustomEvent("bp-difficulty", { detail: id }));
+  }
+  var bestLevel = (id) => readMap()[id] || null;
+  function recordLevel(id, level) {
+    const m2 = readMap();
+    const first = !m2[id] || rank(level) > rank(m2[id]);
+    if (first) {
+      m2[id] = level;
+      store()?.setItem("bp-levels", JSON.stringify(m2));
+    }
+    return first;
+  }
+  var GOALS = {
+    "term-1": { goal: "A flag is hidden somewhere in your home folder. Find it and submit it." },
+    "term-2": { goal: "Work out which address hit the web server hardest in `~/access.log`, then find the flag and submit it." },
+    "recon-1": { goal: "Map everything exposed in `10.10.10.0/24`, including software versions. The web shop leaks a flag. Submit it." },
+    "web-sqli": { goal: "Get into the admin area of `shop.tayri.lab` with the real admin password, then submit the flag you find there." },
+    "creds-1": { goal: "Get a shell on `shop.tayri.lab` as **deploy** and submit the flag from that account." },
+    "privesc-1": { goal: "You have a shell as **deploy** on web01. Become root and submit the flag." },
+    "def-harden": { goal: "Harden **web01** before it goes live. SSH must take keys only and never root, and the firewall must let in SSH and HTTPS and nothing else. Your account there is **ops**. The flag is in `/root/REWARD.txt`.", must: [1, 2, 3, 4] },
+    "def-hunt": { goal: "Someone broke into **web01**. Find their address in the logs and block it on the host. Your account there is **ops**. The flag is in `/root/incident-reward.txt`.", must: [3] },
+    "def-webfix": { goal: "Close every hole in the shop at `shop.tayri.lab` without taking it offline. Log in as **ops** with the password **TayriOps-2026**. The flag is in `/root/patched-flag.txt`.", must: [2, 4] }
+  };
+  function goalOf(m2) {
+    return m2.goal || GOALS[m2.id]?.goal || m2.brief.split("\n\n")[0];
+  }
+  function mustOf(m2) {
+    return m2.must || GOALS[m2.id]?.must || [];
+  }
+  function progressOf(m2, level, done) {
+    if (level !== "expert") {
+      const left2 = m2.steps.map((_, i) => i).filter((i) => !done(i));
+      return { won: !left2.length, left: left2 };
+    }
+    const need = [.../* @__PURE__ */ new Set([...mustOf(m2), m2.steps.length - 1])];
+    const left = need.filter((i) => !done(i));
+    return { won: !left.length, left, flagOnly: left.length > 0 && done(m2.steps.length - 1) };
+  }
+  function commandsIn(hint, MAN2) {
+    const seen = /* @__PURE__ */ new Set();
+    for (const m2 of String(hint || "").matchAll(/(?:^|[|;`:(]\s*|&&\s*|\bthen:?\s+|\bsudo\s+)([a-z][a-z0-9-]*)(?=\s|$|`|,|;)/g)) if (MAN2[m2[1]]) seen.add(m2[1]);
+    return [...seen];
+  }
+
+  // src/ui/difficulty.js
+  function DifficultyPicker({ compact = false, get = getLevel, set = setLevel } = {}) {
+    const line = h("span", { class: "dl" });
+    const btns = LEVELS.map((l) => h("button", { type: "button", role: "radio", "data-level": l.id, title: l.line, onclick: () => {
+      set(l.id);
+      paint();
+    } }, l.name));
+    const root = h("div", { class: "diff" + (compact ? " compact" : "") }, h("div", { class: "seg", role: "radiogroup", "aria-label": "Difficulty" }, ...btns), !compact && line);
+    const paint = () => {
+      const cur = get();
+      btns.forEach((b, i) => {
+        const on = LEVELS[i].id === cur;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-checked", String(on));
+        if (on) line.textContent = LEVELS[i].line;
+      });
+    };
+    window.addEventListener("bp-difficulty", paint);
+    paint();
+    return root;
+  }
+
   // src/ui/apps.js
   function TermApp(session2, entry, wm2) {
     const t = new Terminal(session2, entry, { onEdit: (ctx) => wm2.open(EditorApp(session2, ctx, wm2)) });
@@ -3836,51 +3925,77 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
   var ICON_span = (i) => h("span", { class: "ic", html: i });
   function LessonApp(session2, wm2) {
     const m2 = session2.mission;
-    const stepsEl = h("ul", { class: "steps" });
+    const say = h("div", { class: "radio-last", hidden: true });
+    const head = h("div", {}), stepsEl = h("ul", { class: "steps" });
     const progFill = h("i");
-    const badge = h("div", { class: "win-badge" }, ICON_span(ICON.check), "Mission complete!");
-    const steps = m2.steps.map((st, i) => {
-      const box = h("div", { class: "box" }, String(i + 1));
-      const hint = h("div", { class: "hint", html: md(st.hint || "") });
-      const hb = h("button", { class: "hintbtn", onclick: () => hint.classList.toggle("show") }, "Show hint");
-      const row = h("li", { class: "step", "data-i": i }, box, h("div", { class: "txt" }, h("div", { class: "do", html: md(st.do) }), hb, hint));
-      stepsEl.append(row);
-      return { row, box, st };
-    });
+    const badge = h("div", { class: "win-badge" }, ICON_span(ICON.check), m2.track === "Campaign" ? "Chapter complete" : "Mission complete!");
+    let rows2 = [], doneCount = -1;
+    const draw = () => {
+      const level = session2.level;
+      stepsEl.className = "steps lv-" + level;
+      stepsEl.innerHTML = "";
+      head.innerHTML = "";
+      if (level === "expert") {
+        head.append(h("div", { class: "goal" }, h("b", {}, "Your goal"), h("div", { html: md(goalOf(m2)) })), h("div", { class: "locked tiny" }));
+      } else head.append(h("div", { html: md(m2.brief) }));
+      rows2 = m2.steps.map((st, i) => {
+        const box = h("div", { class: "box" }, String(i + 1)), txt = h("div", { class: "txt" }, h("div", { class: "do", html: md(st.do) }));
+        if (level !== "expert" && st.hint) {
+          const hint = h("div", { class: "hint", html: md(st.hint) }), open = level === "beginner";
+          if (open) {
+            hint.classList.add("show");
+            for (const k of commandsIn(st.hint, MAN)) hint.append(h("div", { class: "cmd-note" }, h("code", {}, k), " " + MAN[k].d));
+          } else txt.append(h("button", { class: "hintbtn", onclick: () => hint.classList.toggle("show") }, "Show hint"));
+          txt.append(hint);
+        }
+        const row = h("li", { class: "step", "data-i": i }, box, txt);
+        stepsEl.append(row);
+        return { row, box };
+      });
+      stepsEl.append(h("li", { class: "later tiny muted" }));
+    };
+    const picker = DifficultyPicker({ compact: true, get: () => session2.level, set: (id) => {
+      session2.setLevel(id);
+      draw();
+      refresh();
+    } });
     const node = h(
       "div",
       { class: "lesson" },
-      h("div", { class: "lesson-h" }, h("div", { class: "track" }, `${m2.track} \xB7 Level ${m2.level}`), h("h2", {}, m2.title)),
-      h("div", { class: "lesson-body" }, h("div", { html: md(m2.brief) }), stepsEl),
+      h("div", { class: "lesson-h" }, h("div", { class: "track" }, m2.track === "Campaign" ? `Chapter ${m2.number} \xB7 ${m2.place}` : `${m2.track} \xB7 Level ${m2.level}`), h("h2", {}, m2.title), picker),
+      h("div", { class: "lesson-body" }, say, head, stepsEl),
       h("div", { class: "lesson-foot" }, h("div", { class: "bar-prog" }, progFill), badge)
     );
-    let doneCount = -1;
     const refresh = () => {
-      let done = 0, firstOpen = -1;
-      steps.forEach((s2, i) => {
-        const ok = session2.stepDone(i);
-        s2.row.classList.toggle("done", ok);
-        if (ok) {
-          done++;
-          s2.box.innerHTML = ICON.check;
-        } else {
-          s2.box.textContent = String(i + 1);
-          if (firstOpen < 0) firstOpen = i;
-        }
-        s2.row.classList.toggle("active", i === firstOpen);
+      const ok = rows2.map((_, i) => session2.stepDone(i)), done = ok.filter(Boolean).length, firstOpen = ok.indexOf(false), expert = session2.level === "expert";
+      rows2.forEach((s2, i) => {
+        s2.row.classList.toggle("done", ok[i]);
+        if (ok[i]) s2.box.innerHTML = ICON.check;
+        else s2.box.textContent = String(i + 1);
+        s2.row.classList.toggle("active", !expert && i === firstOpen);
+        s2.row.hidden = !ok[i] && (expert || session2.level === "beginner" && i !== firstOpen);
       });
-      progFill.style.width = `${done / steps.length * 100}%`;
-      if (done > doneCount && done > 0) {
+      const later = session2.level === "beginner" ? rows2.filter((s2) => s2.row.hidden).length : 0;
+      stepsEl.lastChild.hidden = !later;
+      stepsEl.lastChild.textContent = later === 1 ? "One more step after this." : `${later} more steps after this.`;
+      const state = progressOf(m2, session2.level, (i) => ok[i]);
+      if (expert) {
+        const need = (/* @__PURE__ */ new Set([...mustOf(m2), m2.steps.length - 1])).size;
+        head.querySelector(".locked").textContent = state.won ? "" : state.flagOnly ? "You have the flag, but the job is not finished. Read the goal again." : `What you achieve shows up here. ${need - state.left.length} of ${need} done.`;
+      }
+      progFill.style.width = `${(expert ? state.won ? 1 : done / (rows2.length + 1) : done / rows2.length) * 100}%`;
+      if (done > doneCount) {
+        if (doneCount >= 0 && !state.won) wm2.toast(expert ? "That counted \u2713" : `Step ${done} done \u2713`, "good");
         doneCount = done;
-        if (done < steps.length) wm2.toast(`Step ${done} done \u2713`, "good");
       }
-      if (done === steps.length) {
-        badge.classList.add("show");
-        if (!session2._won) {
-          session2.win();
-        }
-      }
+      badge.classList.toggle("show", state.won);
+      if (state.won && !session2._won) session2.win();
     };
+    session2.onSay = (text) => {
+      say.hidden = false;
+      say.textContent = text;
+    };
+    draw();
     const off = session2.w.on(() => refresh());
     session2.onCheck = refresh;
     refresh();
@@ -4019,8 +4134,8 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
       const got = session2.flagsFound;
       node.append(h("div", { class: "pad tiny muted" }, `${got.size} of ${session2.targets.length} flags found. Use  submit FLAG{...}  in the terminal.`));
       session2.targets.forEach((t) => {
-        const has = got.has(t.flag);
-        node.append(h("div", { class: "row score " + (has ? "got" : ""), style: {} }, ICON_span(ICON.flag), h("div", {}, h("div", { class: "fl" }, t.name), has ? h("div", { class: "tiny", style: { color: "var(--green)", fontFamily: "var(--mono)" } }, t.flag) : null), h("span", { class: "st" }, has ? "captured" : "hidden")));
+        const has2 = got.has(t.flag);
+        node.append(h("div", { class: "row score " + (has2 ? "got" : ""), style: {} }, ICON_span(ICON.flag), h("div", {}, h("div", { class: "fl" }, t.name), has2 ? h("div", { class: "tiny", style: { color: "var(--green)", fontFamily: "var(--mono)" } }, t.flag) : null), h("span", { class: "st" }, has2 ? "captured" : "hidden")));
       });
     };
     const off = session2.w.on((e) => {
@@ -4073,13 +4188,13 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
   var apply = () => {
     document.documentElement.dataset.theme = current;
     DESKTOP.theme = THEMES.find((t) => t.id === current).sys;
-    listeners.forEach((f) => f(current));
+    listeners.forEach((f2) => f2(current));
   };
   apply();
-  function onTheme(f) {
-    listeners.add(f);
-    f(current);
-    return () => listeners.delete(f);
+  function onTheme(f2) {
+    listeners.add(f2);
+    f2(current);
+    return () => listeners.delete(f2);
   }
   function setTheme(id) {
     if (!known(id) || id === current) return;
@@ -4134,13 +4249,13 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
         const y = ground + Math.sin(x / 210 + k * 2) * roll, H = size * (0.55 + r() * 0.75), W = H * 0.2, tiers = 6;
         d += `L${n1(x - W)} ${n1(y)}`;
         for (let t = 0; t < tiers; t++) {
-          const f = 1 - t / tiers, g = 1 - (t + 1) / tiers;
-          d += `L${n1(x - W * f)} ${n1(y - H * t / tiers)}L${n1(x - W * g * 0.62)} ${n1(y - H * (t + 0.85) / tiers)}`;
+          const f2 = 1 - t / tiers, g = 1 - (t + 1) / tiers;
+          d += `L${n1(x - W * f2)} ${n1(y - H * t / tiers)}L${n1(x - W * g * 0.62)} ${n1(y - H * (t + 0.85) / tiers)}`;
         }
         d += `L${n1(x)} ${n1(y - H * 1.06)}`;
         for (let t = tiers - 1; t >= 0; t--) {
-          const f = 1 - t / tiers, g = 1 - (t + 1) / tiers;
-          d += `L${n1(x + W * g * 0.62)} ${n1(y - H * (t + 0.85) / tiers)}L${n1(x + W * f)} ${n1(y - H * t / tiers)}`;
+          const f2 = 1 - t / tiers, g = 1 - (t + 1) / tiers;
+          d += `L${n1(x + W * g * 0.62)} ${n1(y - H * (t + 0.85) / tiers)}L${n1(x + W * f2)} ${n1(y - H * t / tiers)}`;
         }
         d += `L${n1(x + W)} ${n1(y)}`;
       }
@@ -4267,11 +4382,11 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
         }
         rows2.push(line);
       }
-      const scene = h("div", { class: "scene" });
+      const scene2 = h("div", { class: "scene" });
       onTheme((id) => {
-        scene.innerHTML = sceneFor(id);
+        scene2.innerHTML = sceneFor(id);
       });
-      this.wall.append(scene, h("div", { class: "moon" }), h("div", { class: "names", text: rows2.join("\n") }), h("img", { class: "emblem", src: "brand.png", alt: "" }));
+      this.wall.append(scene2, h("div", { class: "moon" }), h("div", { class: "names", text: rows2.join("\n") }), h("img", { class: "emblem", src: "brand.png", alt: "" }));
     }
     renderWs() {
       this.wsBtns.innerHTML = "";
@@ -4285,8 +4400,8 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
       this.cur = i;
       this.layout();
       this.renderWs();
-      const f = this.wss[i][0];
-      if (f) this.setFocus(f);
+      const f2 = this.wss[i][0];
+      if (f2) this.setFocus(f2);
     }
     open(app, { ws = this.cur, tag } = {}) {
       const win = { app, id: Math.random().toString(36).slice(2), tag };
@@ -4522,8 +4637,8 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
     asUser(name, re) {
       return this.cmds.some((c2) => c2.now?.user === name && (!re || re.test(c2.line)));
     }
-    flag(f) {
-      return this.flags.has(f);
+    flag(f2) {
+      return this.flags.has(f2);
     }
     file(host, path, re) {
       const c2 = this.w.hosts[host]?.fs.read(path) || "";
@@ -4535,8 +4650,8 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
     host(n) {
       return this.w.hosts[n];
     }
-    events(re, f) {
-      return this.w.events.some((e) => (!f || Object.entries(f).every(([k, v]) => e[k] === v)) && (!re || re.test(e.msg)));
+    events(re, f2) {
+      return this.w.events.some((e) => (!f2 || Object.entries(f2).every(([k, v]) => e[k] === v)) && (!re || re.test(e.msg)));
     }
     alert(re) {
       return this.w.alerts.some((a) => re.test(a.rule));
@@ -4577,7 +4692,7 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
     emit(type, data = {}) {
       if (this.dead) return;
       const e = { type, ...data };
-      for (const f of [...this.subs]) f(e);
+      for (const f2 of [...this.subs]) f2(e);
     }
     dispose() {
       this.dead = true;
@@ -4773,7 +4888,7 @@ ${(d.sudoers || []).join("\n")}
 `, { mode: 288 });
       fs.put("/etc/crontab", "# m h dom mon dow user command\n17 * * * * root cd / && run-parts /etc/cron.hourly\n");
       fs.mkdirp("/etc/cron.d");
-      for (const f of ["auth.log", "syslog", "ufw.log", "audit.log"]) fs.put("/var/log/" + f, "", { mode: 416, group: "adm" });
+      for (const f2 of ["auth.log", "syslog", "ufw.log", "audit.log"]) fs.put("/var/log/" + f2, "", { mode: 416, group: "adm" });
       fs.put("/var/log/nginx/access.log", "", { mode: 416, group: "adm" });
       this.proc("root", "/sbin/init", { pid: 1 });
       this.proc("root", "/lib/systemd/systemd-journald", { pid: 312 });
@@ -4896,9 +5011,9 @@ MaxAuthTries 6
       const fail = (reason) => {
         if (reason !== "method") {
           this.w.log(this, "auth", `sshd[${id}]: Failed password for ${u ? "" : "invalid user "}${name} from ${src} port ${port} ssh2`, { ip: src, user: name, type: "ssh_fail", sev: "low" });
-          const f = this.fails[src] = (this.fails[src] || []).filter((t) => Date.now() - t < 6e5);
-          f.push(Date.now());
-          if (this.svc.fail2ban?.active && f.length >= (+this.parseConf("/etc/fail2ban/jail.local").maxretry || 5) && !this.fw.bans.has(src)) {
+          const f2 = this.fails[src] = (this.fails[src] || []).filter((t) => Date.now() - t < 6e5);
+          f2.push(Date.now());
+          if (this.svc.fail2ban?.active && f2.length >= (+this.parseConf("/etc/fail2ban/jail.local").maxretry || 5) && !this.fw.bans.has(src)) {
             this.fw.bans.add(src);
             this.w.log(this, "sys", `fail2ban.actions: NOTICE [sshd] Ban ${src}`, { ip: src, type: "ban", sev: "low" });
             this.w.emit("fw", { host: this.name });
@@ -4998,6 +5113,7 @@ ${SOC_KEY}
   // src/ui/session.js
   var Session = class {
     constructor({ w, mission, entry, targets = [], flags = [], kind }) {
+      this.level = this.easiest = getLevel();
       this.w = w;
       this.mission = mission;
       this.entry = entry;
@@ -5040,6 +5156,11 @@ ${SOC_KEY}
       } catch {
         return false;
       }
+    }
+    setLevel(id) {
+      this.level = id;
+      setLevel(id);
+      if (rank(id) < rank(this.easiest)) this.easiest = id;
     }
     win() {
       if (this._won) return;
@@ -5372,8 +5493,12 @@ Log in to fix it with: **ssh ops@shop.tayri.lab** (password **TayriOps-2026**).`
   var byId = (id) => MISSIONS.find((m2) => m2.id === id);
 
   // src/ui/browser.js
-  function BrowserApp(done, onPick) {
-    const node = h("div", { class: "browser" });
+  function BrowserApp(done, onPick, onCampaign) {
+    const node = h(
+      "div",
+      { class: "browser" },
+      h("div", { class: "browser-top" }, DifficultyPicker(), onCampaign && h("button", { class: "camp-link", onclick: onCampaign }, h("img", { src: "brand.png", alt: "" }), h("span", {}, h("b", {}, "The Ninth Night"), h("span", {}, "Story campaign in eight chapters"))))
+    );
     const dots = (lv) => h("span", { class: "d" }, ...Array.from({ length: 5 }, (_, i) => h("i", { class: i < lv ? "on" : "" })));
     TRACKS.forEach((track) => {
       const ms = MISSIONS.filter((m2) => m2.track === track);
@@ -5386,11 +5511,1192 @@ Log in to fix it with: **ssh ops@shop.tayri.lab** (password **TayriOps-2026**).`
         h("span", { class: "lv" }, `L${m2.level}`),
         h("h4", {}, m2.title),
         h("p", {}, m2.brief.replace(/[*`#]/g, "").split("\n")[0]),
-        h("div", { class: "meta" }, dots(m2.level), h("span", {}, `~${m2.time} min`), h("span", {}, `${m2.steps.length} steps`))
+        h("div", { class: "meta" }, dots(m2.level), h("span", {}, `~${m2.time} min`), h("span", {}, `${m2.steps.length} steps`), done.has(m2.id) && bestLevel(m2.id) && h("span", { class: "best" }, levelName(bestLevel(m2.id))))
       )));
       node.append(cards);
     });
     return { icon: ICON.book, title: "Missions", sub: `${done.size}/${MISSIONS.length} done`, node };
+  }
+
+  // src/ui/story.js
+  var figure = () => h("div", { class: "st-knight" }, h("img", { src: "brand.png", alt: "The Arch Knight" }));
+  var wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  function stage(cls, head, body) {
+    return new Promise((resolve) => {
+      document.querySelector(".story")?.remove();
+      const main2 = h("div", { class: "st-main" }, head.kicker && h("div", { class: "st-kick" }, head.kicker), head.title && h("h1", {}, head.title));
+      const root = h("div", { class: "story " + cls, tabindex: "-1", role: "dialog", "aria-label": head.title || "Arch Knight" }, figure(), main2);
+      let ended = false;
+      const keys = (e) => {
+        if (!ended) {
+          e.stopPropagation();
+          onKey?.(e);
+        }
+      };
+      let onKey = null;
+      const end = (v) => {
+        if (ended) return;
+        ended = true;
+        window.removeEventListener("keydown", keys, true);
+        root.classList.add("bye");
+        setTimeout(() => root.remove(), 380);
+        resolve(v);
+      };
+      window.addEventListener("keydown", keys, true);
+      el("#root").append(root);
+      root.focus();
+      body({ root, main: main2, end, key: (f2) => onKey = f2 });
+    });
+  }
+  function scene({ kicker, title, lines: lines2, next = "Continue", skip = true }) {
+    return stage("talk", { kicker, title }, ({ root, main: main2, end, key }) => {
+      const box = h("div", { class: "st-lines", "aria-live": "polite" });
+      let i = 0;
+      const go = h("button", { class: "st-go" }, "Next"), sk = skip && lines2.length > 1 && h("button", { class: "st-skip" }, "Skip");
+      main2.append(box, h("div", { class: "st-act" }, go, sk));
+      const step = () => {
+        if (i >= lines2.length) return end();
+        [...box.children].forEach((x) => x.classList.add("said"));
+        box.append(h("p", {}, lines2[i++]));
+        root.classList.remove("speak");
+        void root.offsetWidth;
+        root.classList.add("speak");
+        if (i >= lines2.length) {
+          go.textContent = next;
+          if (sk) sk.hidden = true;
+        }
+      };
+      const all = () => {
+        while (i < lines2.length) step();
+      };
+      go.onclick = step;
+      if (sk) sk.onclick = all;
+      key((e) => {
+        if (e.key === "Enter" || e.key === " " || e.key === "ArrowRight") {
+          e.preventDefault();
+          if (!e.repeat) step();
+        } else if (e.key === "Escape") all();
+      });
+      step();
+    });
+  }
+  function ask({ kicker, title, options }) {
+    return stage("ask", { kicker, title }, ({ main: main2, end }) => {
+      main2.append(h("div", { class: "st-opts" }, ...options.map((o) => h("button", { class: "st-opt", "data-id": o.id, onclick: () => end(o.id) }, h("b", {}, o.label), h("span", {}, o.text)))));
+    });
+  }
+  function accuse({ suspects, evidence }) {
+    return stage("accuse", { title: "Who was it?" }, ({ main: main2, end }) => {
+      let who = null;
+      const picks = /* @__PURE__ */ new Set();
+      const go = h("button", { class: "st-go", disabled: true, onclick: () => end({ who, picks: [...picks] }) }, "Give this name");
+      const note = h("span", { class: "st-note" });
+      const paint = () => {
+        S.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === who)));
+        E2.forEach((b) => {
+          const on = picks.has(b.dataset.id);
+          b.setAttribute("aria-pressed", String(on));
+          b.disabled = !on && picks.size >= 3;
+        });
+        go.disabled = !who || picks.size !== 3;
+        note.textContent = !who ? "Pick a name." : picks.size < 3 ? `Pick ${3 - picks.size} more piece${picks.size === 2 ? "" : "s"} of evidence.` : "";
+      };
+      const S = suspects.map((s2) => h("button", { class: "st-opt", "data-id": s2.id, onclick: () => {
+        who = s2.id;
+        paint();
+      } }, h("b", {}, s2.name), h("i", {}, s2.role), h("span", {}, s2.why)));
+      const E2 = evidence.map((e) => h("button", { class: "st-ev", "data-id": e.id, onclick: () => {
+        picks.has(e.id) ? picks.delete(e.id) : picks.add(e.id);
+        paint();
+      } }, h("b", {}, e.name), h("span", {}, e.text)));
+      main2.append(h("div", { class: "st-sus" }, ...S), h("h2", {}, "What proves it?"), h("div", { class: "st-evs" }, ...E2), h("div", { class: "st-act" }, go, note));
+      paint();
+    });
+  }
+  var Radio = class {
+    constructor(host, onSay) {
+      this.q = [];
+      this.host = host;
+      this.onSay = onSay;
+      this.live = true;
+    }
+    say(text, kind = "") {
+      this.q.push([text, kind]);
+      if (!this.busy) this.run();
+    }
+    async run() {
+      this.busy = true;
+      while (this.q.length && this.live) {
+        const [text, kind] = this.q.shift();
+        this.onSay?.(text);
+        const n = h("div", { class: "radio " + kind, role: "status" }, h("img", { src: "brand.png", alt: "" }), h("p", {}, text));
+        this.host.append(n);
+        const t = 2200 + text.length * 48;
+        await Promise.race([wait(this.q.length ? Math.min(t, 3800) : t), new Promise((r) => n.addEventListener("click", r))]);
+        n.classList.add("bye");
+        await wait(260);
+        n.remove();
+      }
+      this.busy = false;
+    }
+    drain() {
+      return new Promise((r) => {
+        const f2 = () => this.busy && this.live ? setTimeout(f2, 200) : r();
+        f2();
+      });
+    }
+    stop() {
+      this.live = false;
+      this.q = [];
+      this.host.querySelectorAll(".radio").forEach((n) => n.remove());
+    }
+  };
+
+  // src/campaign/case.js
+  var KEY2 = "bp-campaign";
+  var store2 = () => globalThis.localStorage;
+  var INTRUDER = "203.0.113.66";
+  var OLD = "10.10.10.77";
+  var HOUR = "0217";
+  var DAY = 864e5;
+  function loadCase() {
+    try {
+      const c2 = JSON.parse(store2()?.getItem(KEY2) || "null");
+      return c2?.v === 1 ? c2 : null;
+    } catch {
+      return null;
+    }
+  }
+  function saveCase(c2) {
+    store2()?.setItem(KEY2, JSON.stringify(c2));
+  }
+  function dropCase() {
+    store2()?.removeItem(KEY2);
+  }
+  async function newCase() {
+    const simple = WORDS.filter((w2) => /^[a-z]+20\d\d$/.test(w2));
+    const deployPw = pick(simple);
+    let supportPw = pick(simple);
+    while (supportPw === deployPw) supportPw = pick(simple);
+    const c2 = {
+      v: 1,
+      start: Date.now(),
+      chapter: 0,
+      done: [],
+      levels: {},
+      evidence: [],
+      choices: {},
+      home: {},
+      night: null,
+      ending: null,
+      facts: { deployPw, supportPw, ticket: rand(3100, 3899), miraPw: md52(String(Math.random())).slice(0, 14), archives: {} }
+    };
+    const w = newWorld({ speed: 0 });
+    const h2 = w.addHost({ name: "x", ip: "10.0.0.1" });
+    for (const n of [7, 8]) {
+      h2.fs.put("/tmp/o.csv", orders(n));
+      const { out } = await w.run(h2, "root", `openssl enc -aes-256-cbc -pbkdf2 -a -in /tmp/o.csv -pass pass:${archivePass(c2)}`);
+      c2.facts.archives[n] = out;
+    }
+    w.dispose();
+    return c2;
+  }
+  var archivePass = (c2) => `${c2.facts.supportPw}-${HOUR}`;
+  var PEOPLE = ["R. Aldous", "P. Imre", "S. Okafor", "T. Lindqvist", "H. Marsh", "V. Osei", "L. Farrow", "K. Duarte"];
+  function orders(n) {
+    return "order,customer,card,total\n" + PEOPLE.map((p, i) => `${n}${String(410 + i * 7)},${p},**** ${1e3 + (n * 977 + i * 1313) % 8999},${(19 + (n * 31 + i * 47) % 160).toFixed(2)}`).join("\n") + `
+# pulled night ${n}
+`;
+  }
+  function nightAt(c2, n, sec = 0) {
+    const d = new Date(c2.start - (9 - n) * DAY);
+    d.setHours(2, 17, 0, 0);
+    return d.getTime() + sec * 1e3;
+  }
+  var dayOf = (c2, back) => {
+    const d = new Date(c2.start - back * DAY);
+    return d.toLocaleDateString("en-GB", { day: "numeric", month: "long" });
+  };
+  function packHome(c2, host, home) {
+    const out = {};
+    let size = 0;
+    for (const p of host.fs.walk(home)) {
+      const n = host.fs.get(p), rel = p.slice(home.length + 1);
+      if (n.type !== "f" || rel.startsWith(".ssh/") || rel === "README.txt" || rel.startsWith("tickets/")) continue;
+      size += n.content.length;
+      if (size > 6e4) break;
+      out[rel] = { c: n.content, m: n.mode };
+    }
+    c2.home = out;
+  }
+  function unpackHome(c2, host, user) {
+    const home = host.users[user].home;
+    const dir = home + "/case";
+    host.fs.mkdirp(dir, { owner: user, group: user });
+    for (const [rel, f2] of Object.entries(c2.home)) {
+      const parts = rel.split("/").slice(0, -1);
+      let at = home;
+      for (const s2 of parts) {
+        at += "/" + s2;
+        host.fs.mkdirp(at, { owner: user, group: user });
+      }
+      host.fs.put(`${home}/${rel}`, f2.c, { owner: user, group: user, mode: f2.m });
+    }
+  }
+  var PARTS = ["done", "evidence", "choices", "home", "night", "ending", "wrong"];
+  function mark(c2, i) {
+    (c2.marks ??= {})[i] = JSON.parse(JSON.stringify(Object.fromEntries(PARTS.map((k) => [k, c2[k] ?? null]))));
+  }
+  function rewind(c2, i) {
+    if (!c2.marks?.[i]) return false;
+    Object.assign(c2, JSON.parse(JSON.stringify(c2.marks[i])));
+    c2.chapter = i;
+    for (const k of Object.keys(c2.marks)) if (+k > i) delete c2.marks[k];
+    return true;
+  }
+  var has = (c2, id) => c2.evidence.includes(id);
+
+  // src/campaign/network.js
+  var YOUR_KEY = "KEY-learner";
+  var MIRA_KEY = "KEY-mira-sync";
+  var IMPLANT = "/etc/cron.d/logrotate-2";
+  var SCRIPT = "/root/.cache/.sync";
+  var STAGE = "/srv/share/.stage";
+  var keyFile = (id) => `-----BEGIN OPENSSH PRIVATE KEY-----
+${id}
+-----END OPENSSH PRIVATE KEY-----
+`;
+  var f = (c2, owner = "root", mode = 420) => ({ c: c2, owner, group: owner, mode });
+  function buildNetwork(w, c2, { seat = "learner", ops = false, scars = false } = {}) {
+    const X = c2.facts, night = c2.night;
+    const me = seat === "learner" ? attacker(w) : soc(w);
+    const opsAccess = ops ? { ops: { ...opsUser.ops, keys: [SOC_KEY, YOUR_KEY] } } : { ...opsUser };
+    const implant = c2.choices.implant !== "pull" && !(scars && night?.closed?.implant);
+    const web = shopHost(w, {
+      name: "web01",
+      ips: ["10.10.10.20", "10.10.20.20"],
+      users: { ...opsAccess, deploy: { pass: X.deployPw, groups: ["adm"], gecos: "Jonas, releases" } },
+      sudoers: [...opsSudo, "deploy ALL=(ALL) NOPASSWD: /usr/bin/find"],
+      site: {
+        users: [
+          { name: "admin", pass: X.miraPw + "a", role: "admin" },
+          { name: "nora", pass: X.miraPw + "n", role: "customer" },
+          { name: "jonas", pass: X.miraPw + "j", role: "customer" },
+          { name: "support", pass: X.supportPw, role: "admin" }
+        ],
+        secret: 'Saved note on this account: "web01 does the pulling now. Same hour every night, 02:17. Leave the shop alone while it runs."',
+        backup: `Release notes, web01
+
+The deploy password is back to the simple one, a word and the year, until the
+release is out. I will change it after. Please do not tell Mira.
+
+Jonas
+`
+      },
+      files: {
+        "/home/deploy/todo.txt": f("- release 4.2\n- change the deploy password (again)\n- ask who added the second logrotate job, it was not me\n", "deploy"),
+        "/srv/orders/today.csv": f("order,customer,card,total\n", "root", 416),
+        ...implant ? {
+          [IMPLANT]: f(`17 2 * * * root ${SCRIPT}
+`),
+          [SCRIPT]: f(`#!/bin/bash
+# collect the day, hand it on, leave nothing here
+tar czf /tmp/.o.tgz /srv/orders
+scp -i /root/.cache/id_sync /tmp/.o.tgz mira@files01:${STAGE}/
+rm /tmp/.o.tgz
+`, "root", 448),
+          "/root/.cache/id_sync": f(keyFile(MIRA_KEY), "root", 384)
+        } : {}
+      }
+    });
+    const keyOpen = c2.choices.mira !== "lock" && !(scars && night?.closed?.key);
+    const files = w.addHost({
+      name: "files01",
+      ips: ["10.10.10.30", "10.10.20.30"],
+      dns: ["files.tayri.lab"],
+      role: "File server",
+      services: [{ name: "ssh" }],
+      users: { ...opsAccess, mira: { pass: X.miraPw, groups: ["adm"], gecos: "Mira, file server", keys: ["KEY-mira-laptop", ...keyOpen ? [MIRA_KEY] : []] } },
+      sudoers: opsSudo,
+      files: {
+        "/home/mira/rota.txt": f(`On call, file server
+
+${dayOf(c2, 6)} to ${dayOf(c2, 4)}   MIRA AWAY. No laptop, no phone. Nora covers.
+Other nights             Mira, from home, daytime only.
+`, "mira"),
+        "/home/mira/inbox.txt": f("From: Jonas\nDid you set up a sync from web01 to your box? I see jobs in the log.\n\nFrom: Mira\nNo. I thought that was yours.\n", "mira"),
+        "/srv/share/README.txt": f("Shared files. Ask Mira for a folder.\n", "mira"),
+        [STAGE + "/note.txt"]: f(`seven, eight, all here. one to go.
+last pull tonight, same hour. then wipe this box and web01.
+buyer wants them locked. pass is the shop one, a dash, then the hour as 4 digits.
+-- hush
+`, "mira"),
+        [STAGE + "/orders-n7.enc"]: f(X.archives[7], "mira"),
+        [STAGE + "/orders-n8.enc"]: f(X.archives[8], "mira")
+      }
+    });
+    files.fs.get("/home/mira").mode = 488;
+    const db = w.addHost({ name: "db01", ips: ["10.10.10.40"], role: "Database", services: [{ name: "ssh", passwords: "no" }, { name: "mysql", port: 3306, product: "MySQL", version: "8.0.35", bind: "127.0.0.1" }], users: { ...opsUser } });
+    const old = w.addHost({
+      name: "old01",
+      ips: [OLD],
+      role: "Not on the list",
+      os: "Debian GNU/Linux 9",
+      services: [{ name: "ssh", version: "7.4p1" }],
+      users: { ecrane: { pass: X.supportPw, gecos: "Elias Crane, systems" } },
+      sudoers: ["ecrane ALL=(ALL) NOPASSWD: ALL"],
+      files: {
+        "/home/ecrane/.hush/log.txt": f(`support on the shop is me. deploy was open, thank you jonas.
+mira's sync key works on files01, so it will look like mira.
+n1 ok  n2 ok  n3 ok  n4 ok  n5 ok  n6 ok  n7 ok  n8 ok
+n9 tonight, then done.
+`, "ecrane", 384),
+        "/home/ecrane/.hush/draft.txt": f(`To: the buyer
+
+Nine nights of orders, names and cards, one price.
+
+I told them three times to switch this machine off. They closed the ticket
+and let me go instead. It is still on. That is how you are getting this.
+
+E.C.
+`, "ecrane", 384),
+        "/home/ecrane/handover.txt": f(`old01 handover
+1. Move the backups to files01. Done.
+2. Remove my accounts. Asked twice.
+3. SWITCH THIS MACHINE OFF. Asked three times.
+`, "ecrane")
+      }
+    });
+    Object.assign(old.fw, { on: true, def: "deny", touched: true, rules: [{ act: "allow", port: "22", from: "10.10.10.30" }] });
+    old.fs.get("/home/ecrane/.hush").owner = "ecrane";
+    old.fs.get("/home/ecrane/.hush").mode = 448;
+    delete w.dns.old01;
+    history(w, c2, { web, files, old });
+    if (scars && night) {
+      if (night.closed.deploy === "password-off") {
+        web.fs.put("/etc/ssh/sshd_config", web.fs.read("/etc/ssh/sshd_config").replace("PasswordAuthentication yes", "PasswordAuthentication no"));
+        web.startSvc("ssh");
+      }
+      if (night.closed.deploy === "locked") {
+        web.users.deploy.locked = true;
+        web.syncUsers();
+      }
+      if (night.closed.deploy === "changed") {
+        web.users.deploy.pass = X.miraPw + "d";
+        web.syncUsers();
+      }
+      if (night.closed.deploy === "sudo") web.fs.put("/etc/sudoers", web.fs.read("/etc/sudoers").replace(/^deploy .*\n/m, ""));
+      if (night.lost.includes("web")) {
+        web.addUser("support", { uid: 0 });
+        w.log(web, "auth", "useradd[4410]: new user: name=support, uid=0", { ip: INTRUDER, user: "support", type: "useradd", sev: "high" });
+      }
+    }
+    unpackHome(c2, me, seat === "learner" ? "learner" : "analyst");
+    return { me, web, files, db, old, live() {
+      detectors(w);
+      customers(w);
+    } };
+  }
+  function history(w, c2, { web, files, old }) {
+    const ssh = (h2, user, ip, t, how) => w.log(h2, "auth", `sshd[${2e3 + t % 7e3}]: Accepted ${how} for ${user} from ${ip} port ${3e4 + t % 2e4} ssh2`, { ip, user, type: "ssh_ok", sev: "info", t });
+    const rows2 = [];
+    const at = (t, fn) => rows2.push([t, fn]);
+    const first = nightAt(c2, 1) - 26 * 36e5;
+    at(first, (t) => w.log(files, "sys", `vpn: session opened for ecrane from ${INTRUDER}, routed to ${OLD}`, { ip: INTRUDER, user: "ecrane", type: "vpn", sev: "info", t }));
+    for (let k = 0; k < 9; k++) at(first + 9e5 + k * 4e3, (t) => w.log(web, "auth", `sshd[1811]: Failed password for deploy from ${INTRUDER} port 40112 ssh2`, { ip: INTRUDER, user: "deploy", type: "ssh_fail", sev: "low", t }));
+    for (let n = 1; n <= 8; n++) {
+      at(nightAt(c2, n), (t) => ssh(web, "deploy", INTRUDER, t, "password"));
+      at(nightAt(c2, n, 140), (t) => ssh(files, "mira", OLD, t, "publickey"));
+      const day = nightAt(c2, n) + 7.4 * 36e5;
+      at(day, (t) => ssh(web, "deploy", "10.10.20.42", t, "password"));
+      if (n < 3 || n > 5) at(day + 15e5, (t) => ssh(files, "mira", "10.10.20.41", t, "publickey"));
+      if (c2.choices.implant === "watch") at(nightAt(c2, n, 65), (t) => w.log(web, "proc", `audit: EXECVE uid=0 a0="${SCRIPT}" reports to ${OLD}:22`, { user: "root", type: "beacon", sev: "med", t, ip: OLD }));
+    }
+    rows2.filter(([t]) => t < c2.start).sort((a, b) => a[0] - b[0]).forEach(([t, fn]) => fn(t));
+    void old;
+  }
+
+  // src/campaign/night.js
+  function deployShut(web, c2) {
+    const u = web.users.deploy;
+    if (!u || u.locked || u.nologin) return "locked";
+    if (web.sshConf?.passwordauthentication === "no") return "password-off";
+    if (u.pass !== c2.facts.deployPw) return "changed";
+    if (!sudoRules(web, u).some((r) => r.cmds.some((q) => q === "ALL" || q.endsWith("/find")))) return "sudo";
+    if (!web.svc.ssh.active || !web.fwAllows("203.0.113.201", 22) || web.isolated) return "firewall";
+    return null;
+  }
+  var implantGone = (web) => !web.fs.read(IMPLANT).split("\n").some((l) => l[0] !== "#" && l.includes(SCRIPT)) || !web.fs.get(SCRIPT) || !web.fs.get("/root/.cache/id_sync");
+  var keyShut = (files) => !files.users.mira || !!files.users.mira.nologin || !files.fs.read("/home/mira/.ssh/authorized_keys").includes(MIRA_KEY) || files.sshConf?.pubkeyauthentication === "no" || !files.svc.ssh.active || !files.fwAllows(OLD, 22) || !!files.isolated;
+  var shopUp = (web) => web.svc.nginx.active && !web.isolated && web.fwAllows("198.51.100.14", 80);
+  var PREP = { beginner: 300, standard: 210, expert: 120 };
+  var NinthNight = class {
+    constructor(w, net, c2, { level = "standard", say = () => {
+    }, onTick = () => {
+    }, onEnd = () => {
+    } } = {}) {
+      Object.assign(this, { w, web: net.web, files: net.files, c: c2, say, onTick, onEnd });
+      this.wary = c2.choices.implant === "pull";
+      this.left = Math.round(PREP[level] * (this.wary ? 0.75 : 1));
+      this.ip = INTRUDER;
+      this.hops = this.wary ? 3 : 2;
+      this.down = 0;
+      this.over = false;
+      this.lost = [];
+      this.ways = {
+        deploy: { at: 0, shut: 0, done: false },
+        implant: { at: 0, shut: 0, done: this.wary },
+        key: { at: 0, shut: 0, done: c2.choices.mira === "lock" }
+      };
+    }
+    start() {
+      this.run().catch((e) => {
+        if (e?.name !== "AbortError") console.error(e);
+      });
+    }
+    async run() {
+      while (this.left > 0) {
+        await this.w.sleep(1e3);
+        this.left--;
+        this.onTick(this.left);
+        if (this.left === 60) this.say("One minute. Shut what you can reach.");
+        this.watchShop();
+      }
+      this.say(this.wary ? "They are here, and they are careful. They know someone pulled their script." : "They are here. Same hour as always.");
+      while (!Object.values(this.ways).every((x) => x.done)) {
+        await this.w.sleep(5e3 + rand(0, 1500));
+        this.tick();
+      }
+      this.finish();
+    }
+    watchShop(n = 1) {
+      if (!shopUp(this.web)) {
+        this.down += n;
+        if (this.down >= 20 && !this.warned) {
+          this.warned = true;
+          this.say("The shop is dark. Customers are being turned away. Bring it back.");
+        }
+      }
+    }
+    blocked(way, why) {
+      if (++way.shut === 1) this.say(why);
+      if (way.shut >= 3) way.done = true;
+    }
+    lose(what, line) {
+      if (!this.lost.includes(what)) {
+        this.lost.push(what);
+        this.say(line, "bad");
+      }
+    }
+    tick() {
+      const { w, web, files, c: c2 } = this, { deploy, implant, key } = this.ways;
+      this.watchShop(6);
+      if (!deploy.done) {
+        if (deploy.pid && !web.procs.some((p) => p.pid === deploy.pid)) {
+          deploy.pid = null;
+          deploy.at = 0;
+          this.say("You cut their session on web01. They are dialing back in.");
+        }
+        const shut = deployShut(web, c2);
+        if (shut && shut !== "sudo") {
+          if (shut !== "firewall" && web.fwAllows(this.ip, 22)) web.sshAuth("deploy", { pass: c2.facts.deployPw + (shut === "locked" ? "" : "!") }, this.ip);
+          deploy.at = 0;
+          this.blocked(deploy, "Jonas's account no longer opens web01 for them.");
+        } else if (!web.fwAllows(this.ip, 22)) {
+          if (this.hops-- > 0) {
+            this.ip = `203.0.113.${rand(70, 240)}`;
+            this.say(`You blocked their address. They came back as ${this.ip}. An address is cheap. Take away the way in.`);
+          } else this.blocked(deploy, "They are out of addresses.");
+        } else if (deploy.at === 0) {
+          const a = web.sshAuth("deploy", { pass: c2.facts.deployPw }, this.ip);
+          if (a.ok) {
+            deploy.pid = a.pid;
+            deploy.at = 1;
+            this.say(`Login on web01. deploy, from ${this.ip}. That is not Jonas.`, "warn");
+          }
+        } else if (shut === "sudo") this.blocked(deploy, "They are in as deploy and cannot become root. The orders are out of their reach.");
+        else if (deploy.at === 1) {
+          w.log(web, "proc", "audit: uid change 1001 -> 0 exe=/bin/bash", { type: "privesc", sev: "high", user: "deploy", ip: this.ip });
+          w.emit("priv", { host: "web01", user: "root" });
+          web._owned = true;
+          deploy.at = 2;
+          this.say("They are root on web01. You have seconds. Kill the session or lose the orders.", "warn");
+        } else {
+          web.addUser("support", { uid: 0 });
+          w.log(web, "auth", `useradd[4410]: new user: name=support, uid=0`, { ip: this.ip, user: "support", type: "useradd", sev: "high" });
+          w.emit("user", { host: "web01", user: "support" });
+          deploy.done = true;
+          this.lose("web", "The ninth night of orders is gone, and they left an account behind on web01.");
+        }
+      }
+      if (!implant.done) {
+        if (implantGone(web)) this.blocked(implant, "Their script on web01 never ran.");
+        else if (keyShut(files)) {
+          w.log(web, "proc", `audit: EXECVE uid=0 a0="${SCRIPT}" exit=1`, { type: "beacon", sev: "med", user: "root", ip: OLD });
+          this.blocked(implant, "Their script ran on web01, but files01 would not take the delivery.");
+        } else if (implant.at++ < 2) {
+          w.log(web, "proc", `audit: EXECVE uid=0 a0="${SCRIPT}" reports to ${OLD}:22`, { type: "beacon", sev: "high", user: "root", ip: OLD });
+          this.say(implant.at === 1 ? "The script you left on web01 just woke up. It is packing the orders." : "It is about to send them.", "warn");
+        } else {
+          implant.done = true;
+          this.lose("web", "The script finished. The ninth night of orders left web01.");
+        }
+      }
+      if (!key.done) {
+        if (key.pid && !files.procs.some((p) => p.pid === key.pid)) {
+          key.pid = null;
+          key.at = 0;
+        }
+        if (keyShut(files)) {
+          if (files.fwAllows(OLD, 22)) w.log(files, "auth", `sshd[7719]: Connection closed by authenticating user mira ${OLD} port 40990 [preauth]`, { ip: OLD, user: "mira", type: "ssh_fail", sev: "low" });
+          key.at = 0;
+          this.blocked(key, "files01 refused the stolen key.");
+        } else if (key.at === 0) {
+          const a = files.sshAuth("mira", { key: MIRA_KEY }, OLD);
+          if (a.ok) {
+            key.pid = a.pid;
+            key.at = 1;
+            this.say(files.users.mira.locked ? "Login on files01 as mira. You locked her password, but a key does not ask for one." : `Login on files01. mira, from ${OLD}.`, "warn");
+          }
+        } else if (key.at++ < 3) this.say(key.at === 2 ? "They are moving the stolen archives off files01." : "Last archive. Now or never.", "warn");
+        else {
+          files._owned = true;
+          key.done = true;
+          this.lose("files", "The archives left files01. Eight nights of orders are in their hands.");
+        }
+      }
+      this.onTick(0);
+    }
+    finish() {
+      this.over = true;
+      this.result = { lost: this.lost, shopDown: this.down >= 40, closed: { deploy: deployShut(this.web, this.c), implant: implantGone(this.web), key: keyShut(this.files) } };
+      this.onEnd(this.result);
+      this.w.emit("night", this.result);
+    }
+  };
+
+  // src/campaign/chapters.js
+  var TITLE = "The Ninth Night";
+  var EVIDENCE = {
+    unknown: { name: "A machine nobody listed", text: `${OLD} answers on the network. It is not on the client's list, and it refuses every port you try.` },
+    jonas: { name: "Jonas's note", text: "The deploy password is a word and a year. Jonas asked for it to be kept from Mira." },
+    staff: { name: "The staff list", text: "Four people work here. A fifth, Elias Crane in systems, left six weeks ago. Access removed, it says." },
+    support: { name: "An account called support", text: "An admin account in the shop that belongs to nobody on the staff list." },
+    nights: { name: "Eight logins at 02:17", text: `Someone logs in to web01 as deploy at the same minute every night, from ${INTRUDER}.` },
+    key: { name: "Mira's key in the script", text: "The hidden job on web01 sends the orders to files01 with a key that opens Mira's account." },
+    note: { name: "A note signed hush", text: "Eight nights are packed and locked. One more pull tonight, then both machines get wiped." },
+    relay: { name: "Mira's logins come from the wrong place", text: `Every night, Mira's account signs in to files01 from ${OLD}, the machine nobody listed.` },
+    rota: { name: "Mira's rota", text: "Mira was away with no laptop on three of the eight nights. Her account logged in anyway." },
+    beacon: { name: "The script reports home", text: `You left the script running. Each night it reports to ${OLD}.` },
+    vpn: { name: "A login from someone who left", text: `The day before it began, ecrane opened a VPN session from ${INTRUDER}, the intruder's address.` },
+    ticket: { name: "A ticket closed by its own subject", text: "The ticket to remove Elias Crane and switch off old01 was marked done. Elias Crane marked it." },
+    statement: { name: "Mira's statement", text: "Mira kept her access and helped. The sync key was made by systems, years ago. She never held a copy." },
+    reuse: { name: "One password, two names", text: "The support account's password also opens ecrane on old01." },
+    draft: { name: "A letter to the buyer", text: "Nine nights for one price, signed E.C." }
+  };
+  var SUSPECTS = [
+    { id: "jonas", name: "Jonas", role: "Developer", why: "Owns the deploy account. Kept the password simple and hid it from Mira." },
+    { id: "mira", name: "Mira", role: "File server", why: "Her account received the orders on every one of the eight nights." },
+    { id: "nora", name: "Nora", role: "Customer care", why: "Covers for Mira. Knows the customers behind the orders." },
+    { id: "elias", name: "Elias Crane", role: "Systems, left six weeks ago", why: "Ran the systems, including one that is still switched on." }
+  ];
+  var CULPRIT = "elias";
+  var PROOF = ["vpn", "ticket", "reuse", "draft"];
+  function verdict(c2, who, picks) {
+    const strong2 = picks.filter((x) => PROOF.includes(x)).length, n = c2.night || { lost: [] };
+    if (who !== CULPRIT) return { ending: "wrong", strong: strong2 };
+    return { ending: strong2 >= 2 && !n.lost.length && !n.shopDown && !c2.wrong ? "clean" : "scarred", strong: strong2 };
+  }
+  var keep = (net, path, text, mode = 420) => {
+    const u = net.me.kind === "you" && net.me.users.learner ? "learner" : "analyst", p = net.me.users[u].home + "/" + path;
+    if (!net.me.fs.get(p)) net.me.fs.put(p, text, { owner: u, group: u, mode });
+  };
+  var staff = (c2) => `TAYRI GEAR, people with a shop account
+
+admin    shared, kept by Mira
+nora     Nora, customer care
+jonas    Jonas, developer
+
+Mira runs the file server and has no shop account.
+Elias Crane (systems) left on ${dayOf(c2, 42)}. Access removed.
+`;
+  var scope = `SCOPE OF WORK
+
+Client    Tayri Gear
+Allowed   10.10.10.0/24, every machine in it that belongs to Tayri Gear
+
+Machines we know about
+  10.10.10.20   web01     the shop
+  10.10.10.30   files01   shared files
+  10.10.10.40   db01      database
+
+If you find one of ours that is not on this list, it is in scope too.
+`;
+  var CHAPTERS = [
+    (c2) => ({
+      id: "camp-1",
+      title: "The list",
+      level: 2,
+      time: 10,
+      practice: ["recon-1"],
+      place: "Tayri Gear network, from outside",
+      intro: ["Tayri Gear sells rope and stoves. This week their customers started losing money.", "They think it is bad luck. I have watched their traffic for eight nights. It is not luck.", "They signed the papers this morning, so you may look, and you may touch. Only inside their network.", "Begin with what they believe they own. Then find out what is really there."],
+      brief: "Tayri Gear hired you to test their network. The rules and their list of machines are in `~/case/scope.txt`.\n\nFind out what really answers in their range, and compare it with the list. Then see what the shop gives away for free.",
+      goal: "Read `~/case/scope.txt`. Map `10.10.10.0/24`, find the machine that is not on their list, and find what the shop left lying in the open. Save the address of the extra machine in `~/case/unknown.txt`.",
+      must: [4],
+      build(w) {
+        const net = buildNetwork(w, c2);
+        keep(net, "case/scope.txt", scope);
+        net.live();
+        return { entry: { host: "tayri", user: "learner" }, net };
+      },
+      steps: [
+        { do: "Read the rules of the job in ~/case/scope.txt.", hint: "cat ~/case/scope.txt", check: (p) => p.out(/SCOPE OF WORK/) },
+        { do: "Find every machine that answers in 10.10.10.0/24.", hint: "nmap -sn 10.10.10.0/24", check: (p) => p.out(/10\.10\.10\.77/, /nmap/), say: "Four machines. Their list has three." },
+        { do: "One address is not on their list. Scan it.", hint: "nmap 10.10.10.77 shows every port as filtered: something drops your packets before they arrive.", check: (p) => p.out(/10\.10\.10\.77[\s\S]*filtered/, /nmap/), say: "It hears you and says nothing. A machine that quiet was told to be. Leave it for now." },
+        { do: "Look at the shop. Its robots.txt names a folder it wants kept out of sight. Read the notes in there.", hint: "curl http://shop.tayri.lab/robots.txt, then: curl http://shop.tayri.lab/backup/notes.txt", check: (p) => p.out(/a word and the/), say: "Jonas means well. That sentence is worth more to a thief than a crowbar." },
+        { do: "Write the address of the extra machine to ~/case/unknown.txt. Your case folder comes with you to the next chapter.", hint: "echo 10.10.10.77 > ~/case/unknown.txt", check: (p) => p.file("tayri", "/home/learner/case/unknown.txt", /10\.10\.10\.77/) }
+      ],
+      finds: [
+        { id: "unknown", check: (p) => p.out(/10\.10\.10\.77[\s\S]*filtered/, /nmap/) },
+        { id: "jonas", check: (p) => p.out(/a word and the/) }
+      ],
+      outro: ["A machine they forgot, and a password they are embarrassed about.", "Keep both. We are not the first to find them."]
+    }),
+    (c2) => ({
+      id: "camp-2",
+      title: "One name too many",
+      level: 3,
+      time: 15,
+      practice: ["web-sqli"],
+      place: "The shop, shop.tayri.lab",
+      intro: ["The shop knows its users by name. So should we.", "The client sent a staff list. I put it in your case folder.", "Get the shop to show you its own list. Then lay one beside the other."],
+      brief: "The shop pastes whatever you type straight into its database query, so it can be made to answer other questions.\n\nPull the list of accounts out of it and compare it with `~/case/staff.txt`. If an account belongs to nobody, find out what it was used for.",
+      goal: "Get the account list out of `shop.tayri.lab` and compare it with `~/case/staff.txt`. One account belongs to nobody. Get into the shop with it and read what its owner left in the admin area.",
+      must: [4],
+      build(w) {
+        const net = buildNetwork(w, c2);
+        keep(net, "case/staff.txt", staff(c2));
+        net.live();
+        return { entry: { host: "tayri", user: "learner" }, net };
+      },
+      steps: [
+        { do: "Make the products page break by adding a single quote to the category.", hint: `curl -s "http://shop.tayri.lab/products?category=bags'"`, check: (p) => p.out(/SQL error/, /curl/) },
+        { do: "Use UNION SELECT to print the name, password hash and role of every account.", hint: `curl -s "http://shop.tayri.lab/products?category=x' UNION SELECT name,password,role FROM users -- -"`, check: (p) => p.out(/support[\s\S]*[a-f0-9]{32}/, /union/i), say: "Now count them." },
+        { do: "Compare the names with ~/case/staff.txt.", hint: "cat ~/case/staff.txt", check: (p) => p.out(/people with a shop account/), say: "support. An admin that nobody hired. Someone was here before you, and made themselves at home." },
+        { do: "Crack the password hash of the account that belongs to nobody.", hint: 'echo "support:THEHASH" > ~/case/support.hash, then: john --format=raw-md5 --wordlist=/usr/share/wordlists/common.txt ~/case/support.hash', check: (p) => p.out(new RegExp(c2.facts.supportPw), /john|hashcat/), say: "Remember that password. People who break in are people. They reuse them too." },
+        { do: "Log in to the shop as support and open the admin page.", hint: 'curl -s -i -d "user=support&pass=THEPASSWORD" http://shop.tayri.lab/login shows a session cookie. Then: curl -s -b "session=THECOOKIE" http://shop.tayri.lab/admin', check: (p) => p.out(/web01 does the pulling now/) }
+      ],
+      finds: [
+        { id: "staff", check: (p) => p.out(/Elias Crane \(systems\) left/) },
+        { id: "support", check: (p) => p.out(/support[\s\S]*[a-f0-9]{32}/, /union/i) }
+      ],
+      outro: ["02:17, every night. That is not a visitor. That is a routine.", "The note says web01 does the work. We need to be inside web01."]
+    }),
+    (c2) => ({
+      id: "camp-3",
+      title: "Eight nights",
+      level: 4,
+      time: 18,
+      practice: ["creds-1", "privesc-1"],
+      place: "Inside web01",
+      intro: ["You have a name from the first day. deploy. You know what its password looks like.", "Whoever comes at 02:17 worked that out as well.", "Go in the way they went in. Then find what they left behind."],
+      brief: "Jonas wrote that the **deploy** password on web01 is a word and a year. That is enough to guess it.\n\nGet in, see who else has been using the account, and find what runs on web01 at 02:17.",
+      goal: "Get into **web01** as **deploy**. Find out who else uses that account, become root, and find what runs at 02:17 and which key it uses to send the orders on.",
+      must: [1, 5],
+      build(w) {
+        const net = buildNetwork(w, c2);
+        net.live();
+        return { entry: { host: "tayri", user: "learner" }, net };
+      },
+      steps: [
+        { do: "Guess the deploy password and log in to web01 over SSH.", hint: "hydra -l deploy -P /usr/share/wordlists/common.txt ssh://web01, then: ssh deploy@web01", check: (p) => p.cmds.some((x) => x.now?.host === "web01"), say: "You are in. You were loud about it. They were not." },
+        { do: "Read the login log and find who else signs in as deploy, and when.", hint: `grep "Accepted password for deploy" /var/log/auth.log`, check: (p) => p.out(/Accepted password for deploy from 203\.0\.113\.66/), say: "Eight nights, one address, always 02:17. Tonight would be the ninth." },
+        { do: "Become root. Check what deploy may run with sudo.", hint: "sudo -l shows find is allowed. Then: sudo find . -maxdepth 0 -exec /bin/bash -p \\;", check: (p) => p.cmds.some((x) => x.now?.host === "web01" && x.now?.user === "root") },
+        { do: "Find the scheduled job that runs at 02:17.", hint: "ls /etc/cron.d, then: cat /etc/cron.d/logrotate-2", check: (p) => p.out(/17 2 \* \* \* root/), say: "Named like something boring. That is how you hide in a list." },
+        { do: "Read the script it runs.", hint: "cat /root/.cache/.sync", check: (p) => p.out(/collect the day, hand it on/), say: "It packs the orders and hands them to files01. To an account called mira." },
+        { do: "Read the key it uses to get into files01.", hint: "cat /root/.cache/id_sync", check: (p) => p.out(new RegExp(MIRA_KEY)) }
+      ],
+      finds: [
+        { id: "nights", check: (p) => p.out(/Accepted password for deploy from 203\.0\.113\.66/) },
+        { id: "key", check: (p) => p.out(/mira@files01/) }
+      ],
+      outro: ["The key belongs to Mira. I would not decide anything about Mira yet.", "I put a copy in your case folder.", "That leaves the script. You are root, and nobody is looking."],
+      choice: {
+        id: "implant",
+        ask: "What do you do with the script?",
+        options: [
+          { id: "pull", label: "Pull it out now", text: "It never runs again. But they will notice, and they will come faster and more careful.", reply: "Gone. They will know by tonight." },
+          { id: "watch", label: "Leave it and watch", text: "They suspect nothing, and you may learn where it reports. But it is still there when they return.", reply: "Then we let it talk. Do not forget that it is there." }
+        ]
+      },
+      after(cc) {
+        cc.home["case/id_sync"] ??= { c: `-----BEGIN OPENSSH PRIVATE KEY-----
+${MIRA_KEY}
+-----END OPENSSH PRIVATE KEY-----
+`, m: 420 };
+      }
+    }),
+    (c2) => ({
+      id: "camp-4",
+      title: "Mira's door",
+      level: 3,
+      time: 14,
+      practice: ["privesc-1"],
+      place: "files01, the file server",
+      intro: ["The orders leave web01 and arrive on files01. You have the key they arrive with.", "Use it. See what is waiting on the other side.", "And look at Mira properly while you are in there. Keys do not have hands."],
+      brief: "The key from web01 is in your case folder as `~/case/id_sync`. It opens the account **mira** on **files01**.\n\nFind the stolen orders, find out who has been using this account, and bring one of the archives home.",
+      goal: "Use `~/case/id_sync` to get into **files01** as **mira**. Find where the stolen orders are kept and where the nightly logins come from. Copy `orders-n8.enc` into `~/case/`.",
+      must: [3, 4],
+      build(w) {
+        const net = buildNetwork(w, c2);
+        net.live();
+        return { entry: { host: "tayri", user: "learner" }, net };
+      },
+      steps: [
+        { do: "SSH ignores a private key that others can read. Fix its permissions, then log in to files01 as mira.", hint: "chmod 600 ~/case/id_sync, then: ssh -i ~/case/id_sync mira@files01", check: (p) => p.cmds.some((x) => x.now?.host === "files01") },
+        { do: "Find the hidden folder where the orders are collected.", hint: "ls -la /srv/share, then: ls -la /srv/share/.stage", check: (p) => p.out(/orders-n8\.enc/), say: "Locked. Whoever did this does not trust their own hiding place." },
+        { do: "Read the note next to the archives.", hint: "cat /srv/share/.stage/note.txt", check: (p) => p.out(/last pull tonight/), say: "Tonight, and then they wipe both machines. So we have until 02:17." },
+        { do: "Check where the nightly logins to this account come from.", hint: `grep "Accepted publickey for mira" /var/log/auth.log`, check: (p) => p.out(/Accepted publickey for mira from 10\.10\.10\.77/), say: "There it is again. The machine nobody listed. Mira sits at .41. Someone else sits at .77." },
+        { do: "Bring one archive home: copy orders-n8.enc into your own ~/case folder.", hint: "exit, then: scp -i ~/case/id_sync mira@files01:/srv/share/.stage/orders-n8.enc ~/case/", check: (p) => p.file("tayri", "/home/learner/case/orders-n8.enc", /\S{40}/) }
+      ],
+      finds: [
+        { id: "note", check: (p) => p.out(/last pull tonight/) },
+        { id: "relay", check: (p) => p.out(/Accepted publickey for mira from 10\.10\.10\.77/) },
+        { id: "rota", check: (p) => p.out(/MIRA AWAY/) }
+      ],
+      outro: ["You broke in well. Now you stop.", "I have told the client. They gave you a chair in their operations room, and every log they have.", "From here you are on the other side of the glass."],
+      after(cc) {
+        cc.home["case/orders-n8.enc"] ??= { c: cc.facts.archives[8], m: 420 };
+        if (cc.home["case/id_sync"]) cc.home["case/id_sync"].m = 384;
+      }
+    }),
+    (c2) => ({
+      id: "camp-5",
+      title: "The other side of the glass",
+      level: 3,
+      time: 15,
+      practice: ["def-hunt"],
+      siem: true,
+      place: "Operations room",
+      intro: ["Every machine you walked through wrote down that you were there. It wrote them down as well.", "You have one address from web01 and one from files01. Ask the logs what else those two have done.", "Somebody opened the first door. Find the night before the first night."],
+      brief: "You now sit in the **operations room** with the logs of every machine. The log search is on workspace 2.\n\nTwo addresses matter: `203.0.113.66`, which visits web01, and `10.10.10.77`, the machine nobody listed. Follow both back to where it started. Old tickets are in `~/tickets`.",
+      goal: "Use the log search to follow `203.0.113.66` and `10.10.10.77` back to the day before the first night. Find whose account opened the door, then find out in `~/tickets` why that account still worked.",
+      must: [2, 3],
+      build(w) {
+        const net = buildNetwork(w, c2, { seat: "analyst" });
+        const t = c2.facts.ticket, put = (n, s2) => net.me.fs.put(`/home/analyst/tickets/${n}`, s2, { owner: "analyst", group: "analyst" });
+        net.me.fs.mkdirp("/home/analyst/tickets", { owner: "analyst", group: "analyst" });
+        put(`${t}-offboarding.txt`, `TICKET ${t}
+Opened by   Nora, ${dayOf(c2, 42)}
+
+Elias Crane has left. Please:
+  1. disable the account ecrane everywhere, VPN included
+  2. switch off old01 (${OLD}), nothing uses it any more
+
+Status      closed, "all done"
+Closed by   ecrane
+`);
+        put(`${t + 12}-printer.txt`, `TICKET ${t + 12}
+Opened by   Nora
+
+The printer is on fire again. Not a figure of speech.
+
+Status      closed
+Closed by   mira
+`);
+        put(`${t + 19}-slow-shop.txt`, `TICKET ${t + 19}
+Opened by   Jonas
+
+Shop is slow for a few minutes around 02:15 at night. Probably backups.
+
+Status      closed, "probably backups"
+Closed by   jonas
+`);
+        net.live();
+        return { entry: { host: "soc", user: "analyst" }, net };
+      },
+      onLog(q, r, p) {
+        const saw = (fn) => r.hits.some(fn);
+        if (/203\.0\.113\.66|ssh_ok/.test(q) && saw((e) => e.ip === INTRUDER && e.type === "ssh_ok")) p.marks.intruder = true;
+        if (/mira|10\.10\.10\.77/.test(q) && saw((e) => e.ip === OLD && e.user === "mira")) p.marks.mira = true;
+        if (q && r.hits.length < 60 && !r.groups && saw((e) => e.type === "vpn")) p.marks.vpn = true;
+        if (q && saw((e) => e.type === "beacon")) p.marks.beacon = true;
+      },
+      steps: [
+        { do: "In the log search, find the successful logins from the address that visits web01.", hint: "On workspace 2, search: type:ssh_ok ip:203.0.113.66", check: (p) => p.marks.intruder },
+        { do: "See which addresses Mira's account has logged in from.", hint: "Search: type:ssh_ok user:mira | count by ip", check: (p) => p.marks.mira, say: "Two addresses, one name. One of them is Mira." },
+        { do: "Now find what that outside address did on the day before the first night. Look past the deploy logins.", hint: "Search: ip:203.0.113.66 -user:deploy", check: (p) => p.marks.vpn, say: "ecrane. That name is on the staff list, under people who are gone." },
+        { do: "Find out in ~/tickets why that account still works.", hint: "grep -r ecrane ~/tickets, then cat the ticket that mentions it", check: (p) => p.out(/Closed by\s+ecrane/), say: "He was asked to remove himself. He said he had." }
+      ],
+      finds: [
+        { id: "vpn", check: (p) => p.marks.vpn },
+        { id: "ticket", check: (p) => p.out(/Closed by\s+ecrane/) },
+        ...c2.choices.implant === "watch" ? [{ id: "beacon", check: (p) => p.marks.beacon }] : [],
+        ...has(c2, "relay") ? [] : [{ id: "relay", check: (p) => p.marks.mira }]
+      ],
+      outro: ["A login is not a person. Not yet. You learned that from Mira.", "And Mira is the problem now. The stolen key opens her account, and she is asleep."],
+      choice: {
+        id: "mira",
+        ask: "What do you do about Mira's account?",
+        options: [
+          { id: "lock", label: "Shut her out now", text: "The stolen key stops working before tonight. So does everything Mira could have helped you with.", reply: "Done. One way in fewer. She will not thank you." },
+          { id: "call", label: "Call her first", text: "She keeps her access and tells you what she knows. But the key still works, and closing it is on you tonight.", reply: "She picked up on the second ring. She is angry, and not at you." }
+        ]
+      },
+      after(cc) {
+        if (cc.choices.mira === "call" && !has(cc, "statement")) cc.evidence.push("statement");
+      }
+    }),
+    (c2) => {
+      const watch = c2.choices.implant !== "pull", key = c2.choices.mira !== "lock";
+      const steps = [
+        { do: "Shut Jonas's account as a way into web01. Blocking one address will not be enough.", hint: "ssh ops@web01, then: sudo usermod -L deploy", check: (p) => !!deployShut(p.w.hosts.web01, c2), say: "Good. That one stays shut, whatever address they use." },
+        watch && { do: "Remove the script you left running on web01.", hint: `ssh ops@web01, then: sudo rm ${IMPLANT}`, check: (p) => implantGone(p.w.hosts.web01), say: "It told us what it knew. Good riddance." },
+        key && { do: "Stop the stolen key from opening Mira's account on files01.", hint: `ssh ops@files01, then: sudo sed -i '/KEY-mira-sync/d' /home/mira/.ssh/authorized_keys`, check: (p) => keyShut(p.w.hosts.files01), say: "files01 no longer knows that key." },
+        { do: "Keep the shop open and hold until they give up.", hint: "Watch the alerts. If they get in, find the session with: ps aux, then: sudo kill PID", check: (p) => !!p.w.data.night?.over }
+      ].filter(Boolean);
+      return {
+        id: "camp-6",
+        title: "02:17",
+        level: 4,
+        time: 8,
+        practice: ["def-harden"],
+        live: true,
+        siem: true,
+        place: "Operations room, the ninth night",
+        intro: ["It is nearly time.", watch ? "Their script is still on web01, where you left it." : "They know you pulled their script. They will be early.", key ? "The stolen key still opens files01." : "The stolen key is dead. That is one door you do not have to hold.", "Shut what is open. Do not switch off the shop. It is the busiest week of their year.", "If you lose something, we go on. This does not end tonight either way."],
+        brief: `The intruder returns when the clock runs out. Your account on every machine is **ops**, and your key is already in place: \`ssh ops@web01\`, \`ssh ops@files01\`.
+
+Close each way in before they use it. The shop on web01 has to stay open for customers, so cutting that machine off is not an answer.`,
+        goal: `Hold **web01** and **files01** until the intruder gives up. Your account is **ops** on both. The shop has to stay open.`,
+        must: [steps.length - 1],
+        steps,
+        build(w) {
+          const net = buildNetwork(w, c2, { seat: "analyst" });
+          net.live();
+          return { entry: { host: "soc", user: "analyst" }, net };
+        },
+        finds: [],
+        outro: (cc) => cc.night.lost.length ? ["They got through. Look at it, and remember what it looked like.", cc.night.lost.includes("files") ? "Eight nights of orders are gone. We cannot take that back." : "The ninth night is gone. We cannot take that back.", "We can still take the name."] : cc.night.shopDown ? ["Nothing left the building. Nothing got in either, for a while. The shop was dark too long.", "They hung up. And when they did, they went quiet on .77 as well."] : ["Nothing left the building.", "They hung up. And when they did, they went quiet on .77 as well.", "So let us go and see who lives there."]
+      };
+    },
+    (c2) => ({
+      id: "camp-7",
+      title: "The machine nobody switched off",
+      level: 4,
+      time: 15,
+      practice: ["creds-1"],
+      place: `old01, ${OLD}`,
+      intro: ["old01. It should have been switched off six weeks ago.", "It dropped every packet you sent on the first day. But the stolen logins went from there to files01, so those two talk.", "It belongs to Tayri Gear, so it is in scope. Go through files01, and knock from the inside."],
+      brief: `**old01** (\`${OLD}\`) only accepts connections from files01, so you go through files01. Your own key now works there: \`ssh ops@files01\`.
+
+You know whose machine this was, and you have already cracked one of the intruder's passwords. Back home, the archive you took is still locked. The note on files01 said how: the shop password, a dash, and the hour as 4 digits.`,
+      goal: `Get into **old01** (\`${OLD}\`), which only listens to files01. Your account on files01 is **ops**. Find out who uses it, then open \`~/case/orders-n8.enc\` on your own machine. The note on files01 said how it is locked.`,
+      must: [2, 4],
+      build(w) {
+        const net = buildNetwork(w, c2, { ops: true, scars: true });
+        keep(net, "case/orders-n8.enc", c2.facts.archives[8]);
+        net.live();
+        return { entry: { host: "tayri", user: "learner" }, net };
+      },
+      steps: [
+        { do: "Log in to files01 with your own key, as ops.", hint: "ssh ops@files01", check: (p) => p.cmds.some((x) => x.now?.host === "files01") },
+        { do: "From files01, log in to old01. The ticket named the account. You already have the password.", hint: `ssh ecrane@${OLD}, with the password you cracked for the support account in the shop`, check: (p) => p.cmds.some((x) => x.now?.host === "old01"), say: "The password you cracked on the second day. Same hands, both doors." },
+        { do: "Find the hidden folder in the home directory and read the log.", hint: "ls -la, then: cat ~/.hush/log.txt", check: (p) => p.out(/support on the shop is me/), say: "Jonas was careless. Mira was useful. That is all they were." },
+        { do: "Read the draft next to it.", hint: "cat ~/.hush/draft.txt", check: (p) => p.out(/To: the buyer/), say: "He was right about the machine. He was right three times. It does not make this his to sell." },
+        { do: "Go home and unlock the archive you copied from files01. Its password is the shop one, a dash, and the hour.", hint: `exit twice, then: openssl enc -d -aes-256-cbc -pbkdf2 -a -in ~/case/orders-n8.enc -pass pass:THEPASSWORD-${HOUR}`, check: (p) => p.out(/# pulled night \d/, /openssl/) }
+      ],
+      finds: [
+        { id: "reuse", check: (p) => p.cmds.some((x) => x.now?.host === "old01") },
+        { id: "draft", check: (p) => p.out(/To: the buyer/) }
+      ],
+      outro: ["Real names. Real cards. That is what was in the box.", "You have everything you need. Do not hand it over with the doors still open."]
+    }),
+    (c2) => {
+      const n = c2.night || { lost: [], closed: {} }, d = n.closed;
+      const steps = [
+        (!d.deploy || d.deploy === "firewall") && { do: "web01: the deploy password is still known to the intruder. Lock the account.", hint: "ssh ops@web01, then: sudo usermod -L deploy", check: (p) => {
+          const k = deployShut(p.w.hosts.web01, c2);
+          return !!k && k !== "firewall" && k !== "sudo";
+        } },
+        d.deploy !== "sudo" && { do: "web01: deploy may still run find as root. Take that line out of /etc/sudoers.", hint: `ssh ops@web01, then: sudo sed -i '/usr.bin.find/d' /etc/sudoers`, check: (p) => !/^deploy .*find/m.test(p.w.hosts.web01.fs.read("/etc/sudoers")) },
+        n.lost.includes("web") && { do: "web01: the intruder left an account with root power. Delete it.", hint: "cat /etc/passwd shows support with user number 0. Then: sudo userdel support", check: (p) => !p.w.hosts.web01.users.support },
+        c2.choices.implant !== "pull" && !d.implant && { do: "web01: the script that runs at 02:17 is still there. Remove it.", hint: `sudo rm ${IMPLANT}`, check: (p) => implantGone(p.w.hosts.web01) },
+        c2.choices.mira !== "lock" && !d.key && { do: "files01: the stolen key still opens Mira's account. Remove it.", hint: `ssh ops@files01, then: sudo sed -i '/KEY-mira-sync/d' /home/mira/.ssh/authorized_keys`, check: (p) => keyShut(p.w.hosts.files01) },
+        { do: "files01: delete the stolen archives from the hidden folder. Your copy is the evidence.", hint: `ssh ops@files01, then: sudo rm -r ${STAGE}`, check: (p) => !p.w.hosts.files01.fs.walk(STAGE).some((x) => x.endsWith(".enc")) },
+        { do: "old01: cut the forgotten machine off the network from your console.", hint: "exit back to your console, then: sudo isolate old01", check: (p) => !!p.w.hosts.old01.isolated, say: "Six weeks late." }
+      ].filter(Boolean);
+      return {
+        id: "camp-8",
+        title: "The name",
+        level: 3,
+        time: 12,
+        practice: ["def-webfix"],
+        siem: true,
+        final: true,
+        place: "Operations room, morning",
+        intro: ["It is light outside. The client wants a name.", "First, the doors. Everything the intruder used, and everything you left open last night.", "Then you will tell me who it was, and show me how you know."],
+        brief: "Clean up before you report. Your account on every machine is **ops**.\n\nClose what is still open after last night, on **web01**, **files01** and **old01**. When it is done, you name the intruder.",
+        goal: "Close every way in that the intruder used on **web01** and **files01**, remove what was left behind, and cut **old01** off the network. Your account is **ops**.",
+        must: steps.map((_, i) => i),
+        steps,
+        build(w) {
+          const net = buildNetwork(w, c2, { seat: "analyst", ops: true, scars: true });
+          net.live();
+          return { entry: { host: "soc", user: "analyst" }, net };
+        },
+        finds: [],
+        outro: ["The doors are shut. Sit down.", "Four people could have done this. Give me one name, and three things that prove it."]
+      };
+    }
+  ];
+  var ENDINGS = {
+    clean: { title: "Nothing left the building", lines: ["Elias Crane. Yes.", "Your proof stands on its own. They will pick him up before lunch.", "The orders are safe, the shop never closed, and a machine that should have been switched off six weeks ago is finally dark.", "He warned them three times and nobody wrote it down. Put that in the report too.", "You did this properly. I will not need to watch this network tonight."] },
+    scarred: { title: "The right name, and a bill" }
+  };
+  function endingLines(c2, v) {
+    if (v.ending === "clean") return ENDINGS.clean.lines;
+    if (v.ending === "scarred") {
+      const L = ["Elias Crane. Yes."], n = c2.night || { lost: [] };
+      if (v.strong < 2) L.push("But your proof is thin. A good lawyer walks him out by the evening. The name was right. The case was not.");
+      if (n.lost.includes("files")) L.push("Eight nights of orders reached the buyer. Tayri Gear is calling every customer today, one by one.");
+      else if (n.lost.includes("web")) L.push("The last night of orders reached the buyer. Tayri Gear is calling those customers today.");
+      if (c2.wrong) L.push("You gave me an innocent name first. The client heard it. That person will not forget it either.");
+      if (n.shopDown) L.push("And the shop was dark in the busiest week of the year. They will remember that part.");
+      L.push("He warned them three times and nobody wrote it down. Put that in the report too.", "It is over. It could have cost less. You know where.");
+      return L;
+    }
+    return [];
+  }
+  var wrongLines = {
+    jonas: ["Jonas kept a bad password and told the wrong person about it. That is a mistake, not a crime.", "Whoever came at 02:17 was not in the building. Jonas was, every morning, at his own desk.", "Look again."],
+    mira: ["It was Mira's account. It was never Mira.", "Her name came from one machine, and she sits at another. You saw both addresses.", "Someone wanted you to say that name. Look again."],
+    nora: ["Nora opened the ticket that would have prevented all of this.", "You have nothing on Nora. You know that. Look again."]
+  };
+
+  // src/ui/campaign.js
+  var NUM = ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"];
+  var Campaign = class {
+    constructor(api) {
+      this.api = api;
+      this.c = loadCase();
+    }
+    chapter(i) {
+      const ch = CHAPTERS[i](this.c);
+      return Object.assign(ch, { track: "Campaign", number: i + 1 });
+    }
+    save() {
+      saveCase(this.c);
+      window.dispatchEvent(new CustomEvent("bp-case"));
+    }
+    open() {
+      const { wm: wm2 } = this.api;
+      if (this.win && wm2.wss.some((s2) => s2.includes(this.win))) wm2.close(this.win);
+      this.win = wm2.open(CampaignApp(this), { tag: "story" });
+    }
+    async begin() {
+      if (!this.c) {
+        this.c = await newCase();
+        this.save();
+      }
+      return this.play(this.c.chapter);
+    }
+    async replay(i) {
+      if (!rewind(this.c, i)) return;
+      this.save();
+      return this.play(i);
+    }
+    restart() {
+      dropCase();
+      this.c = null;
+      window.dispatchEvent(new CustomEvent("bp-case"));
+    }
+    async play(i) {
+      if (this.busy) return;
+      this.busy = true;
+      try {
+        const c2 = this.c;
+        if (i >= CHAPTERS.length) return await this.name();
+        mark(c2, i);
+        this.save();
+        const ch = this.chapter(i);
+        await scene({ kicker: `Chapter ${NUM[i].toLowerCase()}`, title: ch.title, lines: ch.intro, next: ch.live ? "Start the clock" : "Begin" });
+        this.api.startMission(ch, { onStart: (s2, r) => this.wire(ch, s2, r), onWin: (level) => this.finish(i, ch, level) });
+      } finally {
+        this.busy = false;
+      }
+    }
+    /* radio lines, evidence and the ninth night, all driven by the running lab */
+    wire(ch, s2, r) {
+      const c2 = this.c, { wm: wm2 } = this.api, radio = new Radio(wm2.desk, (t) => s2.onSay?.(t)), said = /* @__PURE__ */ new Set(), found = new Set(c2.evidence);
+      this.run = { s: s2, r, radio, found };
+      const look = () => {
+        if (s2._won && !ch.live) return;
+        ch.steps.forEach((st, k) => {
+          if (st.say && !said.has(k) && s2.stepDone(k)) {
+            said.add(k);
+            radio.say(st.say);
+          }
+        });
+        ch.finds.forEach((f2) => {
+          let ok = false;
+          try {
+            ok = f2.check(s2.progress);
+          } catch {
+          }
+          if (ok && !found.has(f2.id)) {
+            found.add(f2.id);
+            wm2.toast(`<b>Evidence:</b> ${EVIDENCE[f2.id].name}`, "good");
+          }
+        });
+      };
+      const off = s2.w.on(look), dispose = s2.dispose.bind(s2);
+      s2.dispose = () => {
+        off();
+        radio.stop();
+        dispose();
+      };
+      if (!ch.live) return;
+      const time = h("b", {}), tray = h("div", { class: "tray live" }, h("span", { class: "dot" }), time);
+      const pause = h("button", { class: "tray", onclick: () => {
+        s2.w.paused = !s2.w.paused;
+        pause.textContent = s2.w.paused ? "Resume" : "Pause";
+      } }, "Pause");
+      const night = new NinthNight(s2.w, r.net, c2, {
+        level: s2.level,
+        say: (t, kind) => radio.say(t, kind),
+        onTick: (left) => {
+          time.textContent = left > 0 ? `02:17 in ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}` : "THEY ARE HERE";
+        },
+        onEnd: (res) => {
+          c2.night = res;
+          wm2.setTray([]);
+          setTimeout(() => {
+            if (!s2.w.dead) s2.win();
+          }, 1500);
+        }
+      });
+      s2.w.data.night = night;
+      night.onTick(night.left);
+      wm2.setTray([tray, pause]);
+      night.start();
+    }
+    async finish(i, ch, level) {
+      const c2 = this.c, { s: s2, r, radio, found } = this.run, { wm: wm2, clearAll: clearAll2 } = this.api;
+      if (this.busy) return;
+      this.busy = true;
+      try {
+        await radio.drain();
+        if (s2.w.dead) return;
+        const say = (o) => scene({ kicker: `Chapter ${NUM[i].toLowerCase()}`, title: ch.title, ...o });
+        await say({ lines: typeof ch.outro === "function" ? ch.outro(c2) : ch.outro, next: "Continue" });
+        if (ch.live && c2.night.lost.length) {
+          const pick2 = await ask({ kicker: "The ninth night", title: "They got something. Do you live with it?", options: [
+            { id: "on", label: "Carry on", text: "The loss stays in the story, and in the ending." },
+            { id: "again", label: "Play the night again", text: "Back to the operations room, with the clock reset." }
+          ] });
+          if (pick2 === "again") {
+            clearAll2();
+            rewind(c2, i);
+            this.save();
+            this.busy = false;
+            return this.play(i);
+          }
+        }
+        c2.evidence = [...found];
+        if (ch.choice) {
+          const id = await ask({ kicker: "Your call", title: ch.choice.ask, options: ch.choice.options });
+          c2.choices[ch.choice.id] = id;
+          await scene({ lines: [ch.choice.options.find((o) => o.id === id).reply], next: "Continue" });
+        }
+        if (!ch.live) packHome(c2, r.net.me, r.net.me.users[r.entry.user].home);
+        ch.after?.(c2);
+        c2.done.push(i);
+        c2.levels[i] = level;
+        c2.chapter = i + 1;
+        this.save();
+        clearAll2();
+        if (ch.final) return await this.name();
+        this.open();
+        wm2.toast(`Chapter ${i + 1} done. The next one is ready.`, "good");
+      } finally {
+        this.busy = false;
+      }
+    }
+    async name() {
+      const c2 = this.c;
+      for (; ; ) {
+        const { who, picks } = await accuse({ suspects: SUSPECTS, evidence: c2.evidence.map((id) => ({ id, ...EVIDENCE[id] })) }), v = verdict(c2, who, picks);
+        if (v.ending === "wrong") {
+          c2.wrong = (c2.wrong || 0) + 1;
+          this.save();
+          await scene({ title: "No.", lines: wrongLines[who], next: "Look again" });
+          continue;
+        }
+        c2.ending = v.ending;
+        this.save();
+        await scene({ kicker: TITLE, title: ENDINGS[v.ending].title, lines: endingLines(c2, v), next: "Close the case" });
+        window.dispatchEvent(new CustomEvent("bp-campaign-end", { detail: { ending: v.ending } }));
+        return this.open();
+      }
+    }
+  };
+  function CampaignApp(camp) {
+    const node = h("div", { class: "camp" });
+    const draw = () => {
+      const c2 = camp.c, at = c2?.chapter ?? 0, over = !!c2?.ending;
+      node.innerHTML = "";
+      const main2 = h("button", { class: "st-go", onclick: () => camp.begin() }, !c2 ? "Start the story" : at >= CHAPTERS.length ? "Name the intruder" : at === 0 && !c2.done.length ? "Start chapter one" : `Continue with chapter ${NUM[at].toLowerCase()}`);
+      node.append(h("div", { class: "camp-hero" }, h("img", { src: "brand.png", alt: "" }), h(
+        "div",
+        {},
+        h("h1", {}, TITLE),
+        h("p", {}, over ? `Case closed: ${ENDINGS[c2.ending].title.toLowerCase()}. Replay a chapter below to decide differently.` : "Someone comes to the same company every night at 02:17. Tonight would be the ninth time. Eight chapters, one case, and what you do in one stays done in the next."),
+        h("div", { class: "st-act" }, !over && main2, DifficultyPicker())
+      )));
+      const facts = c2 || { facts: { archives: {} }, choices: {}, evidence: [], start: Date.now(), done: [] };
+      const list = h("ol", { class: "camp-list" }, ...CHAPTERS.map((mk, i) => {
+        const ch = mk(facts), done = i < at, now = !over && i === at, seen = done || now;
+        const pract = now && ch.practice.map(byId).filter(Boolean);
+        return h(
+          "li",
+          { class: done ? "done" : now ? "now" : "next" },
+          h("span", { class: "no" }, done ? h("span", { class: "ic", html: ICON.check }) : String(i + 1)),
+          h(
+            "div",
+            {},
+            h("b", {}, seen ? ch.title : "Not yet"),
+            seen && h("span", {}, ch.place + (done && c2.levels[i] ? ` \xB7 ${levelName(c2.levels[i])}` : ` \xB7 about ${ch.time} min`)),
+            pract?.length ? h("span", { class: "prac" }, "Practice first: ", ...pract.map((m2) => h("button", { onclick: () => camp.api.startMission(m2) }, m2.title))) : null
+          ),
+          done && c2.marks?.[i] && h("button", { class: "redo", title: "Go back to this chapter. Everything after it is undone.", onclick: async () => {
+            if (await ask({ kicker: `Chapter ${NUM[i].toLowerCase()}`, title: "Go back to this chapter?", options: [{ id: "yes", label: "Go back", text: "Everything you did after this point is undone." }, { id: "no", label: "Stay", text: "Keep the story as it is." }] }) === "yes") camp.replay(i);
+          } }, "Replay")
+        );
+      }));
+      const file = h("div", { class: "camp-file" }, h("h3", {}, "Case file"));
+      if (!c2?.evidence.length) file.append(h("p", { class: "muted" }, "Empty. What you find in each chapter is kept here, and you will need it at the end."));
+      else file.append(h("ul", {}, ...c2.evidence.map((id) => h("li", {}, h("b", {}, EVIDENCE[id].name), h("span", {}, EVIDENCE[id].text)))));
+      const made = CHAPTERS.map((mk) => mk(facts).choice).filter((q) => q && c2?.choices[q.id]);
+      if (made.length || c2?.night) file.append(h("h3", {}, "What you decided"), h(
+        "ul",
+        {},
+        ...made.map((q) => h("li", {}, h("b", {}, q.options.find((o) => o.id === c2.choices[q.id]).label), h("span", {}, q.ask))),
+        c2.night && h("li", {}, h("b", {}, c2.night.lost.length ? "The ninth night was lost" : "The ninth night was held"), h("span", {}, c2.night.lost.includes("files") ? "The archives reached the buyer." : c2.night.lost.length ? "One night of orders reached the buyer." : c2.night.shopDown ? "Nothing left, but the shop went dark." : "Nothing left the building."))
+      ));
+      if (c2) {
+        const again = h("button", { class: "st-skip", onclick: async () => {
+          if (await ask({ title: "Start the story over?", options: [{ id: "yes", label: "Start over", text: "The case file is deleted. New passwords, same intruder." }, { id: "no", label: "Keep playing", text: "Nothing changes." }] }) === "yes") camp.restart();
+        } }, "Start over");
+        file.append(again);
+      }
+      node.append(h("div", { class: "camp-body" }, list, file));
+    };
+    window.addEventListener("bp-case", draw);
+    draw();
+    void getLevel;
+    return { icon: ICON.play, title: "Campaign", sub: TITLE, node, dispose: () => window.removeEventListener("bp-case", draw) };
   }
 
   // src/missions/sandbox.js
@@ -5640,6 +6946,7 @@ TODO: stop leaving passwords.old world-readable in /srv/share
   var session;
   var redteam;
   var liveTray;
+  var campaign;
   function clearAll() {
     if (redteam) {
       redteam.stop();
@@ -5661,22 +6968,27 @@ TODO: stop leaving passwords.old world-readable in /srv/share
     return wm.open(TermApp(session, session.entry, wm), { ws, tag: "term" });
   }
   function openMissions() {
-    const app = BrowserApp(DONE, (m2) => startMission(m2));
+    const app = BrowserApp(DONE, (m2) => startMission(m2), () => campaign.open());
     wm.open(app, { tag: "missions" });
   }
-  function startMission(m2) {
+  function startMission(m2, run = {}) {
     clearAll();
     const w = newWorld({ speed: 1 });
     const r = m2.build(w);
     session = new Session({ w, mission: m2, entry: r.entry, kind: "mission" });
     session.onWin = () => {
-      DONE.add(m2.id);
-      saveDone();
-      wm.toast(`<b>Mission complete:</b> ${m2.title}. Well done.`, "good");
+      const level = session.easiest, first = recordLevel(m2.id, level);
+      if (!run.onWin) {
+        DONE.add(m2.id);
+        saveDone();
+        wm.toast(`<b>Mission complete:</b> ${m2.title}. Well done.`, "good");
+      }
+      window.dispatchEvent(new CustomEvent("bp-complete", { detail: { kind: run.onWin ? "chapter" : "mission", id: m2.id, level, first } }));
+      run.onWin?.(level);
     };
     wm.open(LessonApp(session, wm), { ws: 0, tag: m2.track.toLowerCase() });
     const term = newTerm(0);
-    if (r.siem || m2.track === "Defense") {
+    if (r.siem || m2.siem || m2.track === "Defense") {
       wm.open(LogApp(session, wm), { ws: 1, tag: "logs" });
       wm.open(AlertApp(session, wm), { ws: 1, tag: "alerts" });
     }
@@ -5692,6 +7004,11 @@ TODO: stop leaving passwords.old world-readable in /srv/share
         session.onCheck?.();
       };
     }
+    if (m2.onLog) session.onLogQuery = (q, res) => {
+      m2.onLog(q, res, session.progress);
+      session.onCheck?.();
+      session.w.emit("query");
+    };
     if (m2.verify) session._verifyTimer = setInterval(() => {
       m2.verify(w);
       session.onCheck?.();
@@ -5703,7 +7020,8 @@ TODO: stop leaving passwords.old world-readable in /srv/share
     };
     wm.goWs(0);
     if (r.autorun && term) setTimeout(() => term.term.runCanned(r.autorun, r.autoAnswers), 350);
-    wm.toast(`Started: <b>${m2.title}</b>`, "");
+    if (run.onStart) run.onStart(session, r);
+    else wm.toast(`Started: <b>${m2.title}</b>`, "");
   }
   function startSandbox() {
     clearAll();
@@ -5759,6 +7077,7 @@ TODO: stop leaving passwords.old world-readable in /srv/share
         newTerm();
       } },
       { name: "Missions", icon: ICON.book, desc: "guided lessons", run: () => openMissions() },
+      { name: "Story campaign", icon: ICON.play, desc: "The Ninth Night", run: () => campaign.open() },
       { name: "TAyriBox free-play", icon: ICON.target, desc: "attack the lab network", run: () => startSandbox() },
       { name: "Live defense (red vs blue)", icon: ICON.swords, desc: "realtime", run: () => startLive() },
       { name: "Log Search", icon: ICON.log, desc: "SOC", run: () => session && wm.open(LogApp(session, wm), { tag: "logs" }) },
@@ -5786,6 +7105,7 @@ TODO: stop leaving passwords.old world-readable in /srv/share
     const SQL2 = await window.initSqlJs({ locateFile: () => "sql-wasm.wasm" });
     setSQL(SQL2);
     wm = new WM(el("#root"));
+    campaign = new Campaign({ wm, startMission, clearAll, startSandbox });
     registerLauncher();
     await boot();
     startSandbox();
@@ -5797,7 +7117,9 @@ TODO: stop leaving passwords.old world-readable in /srv/share
     if (e.reason && e.reason.name === "AbortError") e.preventDefault();
   });
   window.addEventListener("DOMContentLoaded", main);
-  window.__ch = { startMission, startSandbox, startLive, byId, get session() {
+  window.__ch = { get campaign() {
+    return campaign;
+  }, startMission, startSandbox, startLive, byId, get session() {
     return session;
   }, get wm() {
     return wm;

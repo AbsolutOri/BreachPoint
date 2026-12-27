@@ -6,6 +6,8 @@ import { WM } from './wm.js';
 import { Session, newWorld } from './session.js';
 import { TermApp, LessonApp, LogApp, AlertApp, MapApp, ScoreApp, HelpApp, ICON_span } from './apps.js';
 import { BrowserApp } from './browser.js';
+import { Campaign } from './campaign.js';
+import { recordLevel } from '../missions/difficulty.js';
 import { MISSIONS, byId } from '../missions/missions.js';
 import { buildSandbox } from '../missions/sandbox.js';
 import { buildLive, RedTeam } from '../missions/live.js';
@@ -13,7 +15,7 @@ import { buildLive, RedTeam } from '../missions/live.js';
 const DONE = new Set(JSON.parse(localStorage.getItem('ch-done') || '[]'));
 const saveDone = () => localStorage.setItem('ch-done', JSON.stringify([...DONE]));
 
-let wm, session, redteam, liveTray;
+let wm, session, redteam, liveTray, campaign;
 
 function clearAll() {
   if (redteam) { redteam.stop(); redteam = null; }
@@ -26,20 +28,26 @@ function newTerm(ws = wm.cur) { if (!session) return; return wm.open(TermApp(ses
 
 /* ---------- modes ---------- */
 function openMissions() {
-  const app = BrowserApp(DONE, (m) => startMission(m));
+  const app = BrowserApp(DONE, (m) => startMission(m), () => campaign.open());
   wm.open(app, { tag: 'missions' });
 }
-function startMission(m) {
+/* run: the campaign passes { onStart, onWin } to wrap a chapter around the same screen */
+function startMission(m, run = {}) {
   clearAll();
   const w = newWorld({ speed: 1 });
   const r = m.build(w);
   session = new Session({ w, mission: m, entry: r.entry, kind: 'mission' });
-  session.onWin = () => { DONE.add(m.id); saveDone(); wm.toast(`<b>Mission complete:</b> ${m.title}. Well done.`, 'good'); };
+  session.onWin = () => {
+    const level = session.easiest, first = recordLevel(m.id, level);
+    if (!run.onWin) { DONE.add(m.id); saveDone(); wm.toast(`<b>Mission complete:</b> ${m.title}. Well done.`, 'good'); }
+    window.dispatchEvent(new CustomEvent('bp-complete', { detail: { kind: run.onWin ? 'chapter' : 'mission', id: m.id, level, first } }));
+    run.onWin?.(level);
+  };
   // layout: lesson + terminal side by side on ws1
   wm.open(LessonApp(session, wm), { ws: 0, tag: m.track.toLowerCase() });
   const term = newTerm(0);
   // defense/hunt missions get the SOC tools on ws2
-  if (r.siem || m.track === 'Defense') { wm.open(LogApp(session, wm), { ws: 1, tag: 'logs' }); wm.open(AlertApp(session, wm), { ws: 1, tag: 'alerts' }); }
+  if (r.siem || m.siem || m.track === 'Defense') { wm.open(LogApp(session, wm), { ws: 1, tag: 'logs' }); wm.open(AlertApp(session, wm), { ws: 1, tag: 'alerts' }); }
   wm.open(MapApp(session, wm), { ws: 2, tag: 'map' });
   // hunt mission: clicking the stock queries marks the step checks
   if (m.id === 'def-hunt') {
@@ -53,11 +61,12 @@ function startMission(m) {
       session.onCheck?.();
     };
   }
+  if (m.onLog) session.onLogQuery = (q, res) => { m.onLog(q, res, session.progress); session.onCheck?.(); session.w.emit('query'); };
   if (m.verify) session._verifyTimer = setInterval(() => { m.verify(w); session.onCheck?.(); }, 1200);
   const oldDispose = session.dispose.bind(session); session.dispose = () => { clearInterval(session._verifyTimer); oldDispose(); };
   wm.goWs(0);
   if (r.autorun && term) setTimeout(() => term.term.runCanned(r.autorun, r.autoAnswers), 350);
-  wm.toast(`Started: <b>${m.title}</b>`, '');
+  if (run.onStart) run.onStart(session, r); else wm.toast(`Started: <b>${m.title}</b>`, '');
 }
 function startSandbox() {
   clearAll();
@@ -104,6 +113,7 @@ function registerLauncher() {
   const L = [
     { name: 'Terminal', icon: ICON.term, desc: 'Super+Enter', run: () => { if (!session) startSandbox(); newTerm(); }, },
     { name: 'Missions', icon: ICON.book, desc: 'guided lessons', run: () => openMissions() },
+    { name: 'Story campaign', icon: ICON.play, desc: 'The Ninth Night', run: () => campaign.open() },
     { name: 'TAyriBox free-play', icon: ICON.target, desc: 'attack the lab network', run: () => startSandbox() },
     { name: 'Live defense (red vs blue)', icon: ICON.swords, desc: 'realtime', run: () => startLive() },
     { name: 'Log Search', icon: ICON.log, desc: 'SOC', run: () => session && wm.open(LogApp(session, wm), { tag: 'logs' }) },
@@ -129,6 +139,7 @@ async function main() {
   const SQL = await window.initSqlJs({ locateFile: () => 'sql-wasm.wasm' });
   setSQL(SQL);
   wm = new WM(el('#root'));
+  campaign = new Campaign({ wm, startMission, clearAll, startSandbox });
   registerLauncher();
   await boot();
   // land on the mission browser + help, with a friendly sandbox terminal ready
@@ -139,4 +150,4 @@ async function main() {
 }
 window.addEventListener('unhandledrejection', (e) => { if (e.reason && e.reason.name === 'AbortError') e.preventDefault(); });
 window.addEventListener('DOMContentLoaded', main);
-window.__ch = { startMission, startSandbox, startLive, byId, get session() { return session; }, get wm() { return wm; }, get redteam() { return redteam; } };
+window.__ch = { get campaign() { return campaign; }, startMission, startSandbox, startLive, byId, get session() { return session; }, get wm() { return wm; }, get redteam() { return redteam; } };
