@@ -61,7 +61,7 @@ if (OUT) for (const t of ['archblue', 'graphite', 'evergreen', 'daylight']) { aw
 await page.evaluate(() => window.__ch.startMission(window.__ch.byId('def-hunt'))); await page.waitForTimeout(400);
 await page.setViewportSize({ width: 1000, height: 560 });
 await page.locator('.lesson .step .do .gl').last().scrollIntoViewIfNeeded();
-const last = page.locator('.lesson .step .do .gl').last(); await last.focus(); await page.keyboard.press('Enter');
+const last = page.locator('.lesson .step .do .gl').last(); await last.focus(); await page.waitForTimeout(200); await page.keyboard.press('Enter');
 const b = await card.boundingBox(); check(b && b.y >= 0 && b.y + b.height <= 560 && b.x >= 0 && b.x + b.width <= 1000, 'the card stays on screen');
 await shot('glossary-small'); await page.keyboard.press('Escape');
 check(await last.evaluate((x) => x === document.activeElement), 'closing returns keyboard focus to the word');

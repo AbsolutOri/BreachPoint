@@ -4319,7 +4319,7 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
         prompt: (text, hidden) => new Promise((res) => {
           if (this.autoAnswers.length) {
             const v = this.autoAnswers.shift();
-            this.write(`<span class="s">${text}</span>${hidden ? "" : v}
+            this.write(`${text}${hidden ? "" : v}
 `);
             return res(v);
           }
@@ -11271,7 +11271,12 @@ ${u}
       oldDispose();
     };
     wm.goWs(0);
-    if (r.autorun && term) setTimeout(() => term.term.runCanned(r.autorun, r.autoAnswers), 350);
+    if (r.autorun && term) {
+      const s2 = session;
+      setTimeout(() => {
+        if (session === s2) term.app.term.runCanned(r.autorun, r.autoAnswers);
+      }, 350);
+    }
     if (run.onStart) run.onStart(session, r);
     else wm.toast(`Started: <b>${m2.title}</b>`, "");
   }

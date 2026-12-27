@@ -17,7 +17,7 @@ export class Terminal {
       out: (s) => this.write(s),
       clear: () => { this.out.innerHTML = ''; },
       edit: (ctx) => this.onEdit?.(ctx),
-      prompt: (text, hidden) => new Promise((res) => { if (this.autoAnswers.length) { const v = this.autoAnswers.shift(); this.write(`<span class="s">${text}</span>${hidden ? '' : v}\n`); return res(v); } this.pendingPrompt = { res, hidden }; this.promptEl.innerHTML = `<span class="s">${text}</span>`; this.input.type = hidden ? 'password' : 'text'; this.input.value = ''; this.focus(); }),
+      prompt: (text, hidden) => new Promise((res) => { if (this.autoAnswers.length) { const v = this.autoAnswers.shift(); this.write(`${text}${hidden ? '' : v}\n`); return res(v); } this.pendingPrompt = { res, hidden }; this.promptEl.innerHTML = `<span class="s">${text}</span>`; this.input.type = hidden ? 'password' : 'text'; this.input.value = ''; this.focus(); }),
       get signal() { return undefined; },
     };
     this.root.addEventListener('mousedown', (e) => { if (!getSelection().toString() && e.target.tagName !== 'INPUT') setTimeout(() => this.focus(), 0); });

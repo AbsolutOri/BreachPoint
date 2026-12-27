@@ -19,7 +19,9 @@ await load(); await shot('1-old-save');
 const xp = () => page.evaluate(() => window.__ch.progression.xp);
 const first = await xp(); assert.ok(first >= 550, 'old missions count');
 /* finish a mission: XP, achievement and a new rank */
-await page.evaluate(() => { const c = window.__ch; c.startMission(c.byId('creds-1')); c.session.win(); });
+await page.evaluate(() => { const c = window.__ch; c.startMission(c.byId('privesc-1')); c.session.win(); });
+await page.waitForFunction(() => document.querySelector('.term').innerText.includes('deploy@web01 ~')); // the mission logs in for you
+assert.ok(!(await page.innerText('.term')).includes('<span'));
 await page.waitForSelector('#promote'); await page.waitForTimeout(900); await shot('2-new-rank'); assert.ok((await xp()) > first);
 await page.waitForSelector('#promote', { state: 'detached', timeout: 8000 });
 await page.evaluate(() => window.__ch.startSandbox()); await page.click('.pchip:not(.day)'); await page.waitForTimeout(300); await shot('3-profile'); assert.ok(await page.isVisible('.pf-ranks .now'));

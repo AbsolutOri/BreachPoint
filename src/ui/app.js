@@ -65,7 +65,7 @@ function startMission(m, run = {}) {
   if (m.verify) session._verifyTimer = setInterval(() => { m.verify(w); session.onCheck?.(); }, 1200);
   const oldDispose = session.dispose.bind(session); session.dispose = () => { clearInterval(session._verifyTimer); oldDispose(); };
   wm.goWs(0);
-  if (r.autorun && term) setTimeout(() => term.term.runCanned(r.autorun, r.autoAnswers), 350);
+  if (r.autorun && term) { const s = session; setTimeout(() => { if (session === s) term.app.term.runCanned(r.autorun, r.autoAnswers); }, 350); }
   if (run.onStart) run.onStart(session, r); else wm.toast(`Started: <b>${m.title}</b>`, '');
 }
 function startSandbox() {
