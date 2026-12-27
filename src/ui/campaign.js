@@ -3,7 +3,7 @@ import { ICON } from './icons.js';
 import { scene, ask, accuse, Radio } from './story.js';
 import { DifficultyPicker } from './difficulty.js';
 import { byId } from '../missions/missions.js';
-import { getLevel, levelName } from '../missions/difficulty.js';
+import { levelName } from '../missions/difficulty.js';
 import { loadCase, saveCase, dropCase, newCase, packHome, mark, rewind } from '../campaign/case.js';
 import { CHAPTERS, TITLE, EVIDENCE, SUSPECTS, ENDINGS, verdict, endingLines, wrongLines } from '../campaign/chapters.js';
 import { NinthNight } from '../campaign/night.js';
@@ -17,14 +17,17 @@ export class Campaign {
   save() { saveCase(this.c); window.dispatchEvent(new CustomEvent('bp-case')); }
   open() {
     const { wm } = this.api; if (this.win && wm.wss.some((s) => s.includes(this.win))) wm.close(this.win);
-    this.win = wm.open(CampaignApp(this), { tag: 'story' });
+    /* the case file needs room, so it gets a workspace of its own */
+    const free = wm.wss.findIndex((x) => !x.length), ws = wm.wss[wm.cur].length && free >= 0 ? free : wm.cur;
+    this.win = wm.open(CampaignApp(this), { ws, tag: 'story' }); wm.goWs(ws);
   }
-  async begin() { if (!this.c) { this.c = await newCase(); this.save(); } return this.play(this.c.chapter); }
+  async ensure() { if (!this.c) { this.c = await newCase(); this.save(); } }
+  async begin() { await this.ensure(); return this.play(this.c.chapter); }
   async replay(i) { if (!rewind(this.c, i)) return; this.save(); return this.play(i); }
   restart() { dropCase(); this.c = null; window.dispatchEvent(new CustomEvent('bp-case')); }
 
   async play(i) {
-    if (this.busy) return; this.busy = true;
+    if (this.busy || this.api.wm.gate) return; this.busy = true;
     try {
       const c = this.c; if (i >= CHAPTERS.length) return await this.name();
       mark(c, i); this.save(); const ch = this.chapter(i);
@@ -96,7 +99,7 @@ export function CampaignApp(camp) {
     const c = camp.c, at = c?.chapter ?? 0, over = !!c?.ending; node.innerHTML = '';
     const main = h('button', { class: 'st-go', onclick: () => camp.begin() }, !c ? 'Start the story' : at >= CHAPTERS.length ? 'Name the intruder' : at === 0 && !c.done.length ? 'Start chapter one' : `Continue with chapter ${NUM[at].toLowerCase()}`);
     node.append(h('div', { class: 'camp-hero' }, h('img', { src: 'brand.png', alt: '' }), h('div', {}, h('h1', {}, TITLE),
-      h('p', {}, over ? `Case closed: ${ENDINGS[c.ending].title.toLowerCase()}. Replay a chapter below to decide differently.` : 'Someone comes to the same company every night at 02:17. Tonight would be the ninth time. Eight chapters, one case, and what you do in one stays done in the next.'),
+      h('p', {}, over ? `Case closed: ${ENDINGS[c.ending].title.toLowerCase()}. Replay a chapter below to decide differently.` : 'A story inside TAyriBox. Someone comes to the same company every night at 02:17. Tonight would be the ninth time. Eight chapters, one case, and what you do in one stays done in the next.'),
       h('div', { class: 'st-act' }, !over && main, DifficultyPicker()))));
     const facts = c || { facts: { archives: {} }, choices: {}, evidence: [], start: Date.now(), done: [] };
     const list = h('ol', { class: 'camp-list' }, ...CHAPTERS.map((mk, i) => {
@@ -116,6 +119,6 @@ export function CampaignApp(camp) {
     if (c) { const again = h('button', { class: 'st-skip', onclick: async () => { if (await ask({ title: 'Start the story over?', options: [{ id: 'yes', label: 'Start over', text: 'The case file is deleted. New passwords, same intruder.' }, { id: 'no', label: 'Keep playing', text: 'Nothing changes.' }] }) === 'yes') camp.restart(); } }, 'Start over'); file.append(again); }
     node.append(h('div', { class: 'camp-body' }, list, file));
   };
-  window.addEventListener('bp-case', draw); draw(); void getLevel;
+  window.addEventListener('bp-case', draw); draw();
   return { icon: ICON.play, title: 'Campaign', sub: TITLE, node, dispose: () => window.removeEventListener('bp-case', draw) };
 }

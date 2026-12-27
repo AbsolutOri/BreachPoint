@@ -49,7 +49,7 @@ export const CHAPTERS = [
   (c) => ({
     id: 'camp-1', title: 'The list', level: 2, time: 10, practice: ['recon-1'],
     place: 'Tayri Gear network, from outside',
-    intro: ['Tayri Gear sells rope and stoves. This week their customers started losing money.', 'They think it is bad luck. I have watched their traffic for eight nights. It is not luck.', 'They signed the papers this morning, so you may look, and you may touch. Only inside their network.', 'Begin with what they believe they own. Then find out what is really there.'],
+    intro: ['Tayri Gear sells rope and stoves. For eight nights, their shop has gone slow at the same minute.', 'They think it is the backups. I watched the traffic. It is not the backups.', 'They signed the papers this morning, so you may look, and you may touch. Only inside their network.', 'Begin with what they believe they own. Then find out what is really there.'],
     brief: 'Tayri Gear hired you to test their network. The rules and their list of machines are in `~/case/scope.txt`.\n\nFind out what really answers in their range, and compare it with the list. Then see what the shop gives away for free.',
     goal: 'Read `~/case/scope.txt`. Map `10.10.10.0/24`, find the machine that is not on their list, and find what the shop left lying in the open. Save the address of the extra machine in `~/case/unknown.txt`.',
     must: [4],

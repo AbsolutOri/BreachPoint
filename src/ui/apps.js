@@ -71,7 +71,7 @@ export function LessonApp(session, wm) {
     const state = progressOf(m, session.level, (i) => ok[i]);
     if (expert) { const need = new Set([...mustOf(m), m.steps.length - 1]).size; head.querySelector('.locked').textContent = state.won ? '' : state.flagOnly ? 'You have the flag, but the job is not finished. Read the goal again.' : `What you achieve shows up here. ${need - state.left.length} of ${need} done.`; }
     progFill.style.width = `${(expert ? (state.won ? 1 : done / (rows.length + 1)) : done / rows.length) * 100}%`;
-    if (done > doneCount) { if (doneCount >= 0 && !state.won) wm.toast(expert ? 'That counted ✓' : `Step ${done} done ✓`, 'good'); doneCount = done; }
+    if (done > doneCount) { if (doneCount >= 0 && !state.won && m.track !== 'Campaign') wm.toast(expert ? 'That counted ✓' : `Step ${done} done ✓`, 'good'); doneCount = done; }
     badge.classList.toggle('show', state.won); if (state.won && !session._won) session.win();
   };
   session.onSay = (text) => { say.hidden = false; say.textContent = text; };
@@ -159,6 +159,8 @@ export function HelpApp() {
   node.innerHTML = `
   <h3>What is this?</h3>
   <p>Breachpoint teaches cybersecurity by letting you <strong>do it</strong>. Everything runs inside a self-contained simulation called <strong>TAyriBox</strong> — a fake network of fake machines. Nothing you type here can reach a real computer, so you can attack and defend freely and legally.</p>
+  <h3>Guided tour</h3>
+  <p>The Arch Knight can show you around at any time. Open the launcher and choose <strong>Guided tour</strong>.</p>
   <h3>Keyboard</h3>
   <table>
   <tr><td>Super+D / Ctrl+Space</td><td>Open the app launcher</td></tr>

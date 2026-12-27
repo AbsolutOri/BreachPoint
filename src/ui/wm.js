@@ -7,6 +7,7 @@ import { ThemePicker, sceneFor, onTheme } from './theme.js';
 export class WM {
   constructor(root) {
     this.root = root; this.wss = Array.from({ length: 5 }, () => []); this.cur = 0; this.focus = null; this.launcherItems = [];
+    this.gate = null; // set by the guided tour: (action) => may the player do this right now?
     this.bar = h('div', { id: 'bar' }); this.desk = h('div', { id: 'desk' }); this.tiles = h('div', { id: 'tiles' });
     this.launch = h('div', { id: 'launch' }); this.toasts = h('div', { id: 'toasts' });
     this.wall = h('div', { id: 'wall' });
@@ -17,7 +18,7 @@ export class WM {
     this.clock = h('div', { class: 'clock' }, fmtClock());
     this.trayEls = h('div', { class: 'right' });
     this.wsBtns = h('div', { class: 'ws' });
-    this.bar.append(h('div', { class: 'logo' }, h('img', { class: 'brandimg', src: 'brand.png', alt: '' }), 'Breachpoint'), this.wsBtns, this.title, this.trayEls);
+    this.bar.append(h('button', { class: 'logo', title: 'Open the launcher (Ctrl+Space)', onclick: () => { if (this.may('launcher')) this.showLauncher(); } }, h('img', { class: 'brandimg', src: 'brand.png', alt: '' }), 'Breachpoint'), this.wsBtns, this.title, this.trayEls);
     this.themes = new ThemePicker(() => this.focus?.app.focus?.());
     this.desk.append(this.themes.root); this.setTray([]);
     this.renderWs();
@@ -37,9 +38,10 @@ export class WM {
     this.wsBtns.innerHTML = '';
     this.wss.forEach((ws, i) => {
       if (!ws.length && i !== this.cur && i > 0) return;
-      this.wsBtns.append(h('button', { class: i === this.cur ? 'active' : '', onclick: () => this.goWs(i) }, h('span', { class: 'n' }, String(i + 1)), ws[0]?.tag || (i === 0 ? 'main' : 'ws')));
+      this.wsBtns.append(h('button', { class: i === this.cur ? 'active' : '', onclick: () => { if (this.may('ws')) this.goWs(i); } }, h('span', { class: 'n' }, String(i + 1)), ws[0]?.tag || (i === 0 ? 'main' : 'ws')));
     });
   }
+  may(action) { return !this.gate || this.gate(action); }
   goWs(i) { if (i === this.cur) return; this.cur = i; this.layout(); this.renderWs(); const f = this.wss[i][0]; if (f) this.setFocus(f); }
   open(app, { ws = this.cur, tag } = {}) {
     const win = { app, id: Math.random().toString(36).slice(2), tag };
@@ -54,8 +56,8 @@ export class WM {
     const titlebar = h('div', { class: 'wt' },
       h('span', { class: 'ic', html: a.icon }), h('span', { class: 'nm' }, a.title), a.sub && h('span', { class: 'sub' }, a.sub),
       h('div', { class: 'btns' },
-        h('button', { title: 'Move to next workspace', onclick: (e) => { e.stopPropagation(); this.moveWs(win); } }, ICON_span(ICON.grid)),
-        h('button', { class: 'x', title: 'Close', onclick: (e) => { e.stopPropagation(); this.close(win); } }, ICON_span(ICON.x))));
+        h('button', { title: 'Move to next workspace', onclick: (e) => { e.stopPropagation(); if (this.may('move')) this.moveWs(win); } }, ICON_span(ICON.grid)),
+        h('button', { class: 'x', title: 'Close', onclick: (e) => { e.stopPropagation(); if (this.may('close')) this.close(win); } }, ICON_span(ICON.x))));
     const body = h('div', { class: 'wb' }, a.node);
     const w = h('div', { class: 'win', onmousedown: () => this.setFocus(win) }, titlebar, body);
     win._sub = a.sub ? titlebar.querySelector('.sub') : null;
@@ -100,26 +102,27 @@ export class WM {
       if (e.key === 'Escape') this.hideLauncher();
       else if (e.key === 'ArrowDown') { e.preventDefault(); this.lSel = Math.min(this.lSel + 1, vis.length - 1); this.renderLauncher(true); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); this.lSel = Math.max(this.lSel - 1, 0); this.renderLauncher(true); }
-      else if (e.key === 'Enter') { const it = vis[this.lSel]; if (it) { this.hideLauncher(); it.run(this); } }
+      else if (e.key === 'Enter') { const it = vis[this.lSel]; if (it) this.runItem(it); }
     });
   }
   showLauncher() { this.themes.hide(); this.launch.classList.add('show'); this.lInput.value = ''; this.lSel = 0; this.renderLauncher(); this.lInput.focus(); }
+  runItem(it) { if (!this.may('run:' + it.name)) return; this.hideLauncher(); it.run(this); }
   hideLauncher() { this.launch.classList.remove('show'); this.focus?.app.focus?.(); }
   renderLauncher(keepSel) {
     const q = this.lInput.value.toLowerCase();
     const vis = this.launcherItems.filter((it) => !it.hide?.() && (it.name.toLowerCase().includes(q) || (it.desc || '').toLowerCase().includes(q)));
     this._lvis = vis; if (!keepSel) this.lSel = 0; this.lSel = Math.min(this.lSel, Math.max(0, vis.length - 1));
     this.lOpts.innerHTML = '';
-    vis.forEach((it, i) => this.lOpts.append(h('div', { class: 'opt' + (i === this.lSel ? ' sel' : ''), onmouseenter: () => { this.lSel = i; this.renderLauncher(true); }, onclick: () => { this.hideLauncher(); it.run(this); } }, h('span', { class: 'ic', html: it.icon }), h('span', { class: 'nm' }, it.name), h('span', { class: 'ds' }, it.desc || ''))));
+    vis.forEach((it, i) => this.lOpts.append(h('div', { class: 'opt' + (i === this.lSel ? ' sel' : ''), onmouseenter: () => { this.lSel = i; this.renderLauncher(true); }, onclick: () => this.runItem(it) }, h('span', { class: 'ic', html: it.icon }), h('span', { class: 'nm' }, it.name), h('span', { class: 'ds' }, it.desc || ''))));
   }
   toast(text, kind = '') { const t = h('div', { class: 'toast ' + kind, html: text }); this.toasts.append(t); setTimeout(() => { t.style.transition = 'opacity .4s'; t.style.opacity = '0'; setTimeout(() => t.remove(), 400); }, kind === 'bad' || kind === 'warn' ? 5200 : 3200); }
   setTray(els) { this.trayEls.innerHTML = ''; els.forEach((e) => this.trayEls.append(e)); this.trayEls.append(this.themes.btn, this.clock); }
   key(e) {
     const sup = e.metaKey || (e.altKey && !e.ctrlKey && e.key.length === 1 && /[0-9dw]/i.test(e.key));
-    if ((e.ctrlKey && e.code === 'Space') || (e.metaKey && e.key.toLowerCase() === 'd')) { e.preventDefault(); this.launch.classList.contains('show') ? this.hideLauncher() : this.showLauncher(); return; }
-    if (e.altKey && e.key === 'Tab') { e.preventDefault(); this.cycle(e.shiftKey ? -1 : 1); return; }
-    if (e.metaKey && /^[1-5]$/.test(e.key)) { e.preventDefault(); this.goWs(+e.key - 1); return; }
-    if (e.metaKey && e.key === 'Enter') { e.preventDefault(); this.launcherItems.find((i) => i.name === 'Terminal')?.run(this); return; }
-    if (e.metaKey && e.key.toLowerCase() === 'w') { e.preventDefault(); if (this.focus) this.close(this.focus); return; }
+    if ((e.ctrlKey && e.code === 'Space') || (e.metaKey && e.key.toLowerCase() === 'd')) { e.preventDefault(); if (!this.may('launcher')) return; this.launch.classList.contains('show') ? this.hideLauncher() : this.showLauncher(); return; }
+    if (e.altKey && e.key === 'Tab') { e.preventDefault(); if (this.may('cycle')) this.cycle(e.shiftKey ? -1 : 1); return; }
+    if (e.metaKey && /^[1-5]$/.test(e.key)) { e.preventDefault(); if (this.may('ws')) this.goWs(+e.key - 1); return; }
+    if (e.metaKey && e.key === 'Enter') { e.preventDefault(); if (this.may('term')) this.launcherItems.find((i) => i.name === 'Terminal')?.run(this); return; }
+    if (e.metaKey && e.key.toLowerCase() === 'w') { e.preventDefault(); if (this.focus && this.may('close')) this.close(this.focus); return; }
   }
 }

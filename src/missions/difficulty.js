@@ -54,6 +54,6 @@ export function progressOf(m, level, done) {
 /* commands named in a how-to, for the beginner's "commands in this step" list */
 export function commandsIn(hint, MAN) {
   const seen = new Set();
-  for (const m of String(hint || '').matchAll(/(?:^|[|;`:(]\s*|&&\s*|\bthen:?\s+|\bsudo\s+)([a-z][a-z0-9-]*)(?=\s|$|`|,|;)/g)) if (MAN[m[1]]) seen.add(m[1]);
+  for (const m of String(hint || '').matchAll(/(?<=^|[|;`:(]\s*|&&\s*|\bthen:?\s+|\bsudo\s+)([a-z][a-z0-9-]*)(?=\s|$|`|,|;)/g)) if (MAN[m[1]]) seen.add(m[1]);
   return [...seen];
 }

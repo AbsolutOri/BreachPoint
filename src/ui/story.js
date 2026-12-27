@@ -1,7 +1,7 @@
 import { h, el } from './dom.js';
+import { Knight, briefing } from './knight.js';
 
 /* Full-screen story scenes with the Arch Knight, and radio lines during play. */
-const figure = () => h('div', { class: 'st-knight' }, h('img', { src: 'brand.png', alt: 'The Arch Knight' }));
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /* One scene at a time. body(ctx) fills it and calls ctx.end(value). */
@@ -9,27 +9,17 @@ function stage(cls, head, body) {
   return new Promise((resolve) => {
     document.querySelector('.story')?.remove();
     const main = h('div', { class: 'st-main' }, head.kicker && h('div', { class: 'st-kick' }, head.kicker), head.title && h('h1', {}, head.title));
-    const root = h('div', { class: 'story ' + cls, tabindex: '-1', role: 'dialog', 'aria-label': head.title || 'Arch Knight' }, figure(), main);
-    let ended = false; const keys = (e) => { if (!ended) { e.stopPropagation(); onKey?.(e); } }; let onKey = null;
-    const end = (v) => { if (ended) return; ended = true; window.removeEventListener('keydown', keys, true); root.classList.add('bye'); setTimeout(() => root.remove(), 380); resolve(v); };
+    const k = new Knight({ width: Math.min(760, innerWidth * 0.52, innerHeight * 0.95) });
+    const root = h('div', { class: 'story ' + cls, tabindex: '-1', role: 'dialog', 'aria-label': head.title || 'Arch Knight' }, h('div', { class: 'st-knight' }, k.node), main);
+    let ended = false; const keys = (e) => { if (!ended) e.stopPropagation(); };
+    const end = (v) => { if (ended) return; ended = true; window.removeEventListener('keydown', keys, true); root.classList.add('bye'); k.leave(); setTimeout(() => { k.dispose(); root.remove(); }, 380); resolve(v); };
     window.addEventListener('keydown', keys, true);
-    el('#root').append(root); root.focus();
-    body({ root, main, end, key: (f) => (onKey = f) });
+    el('#root').append(root); root.focus(); k.pose({ spread: 0.15, look: -1 }).enter();
+    body({ main, end });
   });
 }
-/* the knight speaks: each line waits for the player */
-export function scene({ kicker, title, lines, next = 'Continue', skip = true }) {
-  return stage('talk', { kicker, title }, ({ root, main, end, key }) => {
-    const box = h('div', { class: 'st-lines', 'aria-live': 'polite' }); let i = 0;
-    const go = h('button', { class: 'st-go' }, 'Next'), sk = skip && lines.length > 1 && h('button', { class: 'st-skip' }, 'Skip');
-    main.append(box, h('div', { class: 'st-act' }, go, sk));
-    const step = () => { if (i >= lines.length) return end(); [...box.children].forEach((x) => x.classList.add('said')); box.append(h('p', {}, lines[i++])); root.classList.remove('speak'); void root.offsetWidth; root.classList.add('speak'); if (i >= lines.length) { go.textContent = next; if (sk) sk.hidden = true; } };
-    const all = () => { while (i < lines.length) step(); };
-    go.onclick = step; if (sk) sk.onclick = all;
-    key((e) => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); if (!e.repeat) step(); } else if (e.key === 'Escape') all(); });
-    step();
-  });
-}
+/* the knight speaks, in the same briefing the tour uses */
+export const scene = ({ kicker, title, lines, next = 'Continue', skip = 'Skip' }) => briefing({ lines, go: next, skip, kicker: [kicker, title].filter(Boolean).join(' \u00b7 ') });
 /* a decision with two or more answers. Resolves to the option id. */
 export function ask({ kicker, title, options }) {
   return stage('ask', { kicker, title }, ({ main, end }) => {
@@ -60,7 +50,7 @@ export class Radio {
     this.busy = true;
     while (this.q.length && this.live) {
       const [text, kind] = this.q.shift(); this.onSay?.(text);
-      const n = h('div', { class: 'radio ' + kind, role: 'status' }, h('img', { src: 'brand.png', alt: '' }), h('p', {}, text)); this.host.append(n);
+      const n = h('div', { class: 'radio ' + kind, role: 'status' }, h('img', { src: 'brand.png', alt: '' }), h('div', {}, h('div', { class: 'kname' }, 'Arch Knight'), h('p', {}, text))); this.host.append(n);
       const t = 2200 + text.length * 48; await Promise.race([wait(this.q.length ? Math.min(t, 3800) : t), new Promise((r) => n.addEventListener('click', r))]);
       n.classList.add('bye'); await wait(260); n.remove();
     }

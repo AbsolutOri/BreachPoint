@@ -7,6 +7,7 @@ await new Promise((r) => srv.listen(0, r)); const port = srv.address().port;
 const exe = fs.readdirSync('/opt/pw-browsers').find((d) => d.startsWith('chromium-'));
 const browser = await chromium.launch({ executablePath: `/opt/pw-browsers/${exe}/chrome-linux64/chrome`, args: ['--no-sandbox', '--disable-gpu', '--force-color-profile=srgb'] });
 const page = await browser.newPage({ viewport: { width: 1360, height: 860 }, deviceScaleFactor: 1.4 });
+await page.addInitScript(() => localStorage.setItem('bp-tour', 'done')); // the tour has its own test
 const errs = []; page.on('console', (m) => { if (m.type() === 'error') errs.push('console.error: ' + m.text()); });
 page.on('pageerror', (e) => errs.push('pageerror: ' + e.message));
 await page.goto(`http://localhost:${port}/index.html`, { waitUntil: 'load' });

@@ -14,6 +14,8 @@ and legally.
  — top bar, workspaces (`Super`+`1..5`), an app launcher
   (`Super`+`D` / `Ctrl`+`Space`), and a working terminal with **90+ real commands** and
   tab-completion. Type `help`, or `man nmap` for any command.
+- **A guided tour with the Arch Knight** on first launch. He walks you through the terminal, the map,
+  the launcher and your first mission, and you do each step for real. Skip or replay it any time.
 - **9 guided missions** with live per-step checking:
   - *Foundations* — the shell, reading logs
   - *Attack* — recon with `nmap`, SQL injection, password cracking, privilege escalation
@@ -50,6 +52,7 @@ npx esbuild src/ui/app.js --bundle --format=iife --outfile=static/bundle.js
 
 ```bash
 node test/smoke.mjs  # the simulated shell/engine
+node test/tour.mjs   # plays the guided tour in a headless browser
 node test/play.mjs   # plays every mission end-to-end (checks all steps go green)
 node test/live.mjs   # live red-vs-blue outcomes
 node test/ui.mjs     # drives the full UI headless and screenshots it

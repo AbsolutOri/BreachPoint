@@ -11,6 +11,7 @@ import { recordLevel } from '../missions/difficulty.js';
 import { MISSIONS, byId } from '../missions/missions.js';
 import { buildSandbox } from '../missions/sandbox.js';
 import { buildLive, RedTeam } from '../missions/live.js';
+import { startTour, tourSeen } from './tour.js';
 
 const DONE = new Set(JSON.parse(localStorage.getItem('ch-done') || '[]'));
 const saveDone = () => localStorage.setItem('ch-done', JSON.stringify([...DONE]));
@@ -121,9 +122,16 @@ function registerLauncher() {
     { name: 'Network Map', icon: ICON.map, desc: 'topology', run: () => session && wm.open(MapApp(session, wm), { tag: 'map' }) },
     { name: 'Flags', icon: ICON.flag, desc: 'scoreboard', run: () => session && session.targets.length && wm.open(ScoreApp(session, wm), { tag: 'flags' }) },
     { name: 'Color theme', icon: ICON.palette, desc: 'change the look', run: () => wm.themes.show() },
+    { name: 'Guided tour', icon: ICON.shield, desc: 'with the Arch Knight', run: () => runTour() },
     { name: 'Help', icon: ICON.help, desc: 'how to use this', run: () => wm.open(HelpApp()) },
   ];
   L.forEach((i) => wm.addLaunch(i));
+}
+
+/* ---------- guided tour ---------- */
+function home() { startSandbox(); openMissions(); wm.open(HelpApp(), { ws: wm.cur }); wm.goWs(0); }
+function runTour() {
+  return startTour({ wm, session: () => session, home, lab: startSandbox, missions: openMissions, mission: (id) => startMission(byId(id)) });
 }
 
 /* ---------- boot ---------- */
@@ -141,13 +149,12 @@ async function main() {
   wm = new WM(el('#root'));
   campaign = new Campaign({ wm, startMission, clearAll, startSandbox });
   registerLauncher();
+  // the first start opens with the Arch Knight; later ones land on the mission browser and help
+  const first = !tourSeen();
+  if (first) { startSandbox(); await boot(); runTour(); return; }
   await boot();
-  // land on the mission browser + help, with a friendly sandbox terminal ready
-  startSandbox();
-  openMissions();
-  wm.open(HelpApp(), { ws: wm.cur });
-  wm.goWs(0);
+  home();
 }
 window.addEventListener('unhandledrejection', (e) => { if (e.reason && e.reason.name === 'AbortError') e.preventDefault(); });
 window.addEventListener('DOMContentLoaded', main);
-window.__ch = { get campaign() { return campaign; }, startMission, startSandbox, startLive, byId, get session() { return session; }, get wm() { return wm; }, get redteam() { return redteam; } };
+window.__ch = { get campaign() { return campaign; }, runTour, startMission, startSandbox, startLive, byId, get session() { return session; }, get wm() { return wm; }, get redteam() { return redteam; } };
