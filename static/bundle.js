@@ -11136,8 +11136,11 @@ ${u}
     }, dispose: off };
   }
   function mountProgress(wm2, prog, { openProfile: openProfile2, openDaily }) {
-    const chip = h("button", { class: "pchip", onclick: openProfile2 });
-    const daily = dailyChip(prog, openDaily);
+    const ask2 = (what, run) => () => {
+      if (wm2.may(what)) run();
+    };
+    const chip = h("button", { class: "pchip", onclick: ask2("run:Rank and achievements", openProfile2) });
+    const daily = dailyChip(prog, ask2("run:Daily challenge", openDaily));
     wm2.bar.insertBefore(h("div", { class: "pchips" }, daily.node, chip), wm2.trayEls);
     const draw = () => {
       const r = prog.rank;
@@ -11165,10 +11168,15 @@ ${u}
       if (e.type === "achievement") setTimeout(() => toast(wm2, "ach-t", h("span", { class: "ai", html: icon(e.a.icon) }), h("div", {}, h("small", {}, "Achievement"), h("b", {}, e.a.name)), h("span", { class: "ax" }, `+${e.a.xp} XP`)), 700);
       if (e.type === "rank") setTimeout(() => {
         draw();
-        promote(e.rank);
+        whenFree(wm2, () => promote(e.rank));
       }, 1100);
       setTimeout(draw, 0);
     });
+    if (prog.isNew && prog.recovered) whenFree(wm2, () => wm2.toast(`<b>Your finished missions now count.</b> ${n0(prog.xp)} XP makes you ${prog.rank.name}.`, "warn"));
+  }
+  function whenFree(wm2, fn) {
+    if (!wm2.gate && !document.querySelector("#boot")) fn();
+    else setTimeout(() => whenFree(wm2, fn), 400);
   }
   function toast(wm2, cls, ...kids) {
     const t2 = h("div", { class: "toast " + cls }, ...kids);
@@ -11424,7 +11432,6 @@ ${u}
     }
     await boot();
     home();
-    if (progression.isNew && progression.recovered) wm.toast(`<b>Your finished missions now count.</b> ${progression.xp.toLocaleString("en-US")} XP makes you ${progression.rank.name}.`, "good");
   }
   window.addEventListener("unhandledrejection", (e) => {
     if (e.reason && e.reason.name === "AbortError") e.preventDefault();

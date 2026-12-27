@@ -47,7 +47,8 @@ export function ProfileApp(prog) {
 
 /* Bar chips, pop-ups and the promotion screen. Returns nothing the rest of the app needs to manage. */
 export function mountProgress(wm, prog, { openProfile, openDaily }) {
-  const chip = h('button', { class: 'pchip', onclick: openProfile }); const daily = dailyChip(prog, openDaily);
+  const ask = (what, run) => () => { if (wm.may(what)) run(); };
+  const chip = h('button', { class: 'pchip', onclick: ask('run:Rank and achievements', openProfile) }); const daily = dailyChip(prog, ask('run:Daily challenge', openDaily));
   wm.bar.insertBefore(h('div', { class: 'pchips' }, daily.node, chip), wm.trayEls);
   const draw = () => { const r = prog.rank; chip.innerHTML = ''; chip.title = `${r.name}, ${n0(prog.xp)} XP. Open rank and achievements`; chip.append(insignia(r.tier, 20), h('span', {}, r.name), fill(r.pct)); daily.draw(); };
   draw(); setInterval(daily.draw, 30000);
@@ -56,10 +57,13 @@ export function mountProgress(wm, prog, { openProfile, openDaily }) {
   prog.on((e) => {
     if (e.type === 'xp') { gained += e.gained; if (e.label) labels.push(e.label); clearTimeout(timer); timer = setTimeout(() => { const t = h('span', {}, `  ${labels[0] || ''}`); toast(wm, 'xp', h('b', {}, `+${n0(gained)} XP`), t); gained = 0; labels = []; draw(); }, 250); }
     if (e.type === 'achievement') setTimeout(() => toast(wm, 'ach-t', h('span', { class: 'ai', html: icon(e.a.icon) }), h('div', {}, h('small', {}, 'Achievement'), h('b', {}, e.a.name)), h('span', { class: 'ax' }, `+${e.a.xp} XP`)), 700);
-    if (e.type === 'rank') setTimeout(() => { draw(); promote(e.rank); }, 1100);
+    if (e.type === 'rank') setTimeout(() => { draw(); whenFree(wm, () => promote(e.rank)); }, 1100);
     setTimeout(draw, 0);
   });
+  if (prog.isNew && prog.recovered) whenFree(wm, () => wm.toast(`<b>Your finished missions now count.</b> ${n0(prog.xp)} XP makes you ${prog.rank.name}.`, 'warn'));
 }
+/* wait until the boot screen and the guided tour are out of the way */
+function whenFree(wm, fn) { if (!wm.gate && !document.querySelector('#boot')) fn(); else setTimeout(() => whenFree(wm, fn), 400); }
 function toast(wm, cls, ...kids) {
   const t = h('div', { class: 'toast ' + cls }, ...kids); wm.toasts.append(t);
   setTimeout(() => { t.style.transition = 'opacity .4s'; t.style.opacity = '0'; setTimeout(() => t.remove(), 400); }, 4200);

@@ -37,4 +37,8 @@ const m0 = await xp(); await page.evaluate(() => { for (let i = 0; i < 2; i++) {
 assert.equal((await xp()) - m0, 50 + 200 + 500);
 await page.setViewportSize({ width: 1024, height: 680 }); await page.waitForTimeout(300); await shot('6-small');
 assert.equal(await page.evaluate(() => document.querySelector('#bar').scrollWidth <= document.querySelector('#bar').clientWidth), true, 'bar fits');
+/* the guided tour stays in charge: no windows and no promotion screen over it */
+await page.evaluate(() => { window.__ch.runTour(); window.__ch.progression.award('test', 9000, 'Test'); for (const c of document.querySelectorAll('.pchip')) c.click(); }); await page.waitForTimeout(1800);
+assert.deepEqual(await page.evaluate(() => [!!document.querySelector('#promote'), !!document.querySelector('.profile')]), [false, false]);
+await page.click('.kbrief .kbtn:not(.main)'); await page.waitForSelector('#promote', { timeout: 6000 });
 console.log(errs.length ? 'ERRORS:\n' + errs.join('\n') : 'progress UI: ok'); await browser.close(); srv.close(); process.exit(errs.length ? 1 : 0);

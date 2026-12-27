@@ -183,7 +183,6 @@ async function main() {
   if (first) { startSandbox(); await boot(); runTour(); return; }
   await boot();
   home();
-  if (progression.isNew && progression.recovered) wm.toast(`<b>Your finished missions now count.</b> ${progression.xp.toLocaleString('en-US')} XP makes you ${progression.rank.name}.`, 'good');
 }
 window.addEventListener('unhandledrejection', (e) => { if (e.reason && e.reason.name === 'AbortError') e.preventDefault(); });
 window.addEventListener('DOMContentLoaded', main);

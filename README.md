@@ -70,6 +70,8 @@ node test/ui-missions.mjs  # mission screens in a headless browser, with real ke
 node test/campaign.mjs     # plays the campaign down every decision route
 node test/story-ui.mjs     # campaign and difficulty screens in a headless browser
 node test/live.mjs   # live red-vs-blue outcomes
+node test/progress.mjs     # XP, old saves, and a year of daily challenges
+node test/progress-ui.mjs  # ranks and the daily challenge in the UI
 node test/ui.mjs     # drives the full UI headless and screenshots it
 ```
 
