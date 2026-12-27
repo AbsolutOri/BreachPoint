@@ -116,7 +116,7 @@ export function GlossaryApp(startId) {
   const render = () => {
     const hits = search(input.value, cat);
     list.replaceChildren(...hits.map((e) => h('button', { 'data-id': e.id, onclick: () => { trail.length = 0; show(e.id, { keep: false }); } }, h('span', { class: e.command ? 'nm mono' : 'nm' }, e.title), h('span', { class: 'gl-cat' }, e.command ? 'Command' : e.cat))));
-    if (!hits.length) list.append(h('div', { class: 'gl-none' }, `Nothing matches "${input.value.trim()}"${cat ? ` in ${cat}` : ''}.`));
+    if (!hits.length) list.append(h('div', { class: 'gl-none' }, `Nothing matches "${input.value.trim()}"${cat ? ` in ${cat}` : ''}.`, cat && search(input.value).length ? h('button', { class: 'gl-all', onclick: () => { cat = ''; drawChips(); render(); input.focus(); } }, 'Search all categories') : null));
     list.scrollTop = 0; mark();
   };
   const chip = (label, v) => h('button', { class: v === cat ? 'on' : '', 'aria-pressed': String(v === cat), onclick: () => { cat = v; drawChips(); render(); } }, label);

@@ -52,6 +52,8 @@ await page.locator('.gl-chips button', { hasText: 'Networking' }).click(); await
 check(await page.locator('.gl-list .gl-cat').evaluateAll((x) => x.length > 30 && x.every((y) => y.textContent === 'Networking')), 'category filter works');
 await page.locator('.gl-q input').fill('zzzz'); check(/Nothing matches/.test(await page.locator('.gl-list').innerText()), 'empty search says so');
 
+await page.locator('.gl-q input').fill('hydra'); await page.locator('.gl-all').click();
+check(await page.locator('.gl-list button .nm').first().innerText() === 'hydra', 'a filtered-out word can be searched everywhere');
 if (OUT) for (const t of ['archblue', 'graphite', 'evergreen', 'daylight']) { await page.evaluate((x) => { document.documentElement.dataset.theme = x; }, t); await page.locator('.gl-q input').fill('hydra'); await page.keyboard.press('Enter'); await shot('glossary-' + t); }
 
 /* keyboard, and a card at the bottom edge of the screen */

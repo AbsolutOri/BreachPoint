@@ -4365,7 +4365,12 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
         trail.length = 0;
         show(e.id, { keep: false });
       } }, h("span", { class: e.command ? "nm mono" : "nm" }, e.title), h("span", { class: "gl-cat" }, e.command ? "Command" : e.cat))));
-      if (!hits.length) list.append(h("div", { class: "gl-none" }, `Nothing matches "${input.value.trim()}"${cat ? ` in ${cat}` : ""}.`));
+      if (!hits.length) list.append(h("div", { class: "gl-none" }, `Nothing matches "${input.value.trim()}"${cat ? ` in ${cat}` : ""}.`, cat && search(input.value).length ? h("button", { class: "gl-all", onclick: () => {
+        cat = "";
+        drawChips();
+        render();
+        input.focus();
+      } }, "Search all categories") : null));
       list.scrollTop = 0;
       mark();
     };
