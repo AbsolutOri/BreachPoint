@@ -1,6 +1,6 @@
 {
   "name": "breachpoint",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Breachpoint — learn cybersecurity by doing it (attack & defense) in a safe simulated lab (TAyriBox). Electron desktop app.",
   "main": "src/main.cjs",
   "scripts": {
@@ -37,6 +37,9 @@
       "package.json"
     ],
     "compression": "maximum",
+    "electronLanguages": [
+      "en-US"
+    ],
     "win": {
       "target": [
         {
