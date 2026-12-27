@@ -10,7 +10,7 @@ export function BrowserApp(done, onPick) {
     const ms = MISSIONS.filter((m) => m.track === track); if (!ms.length) return;
     node.append(h('h3', {}, track));
     const cards = h('div', { class: 'cards' });
-    ms.forEach((m) => cards.append(h('div', { class: 'card' + (done.has(m.id) ? ' done' : ''), onclick: () => onPick(m) },
+    ms.forEach((m) => cards.append(h('div', { class: 'card' + (done.has(m.id) ? ' done' : ''), 'data-id': m.id, onclick: () => onPick(m) },
       h('span', { class: 'lv' }, `L${m.level}`), h('h4', {}, m.title),
       h('p', {}, m.brief.replace(/[*`#]/g, '').split('\n')[0]),
       h('div', { class: 'meta' }, dots(m.level), h('span', {}, `~${m.time} min`), h('span', {}, `${m.steps.length} steps`)))));

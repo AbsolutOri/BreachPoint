@@ -323,7 +323,7 @@
       for (let i = 0; i < 16; i++, offset += 4)
         SHA1_W[i] = view.getInt32(offset, false);
       let { A, B, C, D, E: E2 } = this;
-      let x, W;
+      let x, W2;
       for (let i = 0; i < 15; i += 5) {
         E2 = (((E2 + 1518500249 | 0) + SHA1_W[i] | 0) + (D ^ B & (C ^ D)) | 0) + (A << 5 | A >>> 27) | 0;
         B = B << 30 | B >>> 2;
@@ -339,85 +339,85 @@
       E2 = (((E2 + 1518500249 | 0) + SHA1_W[15] | 0) + (D ^ B & (C ^ D)) | 0) + (A << 5 | A >>> 27) | 0;
       B = B << 30 | B >>> 2;
       x = SHA1_W[13] ^ SHA1_W[8] ^ SHA1_W[2] ^ SHA1_W[0];
-      W = SHA1_W[0] = x << 1 | x >>> 31;
-      D = (((D + 1518500249 | 0) + W | 0) + (C ^ A & (B ^ C)) | 0) + (E2 << 5 | E2 >>> 27) | 0;
+      W2 = SHA1_W[0] = x << 1 | x >>> 31;
+      D = (((D + 1518500249 | 0) + W2 | 0) + (C ^ A & (B ^ C)) | 0) + (E2 << 5 | E2 >>> 27) | 0;
       A = A << 30 | A >>> 2;
       x = SHA1_W[14] ^ SHA1_W[9] ^ SHA1_W[3] ^ SHA1_W[1];
-      W = SHA1_W[1] = x << 1 | x >>> 31;
-      C = (((C + 1518500249 | 0) + W | 0) + (B ^ E2 & (A ^ B)) | 0) + (D << 5 | D >>> 27) | 0;
+      W2 = SHA1_W[1] = x << 1 | x >>> 31;
+      C = (((C + 1518500249 | 0) + W2 | 0) + (B ^ E2 & (A ^ B)) | 0) + (D << 5 | D >>> 27) | 0;
       E2 = E2 << 30 | E2 >>> 2;
       x = SHA1_W[15] ^ SHA1_W[10] ^ SHA1_W[4] ^ SHA1_W[2];
-      W = SHA1_W[2] = x << 1 | x >>> 31;
-      B = (((B + 1518500249 | 0) + W | 0) + (A ^ D & (E2 ^ A)) | 0) + (C << 5 | C >>> 27) | 0;
+      W2 = SHA1_W[2] = x << 1 | x >>> 31;
+      B = (((B + 1518500249 | 0) + W2 | 0) + (A ^ D & (E2 ^ A)) | 0) + (C << 5 | C >>> 27) | 0;
       D = D << 30 | D >>> 2;
       x = SHA1_W[0] ^ SHA1_W[11] ^ SHA1_W[5] ^ SHA1_W[3];
-      W = SHA1_W[3] = x << 1 | x >>> 31;
-      A = (((A + 1518500249 | 0) + W | 0) + (E2 ^ C & (D ^ E2)) | 0) + (B << 5 | B >>> 27) | 0;
+      W2 = SHA1_W[3] = x << 1 | x >>> 31;
+      A = (((A + 1518500249 | 0) + W2 | 0) + (E2 ^ C & (D ^ E2)) | 0) + (B << 5 | B >>> 27) | 0;
       C = C << 30 | C >>> 2;
       for (let i = 20; i < 40; i += 5) {
         x = SHA1_W[i + 13 & 15] ^ SHA1_W[i + 8 & 15] ^ SHA1_W[i + 2 & 15] ^ SHA1_W[i & 15];
-        W = SHA1_W[i & 15] = x << 1 | x >>> 31;
-        E2 = (((E2 + 1859775393 | 0) + W | 0) + (B ^ (C ^ D)) | 0) + (A << 5 | A >>> 27) | 0;
+        W2 = SHA1_W[i & 15] = x << 1 | x >>> 31;
+        E2 = (((E2 + 1859775393 | 0) + W2 | 0) + (B ^ (C ^ D)) | 0) + (A << 5 | A >>> 27) | 0;
         B = B << 30 | B >>> 2;
         x = SHA1_W[i + 14 & 15] ^ SHA1_W[i + 9 & 15] ^ SHA1_W[i + 3 & 15] ^ SHA1_W[i + 1 & 15];
-        W = SHA1_W[i + 1 & 15] = x << 1 | x >>> 31;
-        D = (((D + 1859775393 | 0) + W | 0) + (A ^ (B ^ C)) | 0) + (E2 << 5 | E2 >>> 27) | 0;
+        W2 = SHA1_W[i + 1 & 15] = x << 1 | x >>> 31;
+        D = (((D + 1859775393 | 0) + W2 | 0) + (A ^ (B ^ C)) | 0) + (E2 << 5 | E2 >>> 27) | 0;
         A = A << 30 | A >>> 2;
         x = SHA1_W[i + 15 & 15] ^ SHA1_W[i + 10 & 15] ^ SHA1_W[i + 4 & 15] ^ SHA1_W[i + 2 & 15];
-        W = SHA1_W[i + 2 & 15] = x << 1 | x >>> 31;
-        C = (((C + 1859775393 | 0) + W | 0) + (E2 ^ (A ^ B)) | 0) + (D << 5 | D >>> 27) | 0;
+        W2 = SHA1_W[i + 2 & 15] = x << 1 | x >>> 31;
+        C = (((C + 1859775393 | 0) + W2 | 0) + (E2 ^ (A ^ B)) | 0) + (D << 5 | D >>> 27) | 0;
         E2 = E2 << 30 | E2 >>> 2;
         x = SHA1_W[i & 15] ^ SHA1_W[i + 11 & 15] ^ SHA1_W[i + 5 & 15] ^ SHA1_W[i + 3 & 15];
-        W = SHA1_W[i + 3 & 15] = x << 1 | x >>> 31;
-        B = (((B + 1859775393 | 0) + W | 0) + (D ^ (E2 ^ A)) | 0) + (C << 5 | C >>> 27) | 0;
+        W2 = SHA1_W[i + 3 & 15] = x << 1 | x >>> 31;
+        B = (((B + 1859775393 | 0) + W2 | 0) + (D ^ (E2 ^ A)) | 0) + (C << 5 | C >>> 27) | 0;
         D = D << 30 | D >>> 2;
         x = SHA1_W[i + 1 & 15] ^ SHA1_W[i + 12 & 15] ^ SHA1_W[i + 6 & 15] ^ SHA1_W[i + 4 & 15];
-        W = SHA1_W[i + 4 & 15] = x << 1 | x >>> 31;
-        A = (((A + 1859775393 | 0) + W | 0) + (C ^ (D ^ E2)) | 0) + (B << 5 | B >>> 27) | 0;
+        W2 = SHA1_W[i + 4 & 15] = x << 1 | x >>> 31;
+        A = (((A + 1859775393 | 0) + W2 | 0) + (C ^ (D ^ E2)) | 0) + (B << 5 | B >>> 27) | 0;
         C = C << 30 | C >>> 2;
       }
       for (let i = 40; i < 60; i += 5) {
         x = SHA1_W[i + 13 & 15] ^ SHA1_W[i + 8 & 15] ^ SHA1_W[i + 2 & 15] ^ SHA1_W[i & 15];
-        W = SHA1_W[i & 15] = x << 1 | x >>> 31;
-        E2 = (((E2 + (2400959708 | 0) | 0) + W | 0) + (B & C | D & (B | C)) | 0) + (A << 5 | A >>> 27) | 0;
+        W2 = SHA1_W[i & 15] = x << 1 | x >>> 31;
+        E2 = (((E2 + (2400959708 | 0) | 0) + W2 | 0) + (B & C | D & (B | C)) | 0) + (A << 5 | A >>> 27) | 0;
         B = B << 30 | B >>> 2;
         x = SHA1_W[i + 14 & 15] ^ SHA1_W[i + 9 & 15] ^ SHA1_W[i + 3 & 15] ^ SHA1_W[i + 1 & 15];
-        W = SHA1_W[i + 1 & 15] = x << 1 | x >>> 31;
-        D = (((D + (2400959708 | 0) | 0) + W | 0) + (A & B | C & (A | B)) | 0) + (E2 << 5 | E2 >>> 27) | 0;
+        W2 = SHA1_W[i + 1 & 15] = x << 1 | x >>> 31;
+        D = (((D + (2400959708 | 0) | 0) + W2 | 0) + (A & B | C & (A | B)) | 0) + (E2 << 5 | E2 >>> 27) | 0;
         A = A << 30 | A >>> 2;
         x = SHA1_W[i + 15 & 15] ^ SHA1_W[i + 10 & 15] ^ SHA1_W[i + 4 & 15] ^ SHA1_W[i + 2 & 15];
-        W = SHA1_W[i + 2 & 15] = x << 1 | x >>> 31;
-        C = (((C + (2400959708 | 0) | 0) + W | 0) + (E2 & A | B & (E2 | A)) | 0) + (D << 5 | D >>> 27) | 0;
+        W2 = SHA1_W[i + 2 & 15] = x << 1 | x >>> 31;
+        C = (((C + (2400959708 | 0) | 0) + W2 | 0) + (E2 & A | B & (E2 | A)) | 0) + (D << 5 | D >>> 27) | 0;
         E2 = E2 << 30 | E2 >>> 2;
         x = SHA1_W[i & 15] ^ SHA1_W[i + 11 & 15] ^ SHA1_W[i + 5 & 15] ^ SHA1_W[i + 3 & 15];
-        W = SHA1_W[i + 3 & 15] = x << 1 | x >>> 31;
-        B = (((B + (2400959708 | 0) | 0) + W | 0) + (D & E2 | A & (D | E2)) | 0) + (C << 5 | C >>> 27) | 0;
+        W2 = SHA1_W[i + 3 & 15] = x << 1 | x >>> 31;
+        B = (((B + (2400959708 | 0) | 0) + W2 | 0) + (D & E2 | A & (D | E2)) | 0) + (C << 5 | C >>> 27) | 0;
         D = D << 30 | D >>> 2;
         x = SHA1_W[i + 1 & 15] ^ SHA1_W[i + 12 & 15] ^ SHA1_W[i + 6 & 15] ^ SHA1_W[i + 4 & 15];
-        W = SHA1_W[i + 4 & 15] = x << 1 | x >>> 31;
-        A = (((A + (2400959708 | 0) | 0) + W | 0) + (C & D | E2 & (C | D)) | 0) + (B << 5 | B >>> 27) | 0;
+        W2 = SHA1_W[i + 4 & 15] = x << 1 | x >>> 31;
+        A = (((A + (2400959708 | 0) | 0) + W2 | 0) + (C & D | E2 & (C | D)) | 0) + (B << 5 | B >>> 27) | 0;
         C = C << 30 | C >>> 2;
       }
       for (let i = 60; i < 80; i += 5) {
         x = SHA1_W[i + 13 & 15] ^ SHA1_W[i + 8 & 15] ^ SHA1_W[i + 2 & 15] ^ SHA1_W[i & 15];
-        W = SHA1_W[i & 15] = x << 1 | x >>> 31;
-        E2 = (((E2 + (3395469782 | 0) | 0) + W | 0) + (B ^ (C ^ D)) | 0) + (A << 5 | A >>> 27) | 0;
+        W2 = SHA1_W[i & 15] = x << 1 | x >>> 31;
+        E2 = (((E2 + (3395469782 | 0) | 0) + W2 | 0) + (B ^ (C ^ D)) | 0) + (A << 5 | A >>> 27) | 0;
         B = B << 30 | B >>> 2;
         x = SHA1_W[i + 14 & 15] ^ SHA1_W[i + 9 & 15] ^ SHA1_W[i + 3 & 15] ^ SHA1_W[i + 1 & 15];
-        W = SHA1_W[i + 1 & 15] = x << 1 | x >>> 31;
-        D = (((D + (3395469782 | 0) | 0) + W | 0) + (A ^ (B ^ C)) | 0) + (E2 << 5 | E2 >>> 27) | 0;
+        W2 = SHA1_W[i + 1 & 15] = x << 1 | x >>> 31;
+        D = (((D + (3395469782 | 0) | 0) + W2 | 0) + (A ^ (B ^ C)) | 0) + (E2 << 5 | E2 >>> 27) | 0;
         A = A << 30 | A >>> 2;
         x = SHA1_W[i + 15 & 15] ^ SHA1_W[i + 10 & 15] ^ SHA1_W[i + 4 & 15] ^ SHA1_W[i + 2 & 15];
-        W = SHA1_W[i + 2 & 15] = x << 1 | x >>> 31;
-        C = (((C + (3395469782 | 0) | 0) + W | 0) + (E2 ^ (A ^ B)) | 0) + (D << 5 | D >>> 27) | 0;
+        W2 = SHA1_W[i + 2 & 15] = x << 1 | x >>> 31;
+        C = (((C + (3395469782 | 0) | 0) + W2 | 0) + (E2 ^ (A ^ B)) | 0) + (D << 5 | D >>> 27) | 0;
         E2 = E2 << 30 | E2 >>> 2;
         x = SHA1_W[i & 15] ^ SHA1_W[i + 11 & 15] ^ SHA1_W[i + 5 & 15] ^ SHA1_W[i + 3 & 15];
-        W = SHA1_W[i + 3 & 15] = x << 1 | x >>> 31;
-        B = (((B + (3395469782 | 0) | 0) + W | 0) + (D ^ (E2 ^ A)) | 0) + (C << 5 | C >>> 27) | 0;
+        W2 = SHA1_W[i + 3 & 15] = x << 1 | x >>> 31;
+        B = (((B + (3395469782 | 0) | 0) + W2 | 0) + (D ^ (E2 ^ A)) | 0) + (C << 5 | C >>> 27) | 0;
         D = D << 30 | D >>> 2;
         x = SHA1_W[i + 1 & 15] ^ SHA1_W[i + 12 & 15] ^ SHA1_W[i + 6 & 15] ^ SHA1_W[i + 4 & 15];
-        W = SHA1_W[i + 4 & 15] = x << 1 | x >>> 31;
-        A = (((A + (3395469782 | 0) | 0) + W | 0) + (C ^ (D ^ E2)) | 0) + (B << 5 | B >>> 27) | 0;
+        W2 = SHA1_W[i + 4 & 15] = x << 1 | x >>> 31;
+        A = (((A + (3395469782 | 0) | 0) + W2 | 0) + (C ^ (D ^ E2)) | 0) + (B << 5 | B >>> 27) | 0;
         C = C << 30 | C >>> 2;
       }
       this.set(A + this.A | 0, B + this.B | 0, C + this.C | 0, D + this.D | 0, E2 + this.E | 0);
@@ -601,21 +601,21 @@
     out[pos + 3] = word;
   }
   var SHA256_S = /* @__PURE__ */ new Int32Array(8);
-  function sha256Compress(S, W) {
-    let A = S[0], B = S[1], C = S[2], D = S[3], E2 = S[4], F = S[5], G = S[6], H = S[7];
+  function sha256Compress(S, W2) {
+    let A = S[0], B = S[1], C = S[2], D = S[3], E2 = S[4], F = S[5], G = S[6], H2 = S[7];
     let T1 = 0, T2 = 0;
     for (let i = 0; i < 64; i += 2) {
       const j = i & 15;
-      let w0 = W[j];
+      let w0 = W2[j];
       if (i >= 16) {
-        const W15 = W[j + 1 & 15], W2 = W[j + 14 & 15];
-        w0 = (w0 + ((W15 >>> 7 | W15 << 25) ^ (W15 >>> 18 | W15 << 14) ^ W15 >>> 3) | 0) + (W[j + 9 & 15] + ((W2 >>> 17 | W2 << 15) ^ (W2 >>> 19 | W2 << 13) ^ W2 >>> 10) | 0) | 0;
-        W[j] = w0;
+        const W15 = W2[j + 1 & 15], W22 = W2[j + 14 & 15];
+        w0 = (w0 + ((W15 >>> 7 | W15 << 25) ^ (W15 >>> 18 | W15 << 14) ^ W15 >>> 3) | 0) + (W2[j + 9 & 15] + ((W22 >>> 17 | W22 << 15) ^ (W22 >>> 19 | W22 << 13) ^ W22 >>> 10) | 0) | 0;
+        W2[j] = w0;
       }
-      T1 = ((H + SHA256_K[i] | 0) + w0 | 0) + (G ^ E2 & (F ^ G)) | 0;
+      T1 = ((H2 + SHA256_K[i] | 0) + w0 | 0) + (G ^ E2 & (F ^ G)) | 0;
       T1 = T1 + ((E2 >>> 6 | E2 << 26) ^ (E2 >>> 11 | E2 << 21) ^ (E2 >>> 25 | E2 << 7)) | 0;
       T2 = ((A >>> 2 | A << 30) ^ (A >>> 13 | A << 19) ^ (A >>> 22 | A << 10)) + (A & B ^ C & (A ^ B)) | 0;
-      H = G;
+      H2 = G;
       G = F;
       F = E2;
       E2 = D + T1 | 0;
@@ -624,16 +624,16 @@
       B = A;
       A = T1 + T2 | 0;
       const j1 = i + 1 & 15;
-      let w1 = W[j1];
+      let w1 = W2[j1];
       if (i >= 16) {
-        const W15 = W[j1 + 1 & 15], W2 = W[j1 + 14 & 15];
-        w1 = (w1 + ((W15 >>> 7 | W15 << 25) ^ (W15 >>> 18 | W15 << 14) ^ W15 >>> 3) | 0) + (W[j1 + 9 & 15] + ((W2 >>> 17 | W2 << 15) ^ (W2 >>> 19 | W2 << 13) ^ W2 >>> 10) | 0) | 0;
-        W[j1] = w1;
+        const W15 = W2[j1 + 1 & 15], W22 = W2[j1 + 14 & 15];
+        w1 = (w1 + ((W15 >>> 7 | W15 << 25) ^ (W15 >>> 18 | W15 << 14) ^ W15 >>> 3) | 0) + (W2[j1 + 9 & 15] + ((W22 >>> 17 | W22 << 15) ^ (W22 >>> 19 | W22 << 13) ^ W22 >>> 10) | 0) | 0;
+        W2[j1] = w1;
       }
-      T1 = ((H + SHA256_K[i + 1] | 0) + w1 | 0) + (G ^ E2 & (F ^ G)) | 0;
+      T1 = ((H2 + SHA256_K[i + 1] | 0) + w1 | 0) + (G ^ E2 & (F ^ G)) | 0;
       T1 = T1 + ((E2 >>> 6 | E2 << 26) ^ (E2 >>> 11 | E2 << 21) ^ (E2 >>> 25 | E2 << 7)) | 0;
       T2 = ((A >>> 2 | A << 30) ^ (A >>> 13 | A << 19) ^ (A >>> 22 | A << 10)) + (A & B ^ C & (A ^ B)) | 0;
-      H = G;
+      H2 = G;
       G = F;
       F = E2;
       E2 = D + T1 | 0;
@@ -649,29 +649,29 @@
     S[4] = E2 + S[4] | 0;
     S[5] = F + S[5] | 0;
     S[6] = G + S[6] | 0;
-    S[7] = H + S[7] | 0;
+    S[7] = H2 + S[7] | 0;
   }
-  function sha256OneShotCore(input, len, IV, outputLen, W, S) {
+  function sha256OneShotCore(input, len, IV, outputLen, W2, S) {
     S.set(IV);
     for (let start = 0; ; start += 64) {
       const blockLen = Math.min(64, Math.max(0, len - start));
       let pos = 0;
       for (; pos + 4 <= blockLen; pos += 4) {
         const offset = start + pos;
-        W[pos >>> 2] = input[offset] << 24 | input[offset + 1] << 16 | input[offset + 2] << 8 | input[offset + 3];
+        W2[pos >>> 2] = input[offset] << 24 | input[offset + 1] << 16 | input[offset + 2] << 8 | input[offset + 3];
       }
       for (let i = pos >>> 2; i < 16; i++)
-        W[i] = 0;
+        W2[i] = 0;
       let word = 0;
       let shift = 24;
       for (; pos < blockLen; pos++, shift -= 8)
         word |= input[start + pos] << shift;
       if (len >= start && blockLen < 64)
-        W[pos >>> 2] = word | 128 << shift;
+        W2[pos >>> 2] = word | 128 << shift;
       const last = len - start < 56;
       if (last)
-        W[15] = len * 8;
-      sha256Compress(S, W);
+        W2[15] = len * 8;
+      sha256Compress(S, W2);
       if (last)
         break;
     }
@@ -682,15 +682,15 @@
   }
   function sha256HashOneShot(input, len, IV, outputLen) {
     const shared = !sha256OneShotBusy;
-    const W = shared ? SHA256_W : new Int32Array(16);
+    const W2 = shared ? SHA256_W : new Int32Array(16);
     const S = shared ? SHA256_S : new Int32Array(8);
     if (shared)
       sha256OneShotBusy = true;
     try {
-      return sha256OneShotCore(input, len, IV, outputLen, W, S);
+      return sha256OneShotCore(input, len, IV, outputLen, W2, S);
     } finally {
       for (let i = 0; i < 16; i++)
-        W[i] = 0;
+        W2[i] = 0;
       for (let i = 0; i < 8; i++)
         S[i] = 0;
       if (shared)
@@ -1164,12 +1164,12 @@ ${tidy(r.out.replace(/\x1b\[\d+m/g, ""))}</pre>`;
     for (let i = 0; i < parts.length; i++) {
       if (i % 2 === 0) out += esc2(parts[i]);
       else {
-        const code = +parts[i];
-        if (code === 0) {
+        const code2 = +parts[i];
+        if (code2 === 0) {
           while (open--) out += "</span>";
           open = 0;
-        } else if (AN[code]) {
-          out += `<span class="an-${AN[code]}">`;
+        } else if (AN[code2]) {
+          out += `<span class="an-${AN[code2]}">`;
           open++;
         }
       }
@@ -1234,8 +1234,8 @@ ${tidy(r.out.replace(/\x1b\[\d+m/g, ""))}</pre>`;
   var roleIcon = (h2) => h2.kind === "you" ? ICON.user : h2.role?.match(/data|sql/i) ? ICON.db : ICON.server;
 
   // src/engine/fs.js
-  var norm = (p, cwd = "/", home = "/root") => {
-    if (p === "~" || p.startsWith("~/")) p = home + p.slice(1);
+  var norm = (p, cwd = "/", home2 = "/root") => {
+    if (p === "~" || p.startsWith("~/")) p = home2 + p.slice(1);
     if (!p.startsWith("/")) p = cwd + "/" + p;
     const out = [];
     for (const s2 of p.split("/")) {
@@ -1415,7 +1415,7 @@ ${tidy(r.out.replace(/\x1b\[\d+m/g, ""))}</pre>`;
   var def = (names, run, o = {}) => names.split(" ").forEach((n) => {
     COMMANDS[n] = { run, ...o };
   });
-  var E = (m2, code) => new ShErr(m2, code);
+  var E = (m2, code2) => new ShErr(m2, code2);
   function opt(args, val = "") {
     const V = new Set(val.split(" ")), f = {}, _ = [];
     for (let i = 0; i < args.length; i++) {
@@ -2119,32 +2119,32 @@ ${t.map((q) => `[+] ${q}`).join("\n")}
     const { f, _ } = opt(x.args);
     if (!_.length) throw E("usage: john --wordlist=FILE [--format=raw-md5|raw-sha256|simshadow] HASHFILE");
     const pot = x.h.pot ??= {};
-    const H = lines(x.read(_[0])).filter(Boolean).map((l) => {
+    const H2 = lines(x.read(_[0])).filter(Boolean).map((l) => {
       const p = l.split(":");
       const h2 = p.length > 1 ? p[1].replace(/^!/, "") : p[0];
       return { user: p.length > 1 ? p[0] : "", h: h2.trim() };
     }).filter((h2) => h2.h && h2.h !== "*" && h2.h.length > 20);
     if (f.show) {
-      const K2 = H.filter((h2) => pot[h2.h]);
+      const K2 = H2.filter((h2) => pot[h2.h]);
       K2.forEach((h2) => x.out(`${h2.user || "?"}:${pot[h2.h]}
 `));
       return x.out(`
-${K2.length} password hash${K2.length === 1 ? "" : "es"} cracked, ${H.length - K2.length} left
+${K2.length} password hash${K2.length === 1 ? "" : "es"} cracked, ${H2.length - K2.length} left
 `);
     }
-    if (!H.length) throw E("No password hashes loaded (see FAQ)");
-    const h0 = H[0].h, kind = f.format || (h0.startsWith("$sim$") ? "simshadow" : { 32: "raw-md5", 40: "raw-sha1", 64: "raw-sha256" }[h0.length]);
+    if (!H2.length) throw E("No password hashes loaded (see FAQ)");
+    const h0 = H2[0].h, kind = f.format || (h0.startsWith("$sim$") ? "simshadow" : { 32: "raw-md5", 40: "raw-sha1", 64: "raw-sha256" }[h0.length]);
     const fn = { "raw-md5": (w, h2) => md52(w) === h2.h, "raw-sha1": (w, h2) => sha12(w) === h2.h, "raw-sha256": (w, h2) => sha2562(w) === h2.h, simshadow: (w, h2) => {
       const [, , s2, d] = h2.h.split("$");
       return sha2562(s2 + w) === d;
     } }[kind.toLowerCase()];
     if (!fn) throw E(`Unknown ciphertext format name requested: ${kind}`);
-    x.out(`Loaded ${H.length} password hash${H.length > 1 ? "es" : ""} (${kind})
+    x.out(`Loaded ${H2.length} password hash${H2.length > 1 ? "es" : ""} (${kind})
 `);
     await x.sleep(500);
     const t = f.wordlist;
     if (!t || t === true) x.out(c.dim("No --wordlist given, using /usr/share/wordlists/common.txt\n"));
-    const { found, n } = await crack(x, H, wl(x, t && t !== true ? t : "/usr/share/wordlists/common.txt"), fn);
+    const { found, n } = await crack(x, H2, wl(x, t && t !== true ? t : "/usr/share/wordlists/common.txt"), fn);
     found.forEach((h2) => pot[h2.h] = h2.pw);
     x.out(`${found.length}g ${n} words tried. Session completed.
 `);
@@ -2155,15 +2155,15 @@ ${K2.length} password hash${K2.length === 1 ? "" : "es"} cracked, ${H.length - K
     const fn = { 0: md52, 100: sha12, 1400: sha2562 }[f.m ?? 0];
     if (!fn) throw E("hashcat: this lab supports -m 0 (MD5), 100 (SHA1) and 1400 (SHA2-256)");
     if (_.length < 2) throw E("usage: hashcat -m MODE -a 0 HASHFILE WORDLIST");
-    const H = lines(x.read(_[0])).filter(Boolean).map((l) => {
+    const H2 = lines(x.read(_[0])).filter(Boolean).map((l) => {
       const p = l.split(":");
       return { user: p[1] ? p[0] : "", h: p[1] || p[0] };
     });
     x.out("hashcat (v6.2.6) starting\n");
-    const { found, n } = await crack(x, H, wl(x, _[1]), (w, h2) => fn(w) === h2.h);
+    const { found, n } = await crack(x, H2, wl(x, _[1]), (w, h2) => fn(w) === h2.h);
     x.out(`
-Status...........: ${found.length === H.length ? "Cracked" : "Exhausted"}
-Recovered........: ${found.length}/${H.length}
+Status...........: ${found.length === H2.length ? "Cracked" : "Exhausted"}
+Recovered........: ${found.length}/${H2.length}
 Progress.........: ${n}
 `);
     x.w.emit("cracked", { users: found.map((h2) => h2.user), pws: found.map((h2) => h2.pw) });
@@ -2212,19 +2212,19 @@ Progress.........: ${n}
   def("sudo", async (x) => {
     let a = [...x.args], as = "root";
     const R = sudoRules(x.h, x.u);
-    const list = a[0] === "-l";
-    while (a[0]?.[0] === "-" && !list) {
+    const list2 = a[0] === "-l";
+    while (a[0]?.[0] === "-" && !list2) {
       const k = a.shift();
       if (k === "-u") as = a.shift();
       else if (k === "-i" || k === "-s") a = ["bash"];
     }
-    if (!list && !a.length) throw E("usage: sudo command");
+    if (!list2 && !a.length) throw E("usage: sudo command");
     const root = x.u.uid === 0;
     const tgt = x.h.users[as];
     if (!tgt) throw E(`sudo: unknown user ${as}`);
     const full = (n) => n.includes("/") ? x.path(n) : n === "bash" || n === "sh" ? "/bin/" + n : "/usr/bin/" + n;
     let ok = root ? { np: true } : null;
-    if (list) {
+    if (list2) {
       if (!R.length) throw E(`Sorry, user ${x.u.name} may not run sudo on ${x.h.name}.`);
       if (!root && !R.some((r) => r.np) && !await askPw(x, x.u, `[sudo] password for ${x.u.name}: `)) return 1;
       x.out(`User ${x.u.name} may run the following commands on ${x.h.name}:
@@ -2700,23 +2700,23 @@ Host is up (0.00${rand(21, 89)}s latency).
       }
       const cand = typeof ports === "function" ? [.../* @__PURE__ */ new Set([...ports.list, ...Object.values(h2.svc).map((s2) => s2.port).filter((p) => p && ports(p))])].sort((a, b) => a - b) : [...ports, ...f.p ? [] : []];
       const n = typeof ports === "function" ? ports.count : 1e3;
-      const list = [];
+      const list2 = [];
       let filt = 0;
       for (const p of cand) {
         const r = x.w.reach(x.h, ip, p);
-        if (r.state === "open") list.push([p, "open", r.svc]);
+        if (r.state === "open") list2.push([p, "open", r.svc]);
         else if (r.state === "filtered") {
           filt++;
-          if (typeof ports === "function" && n < 20) list.push([p, "filtered"]);
-        } else if (typeof ports === "function" && n < 20) list.push([p, "closed"]);
+          if (typeof ports === "function" && n < 20) list2.push([p, "filtered"]);
+        } else if (typeof ports === "function" && n < 20) list2.push([p, "closed"]);
       }
-      const hidden = n - list.length;
+      const hidden = n - list2.length;
       if (hidden > 0) out(`Not shown: ${hidden} ${filt ? "filtered" : "closed"} tcp ports (${filt ? "no-response" : "reset"})
 `);
-      if (list.length) {
+      if (list2.length) {
         out(`${pad("PORT", 10)}${pad("STATE", 9)}${pad("SERVICE", 14)}${f.sV || f.A ? "VERSION" : ""}
 `);
-        for (const [p, st, s2] of list) out(`${pad(p + "/tcp", 10)}${(st === "open" ? c.green : c.dim)(pad(st, 9))}${pad(PORTN[p] || "unknown", 14)}${(f.sV || f.A) && s2 ? `${s2.product} ${s2.version}` : ""}
+        for (const [p, st, s2] of list2) out(`${pad(p + "/tcp", 10)}${(st === "open" ? c.green : c.dim)(pad(st, 9))}${pad(PORTN[p] || "unknown", 14)}${(f.sV || f.A) && s2 ? `${s2.product} ${s2.version}` : ""}
 `);
       }
       if (f.O || f.A) out(`OS details: ${h2.os}
@@ -2736,7 +2736,7 @@ Host is up (0.00${rand(21, 89)}s latency).
     const url = _[0];
     if (!url) throw E("curl: no URL specified");
     let body = f.d ?? f.data ?? "";
-    const H = { "User-Agent": f.A || f["user-agent"] || "curl/8.9.1" };
+    const H2 = { "User-Agent": f.A || f["user-agent"] || "curl/8.9.1" };
     const D = [];
     x.args.forEach((a, i) => {
       if (a === "--data-urlencode") {
@@ -2745,7 +2745,7 @@ Host is up (0.00${rand(21, 89)}s latency).
       }
       if (a === "-H") {
         const [k, v] = x.args[i + 1].split(/:\s*/);
-        H[k] = v;
+        H2[k] = v;
       }
       if (a === "-d" || a === "--data") D.push(x.args[i + 1]);
     });
@@ -2759,7 +2759,7 @@ Host is up (0.00${rand(21, 89)}s latency).
     let method = f.X || f.request || (body ? "POST" : f.I ? "HEAD" : "GET"), r;
     for (let i = 0; i < 4; i++) {
       await x.sleep(120);
-      r = await x.w.http(x.h, { url: u, method, body, headers: H, cookies });
+      r = await x.w.http(x.h, { url: u, method, body, headers: H2, cookies });
       if (f.L && r.headers?.Location) {
         u = new URL(r.headers.Location, /^http/.test(u) ? u : "http://" + u).href;
         method = "GET";
@@ -2784,14 +2784,14 @@ ${Object.entries(r.headers).map(([k, v]) => `${c.blue(k)}: ${v}`).join("\n")}
   def("gobuster", async (x) => {
     const { f, _ } = opt(x.args, "u w x t b");
     if (_[0] !== "dir" || !f.u || !f.w) throw E("usage: gobuster dir -u URL -w WORDLIST [-x php,txt]");
-    const W = wl(x, f.w), base = f.u.replace(/\/$/, "");
+    const W2 = wl(x, f.w), base = f.u.replace(/\/$/, "");
     x.out(`===============================================================
 Gobuster v3.6
 [+] Url:       ${base}
-[+] Wordlist:  ${f.w} (${W.length} words)
+[+] Wordlist:  ${f.w} (${W2.length} words)
 ===============================================================
 `);
-    for (const w of W) for (const e of ["", ...f.x ? f.x.split(",").map((q) => "." + q) : []]) {
+    for (const w of W2) for (const e of ["", ...f.x ? f.x.split(",").map((q) => "." + q) : []]) {
       await x.sleep(45);
       const r = await x.w.http(x.h, { url: `${base}/${w}${e}`, headers: { "User-Agent": "gobuster/3.6" } });
       if (!r.status) throw E(`Error: ${r.err}`);
@@ -3038,7 +3038,7 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
     x.w.emit("hosts");
   });
   def("neofetch fastfetch", (x) => {
-    const art = ["                   -.", "                  .o+.", "                 `ooo/", "                `+oooo:", "               `+oooooo:", "               -+oooooo+:", "             `/:-:++oooo+:", "            `/++++/+++++++:", "           `/++++++++++++++:", "          `/+++ooooooooooooo/`", "         ./ooosssso++osssssso+`", "        .oossssso-````/ossssss+`", "       -osssssso.      :ssssssso.", "      :osssssss/        osssso+++.", "     /ossssssss/        +ssssooo/-", "   `/ossssso+/:-        -:/+osssso+-", "  `+sso+:-`                 `.-/+oso:", " `++:.                           `-/+/", " .`                                 `/"];
+    const art2 = ["                   -.", "                  .o+.", "                 `ooo/", "                `+oooo:", "               `+oooooo:", "               -+oooooo+:", "             `/:-:++oooo+:", "            `/++++/+++++++:", "           `/++++++++++++++:", "          `/+++ooooooooooooo/`", "         ./ooosssso++osssssso+`", "        .oossssso-````/ossssss+`", "       -osssssso.      :ssssssso.", "      :osssssss/        osssso+++.", "     /ossssssss/        +ssssooo/-", "   `/ossssso+/:-        -:/+osssso+-", "  `+sso+:-`                 `.-/+oso:", " `++:.                           `-/+/", " .`                                 `/"];
     const h2 = x.h, up = "1 hour, " + (12 + h2.name.length * 7 % 48) + " mins";
     const info = [
       `${c.accent(c.bold("root"))}@${c.accent(c.bold(h2.name))}`,
@@ -3058,17 +3058,17 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
       `${c.accent("Scope")}: TAyriBox lab network only`,
       [c.dim, c.red, c.green, c.yellow, c.blue, c.magenta, c.cyan, c.bold].map((f) => f("\u2588\u2588\u2588")).join("")
     ];
-    const n = Math.max(art.length, info.length);
-    for (let k = 0; k < n; k++) x.out(c.accent(pad(art[k] || "", 38)) + "  " + (info[k] || "") + "\n");
+    const n = Math.max(art2.length, info.length);
+    for (let k = 0; k < n; k++) x.out(c.accent(pad(art2[k] || "", 38)) + "  " + (info[k] || "") + "\n");
   });
   var OFFENSIVE_BIN = ["nmap", "gobuster", "hydra", "john", "hashcat", "whois", "submit", "hashid", "newip"];
   var BASE_BIN = Object.keys(COMMANDS).filter((k) => !COMMANDS[k].builtin && ![...OFFENSIVE_BIN, "bash", "sh", "dash", "isolate"].includes(k));
 
   // src/engine/shell.js
   var ShErr = class extends Error {
-    constructor(m2, code = 1) {
+    constructor(m2, code2 = 1) {
       super(m2);
-      this.code = code;
+      this.code = code2;
     }
   };
   function lex(line) {
@@ -3157,7 +3157,7 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
     return toks;
   }
   function parse(line) {
-    const list = [];
+    const list2 = [];
     let pipe = [], cmd = { words: [], redir: [] }, join = ";";
     const endCmd = () => {
       if (cmd.words.length || cmd.redir.length) pipe.push(cmd);
@@ -3165,7 +3165,7 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
     };
     const endPipe = (op) => {
       endCmd();
-      if (pipe.length) list.push({ pipe, join });
+      if (pipe.length) list2.push({ pipe, join });
       else if (op !== ";") throw new ShErr(`syntax error near unexpected token \`${op}'`, 2);
       pipe = [];
       join = op === "&" ? ";" : op;
@@ -3189,7 +3189,7 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
       }
     }
     endPipe(";");
-    return list;
+    return list2;
   }
   var Shell = class {
     constructor(world, host, user, o = {}) {
@@ -3362,9 +3362,9 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
         if (errOut) out(s2);
         else io.out(s2);
       };
-      let code;
+      let code2;
       try {
-        code = await this.call(words, { stdin, out, err, io, tty: last && !outTo });
+        code2 = await this.call(words, { stdin, out, err, io, tty: last && !outTo });
       } finally {
         if (outTo && outTo !== "/dev/null") {
           const p = this.path(outTo);
@@ -3375,7 +3375,7 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
         }
       }
       await chain;
-      return last || streamed ? code : this.pipe(cmds, i + 1, strip(buf), io);
+      return last || streamed ? code2 : this.pipe(cmds, i + 1, strip(buf), io);
     }
     need(p, m2, shown) {
       const fs = this.f.h.fs, n = fs.get(p);
@@ -3475,19 +3475,19 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
     }
     async script(text, args, x, u) {
       const save = this.f.u;
-      let code = 0;
+      let code2 = 0;
       this.frames.push({ ...this.f, u, env: { ...this.f.env, ...Object.fromEntries(args.map((a, i) => [i + 1, a])) } });
       const depth = this.frames.length;
       try {
         for (const l of text.split("\n")) if (l.trim() && !l.startsWith("#")) {
-          code = await this.exec(l, { ...x.io, out: x.out, nested: true });
-          if (this.frames.length !== depth) return code;
+          code2 = await this.exec(l, { ...x.io, out: x.out, nested: true });
+          if (this.frames.length !== depth) return code2;
         }
       } finally {
         if (this.frames.length === depth) this.frames.pop();
       }
       void save;
-      return code;
+      return code2;
     }
     async reverse(ip, port, io) {
       const dst = this.w.resolve(ip, this.f.h), l = this.w.listeners.get(`${dst}:${port}`);
@@ -3839,7 +3839,7 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
     const stepsEl = h("ul", { class: "steps" });
     const progFill = h("i");
     const badge = h("div", { class: "win-badge" }, ICON_span(ICON.check), "Mission complete!");
-    const steps = m2.steps.map((st, i) => {
+    const steps2 = m2.steps.map((st, i) => {
       const box = h("div", { class: "box" }, String(i + 1));
       const hint = h("div", { class: "hint", html: md(st.hint || "") });
       const hb = h("button", { class: "hintbtn", onclick: () => hint.classList.toggle("show") }, "Show hint");
@@ -3857,7 +3857,7 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
     let doneCount = -1;
     const refresh = () => {
       let done = 0, firstOpen = -1;
-      steps.forEach((s2, i) => {
+      steps2.forEach((s2, i) => {
         const ok = session2.stepDone(i);
         s2.row.classList.toggle("done", ok);
         if (ok) {
@@ -3869,12 +3869,12 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
         }
         s2.row.classList.toggle("active", i === firstOpen);
       });
-      progFill.style.width = `${done / steps.length * 100}%`;
+      progFill.style.width = `${done / steps2.length * 100}%`;
       if (done > doneCount && done > 0) {
         doneCount = done;
-        if (done < steps.length) wm2.toast(`Step ${done} done \u2713`, "good");
+        if (done < steps2.length) wm2.toast(`Step ${done} done \u2713`, "good");
       }
-      if (done === steps.length) {
+      if (done === steps2.length) {
         badge.classList.add("show");
         if (!session2._won) {
           session2.win();
@@ -3950,13 +3950,13 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
   }
   function AlertApp(session2, wm2) {
     const w = session2.w;
-    const list = h("div", {});
-    const node = h("div", { class: "alerts" }, list);
+    const list2 = h("div", {});
+    const node = h("div", { class: "alerts" }, list2);
     const empty = h("div", { class: "pad muted tiny" }, "No alerts yet. Detection rules are watching the live logs.");
-    list.append(empty);
+    list2.append(empty);
     const add2 = (a) => {
       empty.remove();
-      list.prepend(h("div", { class: "alert " + a.sev }, h("div", { class: "top" }, h("span", { class: "pill " + a.sev }, a.sev.toUpperCase()), h("span", { class: "nm" }, a.rule), a.ip && h("span", { class: "ip" }, a.ip)), h("div", { class: "tip" }, a.tip || "")));
+      list2.prepend(h("div", { class: "alert " + a.sev }, h("div", { class: "top" }, h("span", { class: "pill " + a.sev }, a.sev.toUpperCase()), h("span", { class: "nm" }, a.rule), a.ip && h("span", { class: "ip" }, a.ip)), h("div", { class: "tip" }, a.tip || "")));
     };
     w.alerts.forEach(add2);
     const off = w.on((e) => {
@@ -3974,18 +3974,18 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
     const render = () => {
       node.innerHTML = "";
       const hosts = Object.values(w.hosts);
-      const W = node.clientWidth || 520, H = node.clientHeight || 360;
+      const W2 = node.clientWidth || 520, H2 = node.clientHeight || 360;
       const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       svg.setAttribute("class", "links");
       node.append(svg);
       const you = hosts.filter((x) => x.kind === "you");
       const servers = hosts.filter((x) => x.kind !== "you");
       const pos = {};
-      const cx = W / 2;
-      you.forEach((hh, i) => pos[hh.name] = [W * 0.5 + (i - (you.length - 1) / 2) * 150, H - 64]);
+      const cx = W2 / 2;
+      you.forEach((hh, i) => pos[hh.name] = [W2 * 0.5 + (i - (you.length - 1) / 2) * 150, H2 - 64]);
       servers.forEach((hh, i) => {
         const a = Math.PI * (0.18 + 0.64 * (servers.length === 1 ? 0.5 : i / (servers.length - 1)));
-        pos[hh.name] = [cx + Math.cos(a - Math.PI) * Math.min(W, 560) * 0.37, 70 + i % 2 * 36];
+        pos[hh.name] = [cx + Math.cos(a - Math.PI) * Math.min(W2, 560) * 0.37, 70 + i % 2 * 36];
       });
       for (const hh of servers) for (const y of you) {
         if (!w.routable(y.ips[0], hh.ips[0]) && !y.ips.some((i) => w.routable(i, hh.ips[0]))) continue;
@@ -3999,7 +3999,7 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
         svg.append(ln);
       }
       for (const hh of hosts) {
-        const [x, y] = pos[hh.name] || [cx, H / 2];
+        const [x, y] = pos[hh.name] || [cx, H2 / 2];
         const owned = hh.sessions.some((sx) => /203\.0\.113|198\.51/.test(sx.src)) || hh._owned;
         const cls = "node" + (hh.kind === "you" ? " you" : "") + (hh.down ? " down" : "") + (hh.isolated ? " iso" : "") + (owned ? " owned" : "");
         node.append(h("div", { class: cls, style: { left: x + "px", top: y + "px" } }, h("div", { class: "box", html: roleIcon(hh) }), h("div", { class: "lab" }, hh.name), h("div", { class: "ip" }, hh.ips[0])));
@@ -4034,6 +4034,8 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
     node.innerHTML = `
   <h3>What is this?</h3>
   <p>Breachpoint teaches cybersecurity by letting you <strong>do it</strong>. Everything runs inside a self-contained simulation called <strong>TAyriBox</strong> \u2014 a fake network of fake machines. Nothing you type here can reach a real computer, so you can attack and defend freely and legally.</p>
+  <h3>Guided tour</h3>
+  <p>The Arch Knight can show you around at any time. Open the launcher and choose <strong>Guided tour</strong>.</p>
   <h3>Keyboard</h3>
   <table>
   <tr><td>Super+D / Ctrl+Space</td><td>Open the app launcher</td></tr>
@@ -4131,18 +4133,18 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
     const trees = (k, ground, size, step, roll) => {
       let d = `M0 900L0 ${ground}`;
       for (let x = -10; x < 1600; x += step * (0.55 + r() * 0.8)) {
-        const y = ground + Math.sin(x / 210 + k * 2) * roll, H = size * (0.55 + r() * 0.75), W = H * 0.2, tiers = 6;
-        d += `L${n1(x - W)} ${n1(y)}`;
+        const y = ground + Math.sin(x / 210 + k * 2) * roll, H2 = size * (0.55 + r() * 0.75), W2 = H2 * 0.2, tiers = 6;
+        d += `L${n1(x - W2)} ${n1(y)}`;
         for (let t = 0; t < tiers; t++) {
           const f = 1 - t / tiers, g = 1 - (t + 1) / tiers;
-          d += `L${n1(x - W * f)} ${n1(y - H * t / tiers)}L${n1(x - W * g * 0.62)} ${n1(y - H * (t + 0.85) / tiers)}`;
+          d += `L${n1(x - W2 * f)} ${n1(y - H2 * t / tiers)}L${n1(x - W2 * g * 0.62)} ${n1(y - H2 * (t + 0.85) / tiers)}`;
         }
-        d += `L${n1(x)} ${n1(y - H * 1.06)}`;
+        d += `L${n1(x)} ${n1(y - H2 * 1.06)}`;
         for (let t = tiers - 1; t >= 0; t--) {
           const f = 1 - t / tiers, g = 1 - (t + 1) / tiers;
-          d += `L${n1(x + W * g * 0.62)} ${n1(y - H * (t + 0.85) / tiers)}L${n1(x + W * f)} ${n1(y - H * t / tiers)}`;
+          d += `L${n1(x + W2 * g * 0.62)} ${n1(y - H2 * (t + 0.85) / tiers)}L${n1(x + W2 * f)} ${n1(y - H2 * t / tiers)}`;
         }
-        d += `L${n1(x + W)} ${n1(y)}`;
+        d += `L${n1(x + W2)} ${n1(y)}`;
       }
       return `<path d="${d}L1600 900Z" style="fill:var(--sc${k})"/>`;
     };
@@ -4231,6 +4233,7 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
       this.cur = 0;
       this.focus = null;
       this.launcherItems = [];
+      this.gate = null;
       this.bar = h("div", { id: "bar" });
       this.desk = h("div", { id: "desk" });
       this.tiles = h("div", { id: "tiles" });
@@ -4244,7 +4247,9 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
       this.clock = h("div", { class: "clock" }, fmtClock());
       this.trayEls = h("div", { class: "right" });
       this.wsBtns = h("div", { class: "ws" });
-      this.bar.append(h("div", { class: "logo" }, h("img", { class: "brandimg", src: "brand.png", alt: "" }), "Breachpoint"), this.wsBtns, this.title, this.trayEls);
+      this.bar.append(h("button", { class: "logo", title: "Open the launcher (Ctrl+Space)", onclick: () => {
+        if (this.may("launcher")) this.showLauncher();
+      } }, h("img", { class: "brandimg", src: "brand.png", alt: "" }), "Breachpoint"), this.wsBtns, this.title, this.trayEls);
       this.themes = new ThemePicker(() => this.focus?.app.focus?.());
       this.desk.append(this.themes.root);
       this.setTray([]);
@@ -4277,8 +4282,13 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
       this.wsBtns.innerHTML = "";
       this.wss.forEach((ws, i) => {
         if (!ws.length && i !== this.cur && i > 0) return;
-        this.wsBtns.append(h("button", { class: i === this.cur ? "active" : "", onclick: () => this.goWs(i) }, h("span", { class: "n" }, String(i + 1)), ws[0]?.tag || (i === 0 ? "main" : "ws")));
+        this.wsBtns.append(h("button", { class: i === this.cur ? "active" : "", onclick: () => {
+          if (this.may("ws")) this.goWs(i);
+        } }, h("span", { class: "n" }, String(i + 1)), ws[0]?.tag || (i === 0 ? "main" : "ws")));
       });
+    }
+    may(action) {
+      return !this.gate || this.gate(action);
     }
     goWs(i) {
       if (i === this.cur) return;
@@ -4312,11 +4322,11 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
           { class: "btns" },
           h("button", { title: "Move to next workspace", onclick: (e) => {
             e.stopPropagation();
-            this.moveWs(win);
+            if (this.may("move")) this.moveWs(win);
           } }, ICON_span(ICON.grid)),
           h("button", { class: "x", title: "Close", onclick: (e) => {
             e.stopPropagation();
-            this.close(win);
+            if (this.may("close")) this.close(win);
           } }, ICON_span(ICON.x))
         )
       );
@@ -4414,10 +4424,7 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
           this.renderLauncher(true);
         } else if (e.key === "Enter") {
           const it = vis[this.lSel];
-          if (it) {
-            this.hideLauncher();
-            it.run(this);
-          }
+          if (it) this.runItem(it);
         }
       });
     }
@@ -4428,6 +4435,11 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
       this.lSel = 0;
       this.renderLauncher();
       this.lInput.focus();
+    }
+    runItem(it) {
+      if (!this.may("run:" + it.name)) return;
+      this.hideLauncher();
+      it.run(this);
     }
     hideLauncher() {
       this.launch.classList.remove("show");
@@ -4443,10 +4455,7 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
       vis.forEach((it, i) => this.lOpts.append(h("div", { class: "opt" + (i === this.lSel ? " sel" : ""), onmouseenter: () => {
         this.lSel = i;
         this.renderLauncher(true);
-      }, onclick: () => {
-        this.hideLauncher();
-        it.run(this);
-      } }, h("span", { class: "ic", html: it.icon }), h("span", { class: "nm" }, it.name), h("span", { class: "ds" }, it.desc || ""))));
+      }, onclick: () => this.runItem(it) }, h("span", { class: "ic", html: it.icon }), h("span", { class: "nm" }, it.name), h("span", { class: "ds" }, it.desc || ""))));
     }
     toast(text, kind = "") {
       const t = h("div", { class: "toast " + kind, html: text });
@@ -4466,27 +4475,28 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
       const sup = e.metaKey || e.altKey && !e.ctrlKey && e.key.length === 1 && /[0-9dw]/i.test(e.key);
       if (e.ctrlKey && e.code === "Space" || e.metaKey && e.key.toLowerCase() === "d") {
         e.preventDefault();
+        if (!this.may("launcher")) return;
         this.launch.classList.contains("show") ? this.hideLauncher() : this.showLauncher();
         return;
       }
       if (e.altKey && e.key === "Tab") {
         e.preventDefault();
-        this.cycle(e.shiftKey ? -1 : 1);
+        if (this.may("cycle")) this.cycle(e.shiftKey ? -1 : 1);
         return;
       }
       if (e.metaKey && /^[1-5]$/.test(e.key)) {
         e.preventDefault();
-        this.goWs(+e.key - 1);
+        if (this.may("ws")) this.goWs(+e.key - 1);
         return;
       }
       if (e.metaKey && e.key === "Enter") {
         e.preventDefault();
-        this.launcherItems.find((i) => i.name === "Terminal")?.run(this);
+        if (this.may("term")) this.launcherItems.find((i) => i.name === "Terminal")?.run(this);
         return;
       }
       if (e.metaKey && e.key.toLowerCase() === "w") {
         e.preventDefault();
-        if (this.focus) this.close(this.focus);
+        if (this.focus && this.may("close")) this.close(this.focus);
         return;
       }
     }
@@ -4739,8 +4749,8 @@ Host: ${u.host}\r
     async run(host, user, line, extra = {}) {
       const sh = new Shell(this, host, user, { quiet: true, ...extra });
       let out = "";
-      const code = await sh.exec(line, { out: (s2) => out += s2, prompt: async () => null, signal: extra.signal });
-      return { out, code };
+      const code2 = await sh.exec(line, { out: (s2) => out += s2, prompt: async () => null, signal: extra.signal });
+      return { out, code: code2 };
     }
   };
   var SHELLS = "/bin/bash";
@@ -5382,7 +5392,7 @@ Log in to fix it with: **ssh ops@shop.tayri.lab** (password **TayriOps-2026**).`
       const cards = h("div", { class: "cards" });
       ms.forEach((m2) => cards.append(h(
         "div",
-        { class: "card" + (done.has(m2.id) ? " done" : ""), onclick: () => onPick(m2) },
+        { class: "card" + (done.has(m2.id) ? " done" : ""), "data-id": m2.id, onclick: () => onPick(m2) },
         h("span", { class: "lv" }, `L${m2.level}`),
         h("h4", {}, m2.title),
         h("p", {}, m2.brief.replace(/[*`#]/g, "").split("\n")[0]),
@@ -5633,6 +5643,701 @@ TODO: stop leaving passwords.old world-readable in /srv/share
     }
   };
 
+  // src/ui/knight.js
+  var W = 760;
+  var H = 737;
+  var COLS = 24;
+  var ROWS = 23;
+  var CX = 383;
+  var SHOULDER = [[262, 238], [504, 238]];
+  var EYES = [[371, 221], [398, 221]];
+  var CORE = [388, 310];
+  var PAD = 0.2;
+  var smooth = (a, b, x) => {
+    const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+    return t * t * (3 - 2 * t);
+  };
+  var calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var art = null;
+  function loadArt() {
+    art ||= new Promise((res, rej) => {
+      const i = new Image();
+      i.onload = () => res(i);
+      i.onerror = rej;
+      i.src = "knight.webp";
+    });
+    return art;
+  }
+  var mesh = null;
+  function buildMesh(img) {
+    if (mesh) return mesh;
+    const c2 = document.createElement("canvas");
+    c2.width = W;
+    c2.height = H;
+    const g = c2.getContext("2d", { willReadFrequently: true });
+    g.drawImage(img, 0, 0);
+    const px = g.getImageData(0, 0, W, H).data;
+    const verts = [], cells = [], cw = W / COLS, ch = H / ROWS;
+    for (let r = 0; r <= ROWS; r++) for (let q = 0; q <= COLS; q++) {
+      const x = q * cw, y = r * ch, side = x < CX ? 0 : 1, s2 = side ? 1 : -1, [px0, py0] = SHOULDER[side];
+      const out = Math.abs(x - CX);
+      const dx = (x - px0) * s2, dy = y - py0;
+      const ang = Math.atan2(dy, Math.max(dx, -20));
+      verts.push({ x, y, side, s: s2, arm: smooth(88, 140, out), low: smooth(-0.35, 1.15, ang), up: 1 - smooth(-0.9, 0.1, ang), head: Math.exp(-(((x - 385) / 62) ** 2) - ((y - 205) / 58) ** 2), chest: smooth(700, 260, y) });
+    }
+    for (let r = 0; r < ROWS; r++) for (let q = 0; q < COLS; q++) {
+      let any = false;
+      for (let y = Math.floor(r * ch); y < Math.min(H, (r + 1) * ch + 1) && !any; y += 2) for (let x = Math.floor(q * cw); x < Math.min(W, (q + 1) * cw + 1); x += 2) if (px[(y * W + x) * 4 + 3] > 4) {
+        any = true;
+        break;
+      }
+      if (any) {
+        const a = r * (COLS + 1) + q;
+        cells.push([a, a + 1, a + COLS + 1, a + COLS + 2]);
+      }
+    }
+    return mesh = { verts, cells };
+  }
+  var REST = { spread: 0, left: 0, right: 0, look: 0, lit: 1, eyes: 1, core: 0.45, rise: 0, alpha: 1 };
+  var Knight = class {
+    constructor({ width = 420, fps = 30 } = {}) {
+      this.cur = { ...REST, lit: 0, eyes: 0, core: 0, alpha: 0 };
+      this.goal = { ...this.cur };
+      this.speaking = false;
+      this.kick = 0;
+      this.sheen = -1;
+      this.t0 = performance.now();
+      this.last = 0;
+      this.gap = 1e3 / fps - 2;
+      this.subs = /* @__PURE__ */ new Set();
+      this.canvas = h("canvas", { class: "knight-art" });
+      this.node = h("div", { class: "knight", "aria-hidden": "true" }, h("div", { class: "knight-aura" }), this.canvas);
+      this.resize(width);
+      loadArt().then((img) => {
+        this.img = img;
+        this.mesh = buildMesh(img);
+      });
+      const loop = (t) => {
+        if (this.dead) return;
+        this.raf = requestAnimationFrame(loop);
+        if (t - this.last < this.gap) return;
+        const dt = Math.min(0.1, (t - this.last) / 1e3);
+        this.last = t;
+        this.step(dt, (t - this.t0) / 1e3);
+        this.subs.forEach((f) => f(dt));
+      };
+      this.raf = requestAnimationFrame(loop);
+    }
+    resize(width) {
+      this.width = width;
+      const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+      const full = 1 + PAD * 2;
+      const w = width * full, hh = width * (H / W) * full;
+      this.canvas.width = Math.round(w * dpr);
+      this.canvas.height = Math.round(hh * dpr);
+      Object.assign(this.canvas.style, { width: w + "px", height: hh + "px", left: -width * PAD + "px", top: -width * (H / W) * PAD + "px" });
+      Object.assign(this.node.style, { width: width + "px", height: width * (H / W) + "px" });
+    }
+    onFrame(f) {
+      this.subs.add(f);
+      return () => this.subs.delete(f);
+    }
+    /* ease towards a pose: spread (wings), left / right (raise that blade), look (-1..1), lit, eyes, core */
+    pose(p) {
+      Object.assign(this.goal, p);
+      return this;
+    }
+    /* eyes open in the dark first, then the light finds the armour */
+    enter() {
+      this.pose({ alpha: 1, eyes: 1 });
+      setTimeout(() => {
+        if (this.dead) return;
+        this.pose({ lit: 1, core: 0.45 });
+        this.flare();
+      }, calm() ? 0 : 1100);
+      return this;
+    }
+    leave() {
+      return this.pose({ alpha: 0, eyes: 0, lit: 0 });
+    }
+    flare(n = 1) {
+      if (!calm()) {
+        this.kick = n;
+        this.sheen = 0;
+      }
+      return this;
+    }
+    speak(on) {
+      this.speaking = on;
+      return this;
+    }
+    step(dt, t) {
+      const c2 = this.cur, k = 1 - Math.exp(-dt * 4.2);
+      for (const n in this.goal) c2[n] += (this.goal[n] - c2[n]) * k;
+      this.kick *= Math.exp(-dt * 1.9);
+      if (this.sheen >= 0) {
+        this.sheen += dt / 1.3;
+        if (this.sheen > 1.2) this.sheen = -1;
+      }
+      if (this.img && this.mesh) this.draw(calm() ? 0 : t);
+    }
+    draw(t) {
+      const g = this.canvas.getContext("2d"), c2 = this.cur, { verts, cells } = this.mesh;
+      const S = this.canvas.width / (W * (1 + PAD * 2)), ox = W * PAD * S, oy = H * PAD * S;
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.globalCompositeOperation = "source-over";
+      g.globalAlpha = 1;
+      g.clearRect(0, 0, this.canvas.width, this.canvas.height);
+      if (c2.alpha < 0.01) return;
+      const breath = Math.sin(t * 1.25), slow = Math.sin(t * 0.7 + 1);
+      const spread = c2.spread * 0.16 + this.kick * 0.17 + breath * 0.014, raise = [c2.left, c2.right];
+      const bend = (v) => {
+        let { x, y } = v;
+        const [px, py] = SHOULDER[v.side];
+        const a = v.arm * (spread * (0.45 + 0.55 * v.low) + raise[v.side] * 0.34 * v.low + slow * 0.012 * v.low + breath * 0.01 * v.up) * -v.s;
+        if (a) {
+          const dx = x - px, dy = y - py, co = Math.cos(a), si = Math.sin(a);
+          x = px + dx * co - dy * si;
+          y = py + dx * si + dy * co;
+        }
+        x += v.head * c2.look * 6;
+        y += v.head * (Math.abs(c2.look) * 1.5);
+        y -= v.chest * (breath * 2.6 + this.kick * 7);
+        return [x * S + ox, y * S + oy];
+      };
+      const P = verts.map(bend);
+      g.globalAlpha = Math.min(1, c2.alpha);
+      for (const [a, b, d, e] of cells) {
+        this.tri(g, verts, P, a, b, d);
+        this.tri(g, verts, P, e, d, b);
+      }
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.globalAlpha = 1;
+      g.globalCompositeOperation = "source-atop";
+      if (c2.lit < 0.99) {
+        g.fillStyle = `rgba(0,0,0,${1 - c2.lit})`;
+        g.fillRect(0, 0, this.canvas.width, this.canvas.height);
+      }
+      if (this.sheen >= 0) {
+        const y = (this.sheen * 1.5 - 0.25) * this.canvas.height, r = this.canvas.height * 0.16;
+        const gr = g.createLinearGradient(0, y - r, r * 0.8, y + r);
+        gr.addColorStop(0, "rgba(255,255,255,0)");
+        gr.addColorStop(0.5, `rgba(255,255,255,${0.3 * c2.lit})`);
+        gr.addColorStop(1, "rgba(255,255,255,0)");
+        g.fillStyle = gr;
+        g.fillRect(0, 0, this.canvas.width, this.canvas.height);
+      }
+      const y1 = oy + H * S, fade = g.createLinearGradient(0, y1 - H * 0.24 * S, 0, y1 - H * 0.02 * S);
+      fade.addColorStop(0, "rgba(0,0,0,0)");
+      fade.addColorStop(1, "#000");
+      g.globalCompositeOperation = "destination-out";
+      g.fillStyle = fade;
+      g.fillRect(0, y1 - H * 0.24 * S, this.canvas.width, this.canvas.height);
+      const at = ([x, y]) => {
+        const q = Math.round(x / (W / COLS)), r = Math.round(y / (H / ROWS)), v = verts[r * (COLS + 1) + q], p = P[r * (COLS + 1) + q];
+        return [p[0] + (x - v.x) * S, p[1] + (y - v.y) * S];
+      };
+      const glow = (p, r, o) => {
+        const [x, y] = at(p), R = r * S, gr = g.createRadialGradient(x, y, 0, x, y, R);
+        gr.addColorStop(0, `rgba(255,255,255,${o})`);
+        gr.addColorStop(0.35, `rgba(255,255,255,${o * 0.32})`);
+        gr.addColorStop(1, "rgba(255,255,255,0)");
+        g.fillStyle = gr;
+        g.fillRect(x - R, y - R, R * 2, R * 2);
+      };
+      const talk = this.speaking ? 0.5 + 0.5 * Math.sin(t * 9) * Math.sin(t * 5.3) : 0;
+      g.globalCompositeOperation = "source-atop";
+      glow(CORE, 95, Math.min(1, c2.core * (0.5 + 0.12 * breath) + talk * 0.28 + this.kick * 0.3));
+      g.globalCompositeOperation = "lighter";
+      const blink = t % 6.1 < 0.12 ? 0.1 : 1;
+      for (const e of EYES) {
+        glow(e, 5, Math.min(1, c2.eyes * blink));
+        glow(e, 20 + this.kick * 16, Math.min(1, c2.eyes * blink * (0.34 + talk * 0.2 + this.kick * 0.5)));
+      }
+    }
+    tri(g, V, P, i, j, k) {
+      const [x0, y0] = P[i], [x1, y1] = P[j], [x2, y2] = P[k], a = V[i], b = V[j], c2 = V[k];
+      const det = (b.x - a.x) * (c2.y - a.y) - (c2.x - a.x) * (b.y - a.y);
+      const m11 = ((x1 - x0) * (c2.y - a.y) - (x2 - x0) * (b.y - a.y)) / det, m21 = ((x2 - x0) * (b.x - a.x) - (x1 - x0) * (c2.x - a.x)) / det;
+      const m12 = ((y1 - y0) * (c2.y - a.y) - (y2 - y0) * (b.y - a.y)) / det, m22 = ((y2 - y0) * (b.x - a.x) - (y1 - y0) * (c2.x - a.x)) / det;
+      const mx = (x0 + x1 + x2) / 3, my = (y0 + y1 + y2) / 3, grow = (x, y) => {
+        const dx = x - mx, dy = y - my, l = Math.hypot(dx, dy) || 1;
+        return [x + dx / l * 1.1, y + dy / l * 1.1];
+      };
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.save();
+      g.beginPath();
+      g.moveTo(...grow(x0, y0));
+      g.lineTo(...grow(x1, y1));
+      g.lineTo(...grow(x2, y2));
+      g.closePath();
+      g.clip();
+      g.setTransform(m11, m12, m21, m22, x0 - m11 * a.x - m21 * a.y, y0 - m12 * a.x - m22 * a.y);
+      const sx = Math.max(0, Math.min(a.x, b.x, c2.x) - 3), sy = Math.max(0, Math.min(a.y, b.y, c2.y) - 3), sw = Math.min(W - sx, W / COLS + 6), sh = Math.min(H - sy, H / ROWS + 6);
+      g.drawImage(this.img, sx, sy, sw, sh, sx, sy, sw, sh);
+      g.restore();
+    }
+    dispose() {
+      this.dead = true;
+      cancelAnimationFrame(this.raf);
+      this.subs.clear();
+      this.node.remove();
+    }
+  };
+  function typeLine(node, html, { cps = 58, onEnd } = {}) {
+    node.innerHTML = html;
+    const marks = [];
+    const walk = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+    const texts = [];
+    while (walk.nextNode()) texts.push(walk.currentNode);
+    for (const t of texts) {
+      const f = document.createDocumentFragment();
+      for (const word of t.textContent.split(/(\s+)/)) {
+        if (/^\s*$/.test(word)) {
+          f.append(word);
+          continue;
+        }
+        const w = h("span", { class: "tw" });
+        for (const ch of word) {
+          const s2 = h("span", { class: "tc" }, ch);
+          marks.push(s2);
+          w.append(s2);
+        }
+        f.append(w);
+      }
+      t.replaceWith(f);
+    }
+    let i = 0, over = false, id;
+    const finish2 = () => {
+      if (over) return;
+      over = true;
+      clearInterval(id);
+      marks.forEach((m2) => m2.classList.add("on"));
+      onEnd?.();
+    };
+    if (calm()) {
+      finish2();
+      return { finish: finish2, stop() {
+      }, get done() {
+        return over;
+      } };
+    }
+    const start = performance.now();
+    id = setInterval(() => {
+      const n = Math.min(marks.length, Math.floor((performance.now() - start) / 1e3 * cps));
+      while (i < n) marks[i++].classList.add("on");
+      if (i >= marks.length) finish2();
+    }, 33);
+    return { finish: finish2, stop() {
+      over = true;
+      clearInterval(id);
+    }, get done() {
+      return over;
+    } };
+  }
+  function briefing({ lines: lines2, go = "Continue", skip = "Skip", kicker = "" }) {
+    return new Promise((resolve) => {
+      const width = () => Math.min(620, innerWidth * 0.5, (innerHeight - 190) * 0.98);
+      const k = new Knight({ width: width() }), text = h("p", { class: "kb-text", "aria-live": "polite" });
+      const next = h("button", { class: "kbtn main", onclick: () => step() }), quit = h("button", { class: "kbtn", onclick: () => end("skip") }, skip);
+      const root = h(
+        "div",
+        { class: "kbrief", role: "dialog", "aria-label": "Arch Knight" },
+        h("div", { class: "kb-stage" }, k.node),
+        h("div", { class: "kb-foot" }, h("div", { class: "kname" }, "Arch Knight", kicker && h("span", {}, kicker)), text, h("div", { class: "kb-btns" }, quit, next))
+      );
+      let i = -1, line = null, over = false;
+      const step = () => {
+        if (line && !line.done) return line.finish();
+        if (++i >= lines2.length) return end("done");
+        next.textContent = i === lines2.length - 1 ? go : "Continue";
+        k.speak(true);
+        if (i) k.flare(0.5);
+        line = typeLine(text, lines2[i], { onEnd: () => k.speak(false) });
+      };
+      const fit = () => k.resize(width());
+      const keys = (e) => {
+        e.stopPropagation();
+        if (e.key === "Tab") {
+          e.preventDefault();
+          (document.activeElement === next ? quit : next).focus();
+        } else if (e.key === "Escape") end("skip");
+        else if (!root.contains(document.activeElement)) next.focus();
+      };
+      const end = (how) => {
+        if (over) return;
+        over = true;
+        line?.stop();
+        k.speak(false).leave();
+        root.classList.add("out");
+        removeEventListener("keydown", keys, true);
+        removeEventListener("resize", fit);
+        setTimeout(() => {
+          k.dispose();
+          root.remove();
+        }, 600);
+        resolve(how);
+      };
+      addEventListener("keydown", keys, true);
+      addEventListener("resize", fit);
+      document.body.append(root);
+      k.pose({ spread: 0.25 }).enter();
+      setTimeout(() => {
+        if (over) return;
+        root.classList.add("on");
+        step();
+        next.focus();
+      }, calm() ? 0 : 1500);
+    });
+  }
+
+  // src/ui/tour.js
+  var KEY2 = "bp-tour";
+  var tourSeen = () => !!localStorage.getItem(KEY2);
+  var kbd = (...k) => k.map((x) => `<kbd>${x}</kbd>`).join(" + ");
+  var code = (c2) => `<code>${c2}</code>`;
+  var list = (a) => a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} and ${a.at(-1)}`;
+  var active = null;
+  async function startTour(api) {
+    if (active) return;
+    active = {};
+    api.wm.gate = () => false;
+    const how = await briefing({
+      kicker: "Guardian of TAyriBox",
+      go: "Begin training",
+      skip: "Skip the tour",
+      lines: [
+        "You found your way in. Good.",
+        "I am the Arch Knight. I guard TAyriBox, the network behind this screen.",
+        "Every machine in it is simulated. Attack them, break them, defend them. Nothing you do here reaches a real computer.",
+        "Give me three minutes and I will show you how to use this place."
+      ]
+    });
+    if (how === "skip") {
+      active = null;
+      return finish(api, false);
+    }
+    active = new Tour(api);
+  }
+  function finish(api, all) {
+    localStorage.setItem(KEY2, all ? "done" : "skipped");
+    api.wm.gate = null;
+    active = null;
+    if (!all && api.session()?.kind !== "mission") api.home();
+    api.wm.toast(all ? "<b>Tour complete.</b> Replay it any time: launcher, then Guided tour." : "Tour skipped. You can start it from the launcher: <b>Guided tour</b>.", all ? "good" : "");
+  }
+  function steps(api) {
+    const { wm: wm2 } = api;
+    const S = () => api.session();
+    const winOf = (title) => wm2.wss[wm2.cur].find((w) => w.app.title === title)?.el;
+    const term = () => S()?.terms[0];
+    const type = async (line) => {
+      const t = term();
+      if (!t || t.busy) return;
+      t.input.value = "";
+      for (const ch of line) {
+        t.input.value += ch;
+        await new Promise((r) => setTimeout(r, 45));
+      }
+      await new Promise((r) => setTimeout(r, 220));
+      t.input.value = "";
+      t.submit(line);
+    };
+    const lab = { ready: () => S()?.kind === "sandbox" && !!term(), before: () => {
+      if (S()?.kind !== "sandbox" || !term()) api.lab();
+    } };
+    const picker = { ready: () => wm2.cur === 0 && !!winOf("Missions"), before: () => {
+      wm2.hideLauncher();
+      wm2.goWs(0);
+      if (!winOf("Missions")) api.missions();
+      const map = wm2.wss[0].find((w) => w.app.title === "Network Map");
+      if (map) wm2.close(map);
+    } };
+    const card = () => el('.browser .card[data-id="term-1"]') || el(".browser .card");
+    const inMission = { ready: () => S()?.mission?.id === "term-1", before: () => {
+      if (S()?.mission?.id !== "term-1") api.mission("term-1");
+    } };
+    let ran;
+    const watch = () => {
+      if (ran?.w !== S()?.w) ran = S() && new Progress(S().w);
+      return ran;
+    };
+    watch();
+    return [
+      {
+        ...lab,
+        target: () => winOf("Terminal"),
+        say: "This is your terminal. Every tool you will use runs from here. Start small: ask the machine who you are.",
+        task: `Type ${code("whoami")} and press ${kbd("Enter")}`,
+        done: () => watch()?.ran(/^\s*whoami\b/),
+        show: () => type("whoami"),
+        typing: true
+      },
+      {
+        ...lab,
+        target: () => winOf("Terminal"),
+        say: "That is your account on this machine. Now find out who else is here. A ping sweep knocks on every address and lists the ones that answer.",
+        task: `Run ${code("nmap -sn 10.10.10.0/24")}`,
+        done: () => watch()?.okRan(/nmap\s+.*10\.10\.10\.0\/24/),
+        show: () => type("nmap -sn 10.10.10.0/24"),
+        typing: true
+      },
+      { ...lab, target: () => winOf("Network Map"), say: "The Network Map draws the same machines. You are at the bottom, the servers are above you. In a live attack, a server that falls turns red." },
+      {
+        ...lab,
+        target: () => el("#bar .ws"),
+        say: "One screen is not enough, so you have workspaces. The lab keeps its flag board on the second one.",
+        allow: ["ws"],
+        task: `Click workspace <b>2</b>, or press ${kbd("Super", "2")}`,
+        done: () => wm2.cur === 1,
+        show: () => wm2.goWs(1)
+      },
+      {
+        ready: () => S()?.kind === "sandbox" && wm2.cur === 1 && !!winOf("Flags"),
+        before: () => {
+          if (S()?.kind !== "sandbox" || !wm2.wss[1].some((w) => w.app.title === "Flags")) api.lab();
+          wm2.goWs(1);
+        },
+        target: () => winOf("Flags"),
+        say: () => `Flags are proof that you got in. This lab hides ${S().targets.length} of them. When you find one, hand it in with ${code("submit")} and it lights up here.`
+      },
+      { target: () => wm2.themes.open ? el("#themes .box") : wm2.themes.btn, say: "You will spend hours in here, so make it easy on your eyes. Open <b>Theme</b> and try a few colors. Press Continue when one suits you.", after: () => wm2.themes.hide() },
+      {
+        target: () => el("#bar .logo"),
+        say: "Everything else opens from the launcher. Remember this shortcut more than any other.",
+        allow: ["launcher"],
+        task: `Press ${kbd("Ctrl", "Space")}, or click my crest`,
+        done: () => el("#launch").classList.contains("show"),
+        show: () => wm2.showLauncher()
+      },
+      {
+        ready: () => el("#launch").classList.contains("show"),
+        before: () => {
+          wm2.goWs(0);
+          wm2.showLauncher();
+        },
+        target: () => el("#launch .box"),
+        say: "Type a few letters to filter, or pick from the list. Open the missions.",
+        allow: ["run:Missions"],
+        task: "Choose <b>Missions</b>",
+        done: () => !!winOf("Missions"),
+        show: () => {
+          wm2.hideLauncher();
+          api.missions();
+        }
+      },
+      { ...picker, target: () => winOf("Missions"), scroll: () => el(".browser"), say: () => `Missions are grouped by skill: ${list(TRACKS)}. The dots show how hard each one is. If you are new, start at the top and work down.` },
+      {
+        ...picker,
+        target: card,
+        say: "This is the first one. It teaches you to move around a machine, and everything after it builds on that.",
+        task: "Click the mission to start it",
+        done: () => S()?.mission?.id === (card()?.dataset.id || "term-1"),
+        show: () => api.mission("term-1")
+      },
+      { ...inMission, target: () => winOf("Lesson"), say: `On the left is your briefing and the steps. A step ticks itself off once you have really done it. If you are stuck, ${code("Show hint")} gives you a push.` },
+      {
+        ...inMission,
+        target: () => winOf("Terminal"),
+        say: "Take the first step now. See which folder you are in, then list what is inside it.",
+        task: `Run ${code("pwd")}, then ${code("ls")}`,
+        done: () => S()?.stepDone(0),
+        show: async () => {
+          await type("pwd");
+          await new Promise((r) => setTimeout(r, 700));
+          await type("ls");
+        },
+        typing: true
+      },
+      { ...inMission, target: () => null, say: "Later, open <b>Live defense</b> from the launcher. An attacker comes at your network in real time and you have to stop them. Learn first. Then face that." },
+      { ...inMission, target: () => winOf("Lesson"), last: true, say: "You know enough to start. Finish this mission, then take the next. I will be watching the network." }
+    ];
+  }
+  var Tour = class {
+    constructor(api) {
+      this.api = api;
+      this.wm = api.wm;
+      this.i = -1;
+      this.box = null;
+      this.sideNow = null;
+      if (api.session()?.kind !== "sandbox") api.lab();
+      this.wm.goWs(0);
+      this.steps = steps(api);
+      this.wm.gate = (a) => {
+        const s2 = this.cur;
+        if (!s2) return false;
+        const ok = (s2.allow || []).includes(a);
+        if (!ok && a.startsWith("run:")) this.nudge();
+        return ok;
+      };
+      this.knight = new Knight({ width: 330 });
+      this.dims = [0, 1, 2, 3].map(() => h("div", { class: "td" }));
+      this.ring = h("div", { class: "tring" });
+      this.text = h("p", { class: "tsay", "aria-live": "polite" });
+      this.task = h("div", { class: "ttask" });
+      this.pips = h("div", { class: "tpips", "aria-hidden": "true" }, ...this.steps.map(() => h("i")));
+      this.nextBtn = h("button", { class: "kbtn main", onclick: () => this.next() }, "Continue");
+      this.showBtn = h("button", { class: "kbtn", onclick: () => {
+        this.showBtn.disabled = true;
+        this.cur.show();
+      } }, "Show me");
+      this.plate = h(
+        "div",
+        { class: "tplate", role: "dialog", "aria-label": "Arch Knight tour", onclick: (e) => {
+          if (e.target.tagName !== "BUTTON") this.line?.finish();
+          this.refocus();
+        } },
+        h("div", { class: "thead" }, h("div", { class: "kname" }, "Arch Knight"), h("button", { class: "tskip", onclick: () => this.end(false) }, "Skip tour")),
+        this.text,
+        this.task,
+        h("div", { class: "tfoot" }, this.pips, this.showBtn, this.nextBtn)
+      );
+      this.figure = h("div", { class: "tstage dark" }, this.knight.node);
+      this.stage = h("div", { class: "tstage" }, this.plate);
+      this.back = h("div", { class: "tback" }, this.figure);
+      this.root = h("div", { id: "tour" }, ...this.dims, this.back, this.ring, this.stage);
+      document.body.append(this.root);
+      this.knight.pose({ spread: 0.15 }).enter();
+      this.knight.onFrame((dt) => this.frame(dt));
+      this.poll = setInterval(() => this.check(), 160);
+      this.next();
+    }
+    get cur() {
+      return this.steps[this.i];
+    }
+    next() {
+      if (this.ended || this.moving) return;
+      if (this.i === this.steps.length - 1) return this.end(true);
+      this.cur?.after?.();
+      this.i++;
+      const s2 = this.cur;
+      this.ok = false;
+      s2.before?.();
+      this.pips.childNodes.forEach((p, n) => {
+        p.className = n < this.i ? "past" : n === this.i ? "now" : "";
+      });
+      this.line?.stop();
+      this.knight.speak(true);
+      this.line = typeLine(this.text, typeof s2.say === "function" ? s2.say() : s2.say, { onEnd: () => this.knight.speak(false) });
+      this.task.className = "ttask" + (s2.task ? " on" : "");
+      this.task.innerHTML = s2.task ? `<span class="tbox"></span><span>${s2.task}</span>` : "";
+      this.nextBtn.style.display = s2.task ? "none" : "";
+      this.nextBtn.textContent = s2.last ? "Start the mission" : "Continue";
+      this.showBtn.style.display = s2.task ? "" : "none";
+      this.showBtn.disabled = false;
+      if (s2.scroll) this.pan(s2.scroll());
+      else if (s2.target) s2.target()?.scrollIntoView?.({ block: "nearest" });
+      this.place();
+      this.refocus();
+    }
+    /* run down the list and back, so the player sees that there is more below */
+    pan(node) {
+      if (!node || node.scrollHeight <= node.clientHeight + 4) return;
+      const far = node.scrollHeight - node.clientHeight, at = this.i, t0 = performance.now(), dur = Math.min(5200, 1800 + far * 1.5);
+      const go = (t) => {
+        if (this.ended || this.i !== at) {
+          node.scrollTop = 0;
+          return;
+        }
+        const p = Math.min(1, (t - t0) / dur);
+        node.scrollTop = far * Math.sin(p * Math.PI) ** 2;
+        if (p < 1) requestAnimationFrame(go);
+      };
+      requestAnimationFrame(go);
+    }
+    refocus() {
+      const s2 = this.cur;
+      if (!s2 || this.ended) return;
+      if (!s2.task) this.nextBtn.focus({ preventScroll: true });
+      else if (s2.typing) this.api.session()?.terms[0]?.focus();
+      else if (el("#launch").classList.contains("show")) this.wm.lInput.focus();
+      else document.activeElement?.blur();
+    }
+    nudge() {
+      this.task.classList.remove("nudge");
+      void this.task.offsetWidth;
+      this.task.classList.add("nudge");
+    }
+    check() {
+      const s2 = this.cur;
+      if (!s2 || this.moving || this.ended) return;
+      this.place();
+      if (s2.done?.()) {
+        this.moving = true;
+        this.task.classList.add("ok");
+        this.line?.finish();
+        this.knight.flare();
+        setTimeout(() => {
+          this.moving = false;
+          this.next();
+        }, 950);
+      } else if (s2.ready && !s2.ready()) {
+        s2.before();
+        this.refocus();
+      }
+    }
+    rect() {
+      const t = this.cur?.target?.();
+      if (!t) return null;
+      const r = t.getBoundingClientRect(), p = 5;
+      return { x: Math.max(0, r.left - p), y: Math.max(0, r.top - p), r: Math.min(innerWidth, r.right + p), b: Math.min(innerHeight, r.bottom + p) };
+    }
+    /* stand on the side with the most room, and turn towards what is being explained */
+    place() {
+      const r = this.rect();
+      const mid = r ? (r.x + r.r) / 2 : innerWidth;
+      const wide = r && r.r - r.x > innerWidth * 0.7;
+      const side = !r ? "mid" : wide || mid < innerWidth / 2 ? "right" : "left";
+      if (side !== this.sideNow) {
+        this.sideNow = side;
+        this.stage.dataset.side = this.figure.dataset.side = side;
+        this.knight.flare(0.7);
+      }
+      const w = Math.max(270, Math.min(360, innerHeight * 0.42));
+      if (Math.abs(w - this.knight.width) > 1) this.knight.resize(w);
+      this.knight.pose({ look: side === "right" ? -1 : side === "left" ? 1 : 0, left: side === "right" ? 1 : 0, right: side === "left" ? 1 : 0, spread: side === "mid" ? 0.7 : 0.15 });
+    }
+    frame(dt) {
+      if (this.ended) return;
+      if (innerWidth + innerHeight !== this.size) {
+        this.size = innerWidth + innerHeight;
+        this.place();
+      }
+      const goal = this.rect() || { x: innerWidth / 2, y: innerHeight / 2, r: innerWidth / 2, b: innerHeight / 2 };
+      this.box ||= { x: 0, y: 0, r: innerWidth, b: innerHeight };
+      const k = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 1 - Math.exp(-dt * 9), b = this.box;
+      for (const n in goal) {
+        b[n] += (goal[n] - b[n]) * k;
+        if (Math.abs(goal[n] - b[n]) < 0.4) b[n] = goal[n];
+      }
+      const set = (e, x2, y2, r2, m3) => Object.assign(e.style, { left: x2 + "px", top: y2 + "px", width: Math.max(0, r2 - x2) + "px", height: Math.max(0, m3 - y2) + "px" });
+      const [T, L, R, B] = this.dims, W2 = innerWidth, H2 = innerHeight;
+      const x = Math.round(b.x), y = Math.round(b.y), r = Math.round(b.r), m2 = Math.round(b.b);
+      set(T, 0, 0, W2, y);
+      set(L, 0, y, x, m2);
+      set(R, r, y, W2, m2);
+      set(B, 0, m2, W2, H2);
+      set(this.ring, x, y, r, m2);
+      this.back.style.clipPath = `path(evenodd,"M0 0H${W2}V${H2}H0ZM${x} ${y}V${m2}H${r}V${y}Z")`;
+      this.figure.style.paddingBottom = this.plate.offsetHeight - 74 + "px";
+      this.ring.style.opacity = this.cur?.target?.() ? 1 : 0;
+    }
+    end(all) {
+      if (this.ended) return;
+      this.ended = true;
+      clearInterval(this.poll);
+      this.line?.stop();
+      this.knight.flare().leave();
+      this.root.classList.add("out");
+      finish(this.api, all);
+      this.api.session()?.terms[0]?.focus();
+      setTimeout(() => {
+        this.knight.dispose();
+        this.root.remove();
+      }, 650);
+    }
+  };
+
   // src/ui/app.js
   var DONE = new Set(JSON.parse(localStorage.getItem("ch-done") || "[]"));
   var saveDone = () => localStorage.setItem("ch-done", JSON.stringify([...DONE]));
@@ -5766,9 +6471,19 @@ TODO: stop leaving passwords.old world-readable in /srv/share
       { name: "Network Map", icon: ICON.map, desc: "topology", run: () => session && wm.open(MapApp(session, wm), { tag: "map" }) },
       { name: "Flags", icon: ICON.flag, desc: "scoreboard", run: () => session && session.targets.length && wm.open(ScoreApp(session, wm), { tag: "flags" }) },
       { name: "Color theme", icon: ICON.palette, desc: "change the look", run: () => wm.themes.show() },
+      { name: "Guided tour", icon: ICON.shield, desc: "with the Arch Knight", run: () => runTour() },
       { name: "Help", icon: ICON.help, desc: "how to use this", run: () => wm.open(HelpApp()) }
     ];
     L.forEach((i) => wm.addLaunch(i));
+  }
+  function home() {
+    startSandbox();
+    openMissions();
+    wm.open(HelpApp(), { ws: wm.cur });
+    wm.goWs(0);
+  }
+  function runTour() {
+    return startTour({ wm, session: () => session, home, lab: startSandbox, missions: openMissions, mission: (id) => startMission(byId(id)) });
   }
   var BOOT = ["[ OK ] Reached target TAyriBox base system", "[ OK ] Started simulated network 10.10.10.0/24", "[ OK ] Started lab web + database services", "[ OK ] Loaded detection rules", "[ OK ] Mounted self-contained sandbox (no real network access)", "[ OK ] Started tiling desktop"];
   async function boot() {
@@ -5787,17 +6502,21 @@ TODO: stop leaving passwords.old world-readable in /srv/share
     setSQL(SQL2);
     wm = new WM(el("#root"));
     registerLauncher();
+    const first = !tourSeen();
+    if (first) {
+      startSandbox();
+      await boot();
+      runTour();
+      return;
+    }
     await boot();
-    startSandbox();
-    openMissions();
-    wm.open(HelpApp(), { ws: wm.cur });
-    wm.goWs(0);
+    home();
   }
   window.addEventListener("unhandledrejection", (e) => {
     if (e.reason && e.reason.name === "AbortError") e.preventDefault();
   });
   window.addEventListener("DOMContentLoaded", main);
-  window.__ch = { startMission, startSandbox, startLive, byId, get session() {
+  window.__ch = { runTour, startMission, startSandbox, startLive, byId, get session() {
     return session;
   }, get wm() {
     return wm;

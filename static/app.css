@@ -82,7 +82,7 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px so
 
 /* ===== top bar (i3-style) ===== */
 #bar{display:flex;align-items:center;gap:2px;height:30px;background:linear-gradient(var(--bar1),var(--bar2));border-bottom:1px solid var(--line);padding:0 4px;flex:0 0 auto;font-size:12.5px;z-index:40}
-#bar .logo{display:flex;align-items:center;gap:7px;padding:0 10px 0 6px;font-weight:600;color:var(--arch-ink)}
+#bar .logo{display:flex;height:100%;align-items:center;gap:7px;padding:0 10px 0 6px;font-weight:600;color:var(--arch-ink)}
 #bar .logo svg{height:19px;width:auto}
 #bar .logo .brandimg{height:22px;width:auto;margin:-4px 2px -4px 0;object-fit:contain}
 .empty .brandimg.lg{width:132px;height:auto;opacity:.92;margin-bottom:4px}
