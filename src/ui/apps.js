@@ -3,6 +3,7 @@ import { ICON, roleIcon } from './icons.js';
 import { Terminal } from './term.js';
 import { runQuery } from '../engine/siem.js';
 import { strip } from '../engine/util.js';
+import { linkTerms } from './glossary.js';
 
 /* Each app returns { icon, title, sub, node, focus?, dispose? } */
 
@@ -45,6 +46,7 @@ export function LessonApp(session, wm) {
     h('div', { class: 'lesson-body' }, h('div', { html: md(m.brief) }), stepsEl),
     h('div', { class: 'lesson-foot' }, h('div', { class: 'bar-prog' }, progFill), badge),
   );
+  node.querySelectorAll('.lesson-body > div, .step .do, .step .hint').forEach((b) => linkTerms(b));
   let doneCount = -1;
   const refresh = () => {
     let done = 0, firstOpen = -1;
@@ -105,7 +107,7 @@ export function AlertApp(session, wm) {
   const node = h('div', { class: 'alerts' }, list);
   const empty = h('div', { class: 'pad muted tiny' }, 'No alerts yet. Detection rules are watching the live logs.');
   list.append(empty);
-  const add = (a) => { empty.remove(); list.prepend(h('div', { class: 'alert ' + a.sev }, h('div', { class: 'top' }, h('span', { class: 'pill ' + a.sev }, a.sev.toUpperCase()), h('span', { class: 'nm' }, a.rule), a.ip && h('span', { class: 'ip' }, a.ip)), h('div', { class: 'tip' }, a.tip || ''))); };
+  const add = (a) => { empty.remove(); list.prepend(h('div', { class: 'alert ' + a.sev }, h('div', { class: 'top' }, h('span', { class: 'pill ' + a.sev }, a.sev.toUpperCase()), h('span', { class: 'nm' }, a.rule), a.ip && h('span', { class: 'ip' }, a.ip)), linkTerms(h('div', { class: 'tip' }, a.tip || '')))); };
   w.alerts.forEach(add);
   const off = w.on((e) => { if (e.type === 'alert') { add(e.alert); wm.toast(`⚠ ${e.alert.rule}${e.alert.ip ? ' — ' + e.alert.ip : ''}`, 'warn'); } });
   return { icon: ICON.bell, title: 'Alerts', sub: 'live', node, dispose: () => off() };
@@ -133,7 +135,7 @@ export function MapApp(session, wm) {
 
 export function ScoreApp(session, wm) {
   const node = h('div', { class: 'score' });
-  const render = () => { node.innerHTML = ''; const got = session.flagsFound; node.append(h('div', { class: 'pad tiny muted' }, `${got.size} of ${session.targets.length} flags found. Use  submit FLAG{...}  in the terminal.`)); session.targets.forEach((t) => { const has = got.has(t.flag); node.append(h('div', { class: 'row score ' + (has ? 'got' : ''), style: {} }, ICON_span(ICON.flag), h('div', {}, h('div', { class: 'fl' }, t.name), has ? h('div', { class: 'tiny', style: { color: 'var(--green)', fontFamily: 'var(--mono)' } }, t.flag) : null), h('span', { class: 'st' }, has ? 'captured' : 'hidden'))); }); };
+  const render = () => { node.innerHTML = ''; const got = session.flagsFound; node.append(h('div', { class: 'pad tiny muted' }, `${got.size} of ${session.targets.length} flags found. Use  submit FLAG{...}  in the terminal.`)); session.targets.forEach((t) => { const has = got.has(t.flag); node.append(h('div', { class: 'row score ' + (has ? 'got' : ''), style: {} }, ICON_span(ICON.flag), h('div', {}, linkTerms(h('div', { class: 'fl' }, t.name)), has ? h('div', { class: 'tiny', style: { color: 'var(--green)', fontFamily: 'var(--mono)' } }, t.flag) : null), h('span', { class: 'st' }, has ? 'captured' : 'hidden'))); }); };
   const off = session.w.on((e) => { if (e.type === 'flag') render(); }); render();
   return { icon: ICON.flag, title: 'Flags', sub: `${session.flagsFound.size}/${session.targets.length}`, node, focus: render, dispose: () => off() };
 }
@@ -152,13 +154,18 @@ export function HelpApp() {
   <tr><td>Alt+Tab</td><td>Cycle focus between windows</td></tr>
   <tr><td>Tab (in terminal)</td><td>Auto-complete commands and paths</td></tr>
   <tr><td>Ctrl+C</td><td>Stop a running command</td></tr>
+  <tr><td>F1</td><td>Open the glossary</td></tr>
+  <tr><td>Ctrl+click (in terminal)</td><td>Explain the word you click</td></tr>
   </table>
   <h3>Colors</h3>
   <p>Click <strong>Theme</strong> at the right end of the top bar to change the colors of the whole app. Your choice is remembered.</p>
+  <h3>Words you do not know</h3>
+  <p>Click any word with a <span class="gl-sample">dotted line</span> under it for a plain explanation. The <strong>Glossary</strong> has every term and command in one place, with a search box.</p>
   <h3>In the terminal</h3>
   <p>Type <code>help</code> to list every command on the machine, and <code>man nmap</code> (or any command) for how to use it with examples. Start with the <strong>Foundations</strong> missions if the terminal is new to you.</p>
   <h3>Flags</h3>
   <p>Challenges hide a <code>FLAG{...}</code>. When you find one, hand it in with <code>submit FLAG{...}</code>.</p>`;
+  node.querySelectorAll('p').forEach((p) => linkTerms(p));
   return { icon: ICON.help, title: 'Help', sub: 'getting started', node };
 }
 export { ICON_span };

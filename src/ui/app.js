@@ -6,6 +6,7 @@ import { WM } from './wm.js';
 import { Session, newWorld } from './session.js';
 import { TermApp, LessonApp, LogApp, AlertApp, MapApp, ScoreApp, HelpApp, ICON_span } from './apps.js';
 import { BrowserApp } from './browser.js';
+import { GlossaryApp, initGlossary } from './glossary.js';
 import { MISSIONS, byId } from '../missions/missions.js';
 import { buildSandbox } from '../missions/sandbox.js';
 import { buildLive, RedTeam } from '../missions/live.js';
@@ -99,6 +100,14 @@ function endLive(win, reason) {
   wm.toast(`<b>${win ? 'You held the line!' : 'They got in.'}</b> ${reason}`, win ? 'good' : 'bad');
 }
 
+/* One glossary window at a time: reuse it wherever it is open. */
+function openGlossary(id) {
+  const ws = wm.wss.findIndex((l) => l.some((x) => x.app.glossary));
+  if (ws < 0) return wm.open(GlossaryApp(id), { tag: 'glossary' });
+  const win = wm.wss[ws].find((x) => x.app.glossary);
+  wm.goWs(ws); if (id) win.app.show(id); wm.setFocus(win);
+}
+
 /* ---------- launcher items ---------- */
 function registerLauncher() {
   const L = [
@@ -111,6 +120,7 @@ function registerLauncher() {
     { name: 'Network Map', icon: ICON.map, desc: 'topology', run: () => session && wm.open(MapApp(session, wm), { tag: 'map' }) },
     { name: 'Flags', icon: ICON.flag, desc: 'scoreboard', run: () => session && session.targets.length && wm.open(ScoreApp(session, wm), { tag: 'flags' }) },
     { name: 'Color theme', icon: ICON.palette, desc: 'change the look', run: () => wm.themes.show() },
+    { name: 'Glossary', icon: ICON.glossary, desc: 'F1 · terms explained', run: () => openGlossary() },
     { name: 'Help', icon: ICON.help, desc: 'how to use this', run: () => wm.open(HelpApp()) },
   ];
   L.forEach((i) => wm.addLaunch(i));
@@ -130,6 +140,8 @@ async function main() {
   setSQL(SQL);
   wm = new WM(el('#root'));
   registerLauncher();
+  initGlossary({ open: openGlossary });
+  wm.addBarButton(h('button', { title: 'Look up a term or command (F1)', onclick: () => openGlossary() }, h('span', { html: ICON.glossary }), 'Glossary'));
   await boot();
   // land on the mission browser + help, with a friendly sandbox terminal ready
   startSandbox();
@@ -139,4 +151,4 @@ async function main() {
 }
 window.addEventListener('unhandledrejection', (e) => { if (e.reason && e.reason.name === 'AbortError') e.preventDefault(); });
 window.addEventListener('DOMContentLoaded', main);
-window.__ch = { startMission, startSandbox, startLive, byId, get session() { return session; }, get wm() { return wm; }, get redteam() { return redteam; } };
+window.__ch = { startMission, startSandbox, startLive, byId, openGlossary, get session() { return session; }, get wm() { return wm; }, get redteam() { return redteam; } };
