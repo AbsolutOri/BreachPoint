@@ -39,6 +39,7 @@ export class Terminal {
       else if (e.key === 'c' && e.ctrlKey) { const { res } = this.pendingPrompt; this.pendingPrompt = null; this.input.value = ''; this.input.type = 'text'; this.write('^C\n'); res(null); }
       return;
     }
+    if (e.metaKey) return; // Super shortcuts belong to the desktop
     if (e.key === 'Enter') { e.preventDefault(); const line = this.input.value; this.input.value = ''; await this.submit(line); }
     else if (e.key === 'Tab') { e.preventDefault(); this.tab(); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); if (this.hi > 0) this.input.value = this.hist[--this.hi] || ''; }

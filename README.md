@@ -5,7 +5,7 @@ self-contained simulated network called **TAyriBox**. Everything runs offline in
 app; nothing it does can reach a real computer or the internet, so you can practice freely
 and legally.
 
-> **Alpha 0.1.0.** Built and fully tested on Linux (all 9 missions solve end-to-end; the UI
+> **Alpha 0.1.0.** Built and fully tested on Linux (all 32 missions solve end-to-end; the UI
 > runs clean in the bundled Chromium). Not yet launched on real Windows from the build box.
 
 ## What's inside?
@@ -16,10 +16,13 @@ and legally.
   tab-completion. Type `help`, or `man nmap` for any command.
 - **A guided tour with the Arch Knight** on first launch. He walks you through the terminal, the map,
   the launcher and your first mission, and you do each step for real. Skip or replay it any time.
-- **9 guided missions** with live per-step checking:
-  - *Foundations* — the shell, reading logs
-  - *Attack* — recon with `nmap`, SQL injection, password cracking, privilege escalation
-  - *Defense* — hardening SSH + firewall, hunting an attacker in the logs, patching a web app
+- **32 guided missions** in 6 categories, with live per-step checking and questions to answer:
+  - *Foundations*: the shell, reading logs, permissions, processes and services, encryption
+  - *Networking Basics*: addresses, ports, subnets, DNS, routing, repairing a dead connection
+  - *Traffic Analysis*: the TCP handshake, reading captures with `tcpdump` and `tshark`, scans, beacons
+  - *Attack*: recon, DNS, SQL injection, path traversal, command injection, passwords, privilege escalation
+  - *Defense*: hardening SSH, log hunting, fail2ban, removing an intruder, ransomware recovery
+  - *Network Defense*: firewall rules, segmentation, ARP spoofing
 - **TAyriBox free-play** — a 4-machine network with 8 hidden flags to capture.
 - **Live red-vs-blue** — a scripted attacker runs a real-time kill chain while you defend from
   a SOC console (alerts, log search, firewall, host isolation). Stop them before they reach
@@ -53,7 +56,9 @@ npx esbuild src/ui/app.js --bundle --format=iife --outfile=static/bundle.js
 ```bash
 node test/smoke.mjs  # the simulated shell/engine
 node test/tour.mjs   # plays the guided tour in a headless browser
-node test/play.mjs   # plays every mission end-to-end (checks all steps go green)
+node test/play.mjs   # plays the first nine missions end-to-end
+node test/missions.mjs     # plays all other missions, step by step
+node test/ui-missions.mjs  # mission screens in a headless browser, with real key presses
 node test/live.mjs   # live red-vs-blue outcomes
 node test/ui.mjs     # drives the full UI headless and screenshots it
 ```

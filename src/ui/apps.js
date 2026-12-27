@@ -131,6 +131,10 @@ export function MapApp(session, wm) {
     const pos = {}; const cx = W / 2;
     you.forEach((hh, i) => pos[hh.name] = [W * 0.5 + (i - (you.length - 1) / 2) * 150, H - 64]);
     servers.forEach((hh, i) => { const a = Math.PI * (0.18 + 0.64 * (servers.length === 1 ? 0.5 : i / (servers.length - 1))); pos[hh.name] = [cx + Math.cos(a - Math.PI) * Math.min(W, 560) * 0.37, 70 + (i % 2) * 36]; });
+    if (w.routed) { /* routers in the middle, each network's machines side by side above them */
+      const row = (L, y, dy) => L.forEach((q, i) => (pos[q.name] = [W * (i + 1) / (L.length + 1), y + (i % 2) * dy])); const seg = (q) => q.nics[0].seg;
+      row(servers.filter((q) => !q.forward || !q.role.includes('Router')).sort((p, q) => seg(p) < seg(q) ? -1 : 1), 60, 34); row(servers.filter((q) => q.forward && q.role.includes('Router')), H * 0.52, 0);
+    }
     const wire = (y, hh) => { const [x1, y1] = pos[y.name], [x2, y2] = pos[hh.name]; const ln = document.createElementNS(svg.namespaceURI, 'line'); ln.setAttribute('x1', x1); ln.setAttribute('y1', y1); ln.setAttribute('x2', x2); ln.setAttribute('y2', y2); ln.setAttribute('class', hh.isolated ? 'ln iso' : 'ln'); svg.append(ln); };
     /* routed worlds: draw the real cables, machine to router. Otherwise: who you can reach. */
     if (w.routed) hosts.forEach((a, i) => hosts.slice(i + 1).forEach((b) => { const up = (q) => q.nics.filter((n) => n.up).map((n) => n.seg); if ((a.forward || b.forward || hosts.length === 2) && up(a).some((s) => up(b).includes(s))) wire(a, b); }));
