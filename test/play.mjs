@@ -58,7 +58,9 @@ const SOL = {
 };
 
 let totalSteps = 0, passedSteps = 0, missionsOk = 0;
-for (const m of MISSIONS) {
+/* the first nine missions; test/missions.mjs plays the rest */
+const MINE = MISSIONS.filter((m) => SOL[m.id]);
+for (const m of MINE) {
   const w = newWorld({ speed: 0.0005 });
   const r = m.build(w);
   const p = new Progress(w);
@@ -96,6 +98,6 @@ for (const m of MISSIONS) {
   if (allGreen) missionsOk++;
   w.dispose();
 }
-console.log(`\nMissions fully solved: ${missionsOk}/${MISSIONS.length}`);
+console.log(`\nMissions fully solved: ${missionsOk}/${MINE.length}`);
 console.log(`Step checks green:     ${passedSteps}/${totalSteps}`);
-process.exit(missionsOk === MISSIONS.length ? 0 : 1);
+process.exit(missionsOk === MINE.length ? 0 : 1);

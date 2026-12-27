@@ -87,7 +87,7 @@ def('grep egrep', (x) => {
       if (ok) { n++; hit++; until = i + +(f.A || 0); }
       if (f.c || f.l || f.q || (!ok && i > until)) return;
       const pre = (multi ? c.magenta(name) + ':' : '') + (f.n ? c.green(i + 1) + ':' : '');
-      if (f.o && !f.v) { for (const m of l.matchAll(re)) x.out(pre + m[0] + '\n'); } else x.out(pre + (f.v || !x.tty ? l : l.replace(re, (m) => m && c.red(m))) + '\n');
+      if (f.o && !f.v) { re.lastIndex = 0; for (const m of l.matchAll(re)) x.out(pre + m[0] + '\n'); } else x.out(pre + (f.v || !x.tty ? l : l.replace(re, (m) => m && c.red(m))) + '\n');
     });
     if (f.c) x.out((multi ? name + ':' : '') + n + '\n'); if (f.l && n) x.out(name + '\n');
   };

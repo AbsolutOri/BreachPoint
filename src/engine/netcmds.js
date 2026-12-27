@@ -129,7 +129,7 @@ export function installNet({ def, opt, E }) {
   });
 
   /* ---- lesson helpers ---- */
-  def('answer', (x) => { const v = x.args.join(' ').trim(); if (!v) throw E('usage: answer YOUR ANSWER'); const r = { v, reply: null }; x.w.emit('answer', r); if (!r.reply) { x.out('There is no open question right now.\n'); return 1; } x.out((r.reply.ok ? c.green : c.red)(r.reply.msg) + '\n'); return r.reply.ok ? 0 : 1; }, { builtin: 1 });
+  def('answer', (x) => { const v = x.args.join(' ').trim(); if (!v) throw E('usage: answer YOUR ANSWER'); const r = x.w.emit('answer', { v, reply: null }); if (!r.reply) { x.out('There is no open question right now.\n'); return 1; } x.out((r.reply.ok ? c.green : c.red)(r.reply.msg) + '\n'); return r.reply.ok ? 0 : 1; }, { builtin: 1 });
   def('labcheck', async (x) => { const m = x.w._mission; if (!m?.audit) throw E('labcheck: this lab has nothing to check'); x.out('Checking your work...\n'); await x.sleep(400); const R = await m.audit(x.w); R.forEach(([ok, t]) => x.out(`${ok ? c.green('[ ok ]') : c.red('[fail]')} ${t}\n`)); if (!R.every((r) => r[0])) { x.out(`\n${R.filter((r) => !r[0]).length} item(s) still open.\n`); return 1; } x.out(`\nEverything passes. Your flag: ${m._flag}\n`); }, { builtin: 1 });
   void numIp; void md5; void strip;
 }

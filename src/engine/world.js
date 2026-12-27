@@ -14,7 +14,7 @@ export class World {
   }
   /* ---- events ---- */
   on(fn) { this.subs.add(fn); return () => this.subs.delete(fn); }
-  emit(type, data = {}) { if (this.dead) return; const e = { type, ...data }; for (const f of [...this.subs]) f(e); }
+  emit(type, data = {}) { if (this.dead) return data; const e = { type, ...data }; for (const f of [...this.subs]) f(e); return e; }
   dispose() { this.dead = true; this.timers.forEach(clearTimeout); this.subs.clear(); }
   every(ms, fn) { let id; const go = () => { this.timers.delete(id); if (this.dead) return; id = setTimeout(async () => { try { if (!this.paused && !this.dead) await fn(); } catch (e) { if (e?.name !== 'AbortError') console.error(e); } go(); }, ms * this.speed || 20); this.timers.add(id); }; go(); return () => { clearTimeout(id); }; }
   after(ms, fn) { const id = setTimeout(() => { this.timers.delete(id); if (!this.dead) fn(); }, ms * this.speed); this.timers.add(id); }

@@ -35,7 +35,7 @@ export class Terminal {
   }
   async key(e) {
     if (this.pendingPrompt) {
-      if (e.key === 'Enter') { const { res } = this.pendingPrompt; this.pendingPrompt = null; const v = this.input.value; if (!this.io.hidden) this.write(v + '\n'); this.input.value = ''; this.input.type = 'text'; res(v); }
+      if (e.key === 'Enter') { const { res, hidden } = this.pendingPrompt; this.pendingPrompt = null; this.promptEl.innerHTML = ''; const v = this.input.value; this.write((hidden ? '' : v) + '\n'); this.input.value = ''; this.input.type = 'text'; res(v); }
       else if (e.key === 'c' && e.ctrlKey) { const { res } = this.pendingPrompt; this.pendingPrompt = null; this.input.value = ''; this.input.type = 'text'; this.write('^C\n'); res(null); }
       return;
     }
@@ -53,15 +53,16 @@ export class Terminal {
     else if (opts.length > 1) { const common = opts.reduce((a, b) => { let i = 0; while (i < a.length && a[i] === b[i]) i++; return a.slice(0, i); }); if (common.length > word.length) this.input.value = this.input.value.slice(0, this.input.value.length - word.length) + common; this.write(this.rendered() + this.input.value + '\n' + opts.map((o) => o.trim()).join('   ') + '\n'); }
   }
   async submit(line) {
-    this.write(this.promptEl.textContent ? this.rendered() + line + '\n' : line + '\n');
+    /* typed ahead while something runs: keep it for when the prompt is back */
+    if (this.busy) { this.queue.push(line); return; }
+    this.write(this.rendered() + line + '\n');
     if (line.trim()) { this.hist.push(line); this.sh.hist.push(line); }
     this.hi = this.hist.length;
-    if (this.busy) { this.queue.push(line); return; }
-    this.busy = true; this.inrow.style.opacity = '.5'; this.input.disabled = true; this.input.blur();
+    this.busy = true; this.promptEl.innerHTML = '';
     this.abort = new AbortController();
     const io = { ...this.io, signal: this.abort.signal };
     try { await this.sh.exec(line, io); } catch (err) { this.write(`\x1b[31m${err.message}\x1b[0m\n`); }
-    this.busy = false; this.abort = null; this.inrow.style.opacity = '1'; this.input.disabled = false; this.setPrompt(); this.focus();
+    this.busy = false; this.abort = null; this.setPrompt();
     if (this.queue.length) { const next = this.queue.shift(); await this.submit(next); }
   }
   runCanned(line, answers) { if (answers) this.autoAnswers.push(...answers); this.input.value = ''; return this.submit(line); }

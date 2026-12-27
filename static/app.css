@@ -173,6 +173,12 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px so
 .pill{font-family:var(--mono);font-size:10.5px;padding:2px 7px;border-radius:20px;border:1px solid var(--line2);color:var(--dim)}
 .pill.crit{color:var(--sev-crit);border-color:var(--sev-crit)}.pill.high{color:var(--sev-high);border-color:var(--sev-high)}.pill.med{color:var(--sev-med);border-color:var(--sev-med)}.pill.low{color:var(--sev-low);border-color:var(--sev-low)}.pill.info{color:var(--sev-info)}
 
+.step .ask{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.step .ask input{flex:1 1 130px;min-width:0;font-family:var(--mono);font-size:12.5px;color:var(--ink);background:var(--bg2);border:1px solid var(--line2);border-radius:5px;padding:5px 9px}
+.step .ask input:focus-visible{outline:2px solid var(--arch);outline-offset:1px}
+.step .ask button{font-family:var(--mono);font-size:12px;color:var(--on-arch);background:var(--arch);border-radius:5px;padding:5px 12px}
+.step .ask .say{flex:1 0 100%;font-size:12.5px;line-height:1.5}.step .ask .say.ok{color:var(--green)}.step .ask .say.no{color:var(--yellow)}.step .ask .say:empty{display:none}
+.step.done .ask input,.step.done .ask button{display:none}
 /* mission browser cards */
 .browser{padding:16px;overflow:auto;height:100%}
 .browser h3{font-family:var(--mono);color:var(--arch-ink);font-size:12px;letter-spacing:.07em;text-transform:uppercase;margin:16px 0 9px}

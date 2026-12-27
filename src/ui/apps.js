@@ -29,6 +29,14 @@ export function EditorApp(session, ctx, wm) {
 }
 const ICON_span = (i) => h('span', { class: 'ic', html: i });
 
+/* a question step: answer here, or with `answer ...` in the terminal */
+function askRow(session) {
+  const input = h('input', { spellcheck: 'false', autocomplete: 'off', placeholder: 'your answer', 'aria-label': 'Your answer' }); const say = h('span', { class: 'say', role: 'status' });
+  const go = () => { const v = input.value.trim(); if (!v) return; const e = session.w.emit('answer', { v, reply: null }); if (!e.reply) return; say.textContent = e.reply.msg; say.className = 'say ' + (e.reply.ok ? 'ok' : 'no'); };
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+  return h('div', { class: 'ask' }, input, h('button', { onclick: go }, 'Answer'), say);
+}
+
 export function LessonApp(session, wm) {
   const m = session.mission;
   const stepsEl = h('ul', { class: 'steps' });
@@ -37,7 +45,7 @@ export function LessonApp(session, wm) {
     const box = h('div', { class: 'box' }, String(i + 1));
     const hint = h('div', { class: 'hint', html: md(st.hint || '') });
     const hb = h('button', { class: 'hintbtn', onclick: () => hint.classList.toggle('show') }, 'Show hint');
-    const row = h('li', { class: 'step', 'data-i': i }, box, h('div', { class: 'txt' }, h('div', { class: 'do', html: md(st.do) }), hb, hint));
+    const row = h('li', { class: 'step', 'data-i': i }, box, h('div', { class: 'txt' }, h('div', { class: 'do', html: md(st.do) }), st.ask && askRow(session), hb, hint));
     stepsEl.append(row); return { row, box, st };
   });
   const node = h('div', { class: 'lesson' },
@@ -123,10 +131,13 @@ export function MapApp(session, wm) {
     const pos = {}; const cx = W / 2;
     you.forEach((hh, i) => pos[hh.name] = [W * 0.5 + (i - (you.length - 1) / 2) * 150, H - 64]);
     servers.forEach((hh, i) => { const a = Math.PI * (0.18 + 0.64 * (servers.length === 1 ? 0.5 : i / (servers.length - 1))); pos[hh.name] = [cx + Math.cos(a - Math.PI) * Math.min(W, 560) * 0.37, 70 + (i % 2) * 36]; });
-    for (const hh of servers) for (const y of you) { if (!w.routable(y.ips[0], hh.ips[0]) && !y.ips.some((i) => w.routable(i, hh.ips[0]))) continue; const [x1, y1] = pos[y.name], [x2, y2] = pos[hh.name]; const ln = document.createElementNS(svg.namespaceURI, 'line'); ln.setAttribute('x1', x1); ln.setAttribute('y1', y1); ln.setAttribute('x2', x2); ln.setAttribute('y2', y2); ln.setAttribute('class', hh.isolated ? 'ln iso' : 'ln'); svg.append(ln); }
-    for (const hh of hosts) { const [x, y] = pos[hh.name] || [cx, H / 2]; const owned = hh.sessions.some((sx) => /203\.0\.113|198\.51/.test(sx.src)) || hh._owned; const cls = 'node' + (hh.kind === 'you' ? ' you' : '') + (hh.down ? ' down' : '') + (hh.isolated ? ' iso' : '') + (owned ? ' owned' : ''); node.append(h('div', { class: cls, style: { left: x + 'px', top: y + 'px' } }, h('div', { class: 'box', html: roleIcon(hh) }), h('div', { class: 'lab' }, hh.name), h('div', { class: 'ip' }, hh.ips[0]))); }
+    const wire = (y, hh) => { const [x1, y1] = pos[y.name], [x2, y2] = pos[hh.name]; const ln = document.createElementNS(svg.namespaceURI, 'line'); ln.setAttribute('x1', x1); ln.setAttribute('y1', y1); ln.setAttribute('x2', x2); ln.setAttribute('y2', y2); ln.setAttribute('class', hh.isolated ? 'ln iso' : 'ln'); svg.append(ln); };
+    /* routed worlds: draw the real cables, machine to router. Otherwise: who you can reach. */
+    if (w.routed) hosts.forEach((a, i) => hosts.slice(i + 1).forEach((b) => { const up = (q) => q.nics.filter((n) => n.up).map((n) => n.seg); if ((a.forward || b.forward || hosts.length === 2) && up(a).some((s) => up(b).includes(s))) wire(a, b); }));
+    else for (const hh of servers) for (const y of you) if (y.ips.some((i) => w.routable(i, hh.ips[0]))) wire(y, hh);
+    for (const hh of hosts) { const [x, y] = pos[hh.name] || [cx, H / 2]; const owned = hh.sessions.some((sx) => /203\.0\.113|198\.51/.test(sx.src)) || hh._owned; const cls = 'node' + (hh.kind === 'you' ? ' you' : '') + (hh.down ? ' down' : '') + (hh.isolated ? ' iso' : '') + (owned ? ' owned' : ''); node.append(h('div', { class: cls, style: { left: x + 'px', top: y + 'px' } }, h('div', { class: 'box', html: roleIcon(hh) }), h('div', { class: 'lab' }, hh.name), h('div', { class: 'ip' }, hh.ips[0] || 'link down'))); }
   };
-  const off = w.on((e) => { if (['hosts', 'fw', 'isolate', 'login', 'priv', 'svc'].includes(e.type)) render(); });
+  const off = w.on((e) => { if (['hosts', 'fw', 'isolate', 'login', 'priv', 'svc', 'net'].includes(e.type)) render(); });
   setTimeout(render, 30); window.addEventListener('resize', render);
   return { icon: ICON.map, title: 'Network Map', sub: 'lab', node, focus: render, dispose: () => off() };
 }
