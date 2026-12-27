@@ -50,7 +50,7 @@ const name = async (who, ev) => { for (const i of [who, ...ev]) await page.locat
 await name('mira', ['key', 'relay', 'note']); await shot('accuse'); await page.locator('.accuse:not(.bye) .st-go').click(); await talk(); await page.waitForTimeout(400);
 await name('elias', ['vpn', 'reuse', 'draft']); await page.locator('.accuse:not(.bye) .st-go').click(); await page.waitForSelector('.kbrief.on:not(.out)'); await page.waitForTimeout(1200); await shot('ending'); await talk(); await shot('campaign-end');
 await page.evaluate(() => { document.documentElement.dataset.theme = 'daylight'; }); await shot('campaign-daylight');
-await page.evaluate(() => { window.__ch.campaign.replay(0); }); await page.waitForSelector('.kbrief.on'); await shot('scene-daylight');
+await page.evaluate(() => { window.__ch.campaign.replay(4); }); await page.waitForSelector('.kbrief.on'); await shot('scene-daylight');
 }
 console.log(JSON.stringify(await page.evaluate(() => window.__ends)));
 console.log(errs.length ? 'ERRORS\n' + errs.join('\n') : 'Campaign screens: no errors'); await b.close(); srv.close(); process.exit(errs.length ? 1 : 0);
