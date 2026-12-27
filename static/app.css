@@ -334,6 +334,19 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px so
 .gl-sec h5,.gl-see h5{font-size:11.5px;font-weight:600;color:var(--dim);margin-bottom:4px}
 .gl-sec code,.gl-sec pre{display:block;font-family:var(--mono);font-size:12.5px;line-height:1.55;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:5px 9px;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
 .gl-sec code+code{margin-top:4px}
+.gl-sec p{color:var(--ink);user-select:text}
+.gl-detail .gl-sec{margin-top:18px}.gl-detail .gl-sec h5{font-size:13px;color:var(--ink);margin-bottom:5px}
+.gl-line+.gl-line{margin-top:14px}
+.gl-pieces{display:grid;grid-template-columns:minmax(70px,max-content) 1fr;margin-top:4px;font-size:13px;line-height:1.5}
+.gl-pieces dt{font-family:var(--mono);font-size:12.5px;color:var(--arch-ink);max-width:24ch;overflow-wrap:anywhere;white-space:pre-wrap}
+.gl-pieces dd{color:var(--ink)}
+.gl-pieces dt,.gl-pieces dd{padding:4px 12px 4px 0;border-bottom:1px solid var(--line);user-select:text}
+.gl-try dd{font-size:13px;color:var(--dim);margin:2px 0 9px}
+.hint-gl{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:8px}
+.hint-gl span{color:var(--dim);margin-right:2px}
+.hint-gl button{font-size:12px;color:var(--ink);background:var(--panel2);border:1px solid var(--line2);border-radius:4px;padding:2px 9px}
+.hint-gl button.mono{font-family:var(--mono)}
+.hint-gl button:hover{border-color:var(--arch);background:color-mix(in srgb,var(--arch) 16%,transparent)}
 .gl-see{display:flex;flex-wrap:wrap;gap:5px}.gl-see h5{width:100%;margin-bottom:0}
 .gl-see button{font-size:12.5px;color:var(--ink);background:var(--panel2);border:1px solid var(--line2);border-radius:4px;padding:3px 9px}
 .gl-see button:hover{border-color:var(--arch)}

@@ -32,7 +32,8 @@ and legally.
   a SOC console (alerts, log search, firewall, host isolation). Stop them before they reach
   the customer data.
 - **Built-in glossary**: click any underlined word for a plain explanation, or press `F1` to search every
-  term and command.
+  term and command. Every hint links to the entries behind it, which explain how the idea works and take the
+  command from the hint apart piece by piece.
 - **XP, ranks and achievements** — ten ranks from Initiate to Arch Knight. Finished missions count.
 - **Daily challenge** — a short new puzzle every day, made offline from the date, with a streak.
 

@@ -125,11 +125,14 @@ function endLive(win, reason) {
 }
 
 /* One glossary window at a time: reuse it wherever it is open. */
-function openGlossary(id) {
+function openGlossary(id, ctx) {
+  if (!wm.may('run:Glossary')) return false;
   const ws = wm.wss.findIndex((l) => l.some((x) => x.app.glossary));
-  if (ws < 0) return wm.open(GlossaryApp(id), { tag: 'glossary' });
+  if (ws < 0) { wm.open(GlossaryApp(id, ctx), { tag: 'glossary' }); return true; }
   const win = wm.wss[ws].find((x) => x.app.glossary);
-  wm.goWs(ws); if (id) win.app.show(id); wm.setFocus(win);
+  if (ctx && ws !== wm.cur) { wm.wss[ws].splice(wm.wss[ws].indexOf(win), 1); wm.wss[wm.cur].push(win); wm.layout(); } // from a hint: next to the lesson, not on another workspace
+  else wm.goWs(ws);
+  if (id) win.app.show(id, { ctx }); wm.setFocus(win); return true;
 }
 
 /* ---------- launcher items ---------- */

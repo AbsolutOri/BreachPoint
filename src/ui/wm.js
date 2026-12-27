@@ -74,6 +74,9 @@ export class WM {
     ws.forEach((win) => { if (win._sub && win.app.sub !== undefined) win._sub.textContent = win.app.sub; this.tiles.append(win.el); });
     // let a single terminal + lesson feel natural: lesson narrower
     if (n === 2 && ws.some((x) => x.app.title === 'Lesson')) this.tiles.style.gridTemplateColumns = ws[0].app.title === 'Lesson' ? '0.82fr 1.18fr' : '1.18fr 0.82fr';
+    // a glossary opened next to a mission goes under the terminal; the lesson keeps its full height
+    const side = n === 3 && ws[0].app.title === 'Lesson' && ws.some((x) => x.app.glossary);
+    ws.forEach((win, i) => { win.el.style.gridRow = side && !i ? 'span 2' : ''; });
     this.renderWs();
   }
   emptyHint() { return h('div', { class: 'empty' }, h('img', { class: 'brandimg lg', src: 'brand.png', alt: '' }), h('div', {}, 'Empty workspace'), h('div', { class: 'tiny muted' }, 'Press ', h('kbd', {}, 'Super'), ' + ', h('kbd', {}, 'D'), ' or ', h('kbd', {}, 'Ctrl'), '+', h('kbd', {}, 'Space'), ' to open an app')); }

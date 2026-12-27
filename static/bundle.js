@@ -4,9 +4,9 @@
   var fromNumL = (n) => n >>> 0;
   function setU64FromNum(view, byteOffset, n, isLE) {
     const h2 = fromNumH(n);
-    const l = fromNumL(n);
-    view.setUint32(byteOffset, isLE ? l : h2, isLE);
-    view.setUint32(byteOffset + 4, isLE ? h2 : l, isLE);
+    const l2 = fromNumL(n);
+    view.setUint32(byteOffset, isLE ? l2 : h2, isLE);
+    view.setUint32(byteOffset + 4, isLE ? h2 : l2, isLE);
   }
 
   // node_modules/@noble/hashes/utils.js
@@ -825,30 +825,30 @@
       Ah = T1h + S0h + MAJh + (al / 2 ** 32 | 0) | 0;
       Al = al | 0;
     }
-    let l = (S[1] >>> 0) + (Al >>> 0);
-    S[0] += Ah + (l / 2 ** 32 | 0);
-    S[1] = l;
-    l = (S[3] >>> 0) + (Bl >>> 0);
-    S[2] += Bh + (l / 2 ** 32 | 0);
-    S[3] = l;
-    l = (S[5] >>> 0) + (Cl >>> 0);
-    S[4] += Ch + (l / 2 ** 32 | 0);
-    S[5] = l;
-    l = (S[7] >>> 0) + (Dl >>> 0);
-    S[6] += Dh + (l / 2 ** 32 | 0);
-    S[7] = l;
-    l = (S[9] >>> 0) + (El >>> 0);
-    S[8] += Eh + (l / 2 ** 32 | 0);
-    S[9] = l;
-    l = (S[11] >>> 0) + (Fl >>> 0);
-    S[10] += Fh + (l / 2 ** 32 | 0);
-    S[11] = l;
-    l = (S[13] >>> 0) + (Gl >>> 0);
-    S[12] += Gh + (l / 2 ** 32 | 0);
-    S[13] = l;
-    l = (S[15] >>> 0) + (Hl >>> 0);
-    S[14] += Hh + (l / 2 ** 32 | 0);
-    S[15] = l;
+    let l2 = (S[1] >>> 0) + (Al >>> 0);
+    S[0] += Ah + (l2 / 2 ** 32 | 0);
+    S[1] = l2;
+    l2 = (S[3] >>> 0) + (Bl >>> 0);
+    S[2] += Bh + (l2 / 2 ** 32 | 0);
+    S[3] = l2;
+    l2 = (S[5] >>> 0) + (Cl >>> 0);
+    S[4] += Ch + (l2 / 2 ** 32 | 0);
+    S[5] = l2;
+    l2 = (S[7] >>> 0) + (Dl >>> 0);
+    S[6] += Dh + (l2 / 2 ** 32 | 0);
+    S[7] = l2;
+    l2 = (S[9] >>> 0) + (El >>> 0);
+    S[8] += Eh + (l2 / 2 ** 32 | 0);
+    S[9] = l2;
+    l2 = (S[11] >>> 0) + (Fl >>> 0);
+    S[10] += Fh + (l2 / 2 ** 32 | 0);
+    S[11] = l2;
+    l2 = (S[13] >>> 0) + (Gl >>> 0);
+    S[12] += Gh + (l2 / 2 ** 32 | 0);
+    S[13] = l2;
+    l2 = (S[15] >>> 0) + (Hl >>> 0);
+    S[14] += Hh + (l2 / 2 ** 32 | 0);
+    S[15] = l2;
   }
   function sha512PaddedWord(input, len, pos) {
     if (pos + 4 <= len)
@@ -1031,8 +1031,8 @@ $db_pass = "${o.dbPass || "Gravel-Otter-19"}";
       const c3 = h2.parseConf("/etc/shop/shop.conf");
       this.vuln = { sqli: c3.unsafe_sql === "yes", xss: c3.escape_html === "no", cmdi: c3.ping_tool === "on", idor: c3.check_invoice_owner === "no", lfi: c3.safe_downloads === "no" };
     }
-    page(title, body2, s2) {
-      return `<!doctype html><title>${esc(title)}</title><style>${CSS}</style><header><b>Tayri Gear</b><a href="/">Shop</a><a href="/reviews">Reviews</a><a href="/search">Search</a>${s2 ? `<a href="/invoice?id=${this.db.exec("SELECT id FROM invoices WHERE owner=?", [s2.name])[0]?.values[0][0] ?? 1041}">My invoice</a>${s2.role === "admin" ? '<a href="/admin">Admin</a>' : ""}<a href="/logout">Log out ${esc(s2.name)}</a>` : '<a href="/login">Log in</a>'}</header><main>${body2}</main>`;
+    page(title, body, s2) {
+      return `<!doctype html><title>${esc(title)}</title><style>${CSS}</style><header><b>Tayri Gear</b><a href="/">Shop</a><a href="/reviews">Reviews</a><a href="/search">Search</a>${s2 ? `<a href="/invoice?id=${this.db.exec("SELECT id FROM invoices WHERE owner=?", [s2.name])[0]?.values[0][0] ?? 1041}">My invoice</a>${s2.role === "admin" ? '<a href="/admin">Admin</a>' : ""}<a href="/logout">Log out ${esc(s2.name)}</a>` : '<a href="/login">Log in</a>'}</header><main>${body}</main>`;
     }
     async handle(q, h2) {
       const s2 = this.sess[q.cookies.session], P = (t2, b, x = {}) => ({ body: this.page(t2, b, s2), ...x }), go = (to, hd = {}) => ({ status: 302, headers: { Location: to, ...hd }, body: "" });
@@ -1061,18 +1061,18 @@ Query: SELECT id, name, price FROM products WHERE category = '${tidy(cat)}'</div
           return P("Products", `<h1>Category: ${tidy(cat.slice(0, 40))}</h1><table><tr><th>No.</th><th>Item</th><th>Price</th></tr>${r.rows.map((x) => `<tr>${x.map((y) => `<td>${tidy(y)}</td>`).join("")}</tr>`).join("")}</table>${r.rows.length ? "" : "<p>Nothing in this category.</p>"}`);
         }
         case "/login": {
-          const form = (m2 = "") => `<h1>Log in</h1>${m2}<form method="post" action="/login"><label for="u">User name</label><input id="u" name="user" autocomplete="off"><label for="p">Password</label><input id="p" name="pass" type="password"><p><button>Log in</button></p></form>`;
-          if (q.method !== "POST") return P("Log in", form());
+          const form2 = (m2 = "") => `<h1>Log in</h1>${m2}<form method="post" action="/login"><label for="u">User name</label><input id="u" name="user" autocomplete="off"><label for="p">Password</label><input id="p" name="pass" type="password"><p><button>Log in</button></p></form>`;
+          if (q.method !== "POST") return P("Log in", form2());
           const { user = "", pass = "" } = q.form;
           let r;
           const glued = `SELECT id, name, role FROM users WHERE name = '${user}' AND password = '${md52(pass)}'`;
           try {
             r = this.vuln.sqli ? rows(this.db, glued) : rows(this.db, "SELECT id, name, role FROM users WHERE name = ? AND password = ?", [user, md52(pass)]);
           } catch (e) {
-            return P("Log in", form(`<div class="err">SQL error: ${tidy(e.message)}
+            return P("Log in", form2(`<div class="err">SQL error: ${tidy(e.message)}
 Query: ${tidy(glued)}</div>`), { status: 500 });
           }
-          if (!r.rows.length) return P("Log in", form('<div class="err">Wrong user name or password.</div>'), { status: 401 });
+          if (!r.rows.length) return P("Log in", form2('<div class="err">Wrong user name or password.</div>'), { status: 401 });
           const [, name, role] = r.rows[0], sid = md52(String(Math.random()));
           this.sess[sid] = { name, role };
           h2.w.emit("weblogin", { user: name, role, sqli: /['"]/.test(user), ip: q.ip });
@@ -2039,9 +2039,9 @@ ${R.map((r) => `${r[2] || n}.	300	IN	${r[0]}	${r[0] === "TXT" ? `"${r[1]}"` : r[
       const [db2, k] = x.args;
       if (db2 !== "hosts" && db2 !== "ahosts") {
         if (db2 === "passwd") {
-          const l = x.fs.read("/etc/passwd").split("\n").filter((q) => q && (!k || q.split(":")[0] === k));
-          if (!l.length) return 2;
-          return x.out(l.join("\n") + "\n");
+          const l2 = x.fs.read("/etc/passwd").split("\n").filter((q) => q && (!k || q.split(":")[0] === k));
+          if (!l2.length) return 2;
+          return x.out(l2.join("\n") + "\n");
         }
         throw E2("usage: getent hosts NAME");
       }
@@ -2064,7 +2064,7 @@ ${R.map((r) => `${r[2] || n}.	300	IN	${r[0]}	${r[0] === "TXT" ? `"${r[1]}"` : r[
       const max = +(f2.c || 1e9);
       let prev = null, first = null, n = 0;
       const got = [];
-      const show = (p) => {
+      const show2 = (p) => {
         n++;
         if (f2.w) {
           got.push(p);
@@ -2084,7 +2084,7 @@ ${R.map((r) => `${r[2] || n}.	300	IN	${r[0]}	${r[0] === "TXT" ? `"${r[1]}"` : r[
 `);
         for (const p of load(x, f2.r)) {
           if (n >= max) break;
-          if (keep2(p)) show(p);
+          if (keep2(p)) show2(p);
         }
         if (f2.w) x.write(f2.w, packPcap(x.w, got));
         return 0;
@@ -2101,7 +2101,7 @@ ${R.map((r) => `${r[2] || n}.	300	IN	${r[0]}	${r[0] === "TXT" ? `"${r[1]}"` : r[
             if (p.no <= at || n >= max) continue;
             at = p.no;
             if (![p.src, p.dst].some((i) => x.h.ips.includes(i)) || !keep2(p)) continue;
-            show(p);
+            show2(p);
           }
         }
       } finally {
@@ -2295,7 +2295,7 @@ Everything passes. Your flag: ${m2._flag}
     }
   }, { builtin: 1 });
   def("env", (x) => x.out(Object.entries(x.sh.f.env).map((e) => e.join("=")).join("\n") + "\n"), { builtin: 1 });
-  def("history", (x) => x.out(x.sh.hist.map((l, i) => `${lpad(i + 1, 5)}  ${l}`).join("\n") + "\n"), { builtin: 1 });
+  def("history", (x) => x.out(x.sh.hist.map((l2, i) => `${lpad(i + 1, 5)}  ${l2}`).join("\n") + "\n"), { builtin: 1 });
   def("exit logout", (x) => {
     if (x.sh.frames.length > 1) {
       const f2 = x.sh.frames.pop();
@@ -2347,10 +2347,10 @@ ${c.bold("USAGE")}
     ${m2.u}
 
 ${m2.o ? `${c.bold("OPTIONS")}
-${m2.o.map((l) => "    " + l).join("\n")}
+${m2.o.map((l2) => "    " + l2).join("\n")}
 
 ` : ""}${c.bold("EXAMPLES")}
-${m2.e.map((l) => "    " + c.cyan(l)).join("\n")}
+${m2.e.map((l2) => "    " + c.cyan(l2)).join("\n")}
 `);
   }, { builtin: 1 });
   def("ls", (x) => {
@@ -2396,7 +2396,7 @@ ${m2.e.map((l) => "    " + c.cyan(l)).join("\n")}
     for (const a of _) {
       try {
         let s2 = x.read(a);
-        if (f2.n) s2 = lines(s2).map((l, i) => `${lpad(i + 1, 6)}  ${l}`).join("\n") + "\n";
+        if (f2.n) s2 = lines(s2).map((l2, i) => `${lpad(i + 1, 6)}  ${l2}`).join("\n") + "\n";
         x.out(s2.endsWith("\n") || !s2 || !x.tty ? s2 : s2 + "\n");
       } catch (e) {
         x.err(e.message + "\n");
@@ -2413,8 +2413,8 @@ ${m2.e.map((l) => "    " + c.cyan(l)).join("\n")}
   def("tail", async (x) => {
     const { f: f2, _ } = opt(x.args.map((a) => a.replace(/^-(\d+)$/, "-n$1").replace(/^-(\d+)f$/, "-n$1")), "n");
     const n = String(f2.n || 10);
-    const L = lines(x.input(_));
-    const s2 = n[0] === "+" ? L.slice(+n - 1) : L.slice(-n);
+    const L2 = lines(x.input(_));
+    const s2 = n[0] === "+" ? L2.slice(+n - 1) : L2.slice(-n);
     if (s2.length) x.out(s2.join("\n") + "\n");
     if ((f2.f || f2.F) && _.length) {
       const p = x.path(_[0]);
@@ -2440,11 +2440,11 @@ ${m2.e.map((l) => "    " + c.cyan(l)).join("\n")}
     let hit = 0;
     const multi = (files.length > 1 || f2.r) && !f2.h;
     const go = (name, text) => {
-      const L = lines(text);
+      const L2 = lines(text);
       let n = 0, until = -1;
-      L.forEach((l, i) => {
+      L2.forEach((l2, i) => {
         re.lastIndex = 0;
-        const ok2 = re.test(l) !== !!f2.v;
+        const ok2 = re.test(l2) !== !!f2.v;
         if (ok2) {
           n++;
           hit++;
@@ -2454,8 +2454,8 @@ ${m2.e.map((l) => "    " + c.cyan(l)).join("\n")}
         const pre = (multi ? c.magenta(name) + ":" : "") + (f2.n ? c.green(i + 1) + ":" : "");
         if (f2.o && !f2.v) {
           re.lastIndex = 0;
-          for (const m2 of l.matchAll(re)) x.out(pre + m2[0] + "\n");
-        } else x.out(pre + (f2.v || !x.tty ? l : l.replace(re, (m2) => m2 && c.red(m2))) + "\n");
+          for (const m2 of l2.matchAll(re)) x.out(pre + m2[0] + "\n");
+        } else x.out(pre + (f2.v || !x.tty ? l2 : l2.replace(re, (m2) => m2 && c.red(m2))) + "\n");
       });
       if (f2.c) x.out((multi ? name + ":" : "") + n + "\n");
       if (f2.l && n) x.out(name + "\n");
@@ -2521,10 +2521,10 @@ ${m2.e.map((l) => "    " + c.cyan(l)).join("\n")}
         if (blocked.some((b) => p.startsWith(b + "/"))) continue;
         const n = x.fs.get(p);
         if (!n) continue;
-        const show = r + p.slice(base.length) || r;
+        const show2 = r + p.slice(base.length) || r;
         if (n.type === "d" && !(x.fs.can(x.u, p, "r") && x.fs.can(x.u, p, "x"))) {
           blocked.push(p);
-          x.err(`find: '${show.replace("//", "/")}': Permission denied
+          x.err(`find: '${show2.replace("//", "/")}': Permission denied
 `);
         }
         if (!T.every((t2) => t2(p, n))) continue;
@@ -2533,7 +2533,7 @@ ${m2.e.map((l) => "    " + c.cyan(l)).join("\n")}
           await x.call(exec.map((e) => e.replace("{}", p)), x.u.suid && exec.includes("-p") ? x.u.suid : x.u);
           if (x.sh.frames.length > d) return 0;
         } else if (del) x.fs.rm(p);
-        else x.out(show.replace("//", "/") + "\n");
+        else x.out(show2.replace("//", "/") + "\n");
       }
     }
     return rc;
@@ -2548,19 +2548,19 @@ ${m2.e.map((l) => "    " + c.cyan(l)).join("\n")}
   });
   def("sort", (x) => {
     const { f: f2, _ } = opt(x.args, "k t");
-    let L = lines(x.input(_));
-    const k = f2.k ? parseInt(f2.k) - 1 : null, g = (l) => k == null ? l.trim() : l.trim().split(f2.t || /\s+/)[k] || "";
-    L.sort((a, b) => f2.n || f2.h ? (parseFloat(g(a)) || 0) - (parseFloat(g(b)) || 0) : g(a) < g(b) ? -1 : g(a) > g(b) ? 1 : 0);
-    if (f2.r) L.reverse();
-    if (f2.u) L = [...new Set(L)];
-    if (L.length) x.out(L.join("\n") + "\n");
+    let L2 = lines(x.input(_));
+    const k = f2.k ? parseInt(f2.k) - 1 : null, g = (l2) => k == null ? l2.trim() : l2.trim().split(f2.t || /\s+/)[k] || "";
+    L2.sort((a, b) => f2.n || f2.h ? (parseFloat(g(a)) || 0) - (parseFloat(g(b)) || 0) : g(a) < g(b) ? -1 : g(a) > g(b) ? 1 : 0);
+    if (f2.r) L2.reverse();
+    if (f2.u) L2 = [...new Set(L2)];
+    if (L2.length) x.out(L2.join("\n") + "\n");
   });
   def("uniq", (x) => {
     const { f: f2, _ } = opt(x.args), R = [];
-    for (const l of lines(x.input(_))) {
+    for (const l2 of lines(x.input(_))) {
       const z = R[R.length - 1];
-      if (z && z[0] === l) z[1]++;
-      else R.push([l, 1]);
+      if (z && z[0] === l2) z[1]++;
+      else R.push([l2, 1]);
     }
     const K2 = f2.d ? R.filter((r) => r[1] > 1) : R;
     if (K2.length) x.out(K2.map((r) => f2.c ? `${lpad(r[1], 7)} ${r[0]}` : r[0]).join("\n") + "\n");
@@ -2571,7 +2571,7 @@ ${m2.e.map((l) => "    " + c.cyan(l)).join("\n")}
       const [a, b] = r.split("-");
       return r.includes("-") ? n >= (+a || 1) && n <= (+b || 1e9) : n === +a;
     });
-    x.out(lines(x.input(_)).map((l) => f2.c ? [...l].filter((_2, i) => sel(i + 1)).join("") : l.split(f2.d || "	").filter((_2, i) => sel(i + 1)).join(f2.d || "	")).join("\n") + "\n");
+    x.out(lines(x.input(_)).map((l2) => f2.c ? [...l2].filter((_2, i) => sel(i + 1)).join("") : l2.split(f2.d || "	").filter((_2, i) => sel(i + 1)).join(f2.d || "	")).join("\n") + "\n");
   });
   def("tr", (x) => {
     const { f: f2, _ } = opt(x.args);
@@ -2591,10 +2591,10 @@ ${m2.e.map((l) => "    " + c.cyan(l)).join("\n")}
     const prog = _.shift();
     if (!prog) throw E("usage: awk [-F sep] 'pattern {action}' [file]", 2);
     const m2 = prog.trim().match(/^(.*?)\s*(?:\{([\s\S]*)\})?$/s), cond = m2[1].trim(), act = (m2[2] ?? "print").trim();
-    const val = (e, F, l) => {
+    const val = (e, F, l2) => {
       e = e.trim();
       if (/^".*"$/.test(e)) return e.slice(1, -1).replace(/\\t/g, "	");
-      if (e === "$0") return l;
+      if (e === "$0") return l2;
       if (e === "$NF") return F[F.length - 1] ?? "";
       let k;
       if (k = e.match(/^\$\(NF-(\d+)\)$/)) return F[F.length - 1 - k[1]] ?? "";
@@ -2603,21 +2603,21 @@ ${m2.e.map((l) => "    " + c.cyan(l)).join("\n")}
       if (/^\d+$/.test(e)) return +e;
       throw E(`awk: unsupported expression: ${e}`);
     };
-    for (const l of lines(x.input(_))) {
-      const F = f2.F ? l.split(f2.F) : l.trim().split(/\s+/);
+    for (const l2 of lines(x.input(_))) {
+      const F = f2.F ? l2.split(f2.F) : l2.trim().split(/\s+/);
       let ok2 = true, k;
       if (cond) {
-        if (k = cond.match(/^(?:(\$\w+)\s*~\s*)?\/(.*)\/$/)) ok2 = rx(k[2]).test(k[1] ? val(k[1], F, l) : l);
+        if (k = cond.match(/^(?:(\$\w+)\s*~\s*)?\/(.*)\/$/)) ok2 = rx(k[2]).test(k[1] ? val(k[1], F, l2) : l2);
         else if (k = cond.match(/^(\S+)\s*(==|!=|>=|<=|>|<)\s*(.+)$/)) {
-          const a = val(k[1], F, l), b = val(k[3], F, l);
+          const a = val(k[1], F, l2), b = val(k[3], F, l2);
           ok2 = { "==": a == b, "!=": a != b, ">": +a > +b, "<": +a < +b, ">=": +a >= +b, "<=": +a <= +b }[k[2]];
         } else throw E(`awk: unsupported pattern: ${cond}`);
       }
       if (!ok2) continue;
       const p = act.match(/^print\s*(.*?);?$/);
       if (!p) throw E("awk: only the print action is available here");
-      if (!p[1]) x.out(l + "\n");
-      else x.out(p[1].split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map((g) => g.trim().split(/\s+(?=(?:[^"]*"[^"]*")*[^"]*$)/).map((e) => val(e, F, l)).join("")).join(" ") + "\n");
+      if (!p[1]) x.out(l2 + "\n");
+      else x.out(p[1].split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map((g) => g.trim().split(/\s+(?=(?:[^"]*"[^"]*")*[^"]*$)/).map((e) => val(e, F, l2)).join("")).join(" ") + "\n");
     }
   });
   def("sed", (x) => {
@@ -2631,15 +2631,15 @@ ${m2.e.map((l) => "    " + c.cyan(l)).join("\n")}
       let k;
       if (k = t2.match(/^(?:\/(.+?)\/)?s(.)((?:\\.|(?!\2).)*)\2((?:\\.|(?!\2).)*)\2([gip]*)$/)) {
         const re = rx(ere ? k[3] : bre(k[3]), (k[5].includes("g") ? "g" : "") + (k[5].includes("i") ? "i" : "")), to = k[4].replace(/\$/g, "$$$$").replace(/\\(\d)/g, "$$$1").replace(/&/g, "$$&").replace(/\\(.)/g, "$1"), g = k[1] && rx(k[1]);
-        S.push((l) => !g || g.test(l) ? l.replace(re, to) : l);
+        S.push((l2) => !g || g.test(l2) ? l2.replace(re, to) : l2);
       } else if (k = t2.match(/^\/(.+)\/d$/)) {
         const re = rx(ere ? k[1] : bre(k[1]));
-        S.push((l) => re.test(l) ? null : l);
-      } else if (k = t2.match(/^(\d+)(?:,(\d+))?d$/)) S.push((l, i) => i >= +k[1] && i <= +(k[2] || k[1]) ? null : l);
-      else if ((k = t2.match(/^(\d+)(?:,(\d+))?p$/)) && f2.n) S.push((l, i) => i >= +k[1] && i <= +(k[2] || k[1]) ? l : null);
+        S.push((l2) => re.test(l2) ? null : l2);
+      } else if (k = t2.match(/^(\d+)(?:,(\d+))?d$/)) S.push((l2, i) => i >= +k[1] && i <= +(k[2] || k[1]) ? null : l2);
+      else if ((k = t2.match(/^(\d+)(?:,(\d+))?p$/)) && f2.n) S.push((l2, i) => i >= +k[1] && i <= +(k[2] || k[1]) ? l2 : null);
       else throw E(`sed: unsupported expression: ${t2}`);
     }
-    const go = (s2) => lines(s2).map((l, i) => S.reduce((a, g) => a === null ? null : g(a, i + 1), l)).filter((l) => l !== null).join("\n") + "\n";
+    const go = (s2) => lines(s2).map((l2, i) => S.reduce((a, g) => a === null ? null : g(a, i + 1), l2)).filter((l2) => l2 !== null).join("\n") + "\n";
     if (f2.i) for (const p of _) x.write(p, go(x.read(p)));
     else x.out(go(x.input(_)));
   });
@@ -2786,17 +2786,17 @@ Modify: ${new Date(n.mtime).toISOString()}
     const [a, b] = x.args.filter((q) => q[0] !== "-").map((p) => lines(x.read(p)));
     const A = new Set(a), B = new Set(b);
     let d = 0;
-    a.forEach((l, i) => {
-      if (!B.has(l)) {
+    a.forEach((l2, i) => {
+      if (!B.has(l2)) {
         d = 1;
-        x.out(c.red(`${i + 1}< ${l}
+        x.out(c.red(`${i + 1}< ${l2}
 `));
       }
     });
-    b.forEach((l, i) => {
-      if (!A.has(l)) {
+    b.forEach((l2, i) => {
+      if (!A.has(l2)) {
         d = 1;
-        x.out(c.green(`${i + 1}> ${l}
+        x.out(c.green(`${i + 1}> ${l2}
 `));
       }
     });
@@ -2827,8 +2827,8 @@ Modify: ${new Date(n.mtime).toISOString()}
     const { f: f2, _ } = opt(x.args);
     if (f2.c) {
       let bad = 0;
-      for (const l of lines(x.input(_))) {
-        const [h2, p] = l.split(/\s+\*?/);
+      for (const l2 of lines(x.input(_))) {
+        const [h2, p] = l2.split(/\s+\*?/);
         let ok2 = false;
         try {
           ok2 = HF[k](x.read(p)) === h2;
@@ -2902,10 +2902,10 @@ ${t2.map((q) => `[+] ${q}`).join("\n")}
     throw E("usage: openssl enc|dgst|rand ...");
   });
   var wl = (x, p) => lines(x.read(p)).filter(Boolean);
-  async function crack(x, hashes, words, fn) {
+  async function crack(x, hashes, words2, fn) {
     const found = [];
     let n = 0;
-    for (const w of words) {
+    for (const w of words2) {
       if (++n % 200 === 0) await x.sleep(120);
       for (const h2 of hashes) if (!h2.pw && fn(w, h2)) {
         h2.pw = w;
@@ -2921,8 +2921,8 @@ ${t2.map((q) => `[+] ${q}`).join("\n")}
     const { f: f2, _ } = opt(x.args);
     if (!_.length) throw E("usage: john --wordlist=FILE [--format=raw-md5|raw-sha256|simshadow] HASHFILE");
     const pot = x.h.pot ??= {};
-    const H2 = lines(x.read(_[0])).filter(Boolean).map((l) => {
-      const p = l.split(":");
+    const H2 = lines(x.read(_[0])).filter(Boolean).map((l2) => {
+      const p = l2.split(":");
       const h2 = p.length > 1 ? p[1].replace(/^!/, "") : p[0];
       return { user: p.length > 1 ? p[0] : "", h: h2.trim() };
     }).filter((h2) => h2.h && h2.h !== "*" && h2.h.length > 20);
@@ -2957,8 +2957,8 @@ ${K2.length} password hash${K2.length === 1 ? "" : "es"} cracked, ${H2.length - 
     const fn = { 0: md52, 100: sha12, 1400: sha2562 }[f2.m ?? 0];
     if (!fn) throw E("hashcat: this lab supports -m 0 (MD5), 100 (SHA1) and 1400 (SHA2-256)");
     if (_.length < 2) throw E("usage: hashcat -m MODE -a 0 HASHFILE WORDLIST");
-    const H2 = lines(x.read(_[0])).filter(Boolean).map((l) => {
-      const p = l.split(":");
+    const H2 = lines(x.read(_[0])).filter(Boolean).map((l2) => {
+      const p = l2.split(":");
       return { user: p[1] ? p[0] : "", h: p[1] || p[0] };
     });
     x.out("hashcat (v6.2.6) starting\n");
@@ -2995,8 +2995,8 @@ Progress.........: ${n}
   });
   function sudoRules(h2, u) {
     const R = [];
-    for (const l of lines(h2.fs.read("/etc/sudoers"))) {
-      const m2 = l.match(/^(%?[\w-]+)\s+ALL=\(([^)]+)\)\s*(NOPASSWD:)?\s*(.+)$/);
+    for (const l2 of lines(h2.fs.read("/etc/sudoers"))) {
+      const m2 = l2.match(/^(%?[\w-]+)\s+ALL=\(([^)]+)\)\s*(NOPASSWD:)?\s*(.+)$/);
       if (m2 && (m2[1] === u.name || m2[1][0] === "%" && u.groups.includes(m2[1].slice(1)))) R.push({ as: m2[2], np: !!m2[3], cmds: m2[4].split(",").map((s2) => s2.trim()) });
     }
     return R;
@@ -3181,16 +3181,16 @@ Progress.........: ${n}
     M.forEach((p) => kill1(x, p));
   });
   def("ss netstat", (x) => {
-    const all = x.args.join(""), L = /l/.test(all), prog = /p/.test(all);
+    const all = x.args.join(""), L2 = /l/.test(all), prog = /p/.test(all);
     x.out(`${pad("State", 10)} ${pad("Local Address:Port", 24)} ${pad("Peer Address:Port", 24)}${prog ? "Process" : ""}
 `);
-    if (L || /a/.test(all)) {
+    if (L2 || /a/.test(all)) {
       for (const s2 of Object.values(x.h.svc)) if (s2.active && s2.port) x.out(`${pad("LISTEN", 10)} ${pad(`${s2.bind}:${s2.port}`, 24)} ${pad("0.0.0.0:*", 24)}${prog ? `users:(("${s2.product.toLowerCase()}",pid=${s2.pid}))` : ""}
 `);
     }
-    if (!L) for (const k of x.h.conns) x.out(`${pad("ESTAB", 10)} ${pad(k.local, 24)} ${pad(k.peer, 24)}${prog ? `users:(("${k.prog}",pid=${k.pid}))` : ""}
+    if (!L2) for (const k of x.h.conns) x.out(`${pad("ESTAB", 10)} ${pad(k.local, 24)} ${pad(k.peer, 24)}${prog ? `users:(("${k.prog}",pid=${k.pid}))` : ""}
 `);
-    for (const [k] of x.w.listeners) if (L && x.h.ips.includes(k.split(":")[0])) x.out(`${pad("LISTEN", 10)} ${pad("0.0.0.0:" + k.split(":")[1], 24)} ${pad("0.0.0.0:*", 24)}${prog ? 'users:(("nc"))' : ""}
+    for (const [k] of x.w.listeners) if (L2 && x.h.ips.includes(k.split(":")[0])) x.out(`${pad("LISTEN", 10)} ${pad("0.0.0.0:" + k.split(":")[1], 24)} ${pad("0.0.0.0:*", 24)}${prog ? 'users:(("nc"))' : ""}
 `);
   });
   var svcName = (h2, n = "") => {
@@ -3235,8 +3235,8 @@ ${s2.active ? `   Main PID: ${s2.pid}
     const S = f2.u ? { ssh: "auth", sshd: "auth", nginx: "web", fail2ban: "sys" }[f2.u] || "sys" : null;
     if (x.u.uid !== 0 && !x.u.groups.includes("adm")) throw E("Hint: You are currently not seeing messages from other users and the system. Use sudo.");
     void _;
-    const L = x.w.events.filter((e) => e.host === x.h.name && (!S || e.source === S)).slice(-(+f2.n || 200));
-    x.out(L.map((e) => e.source === "web" ? e.msg : `${syslogDate(e.t)} ${e.host} ${e.msg}`).join("\n") + "\n");
+    const L2 = x.w.events.filter((e) => e.host === x.h.name && (!S || e.source === S)).slice(-(+f2.n || 200));
+    x.out(L2.map((e) => e.source === "web" ? e.msg : `${syslogDate(e.t)} ${e.host} ${e.msg}`).join("\n") + "\n");
   });
   def("crontab", (x) => {
     const { f: f2 } = opt(x.args, "u");
@@ -3282,7 +3282,7 @@ ${s2.active ? `   Main PID: ${s2.pid}
       if (port !== "any" && !/^\d+$/.test(port)) throw E(`ERROR: Could not find a profile matching '${port}'`);
       return { act: act === "limit" ? "allow" : act, port: String(port), from, limit: act === "limit" };
     };
-    const show = (r) => `${pad(r.port === "any" ? "Anywhere" : r.port, 26)} ${pad(r.limit ? "LIMIT IN" : r.act.toUpperCase() + " IN", 12)} ${r.from === "any" ? "Anywhere" : r.from}`;
+    const show2 = (r) => `${pad(r.port === "any" ? "Anywhere" : r.port, 26)} ${pad(r.limit ? "LIMIT IN" : r.act.toUpperCase() + " IN", 12)} ${r.from === "any" ? "Anywhere" : r.from}`;
     const route = (act, r) => {
       const q = { act, from: "any", to: "any", port: "any" };
       for (let i = 0; i < r.length; i++) {
@@ -3360,7 +3360,7 @@ ${s2.active ? `   Main PID: ${s2.pid}
      To                         Action       From
      --                         ------       ----
 `);
-          F.rules.forEach((r, i) => x.out(`[${lpad(i + 1, 2)}] ${show(r)}
+          F.rules.forEach((r, i) => x.out(`[${lpad(i + 1, 2)}] ${show2(r)}
 `));
           F.froutes.forEach((r, i) => x.out(`[${lpad(F.rules.length + i + 1, 2)}] ${showR(r)}
 `));
@@ -3528,9 +3528,9 @@ Host is up (0.00${rand(21, 89)}s latency).
   });
   def("curl wget", async (x) => {
     const { f: f2, _ } = opt(x.args, "X request d data data-urlencode H header b cookie o A user-agent c m u");
-    const url = _[0];
-    if (!url) throw E("curl: no URL specified");
-    let body2 = f2.d ?? f2.data ?? "";
+    const url2 = _[0];
+    if (!url2) throw E("curl: no URL specified");
+    let body = f2.d ?? f2.data ?? "";
     const H2 = { "User-Agent": f2.A || f2["user-agent"] || "curl/8.9.1" };
     const D = [];
     x.args.forEach((a, i) => {
@@ -3544,21 +3544,21 @@ Host is up (0.00${rand(21, 89)}s latency).
       }
       if (a === "-d" || a === "--data") D.push(x.args[i + 1]);
     });
-    if (D.length) body2 = D.join("&");
-    let u = url;
+    if (D.length) body = D.join("&");
+    let u = url2;
     if (f2.G) {
-      u += (u.includes("?") ? "&" : "?") + body2;
-      body2 = "";
+      u += (u.includes("?") ? "&" : "?") + body;
+      body = "";
     }
     const cookies = Object.fromEntries((f2.b || f2.cookie || "").split(/;\s*/).filter(Boolean).map((k) => k.split(/=(.*)/s)));
-    let method = f2.X || f2.request || (body2 ? "POST" : f2.I ? "HEAD" : "GET"), r;
+    let method = f2.X || f2.request || (body ? "POST" : f2.I ? "HEAD" : "GET"), r;
     for (let i = 0; i < 4; i++) {
       await x.sleep(120);
-      r = await x.w.http(x.h, { url: u, method, body: body2, headers: H2, cookies });
+      r = await x.w.http(x.h, { url: u, method, body, headers: H2, cookies });
       if (f2.L && r.headers?.Location) {
         u = new URL(r.headers.Location, /^http/.test(u) ? u : "http://" + u).href;
         method = "GET";
-        body2 = "";
+        body = "";
         continue;
       }
       break;
@@ -3711,7 +3711,7 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
       const cmd = [...f2.i ? ["-i", f2.i] : [], who, `cat ${path}`];
       const rc = await COMMANDS.ssh.run({ ...sub, args: cmd });
       if (rc) throw E(o.v.trim() || "scp: failed");
-      const l = x.path(b), d = x.fs.get(l)?.type === "d" ? b.replace(/\/$/, "") + "/" + basename(path) : b;
+      const l2 = x.path(b), d = x.fs.get(l2)?.type === "d" ? b.replace(/\/$/, "") + "/" + basename(path) : b;
       x.write(d, o.v);
     } else {
       const s2 = x.read(a);
@@ -3735,8 +3735,8 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
       const K2 = x.h.ips.map((i) => `${i}:${port}`);
       if (K2.some((k) => x.w.listeners.has(k))) throw E("nc: Address already in use");
       let got = null;
-      const L = { accept: (g) => got = g };
-      K2.forEach((k) => x.w.listeners.set(k, L));
+      const L2 = { accept: (g) => got = g };
+      K2.forEach((k) => x.w.listeners.set(k, L2));
       x.out(`listening on [any] ${port} ...
 `);
       x.w.emit("listen", { port });
@@ -3768,9 +3768,9 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
     if (x.args.join(" ").startsWith("-m http.server")) {
       const port = +(x.args[2] || 8e3);
       const K2 = x.h.ips.map((i) => `${i}:${port}`);
-      const L = { http: (q) => x.out(`${q.from} - - [${hms(Date.now())}] "${q.method} ${q.path} HTTP/1.1" 200 -
+      const L2 = { http: (q) => x.out(`${q.from} - - [${hms(Date.now())}] "${q.method} ${q.path} HTTP/1.1" 200 -
 `) };
-      K2.forEach((k) => x.w.listeners.set(k, L));
+      K2.forEach((k) => x.w.listeners.set(k, L2));
       x.out(`Serving HTTP on 0.0.0.0 port ${port} (http://0.0.0.0:${port}/) ...
 `);
       x.w.emit("listen", { port, http: true });
@@ -3858,8 +3858,8 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
     };
     const add2 = (t2, q) => {
       w ??= [];
-      const l = w[w.length - 1];
-      if (l && l.q === q) l.t += t2;
+      const l2 = w[w.length - 1];
+      if (l2 && l2.q === q) l2.t += t2;
       else w.push({ t: t2, q });
     };
     while (i < line.length) {
@@ -4002,9 +4002,9 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
       }
       return true;
     }
-    async expand(words, io) {
+    async expand(words2, io) {
       const out = [];
-      for (const parts of words) {
+      for (const parts of words2) {
         let s2 = "", glob = false, quoted = false, split = null;
         for (const p of parts) {
           let t2 = p.t;
@@ -4091,7 +4091,7 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
     }
     async pipe(cmds, i, stdin, io) {
       const cmd = cmds[i], last = i === cmds.length - 1;
-      const words = await this.expand(cmd.words, io);
+      const words2 = await this.expand(cmd.words, io);
       let outTo = null, app = false, errNull = false, errOut = false;
       for (const r of cmd.redir) {
         if (r.op === "2>&1") {
@@ -4101,7 +4101,7 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
         if (r.op === ">&2") continue;
         const [f2] = await this.expand([r.w], io);
         const rs = f2?.match(/^\/dev\/tcp\/([\w.-]+)\/(\d+)$/);
-        if (rs && /^(ba|da)?sh$/.test(basename(words[0] || ""))) return this.reverse(rs[1], +rs[2], io);
+        if (rs && /^(ba|da)?sh$/.test(basename(words2[0] || ""))) return this.reverse(rs[1], +rs[2], io);
         if (r.op === "<") {
           const p = this.path(f2);
           this.need(p, "r", f2);
@@ -4119,7 +4119,7 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
         if (this.f.h.fs.get(p)?.type === "d") throw new ShErr(`${outTo}: Is a directory`);
       }
       let buf = "", chain = Promise.resolve(), streamed = false;
-      const live = !last && !outTo && !(/tcpdump|ping/.test(words[0]) && words.some((x) => /^-\w*[rc]$/.test(x))) && ["tail", "tcpdump", "ping", "journalctl"].includes(basename(words[0] || "")) && words.some((x) => /^-\w*f$/.test(x) || /tcpdump|ping/.test(x));
+      const live = !last && !outTo && !(/tcpdump|ping/.test(words2[0]) && words2.some((x) => /^-\w*[rc]$/.test(x))) && ["tail", "tcpdump", "ping", "journalctl"].includes(basename(words2[0] || "")) && words2.some((x) => /^-\w*f$/.test(x) || /tcpdump|ping/.test(x));
       const fhost = this.f.h;
       const out = (s2) => {
         s2 = String(s2);
@@ -4137,7 +4137,7 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
       };
       let code3;
       try {
-        code3 = await this.call(words, { stdin, out, err, io, tty: last && !outTo });
+        code3 = await this.call(words2, { stdin, out, err, io, tty: last && !outTo });
       } finally {
         if (outTo && outTo !== "/dev/null") {
           const p = this.path(outTo);
@@ -4160,13 +4160,13 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
       return n;
     }
     /* run an already-expanded argv. asUser lets sudo and SUID programs change identity. */
-    async call(words, x, asUser) {
-      if (!words.length) return 0;
-      let [name, ...args] = words;
+    async call(words2, x, asUser) {
+      if (!words2.length) return 0;
+      let [name, ...args] = words2;
       const asg = name.match(/^(\w+)=(.*)$/s);
       if (asg) {
         this.f.env[asg[1]] = asg[2];
-        return words.length > 1 ? this.call(args, x, asUser) : 0;
+        return words2.length > 1 ? this.call(args, x, asUser) : 0;
       }
       const f2 = this.f, h2 = f2.h;
       let u = asUser || f2.u;
@@ -4252,8 +4252,8 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
       this.frames.push({ ...this.f, u, env: { ...this.f.env, ...Object.fromEntries(args.map((a, i) => [i + 1, a])) } });
       const depth = this.frames.length;
       try {
-        for (const l of text.split("\n")) if (l.trim() && !l.startsWith("#")) {
-          code3 = await this.exec(l, { ...x.io, out: x.out, nested: true });
+        for (const l2 of text.split("\n")) if (l2.trim() && !l2.startsWith("#")) {
+          code3 = await this.exec(l2, { ...x.io, out: x.out, nested: true });
           if (this.frames.length !== depth) return code3;
         }
       } finally {
@@ -4263,9 +4263,9 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
       return code3;
     }
     async reverse(ip, port, io) {
-      const dst = this.w.resolve(ip, this.f.h), l = this.w.listeners.get(`${dst}:${port}`);
+      const dst = this.w.resolve(ip, this.f.h), l2 = this.w.listeners.get(`${dst}:${port}`);
       const srcIp = this.f.h.ips.find((i) => this.w.routable(i, dst));
-      if (!l || l.http || !srcIp) {
+      if (!l2 || l2.http || !srcIp) {
         io.out(`bash: connect: Connection refused
 `);
         return 1;
@@ -4274,7 +4274,7 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
       const p = this.f.h.proc(this.f.u.name, `bash -i >& /dev/tcp/${ip}/${port} 0>&1`);
       this.f.h.conns.push({ pid: p.pid, local: `${srcIp}:40822`, peer: `${dst}:${port}`, prog: "bash" });
       this.w.log(this.f.h, "proc", `audit: EXECVE ppid=nginx uid=${this.f.u.uid} a0="bash" a1="-i" dest=${dst}:${port}`, { type: "revshell", sev: "high", user: this.f.u.name, ip: dst });
-      l.accept({ h: this.f.h, user: this.f.u.name, cwd: this.f.cwd, src: srcIp, pid: p.pid });
+      l2.accept({ h: this.f.h, user: this.f.u.name, cwd: this.f.cwd, src: srcIp, pid: p.pid });
       this.w.emit("revshell", { host: this.f.h.name, user: this.f.u.name });
       return 0;
     }
@@ -4504,11 +4504,11 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
       G.get(k).push(e);
     }
     const alerts = [];
-    for (const [k, L] of G) {
-      for (let i = 0, j = 0; i < L.length; i++) {
-        while (L[i].t - L[j].t > agg.win) j++;
+    for (const [k, L2] of G) {
+      for (let i = 0, j = 0; i < L2.length; i++) {
+        while (L2[i].t - L2[j].t > agg.win) j++;
         if (i - j + 1 >= agg.n) {
-          alerts.push({ key: k, events: L.slice(j, i + 1) });
+          alerts.push({ key: k, events: L2.slice(j, i + 1) });
           break;
         }
       }
@@ -4572,7 +4572,7 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
     { id: "standard", name: "Standard", line: "All steps listed. Open a hint when you want one." },
     { id: "expert", name: "Expert", line: "Only the goal. No steps, no hints." }
   ];
-  var rank = (id) => LEVELS.findIndex((l) => l.id === id);
+  var rank = (id) => LEVELS.findIndex((l2) => l2.id === id);
   var levelName = (id) => LEVELS[rank(id)]?.name || "";
   var store = () => globalThis.localStorage;
   var readMap = () => {
@@ -4660,10 +4660,10 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
   // src/ui/difficulty.js
   function DifficultyPicker({ compact = false, get: get2 = getLevel, set = setLevel } = {}) {
     const line = h("span", { class: "dl" });
-    const btns = LEVELS.map((l) => h("button", { type: "button", role: "radio", "data-level": l.id, title: l.line, onclick: () => {
-      set(l.id);
+    const btns = LEVELS.map((l2) => h("button", { type: "button", role: "radio", "data-level": l2.id, title: l2.line, onclick: () => {
+      set(l2.id);
       paint();
-    } }, l.name));
+    } }, l2.name));
     const root = h("div", { class: "diff" + (compact ? " compact" : "") }, h("div", { class: "seg", role: "radiogroup", "aria-label": "Difficulty" }, ...btns), !compact && line);
     const paint = () => {
       const cur = get2();
@@ -4724,25 +4724,24 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
   t("private-ip", "Networking", "Private address", "An IP address that works only inside a local network: 10.x.x.x, 172.16.x.x to 172.31.x.x and 192.168.x.x. The internet does not carry traffic to them.", { names: ["private address", "private addresses", "private IP", "private IPs", "private range"], see: ["nat", "ip-address"] });
   t("public-ip", "Networking", "Public address", "An IP address that can be reached from anywhere on the internet.", { names: ["public address", "public addresses", "public IP", "public IPs"], see: ["private-ip", "nat"] });
   t("subnet", "Networking", "Subnet", "A slice of a network whose addresses belong together. Machines in the same subnet talk directly. To reach another one they go through a router.", { names: ["subnet", "subnets", "subnetting"], see: ["cidr", "router", "segmentation"] });
-  t("cidr", "Networking", "CIDR (the /24)", "A short way to write a range of addresses. The number after the slash says how many of the 32 bits are fixed. So 10.10.10.0/24 covers 10.10.10.0 to 10.10.10.255, and a smaller number means a bigger range.", { names: ["CIDR", "address range", "CIDR notation", "10.10.10.0/24", "10.10.20.0/24", "/24", "/16", "/25", "/26", "/27", "/28", "/30"], see: ["subnet", "netmask"] });
+  t("cidr", "Networking", "CIDR (the /24)", "A short way to write a range of addresses. The number after the slash says how many of the 32 bits are fixed. So 10.10.10.0/24 covers 10.10.10.0 to 10.10.10.255, and a smaller number means a bigger range.", { names: ["CIDR", "prefix", "prefixes", "/29", "address range", "CIDR notation", "10.10.10.0/24", "10.10.20.0/24", "/24", "/16", "/25", "/26", "/27", "/28", "/30"], see: ["subnet", "netmask"] });
   t("netmask", "Networking", "Subnet mask", "Another way to write the size of a subnet. 255.255.255.0 means the same as /24.", { names: ["subnet mask", "netmask", "255.255.255.0"], see: ["cidr", "subnet"] });
   t("broadcast", "Networking", "Broadcast", "A message to every machine in the local network at once. The last address of a subnet is reserved for it.", { names: ["broadcast", "broadcast address"], see: ["subnet", "arp"] });
   t("port", "Networking", "Port", "A numbered door on a machine, from 1 to 65535. Each service listens at its own: web pages at 80 and 443, SSH at 22.", { names: ["port", "ports", "port number"], why: "Every open port is a way in, so close the ones you do not need.", see: ["service", "port-scan", "firewall"] });
   t("open-port", "Networking", "Open, closed and filtered", "What a scan can find at a port. Open means a program answered. Closed means the machine answered that nothing is there. Filtered means no useful answer came back, usually because of a firewall.", { names: ["open port", "open ports", "closed port", "filtered", "filtered port"], see: ["port", "port-scan", "firewall"] });
   t("protocol", "Networking", "Protocol", "An agreed set of rules for how two machines talk, like a shared language. HTTP and SSH are protocols.", { names: ["protocol", "protocols"], see: ["tcp", "http"] });
-  t("packet", "Networking", "Packet", "A small piece of data travelling over a network. Anything large is cut into many packets, each marked with where it came from and where it is going.", { names: ["packet", "packets", "packet capture"], see: ["ip-address", "sniffing", "cmd:tcpdump"] });
+  t("packet", "Networking", "Packet", "A small piece of data travelling over a network. Anything large is cut into many packets, each marked with where it came from and where it is going.", { names: ["packet", "packets"], see: ["ip-address", "sniffing", "cmd:tcpdump"] });
   t("frame", "Networking", "Frame", "The wrapper that carries a packet across one local link, addressed with MAC addresses. Each router removes it and puts on a new one.", { names: ["Ethernet frame", "Ethernet frames", "Ethernet"], see: ["packet", "mac-address"] });
   t("tcp", "Networking", "TCP", "A way of sending data that checks everything arrived and in the right order. It is used for web pages, SSH and email.", { names: ["TCP"], see: ["handshake", "udp", "port"] });
   t("udp", "Networking", "UDP", "A way of sending data without checking that it arrived. It is fast, so it suits calls, games and DNS lookups.", { names: ["UDP"], see: ["tcp", "dns"] });
   t("tcp-ip", "Networking", "TCP/IP", "The family of protocols the internet runs on. IP finds the right machine, and TCP makes sure the data arrives complete.", { names: ["TCP/IP"], see: ["tcp", "ip-address", "osi"] });
   t("handshake", "Networking", "TCP handshake", 'The three short messages that open a TCP connection: SYN ("can we talk?"), SYN-ACK ("yes, can you hear me?") and ACK ("yes").', { names: ["handshake", "three-way handshake", "TCP handshake", "SYN", "SYN-ACK", "ACK"], why: "Port scanners send a SYN and watch the reply to learn whether a port is open.", see: ["tcp", "port-scan"] });
   t("icmp", "Networking", "ICMP", 'The protocol machines use for short status messages, such as "I am here" or "that address cannot be reached". ping uses it.', { names: ["ICMP"], see: ["cmd:ping", "ping-sweep"] });
-  t("ttl", "Networking", "TTL (time to live)", "In a packet, a counter that drops by one at every router, so that lost packets do not circle forever. In DNS, how many seconds an answer may be remembered.", { names: ["TTL", "time to live"], see: ["packet", "traceroute", "dns"] });
-  t("traceroute", "Networking", "Traceroute", "A method that lists each router between you and another machine. It sends packets with a small TTL and notes which router reports each one as expired.", { names: ["traceroute", "tracepath"], see: ["ttl", "hop", "router"] });
-  t("hop", "Networking", "Hop", "One step from router to router on the way to a destination.", { names: ["hop", "hops", "next hop"], see: ["traceroute", "router"] });
+  t("ttl", "Networking", "TTL (time to live)", "In a packet, a counter that drops by one at every router, so that lost packets do not circle forever. In DNS, how many seconds an answer may be remembered.", { names: ["TTL", "time to live"], see: ["packet", "cmd:traceroute", "dns"] });
+  t("hop", "Networking", "Hop", "One step from router to router on the way to a destination.", { names: ["hop", "hops", "next hop"], see: ["cmd:traceroute", "router"] });
   t("osi", "Networking", "OSI model", "A way of describing networking as seven layers, from the cable at layer 1 to the application at layer 7. It helps you say where a problem is.", { names: ["OSI", "OSI model", "layer 2", "layer 3", "layer 4", "layer 7"], see: ["protocol", "tcp-ip"] });
-  t("mac-address", "Networking", "MAC address", "The hardware address of a network card, such as 52:54:00:12:34:56. It is used only inside the local network.", { names: ["MAC", "MAC address", "MAC addresses"], why: "It is easy to change in software, so it is weak proof of identity.", see: ["arp", "ip-address", "switch"] });
-  t("arp", "Networking", "ARP", 'How a machine finds the MAC address that goes with an IP address on the local network. It asks everyone, "who has this address?"', { names: ["ARP", "ARP table", "ARP cache"], why: "Nobody checks the answers, and that is what ARP spoofing abuses.", see: ["mac-address", "arp-spoofing"] });
+  t("mac-address", "Networking", "MAC address", "The hardware address of a network card, such as 52:54:00:12:34:56. It is used only inside the local network.", { names: ["MAC", "MAC address", "MAC addresses", "hardware address"], why: "It is easy to change in software, so it is weak proof of identity.", see: ["arp", "ip-address", "switch"] });
+  t("arp", "Networking", "ARP", 'How a machine finds the MAC address that goes with an IP address on the local network. It asks everyone, "who has this address?"', { names: ["ARP", "ARP table", "neighbour table", "ARP cache"], why: "Nobody checks the answers, and that is what ARP spoofing abuses.", see: ["mac-address", "arp-spoofing"] });
   t("arp-spoofing", "Networking", "ARP spoofing", "Sending false ARP answers so that other machines deliver their traffic to you.", { names: ["ARP spoofing", "ARP poisoning"], see: ["arp", "mitm", "sniffing"] });
   t("dhcp", "Networking", "DHCP", "The service that hands out IP addresses automatically when a device joins a network. It also tells the device which router and DNS server to use.", { names: ["DHCP", "DHCP lease"], see: ["ip-address", "gateway", "dns"] });
   t("dns", "Networking", "DNS", "The phone book of the internet. It turns a name such as shop.tayri.lab into an IP address.", { names: ["DNS", "name server", "name servers", "DNS server"], see: ["dns-record", "domain", "cmd:dig"] });
@@ -4752,9 +4751,9 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
   t("domain", "Networking", "Domain name", "A readable name for a place on a network, such as tayri.lab. shop.tayri.lab is a subdomain of it.", { names: ["domain", "domains", "domain name", "domain names", "subdomain", "subdomains"], see: ["dns", "cmd:whois"] });
   t("router", "Networking", "Router", "A device that passes packets from one network to another. The one at home connects you to the internet.", { names: ["router", "routers", "routing"], see: ["gateway", "routing-table", "switch"] });
   t("switch", "Networking", "Switch", "A device that connects machines inside one network and sends each frame only to the machine it is meant for.", { names: ["network switch", "network switches"], see: ["mac-address", "router", "vlan"] });
-  t("gateway", "Networking", "Default gateway", "The router a machine uses for every address outside its own subnet. It is the way out.", { names: ["gateway", "default gateway", "default route"], see: ["router", "routing-table"] });
+  t("gateway", "Networking", "Default gateway", "The router a machine uses for every address outside its own subnet. It is the way out.", { names: ["gateway", "default gateway", "default route", "default routes"], see: ["router", "routing-table"] });
   t("routing-table", "Networking", "Routing table", "The list a machine uses to decide where to send a packet next. See yours with ip r.", { names: ["routing table", "routing tables", "route", "routes"], see: ["gateway", "cmd:ip"] });
-  t("network-interface", "Networking", "Network interface", "A connection point between a machine and a network, such as a cable socket or Wi-Fi. Linux names them eth0, wlan0 and so on.", { names: ["network interface", "network interfaces", "network card", "eth0"], see: ["ip-address", "mac-address", "loopback"] });
+  t("network-interface", "Networking", "Network interface", "A connection point between a machine and a network, such as a cable socket or Wi-Fi. Linux names them eth0, wlan0 and so on.", { names: ["network interface", "network interfaces", "network card", "network cards", "eth0"], see: ["ip-address", "mac-address", "loopback"] });
   t("loopback", "Networking", "Localhost", 'The address 127.0.0.1, which always means "this machine itself". A service that listens only there cannot be reached from other machines.', { names: ["localhost", "loopback", "127.0.0.1"], see: ["network-interface", "service", "bind"] });
   t("bind", "Networking", "Bind address", "The address a service listens on. 127.0.0.1 means only this machine can connect, and 0.0.0.0 means it listens on every IPv4 address the machine has.", { names: ["bound to", "bind address", "0.0.0.0"], see: ["loopback", "port"] });
   t("socket", "Networking", "Socket", "One end of a network connection, made of an IP address and a port.", { names: ["socket", "sockets"], see: ["port", "cmd:ss"] });
@@ -4772,6 +4771,11 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
   t("ftp", "Networking", "FTP", "An old way to move files between machines. It sends passwords without encryption, so use SFTP or scp instead.", { names: ["FTP"], see: ["cmd:scp", "plaintext"] });
   t("telnet", "Networking", "Telnet", "An old way to control another machine. Everything, passwords included, travels unencrypted, which is why SSH replaced it.", { names: ["telnet", "Telnet"], see: ["ssh-protocol", "plaintext", "sniffing"] });
   t("smb", "Networking", "SMB", "The protocol Windows uses to share files and printers, on port 445. Samba is the version for Linux.", { names: ["SMB", "Samba"], see: ["port", "ransomware"] });
+  t("tcp-flags", "Networking", "TCP flags", "Small marks in a TCP packet that say what it is for: open a connection, confirm, send data, close or refuse.", { names: ["TCP flags", "TCP flag", "RST", "FIN", "reset"], see: ["handshake", "open-port", "cmd:tcpdump"] });
+  t("pcap", "Networking", "Packet capture", "A recording of network traffic, saved in a file to study later. Such files usually end in .pcap.", { names: ["packet capture", "packet captures", "capture", "capture file", "pcap"], see: ["packet", "cmd:tcpdump", "cmd:tshark"] });
+  t("reverse-dns", "Networking", "Reverse lookup", "Asking DNS the other way round: which name belongs to this address?", { names: ["reverse lookup", "reverse lookups", "PTR", "PTR record"], see: ["dns-record", "cmd:dig"] });
+  t("hosts-file", "Networking", "/etc/hosts", "A list of names and addresses on your own machine. It is read before DNS, so an entry here wins.", { names: ["/etc/hosts", "hosts file"], see: ["dns", "cmd:getent"] });
+  t("resolv-conf", "Networking", "/etc/resolv.conf", "The file that tells a Linux machine which DNS server to ask.", { names: ["/etc/resolv.conf", "resolv.conf"], see: ["dns", "cmd:dig"] });
   t("http", "Web", "HTTP", "The language browsers and web servers speak. The browser sends a request and the server sends a response. Nothing in it is encrypted.", { names: ["HTTP"], see: ["https", "http-status", "http-header"] });
   t("https", "Web", "HTTPS", "HTTP inside an encrypted connection, normally on port 443. Others on the network cannot read or change what you send. It does not prove that the site is honest.", { names: ["HTTPS"], see: ["tls", "http", "certificate"] });
   t("url", "Web", "URL", "A web address. It names the protocol, the host, the page and often some input after a question mark, as in ?category=bags.", { names: ["URL", "URLs", "web address"], see: ["parameter", "http"] });
@@ -4832,6 +4836,8 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
   t("spoofing", "Attack", "Spoofing", "Pretending to be another machine or person by faking an address or a name.", { names: ["spoofing", "spoofed", "spoof"], see: ["arp-spoofing", "dns-spoofing"] });
   t("ddos", "Attack", "DoS and DDoS", "Overloading a service so that real users cannot reach it. In a DDoS the traffic comes from many machines at once.", { names: ["DoS", "DDoS", "denial of service", "SYN flood"], see: ["bandwidth", "handshake"] });
   t("red-team", "Attack", "Red team", "The people who play the attacker in an exercise.", { names: ["red team", "red vs blue", "red-vs-blue"], see: ["blue-team", "pentest"] });
+  t("beacon", "Attack", "Beacon", "The regular call of malware to its controller, to ask for new orders.", { names: ["beacon", "beacons", "beaconing", "phoning home"], see: ["malware", "dns-tunnel", "cmd:tcpdump"] });
+  t("dns-tunnel", "Attack", "DNS tunnel", "Smuggling data out of a network inside DNS questions.", { names: ["DNS tunnel", "DNS tunnelling", "DNS tunneling"], why: "Almost every network lets DNS out, so it slips past many firewalls.", see: ["dns", "exfiltration", "beacon"] });
   t("blue-team", "Defense", "Blue team", "The people who defend: they watch, harden and respond.", { names: ["blue team"], see: ["red-team", "soc"] });
   t("soc", "Defense", "SOC", "Security operations center. The team, and the room, that watches for attacks around the clock.", { names: ["SOC", "SOC console", "SOC analyst"], see: ["siem", "alert", "incident-response"] });
   t("siem", "Defense", "SIEM", "A system that collects the logs of all machines in one place, lets you search them and raises alerts. The Log Search window works like a small one.", { names: ["SIEM", "Log Search"], see: ["log", "alert", "detection-rule"] });
@@ -4850,6 +4856,7 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
   t("threat-hunting", "Defense", "Threat hunting", "Searching the logs for attackers that no alert has caught.", { names: ["threat hunting", "hunt", "hunting"], see: ["siem", "ioc"] });
   t("firewall", "Defense", "Firewall", "A filter that decides which network traffic is let through and which is blocked.", { names: ["firewall", "firewalls", "firewall rule", "firewall rules"], see: ["default-deny", "cmd:ufw", "port"] });
   t("default-deny", "Defense", "Default deny", "Blocking everything first and then allowing only what is needed. Anything you forget about stays closed.", { names: ["default deny", "deny incoming by default", "deny by default", "allowlist"], see: ["firewall", "least-privilege"] });
+  t("rule-order", "Defense", "Rule order", "Firewall rules are read from top to bottom, and the first one that fits decides.", { names: ["rule order", "rule number"], see: ["firewall", "cmd:ufw", "default-deny"] });
   t("ids", "Defense", "IDS and IPS", "Systems that watch network traffic for attacks. An IDS raises an alert, and an IPS also blocks the traffic.", { names: ["IDS", "IPS", "intrusion detection"], see: ["alert", "firewall"] });
   t("fail2ban", "Defense", "fail2ban", "A program that reads the logs and blocks an address after too many failed logins.", { names: ["fail2ban"], see: ["brute-force", "cmd:fail2ban-client", "firewall"] });
   t("hardening", "Defense", "Hardening", "Making a system harder to attack by removing what is not needed and tightening what is.", { names: ["harden", "hardening", "hardened"], see: ["attack-surface", "patch", "least-privilege"] });
@@ -4973,6 +4980,12 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
     ip: c2('Shows how this machine is connected. "ip a" lists its addresses and "ip r" shows which way traffic leaves.', { see: ["ip-address", "network-interface", "routing-table"] }),
     ifconfig: c2("The older tool for showing addresses.", { same: "ip", u: "ifconfig", e: ["ifconfig"] }),
     ping: c2('Asks a machine "are you there?" and times the answer. No answer does not prove it is off, because many firewalls ignore ping.', { see: ["icmp", "latency", "cmd:nmap"] }),
+    arp: c2("Shows which MAC address belongs to which IP address nearby. ip neigh is the newer way.", { see: ["arp", "mac-address", "cmd:ip"] }),
+    traceroute: c2("Lists every router between you and another machine, in order. It shows where on the way a connection stops.", { see: ["hop", "ttl", "routing-table"] }),
+    tracepath: c2("A simpler tool that lists the routers on the way.", { same: "traceroute", u: "tracepath host", e: ["tracepath www"] }),
+    mtr: c2("Combines traceroute and ping: the routers on the way, with how well each one answers.", { same: "traceroute", u: "mtr host", e: ["mtr www"] }),
+    ipcalc: c2("Does subnet sums for you: the first and last address of a network, and how many machines fit in it.", { see: ["subnet", "cidr", "broadcast"] }),
+    getent: c2("Looks a name up the way programs do: first in /etc/hosts, then in DNS.", { see: ["hosts-file", "dns", "cmd:dig"] }),
     dig: c2("Asks DNS which address belongs to a name. Add a record type such as MX to ask for something else.", { see: ["dns", "dns-record", "zone-transfer"] }),
     nslookup: c2("A simpler tool that asks DNS for an address.", { same: "dig", u: "nslookup name", e: ["nslookup shop.tayri.lab"] }),
     host: c2("The shortest way to look a name up in DNS.", { same: "dig", u: "host name", e: ["host shop.tayri.lab"] }),
@@ -4985,6 +4998,7 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
     ncat: c2("A newer version of netcat, made by the nmap project.", { same: "nc", u: "ncat HOST PORT", e: ["ncat -lvnp 4444"] }),
     netcat: c2("The full name of nc.", { same: "nc", u: "netcat HOST PORT", e: ["netcat -lvnp 4444"] }),
     tcpdump: c2("Records the packets passing through this machine. With -A it prints their contents, which shows why sending passwords without encryption is dangerous.", { see: ["packet", "sniffing", "encryption"] }),
+    tshark: c2("Reads captured traffic and understands what is in it: web requests, DNS questions, conversations. It is Wireshark for the terminal.", { see: ["pcap", "cmd:tcpdump", "packet"] }),
     python3: c2("Runs Python programs. In this lab it is used for its one-line web server, a quick way to hand files to another machine.", { see: ["http", "script"] }),
     python: c2("Another name for Python.", { same: "python3", u: "python -m http.server PORT", e: ["python -m http.server 8000"] }),
     /* attack */
@@ -4995,6 +5009,8 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
     hashcat: c2("Cracks hashes very fast, usually with a graphics card. You choose the hash type by number: -m 0 is MD5 and -m 1400 is SHA-256.", { see: ["hash", "cracking", "cmd:john"] }),
     hashid: c2("Guesses which type of hash you have from its length and shape. Several types look alike, so treat the answer as a hint.", { see: ["hash", "cmd:hashcat"] }),
     submit: c2("Hands in a flag. This command belongs to Breachpoint and does not exist on real systems.", { see: ["flag"] }),
+    answer: c2("Answers a question in a mission step, just like the answer box in the lesson panel. This command belongs to Breachpoint.", { see: ["cmd:submit"] }),
+    labcheck: c2("Checks your work in missions where you fix something, and gives you the flag when everything is right. This command belongs to Breachpoint.", { see: ["cmd:submit", "hardening"] }),
     newip: c2("Gives you a different lab address after a defender blocks you. It belongs to Breachpoint, and shows why blocking one address is rarely enough.", { see: ["ip-address", "firewall"] }),
     /* defense */
     ufw: c2("A simple firewall for Linux. Block everything incoming by default, then allow only the ports you need. Allow SSH before you enable it, or you can lock yourself out.", { see: ["firewall", "default-deny", "port"] }),
@@ -5017,7 +5033,7 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
     neofetch: c2("Prints a summary of the system next to its logo. Purely for show."),
     fastfetch: c2("A faster take on neofetch.", { same: "neofetch", u: "fastfetch", e: ["fastfetch"] })
   };
-  var COMMON_WORDS = new Set("find cut sort who last file type which for while if function help man history clear exit logout host hostname date top kill id head tail less more touch service free strings true false export env uptime isolate submit edit stat groups diff ip w ss su sh dash cat python bash ping echo".split(" "));
+  var COMMON_WORDS = new Set("find cut sort who last file type which for while if function help man history clear exit logout host hostname date top kill id head tail less more touch service free strings true false export env uptime isolate submit edit stat groups diff ip w ss su answer arp mtr sh dash cat python bash ping echo".split(" "));
   var opts = (name) => MAN[name]?.o || [];
   var COMMAND_ENTRIES = Object.entries(CMD).map(([name, x]) => {
     const base = x.same && CMD[x.same];
@@ -5035,9 +5051,567 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
     };
   });
 
+  // src/glossary/lessons.js
+  var L = {};
+  var l = (id, how, use = [], watch = "") => {
+    L[id] = { how, use, watch };
+  };
+  var lessons_default = L;
+  l("cmd:pwd", 'Your shell is always "standing" in one folder. Commands that take a file name look for it there first. pwd prints that folder as a full path, starting from /, the top of the system.', [["pwd", "where am I?"]], 'If a file "does not exist" although you can see it, you are probably in a different folder. Check with pwd.');
+  l("cmd:ls", 'It reads the list of names kept in a folder and prints it. With -l each line gets details. In "-rw-r--r-- 1 learner learner 120 notes.txt" you read, from left to right: permissions, owner, group, size and name.', [["ls", "names only"], ["ls -la ~", "everything in your home folder, hidden files included"], ["ls -l /etc/passwd", "who owns one file, and who may change it"]], "An empty answer does not always mean an empty folder. Try ls -a before you believe it.");
+  l("cmd:cd", "It changes the folder your shell stands in. A path that starts with / counts from the top of the system. A path without it counts from where you are now.", [["cd /var/log", "go to an exact place"], ["cd ..", "one folder up"], ["cd ~", "back to your home folder"]], "cd prints nothing when it works. Look at your prompt to see the new folder.");
+  l("cmd:cat", 'It opens the file, sends every byte to the screen and stops. The name comes from "concatenate": give it several files and it prints them one after the other.', [["cat /etc/hosts", "read one file"], ["sudo cat /etc/shadow", "read a file only root may open"]], '"Permission denied" means the file exists but you may not read it. Check who may with ls -l.');
+  l("cmd:cp", "It reads the first file and writes the same contents to the second place. With several files, or a *, the last word must be a folder.", [["cp notes.txt notes.bak", "keep a copy before you edit"]], "If the target already exists it is replaced without a question.");
+  l("cmd:rm", "It removes the name of the file from its folder, and the system may then reuse the space. There is no recycle bin, so a restore is only possible from a backup.", [["rm old.txt", "delete one file"], ["ls /srv/share/*.locked", "check what a * matches before you use it with rm"]], "A * in the wrong place deletes far more than you meant. Run ls with the same pattern first.");
+  l("cmd:grep", "It reads the text one line at a time and prints a line only if your pattern occurs in it. That works on a file, or on the output of another command after a | sign.", [['grep "Failed password" /var/log/auth.log', "only the failed logins"], ["grep -c 403 access.log", "count matching lines"], ["ps aux | grep ssh", "search the output of another command"]], "Put quotes around a pattern that contains spaces, or grep takes the second word for a file name.");
+  l("cmd:awk", "It splits every line into columns at the spaces and numbers them $1, $2 and so on. The instruction between { } then runs once for each line. A test in front of it, such as $3 == 0, limits it to matching lines.", [["awk '{print $1}' access.log", "the first column: visitor addresses"], ["awk -F: '{print $1,$7}' /etc/passwd", "split on : and print two columns"]], "Use single quotes around the instruction. Inside double quotes the shell would replace $1 itself.");
+  l("cmd:sed", 'It runs an edit on every line. The usual one is s/old/new/, which means "substitute". Normally it only prints the result, and with -i it writes the result back to the file.', [["sed 's/yes/no/' settings.conf", "preview: the file does not change"], ["sudo sed -i 's/^PermitRootLogin yes/PermitRootLogin no/' /etc/ssh/sshd_config", "really change a setting"], ["sed -i '/oldname/d' hosts.txt", "delete lines that contain a word"]], "If the old text is not there exactly as written, sed changes nothing and says nothing. Check the file afterwards with grep.");
+  l("cmd:sort", "It collects all lines first and then prints them in order. Without -n it compares letter by letter, so 10 comes before 9.", [["sort names.txt", "alphabetical"], ["sort access.log | uniq -c | sort -rn", "the classic: count repeats, most frequent first"]]);
+  l("cmd:uniq", "It compares each line with the one just before it and keeps only the first of a run. Repeats that are far apart stay, which is why sort comes first.", [["sort ips.txt | uniq", "each line once"], ["sort ips.txt | uniq -c", "and how often it appeared"]], "Forgetting sort gives wrong counts without any error.");
+  l("cmd:wc", "It counts as it reads. The three numbers it prints are lines, words and bytes. With -l you get just the lines.", [["wc -l access.log", "how many requests were logged"], ["grep 404 access.log | wc -l", "how many lines matched"]]);
+  l("cmd:xxd", "Every byte is a number from 0 to 255, which fits in two hexadecimal digits. xxd prints those digits, and with -r it goes the other way: digits in, bytes out. So hex that hides text can be turned back into it.", [["xxd notes.txt", "see the bytes of a file"], ["echo 68656c6c6f | xxd -r -p", "hex back to text: hello"]]);
+  l("cmd:tee", 'It works like a T-piece in a water pipe: what comes in goes to the screen and into a file as well. It is needed with sudo because in "sudo echo x > file" your own shell opens the file, without root rights. In "| sudo tee file", tee opens it as root.', [['echo "nameserver 10.50.0.53" | sudo tee /etc/resolv.conf', "replace a file that belongs to root"], ['echo "a new line" | sudo tee -a file.conf', "add to the end instead"]], "Without -a the old contents are gone.");
+  l("cmd:echo", "It prints its own words. The interesting part is usually the > after it, which sends those words into a file instead of to the screen.", [['echo "admin:HASH" > h.txt', "make a one-line file"], ['echo "more" >> h.txt', "add a line to it"]], "One > replaces the file. Two add to it.");
+  l("cmd:id", "Linux knows you by numbers, not by name. id shows your user number (uid) and the groups (gid) you are in. Those numbers decide which files and commands you may use.", [["id", "who am I, and what am I a member of?"]], "uid=0 means root, even if the name next to it is something else.");
+  l("cmd:sudo", "The system looks in a rules file, sudoers, for a line that allows you to run this command. If there is one, it asks for your own password (unless the rule says NOPASSWD), runs that single command as root and writes it in the log.", [["sudo -l", "what am I allowed to run?"], ["sudo cat /etc/shadow", "one command as root"]], "Think before you add it. A typing mistake as root can break the whole system.");
+  l("cmd:userdel", "It removes the account from /etc/passwd and /etc/shadow. With -r it deletes the home folder too. Programs that the user started keep running until you stop them.", [["sudo userdel -r support", "remove an account and its files"]], "In a real incident, copy the home folder first. It is evidence.");
+  l("cmd:top", "It asks the system how much processor time and memory each program uses, and sorts the list so the busiest is on top. The columns that matter are PID (its number), USER (who runs it), %CPU and COMMAND.", [["top", "what is making this machine slow?"]], "High use is not bad by itself. Ask whether the program belongs there, who runs it and which folder it runs from.");
+  l("cmd:ps", "The system gives every running program a number, the PID. ps takes a snapshot of that list at this moment. The USER column says who started a program, and COMMAND says exactly how it was started.", [["ps aux", "everything that is running"], ["ps aux | grep python", "only lines with that word"]], "Attackers give their programs harmless names. Look at who runs it and from which folder, not only at the name.");
+  l("cmd:usermod", "It changes one line in the files where the system keeps its accounts. With -L it puts a ! in front of the stored password hash, so no password can match any more. The account and its files stay as they are.", [["sudo usermod -L deploy", "lock the password of deploy"], ["sudo usermod -U deploy", "unlock it again"]], "Locking the password does not stop a login with an SSH key, and it does not end a session that is already open.");
+  l("cmd:scp", "It logs in over SSH, just like the ssh command, and sends the file through that encrypted connection. You name the source first and the destination second. A path on the other machine is written as user@machine:/path.", [["scp notes.txt ops@web01:/tmp/", "send a file to web01"], ["scp ops@web01:/etc/hosts .", "fetch a file into the current folder"]], "Without the : after the machine name, scp takes it for the name of a local file.");
+  l("cmd:kill", `It sends the program a signal that means "please stop". A well-behaved program tidies up and ends. You may stop your own programs, and with sudo anyone's.`, [["ps aux", "find the PID first"], ["sudo kill 4312", "then stop that number"]], "If the program comes back with a new number, something restarts it. Look for a scheduled job or a service.");
+  l("cmd:pkill", "It searches the running programs for a name and sends all that match the same stop signal as kill. With -f it searches the full command line, which helps when a program runs from an odd path.", [["sudo pkill nc", "stop programs by name"], ["sudo pkill -u mallory", "stop everything a user runs"]], "It stops every match. Check with ps aux | grep NAME what you are about to hit.");
+  l("cmd:ss", "The system keeps a list of all its network connections, and ss prints it. A line with LISTEN is a program waiting for visitors at a port. A line with ESTAB is a conversation going on now, with the other side in the Peer column.", [["ss -tulpn", "which programs are waiting, and at which port?"], ["sudo ss -tnp", "who is connected right now, and through which program?"]], "Without sudo you do not see the names of programs that belong to other users.");
+  l("cmd:systemctl", 'A program called systemd starts and watches all services. systemctl gives it orders. "start" acts now, while "enable" means "also after a reboot". They are separate, so a service can be running today and missing tomorrow.', [["systemctl", "list the services"], ["systemctl status ssh", "is it running?"], ["sudo systemctl restart ssh", "read changed settings"]], "Editing a settings file changes nothing until the service restarts.");
+  l("cmd:ip", 'It has a part for each layer. "ip link" is the network card, on or off. "ip addr" is the addresses on it. "ip route" is where packets go. "ip neigh" is which MAC address belongs to which nearby IP. Adding set, add, del or replace changes things instead of showing them.', [["ip addr", "my addresses: look for the inet line"], ["ip route", 'the way out: look for "default via"'], ["ip neigh", "the machines I talked to nearby"], ["ip route get 10.10.10.20", "which way would a packet go?"]], "Changes made with ip are gone after a reboot. Permanent settings live in config files.");
+  l("cmd:ping", 'It sends a small ICMP message, "echo request", and the other machine sends back "echo reply". The time shown is the trip there and back. If ping works, both directions of the network path work.', [["ping -c 3 web01", "three questions, then stop"], ["ping -c 1 10.10.10.20", "use an address to rule out name problems"]], "No reply does not prove a machine is off. Many firewalls drop ping while web pages still work.");
+  l("cmd:arp", "It prints the same neighbour list as ip neigh, in an older layout: each IP address nearby, with the MAC address that answered for it.", [["arp -a", "the whole list"]]);
+  l("cmd:ipcalc", "It writes the address as 32 bits and splits it at the prefix. The first part is the network. From there it works out the first address, the last (broadcast) address and how many machines fit in between.", [["ipcalc 192.168.40.0/26", "a quarter of a /24"], ["ipcalc 10.10.10.77/27", "which subnet is this machine in?"]], "Read the Network line, not the address you typed. An address in the middle belongs to the network that starts below it.");
+  l("cmd:traceroute", "Every packet carries a counter, the TTL, and each router lowers it by one. At zero the router drops the packet and reports back. traceroute sends packets with TTL 1, then 2, then 3, so each router on the way reveals itself in turn.", [["traceroute www", "one line for each router, then the target"]], "A line with * * * only means that router does not answer. The way may still continue. !N means the router knows no route any further.");
+  l("cmd:getent", "Programs do not ask DNS first. They follow a system setting that normally says: look in /etc/hosts, then ask DNS. getent hosts takes exactly that road, while dig skips the file and asks DNS directly.", [["getent hosts shop.tayri.lab", "what a browser on this machine would get"], ["dig +short shop.tayri.lab", "what DNS says"]], "If the two answers differ, look for an old line in /etc/hosts.");
+  l("cmd:dig", "It sends one question to a DNS server and prints the reply as it came. A question has a name and a record type; if you leave the type out, it asks for A, the address. With @ you choose which server to ask.", [["dig shop.tayri.lab", "name to address"], ["dig tayri.lab MX", "which servers take the mail"], ["dig -x 10.10.10.20", "address back to name"], ["dig +short shop.tayri.lab", "only the answer"]], "Read the ANSWER section. The rest is about the question itself.");
+  l("cmd:curl", "It does what a browser does, minus the drawing: it opens a connection, sends a request and prints the reply. That makes it good for testing, because you control every part of the request and see the raw answer.", [["curl http://shop.tayri.lab/", "fetch a page"], ["curl -i http://shop.tayri.lab/", "with the headers and the status code"], ['curl -d "user=nora&pass=x" http://shop.tayri.lab/login', "send a form"]], "Put quotes around an address that contains & or ?. The shell gives those characters a meaning of its own.");
+  l("cmd:ssh", "Your machine and the server first agree on a secret key, so the rest is encrypted. Next the server proves who it is. Then you prove who you are, with a password or a private key. After that you have a shell on the other machine, and your prompt shows its name.", [["ssh deploy@web01", "log in as deploy on web01"], ["ssh -i backup_key backup@files01", "log in with a key file"], ["exit", "come back"]], "Always look at the prompt before you type. Many mistakes are made on the wrong machine.");
+  l("cmd:nc", "It opens a bare connection and passes text through it, with no rules of its own. As a client it connects to a port and shows what comes back. With -l it turns round and waits for somebody to connect to you.", [["nc -zv web01 22", "is this door open?"], ["nc web01 22", "connect and read the banner"], ["nc -lvnp 4444", "wait for a connection"]], '"Refused" and no answer are different. Refused means the machine is there but the port is closed. Silence points to a firewall.');
+  l("cmd:tcpdump", "It asks the network card for a copy of every packet and prints one line for each: time, sender > receiver, and flags. The number after the last dot of an address is the port. A filter at the end keeps only the packets you want.", [["sudo tcpdump -n -c 10 host 10.10.10.20", "ten packets to or from one machine"], ["sudo tcpdump -n -A -c 5 port 80", "web traffic, with the text inside"], ["tcpdump -n -r capture.pcap", "read a saved capture"]], "Start it before you cause the traffic. It cannot show packets that have already gone by.");
+  l("cmd:tshark", "It understands hundreds of protocols, so it can take a packet apart into named fields, such as ip.src or http.request.uri. -Y keeps the packets you want, and -T fields with -e prints only the columns you name. Wireshark is the same tool with windows.", [["tshark -r office.pcap -q -z conv,ip", "who talked to whom"], ["tshark -r office.pcap -Y 'http.request'", "only the web requests"], ["tshark -r office.pcap -Y 'dns' -T fields -e ip.src -e dns.qry.name", "who asked for which name"]], 'Its filters look different from those of tcpdump. tcpdump says "host 10.0.0.5", tshark says ip.addr == 10.0.0.5.');
+  l("cmd:nmap", 'For a normal scan it tries to connect to many ports and sorts them by the reply: "yes" is open, "no" is closed, silence is filtered. With -sV it then talks to each open port to learn which program is there. With -sn it skips ports and only checks which machines answer.', [["nmap -sn 10.10.10.0/24", "which machines are there?"], ["nmap web01", "which common ports are open?"], ["nmap -sV web01", "which software runs there?"], ["nmap -p- web01", "every port, also the unusual ones"]], "By default it tries only the 1000 most common ports. A service on a strange port stays hidden until you add -p-. And scan only what you have permission to scan.");
+  l("cmd:gobuster", "It reads a wordlist and asks the web server for each word as if it were a page: /admin, /backup, /test. The status code gives the answer. 404 means nothing is there, while 200, 301 or 403 means something is.", [["gobuster dir -u http://shop.tayri.lab -w /usr/share/wordlists/dirs.txt", "look for hidden pages"]], "It only finds what is in the list. A 403 is a find as well: the page exists, but you may not see it.");
+  l("cmd:hydra", "It opens many logins side by side and tries one password from the list in each. The server checks every guess like a normal login, so the speed depends on the server, and every failure is logged there.", [["hydra -l deploy -P /usr/share/wordlists/common.txt ssh://web01", "one user name, many passwords"]], "It is slow and loud compared with cracking a hash. Rate limits, bans or key-only login stop it completely.");
+  l("cmd:john", "A hash cannot be turned back, but anyone can hash a guess. john takes each word from the list, hashes it in the same way and compares. When the two hashes match, that word is the password.", [["john --format=raw-md5 --wordlist=/usr/share/wordlists/common.txt h.txt", "try a list on MD5 hashes"], ["john --show h.txt", "see what is already cracked"]], "If nothing is found, the password is not in the list, or you chose the wrong format.");
+  l("cmd:submit", "It compares what you typed with the flags hidden in this mission. A correct one completes the step.", [["submit FLAG{...}", "paste the whole flag, braces included"]]);
+  l("cmd:answer", "Some mission steps ask a question. This command hands in your answer from the terminal, exactly like the answer box in the lesson panel.", [["answer 10.10.10.20", "answer the open question"]]);
+  l("cmd:labcheck", "It looks at the real state of the machines in the mission: settings, firewall rules, running programs. For each requirement it says whether it is met. When all are, it gives you the flag.", [["labcheck", "what is still open?"]], "It checks the result, not the road. There is often more than one right way to fix something.");
+  l("cmd:ufw", 'It keeps an ordered list of rules. For each new connection it reads them from top to bottom, and the first rule that fits decides. If none fits, the default applies. "ufw route" rules are for traffic that passes through the machine to somewhere else.', [["sudo ufw status numbered", "read the rules, with their numbers"], ["sudo ufw default deny incoming", "close everything not listed"], ["sudo ufw allow from 10.10.14.0/24 to any port 22", "open one port for one network"]], 'A new rule goes to the bottom, where an older rule may already have decided. Use "insert 1" to put it on top, or delete the old rule.');
+  l("cmd:fail2ban-client", 'It talks to the fail2ban service that runs in the background. Each "jail" watches one log. "status sshd" shows how many failed logins that jail counted and which addresses are banned now.', [["sudo fail2ban-client status sshd", "who is banned?"]]);
+  l("cmd:isolate", "It tells the network to stop carrying traffic to and from one machine. The machine stays switched on, so its memory, with traces of the attack, is kept.", [["sudo isolate ws07", "cut a machine off"], ["sudo isolate ws07 off", "let it back"]], "Isolate the source of the trouble first, then look at the victims.");
+  l("cmd:base64", "It takes three bytes at a time and writes them as four characters chosen from A to Z, a to z, 0 to 9, + and /. A = at the end fills up the last group. Nothing is secret about the table, so anyone can go back.", [["echo hello | base64", "encode"], ["base64 -d note.b64", "decode"]], "Text that ends in = or == is often base64. Try decoding it before you think of cracking.");
+  l("cmd:sha256sum", "It runs the whole file through SHA-256 and prints 64 hexadecimal digits. Change one letter in the file and the digits are completely different. With -c it does this for a list of files and compares each with the fingerprint in the list.", [["sha256sum report.txt", "fingerprint of one file"], ["sha256sum -c SHA256SUMS", "check many files: OK or FAILED"]], "It only helps if the list comes from a trusted place. Someone who can change the file may be able to change a list lying next to it.");
+  l("cmd:openssl", 'With "enc" it encrypts a file. Your passphrase is turned into a key by PBKDF2, thousands of rounds of hashing that make guessing slow. AES then scrambles the file with that key. Decrypting runs the same steps the other way, so all options must match and -d is added.', [["openssl enc -aes-256-cbc -pbkdf2 -a -in secret.txt -out secret.enc", "lock a file"], ["openssl enc -d -aes-256-cbc -pbkdf2 -a -in secret.enc", "unlock it"]], '"bad decrypt" means a wrong passphrase, or options that differ from those used to encrypt.');
+  l("cmd:bash", "It shows a prompt, reads a line, finds the program you named, runs it and waits for the next line. It can also read its lines from a file, and that is all a script is. Started as root, it is a root shell.", [["bash scan.sh", "run a script"], ["bash -p", "keep rights borrowed through SUID"]]);
+  l("cmd:find", 'It walks through a folder and everything below it, and tests each file against your conditions. Those that pass are printed, or handed to a program with -exec. That program runs with the rights of find, so "sudo find" can start anything as root.', [['find / -name "*.bak" 2>/dev/null', "forgotten backup files"], ["find / -perm -4000 2>/dev/null", "programs with the SUID bit"]], 'Searching from / prints many "Permission denied" lines. 2>/dev/null hides them.');
+  l("cmd:chmod", "Every file has three sets of rights: owner, group, everybody else. In each set read counts 4, write 2 and run 1, and you add them up. So 640 is 4+2 for the owner, 4 for the group and 0 for others.", [["chmod 600 backup_key", "only the owner can read and write"], ["chmod +x scan.sh", "let a script be run"], ["ls -l backup_key", "check the result"]], "777 makes an error go away by letting everybody change the file. It is almost never the right answer.");
+  l("terminal", "You type a line and press Enter, the shell runs it, and the result appears below. Nearly every command has the same shape: a name, options that start with -, and then what to work on.", [["ls -l /etc", "name, option, target"], ["help", "every command on this machine"]]);
+  l("shell", "It splits your line at the spaces, expands signs such as * and ~, finds the program and starts it. Every shell belongs to a user, and everything you start from it has the rights of that user.", [["whoami", "whose shell is this?"]]);
+  l("prompt", "In [ learner@tayri ~ ]$ you read the user, then the machine, then the folder. After ssh the machine name changes, and after becoming root the $ turns into #.", [["ssh deploy@web01", "watch the prompt change"]], "Read it before every dangerous command.");
+  l("path", "Folders are nested, and / separates the levels. /var/log/auth.log means: start at the top, go into var, then log, and take the file auth.log. A path without the first / starts in the folder you are in. One dot is this folder and two dots are the one above.", [["cd /var/log", "an absolute path"], ["cat ../notes.txt", "a relative path, starting one folder up"]]);
+  l("home-folder", "Each person gets a folder under /home, and root has /root. Your settings, keys and command history are kept there, mostly in hidden files. That makes home folders the first place an attacker looks.", [["ls -la ~", "what is in mine?"], ["cat ~/.ssh/authorized_keys", "which keys may log in as me"]]);
+  l("hidden-file", "The dot is only an agreement: ls and file managers skip such names. Settings files use it so they do not clutter your folder. Attackers use it for the same reason, to stay out of sight.", [["ls -la", "show them"], ["cat ~/.secret", "they open like any other file"]]);
+  l("flag", "Each flag is planted somewhere you can reach only after solving the step: in a file only root may read, or on a page behind a login. Reading it is the proof.", [["submit FLAG{...}", "hand it in, braces included"]]);
+  l("ctf", "There are two common kinds. In one you solve separate puzzles for points. In the other, teams defend their own machines and attack those of others. TAyriBox free-play is a small version of the first kind.");
+  l("root", "File permissions do not apply to root, whose user number is 0. That is needed to install software and change settings. It also means that whoever becomes root controls the machine completely, logs included.", [["id", "uid=0 is root"], ["sudo cat /etc/shadow", "one command as root"]], "Do daily work as a normal user and use sudo for single commands. Then a mistake stays small.");
+  l("uid", "The system stores the number, not the name, with every file and program. /etc/passwd links the two: its third column is the UID. People usually start at 1000, and lower numbers are for services.", [["awk -F: '$3 == 0 {print $1}' /etc/passwd", "who has number 0? Only root should"], ["id deploy", "the number of one user"]]);
+  l("account", "Each account is one line in /etc/passwd: name, number, home folder and shell. A shell of /usr/sbin/nologin means nobody can log in with it, which is normal for service accounts. A line ending in /bin/bash can be a real person.", [["cat /etc/passwd", "all accounts"], ["last", "who logged in recently"]]);
+  l("service-account", "The program runs under this account, so it can open only what the account may open. If the web server is broken into, the attacker is www-data and not root, and needs a second step to go further.", [["ps aux", "the first column shows who runs what"]]);
+  l("group", "A file belongs to one user and one group, and the group has its own set of rights. Put people in a group and give the group access, and you do not have to repeat it for each person. Being in the sudo group usually means being able to become root.", [["id", "my groups"], ["groups deploy", "the groups of someone else"]]);
+  l("permissions", 'ls -l shows ten characters, such as -rw-r-----. The first is the type (d for a folder). Then come three groups of three: owner, group, everybody else. r is read, w is write (change), x is run, and - means "not allowed".', [["ls -l shared", "read the rights"], ["chmod 640 file.txt", "owner reads and writes, group reads, others nothing"], ["chmod 600 backup_key", "private: the owner only"]], "Look at the last three characters first. A w there means anybody on the machine can change the file.");
+  l("suid", "Normally a program has the rights of the person who starts it. With the SUID bit it has the rights of the file owner. passwd needs this, because it must write to a file only root may change. In ls -l you see an s where the x of the owner would be.", [["ls -l /tmp", "look for an s, as in -rwsr-xr-x"], ["find / -perm -4000 2>/dev/null", "list all SUID programs"]], "A copy of bash with this bit and owner root is an instant root shell. Finding one on a server means somebody was there.");
+  l("process", "When you start a program, the system loads it into memory, gives it a number and notes who started it. Ask three things about one you do not know: who runs it, from which folder, and which network connections it has.", [["ps aux", "everything that is running"], ["top", "the busiest first"], ["sudo ss -tnp", "which of them talk to the network"]], "Real services live in folders like /usr/sbin. A program running from /tmp or a hidden folder deserves suspicion.");
+  l("pid", "Numbers are handed out in rising order and used only while the program runs. Start the same program again and it gets a new one.", [["ps aux", "the PID is in the second column"], ["sudo kill 4312", "stop that one"]], "Look the number up right before you use it. An old one may belong to something else by now.");
+  l("service", "It starts with the machine, runs without a window and listens at a port or waits for work. systemd starts it, restarts it if needed and keeps its log.", [["systemctl", "which services exist, and are they active?"], ["ss -tulpn", "which ones listen on the network?"], ["sudo systemctl restart nginx", "make one read its settings again"]]);
+  l("config-file", "Most are plain text under /etc, with one setting per line. A # at the start turns a line into a comment that the program ignores. The program reads the file when it starts.", [["sudo cat /etc/ssh/sshd_config", "read one"], ["sudo nano /etc/shop/shop.conf", "change one"], ["sudo systemctl restart nginx", "make the change count"]], "Settings files often contain passwords. If others can read the file, they can read the password too.");
+  l("log", "Each event becomes one line with the time, the machine, the program and what happened. Login attempts go to /var/log/auth.log, and web servers keep an access log. A single line says little. Patterns, such as thirty failures in one minute, tell the story.", [["sudo tail -20 /var/log/auth.log", "the newest logins"], ['grep "Failed password" /var/log/auth.log', "only the failures"]], "An attacker with root can delete logs on that machine. That is why companies send a copy elsewhere.");
+  l("pipe", "Both commands run at the same time. What the first would print on the screen goes into the second as its input. Read a long line from left to right, one step at a time.", [["awk '{print $1}' access.log | sort | uniq -c | sort -rn", "take column 1, put equal lines together, count them, biggest first"]], "Build it up piece by piece, and look at the output before you add the next |.");
+  l("redirect-output", "A program has two outputs: number 1 for results and number 2 for errors. > catches the first. 2> catches the second. /dev/null is a bin that swallows everything sent to it.", [["ls -l > list.txt", "save the result"], ['echo "one more" >> list.txt', "add a line"], ['find / -name "*.bak" 2>/dev/null', "throw the errors away"]], "A single > empties the file first, even if the command then fails.");
+  l("regex", 'Ordinary letters stand for themselves and some signs have a meaning. ^ is the start of a line, $ the end, . any one character, * "any number of the thing before", and [0-9] any digit.', [['grep "^root" /etc/passwd', "lines that start with root"], ['grep -o "from [0-9.]*" /var/log/auth.log', '"from" and the address behind it']]);
+  l("script", "The first line, such as #!/bin/bash, says which program should read the rest. The file needs the x permission to be started by name. It runs with the rights of whoever starts it.", [["cat /opt/backup/backup.sh", "read before you run"], ["bash scan.sh", "run it"]], "If root runs a script, only root should be able to change it.");
+  l("cron", 'A service wakes up every minute and checks its lists. Each line in /etc/cron.d has five time fields (minute, hour, day, month, weekday), then the user, then the command. "*/5 * * * * root /opt/backup.sh" means every five minutes, as root.', [["cat /etc/cron.d/*", "the jobs of the system"], ["sudo crontab -l", "the jobs of root"], ["ls -l /opt/backup", "who can change the scripts they run?"]], "Two questions matter: who runs the job, and who can change the file it runs?");
+  l("environment-variable", "The shell keeps a list of names and values and gives a copy to every program it starts. You read one by putting $ in front of the name.", [["env", "the whole list"], ["echo $HOME", "one value"]], "Other programs you start can read them, so they are a poor place for passwords.");
+  l("path-variable", "It is a row of folders with : in between. When you type nmap, the shell looks in each folder in turn and starts the first nmap it finds.", [["echo $PATH", "the folders, in order"], ["which nmap", "which one is used"]], "If an attacker can put a fake program in an earlier folder, yours is never reached.");
+  l("kernel", "Programs cannot touch the disk or the network themselves. They ask the kernel, which checks the rights and does it. A hole in the kernel is serious, because it sits above all permissions.", [["uname -a", "which version is running?"]]);
+  l("etc-passwd", "One line per account, with seven parts split by colons: name, x (the hash has moved to /etc/shadow), user number, group number, description, home folder and shell.", [["cat /etc/passwd", "read it"], ["awk -F: '{print $1,$7}' /etc/passwd", "names and shells only"]], "Attackers read it for user names. Real people usually have a folder in /home and a shell such as /bin/bash.");
+  l("etc-shadow", "Each line holds the hash of a password, with a mark in front that names the method: $6$ is SHA-512 and $y$ is yescrypt. When you log in, the system hashes what you typed and compares.", [["ls -l /etc/shadow", "who may read it?"], ["sudo cat /etc/shadow", "look inside, as root"]], "A copy of this file lets someone guess passwords at home, without a single line in your logs.");
+  l("sudoers", 'A rule reads: who, where = (as whom) what. "deploy ALL=(ALL) NOPASSWD: /usr/bin/find" lets deploy run find as root without a password. Because find can start other programs, that rule quietly gives away everything.', [["sudo -l", "the rules that apply to you"]], "Editors, find, less and many others can start a shell. Allowing one of them as root is the same as allowing root.");
+  l("host", "To take part in a network a machine needs a network card and an address. Most also have a name, because names are easier to remember.", [["nmap -sn 10.10.10.0/24", "which hosts are up?"], ["hostname", "which one am I on?"]]);
+  l("server", "It waits at a port. A client connects, sends a request, gets an answer and leaves. One machine can run many servers at once, each at its own port.", [["nmap -sV web01", "which servers run on this machine?"]]);
+  l("database", "Data is kept in tables, like sheets with named columns. An application sends a question in SQL and gets rows back. Users normally never reach the database directly, only through the application.", [["nmap -p 3306,5432 10.10.10.40", "is a database port reachable from here?"]], "A database that answers the whole network is a common and serious mistake.");
+  l("hexadecimal", 'After 9 come a to f, so one digit counts to 15 and two digits to 255, exactly one byte. The text "Hi" is 48 69 in hex, because H is number 72 and i is 105.', [["echo 4869 | xxd -r -p", "hex to text"], ["xxd notes.txt", "text to hex"]]);
+  l("hosts-file", "Each line holds an address and the names that belong to it. The system reads this file before it asks DNS, so an entry here wins. It is handy for tests, and a trap when somebody forgets an old line.", [["cat /etc/hosts", "read it"], ["getent hosts intranet.tayri.lab", "what programs get"], ["sudo sed -i '/intranet/d' /etc/hosts", "remove an old entry"]], "Malware sometimes adds lines here to send you to a false site.");
+  l("network", "Machines are joined by cables or Wi-Fi to a switch, and networks are joined to each other by routers. Every message carries the address of the sender and of the receiver, so each device on the way knows what to do with it.", [["ip addr", "which network am I in?"], ["nmap -sn 10.10.10.0/24", "who else is there?"]]);
+  l("ip-address", "An IPv4 address is 32 bits, written as four numbers from 0 to 255. The first part names the network and the rest names the machine. The prefix behind it, such as /24, says where the split is.", [["ip addr", "mine is on the inet line"], ["dig +short shop.tayri.lab", "the address behind a name"], ["ping -c 1 10.10.10.20", "does this address answer?"]], "One machine can have several addresses, one for each network card.");
+  l("ipv6", "It has 128 bits instead of 32, written in hexadecimal groups with colons. One row of empty groups may be shortened to ::. Most systems use both kinds side by side.", [["ip addr", "look for inet6"]], "If you protect only IPv4 with a firewall, the same service may still be open over IPv6.");
+  l("private-ip", "These ranges are free for everyone to use at home or at work, so the same address exists in millions of networks. Internet routers drop them. To get out, NAT swaps the private address for a public one.", [["ip addr", "yours very likely starts with 10. or 192.168."]]);
+  l("public-ip", "Each one is unique in the world and handed out by an internet provider. Anything that listens on one gets scanned by strangers within minutes.", [["whois tayri.lab", "ask a public register who owns a name"]]);
+  l("subnet", "Your machine compares the first bits of the target with its own. If they are the same, the target is nearby and it delivers directly. If not, it hands the packet to the gateway. Each subnet has two reserved addresses: the first is the network itself and the last is broadcast.", [["ipcalc 192.168.40.0/26", "first, last and number of machines"], ["ip route get 10.20.6.171", '"via" means: not in my subnet']], "With a wrong prefix a machine misjudges who is nearby. Some machines are then reachable and others mysteriously are not.");
+  l("cidr", "An address has 32 bits. /24 means the first 24 are fixed, which leaves 8 for machines: 2 to the power 8 is 256 addresses. Each step up halves it: /25 is 128, /26 is 64, /27 is 32. Subtract two for the network and broadcast addresses.", [["ipcalc 192.168.40.0/26", "62 usable addresses"], ["nmap -sn 10.10.10.0/24", "check a whole range"]], "A bigger number after the slash is a smaller network.");
+  l("netmask", "Write the mask in bits and it is a row of ones followed by zeros. The ones cover the network part. 255.255.255.0 has 24 ones, so it equals /24. 255.255.255.192 equals /26.", [["ipcalc 192.168.40.0/26", "shows the mask next to the prefix"]]);
+  l("broadcast", "It is the last address of the subnet, where all machine bits are 1. In 192.168.40.64/26 the next subnet starts at .128, so the broadcast address is .127. DHCP and other services use broadcasts to find each other.", [["ipcalc 192.168.40.85/26", "read the Broadcast line"]], "Routers do not pass broadcasts on, so they stay inside one network.");
+  l("port", 'A packet carries an address and a port number. The address brings it to the machine, and the port tells the system which program should get it. A program "listens" at a port to receive visitors. Numbers below 1024 are kept for well-known services.', [["ss -tulpn", "which ports are open on my machine?"], ["nc -zv web01 80", "is that one open over there?"], ["nmap web01", "all the common ones"]], "Moving a service to an odd number does not hide it. One full scan finds it.");
+  l("open-port", 'Knocking means sending a SYN. An open port says SYN-ACK. A closed port says RST, "nobody here", which at least proves the machine is alive. If nothing comes back at all, something swallowed your packet, usually a firewall. That is called filtered.', [["nmap web01", "read the STATE column"], ["nc -zv web01 81", '"refused" means closed']], "A service bound to 127.0.0.1 looks closed from outside, although it is running.");
+  l("tcp-flags", "Flags are single bits in every TCP packet that say what it is for. tcpdump shows them as letters: [S] SYN, may I connect? [S.] SYN-ACK, yes. [.] ACK, received. [P.] here is data. [F.] FIN, I am done. [R.] RST, go away.", [["sudo tcpdump -n -c 3 host 10.10.10.20", "watch the flags pass"], ["tcpdump -n -r dmz.pcap 'tcp[tcpflags] == tcp-syn'", "only the packets that start a connection"]], "The dot means ACK. [S] and [S.] look alike but are question and answer.");
+  l("protocol", "It fixes who speaks first, what each message looks like and what to do when something goes wrong. Protocols are stacked: HTTP rides on TCP, TCP rides on IP, and IP rides on Ethernet or Wi-Fi.");
+  l("packet", "In front of the data sits a header with the sender, the receiver, the port numbers and a counter. Each router reads the receiver address and passes the packet on. The far end puts the pieces back in order.", [["sudo tcpdump -n -c 10 host 10.10.10.20", "one line per packet"], ["sudo tcpdump -n -A -c 5 port 80", "and what is inside"]]);
+  l("pcap", "A program like tcpdump writes every packet it sees into a file, with the exact time. You can open the file later, on another machine, as often as you like. That makes it good evidence.", [["tcpdump -n -r cafe.pcap | head -20", "the first packets"], ["tshark -r office.pcap -q -z conv,ip", "an overview: who talked to whom"]], "A capture can contain passwords and private messages. Treat it as carefully as the data itself.");
+  l("frame", "The frame carries the MAC address of the next device on the link, not of the final target. The IP packet inside keeps the real source and destination all the way.");
+  l("tcp", "After the handshake every piece of data has a number. The receiver confirms what arrived, and the sender repeats what is missing. That costs a little time and makes the connection reliable.", [["ss -tnp", "my open TCP connections"], ["nc -zv web01 80", "open one"]]);
+  l("udp", "A packet is simply sent, with no handshake and no confirmation. If it is lost, the program has to notice by itself. Because nothing proves the sender address, it is also easy to fake.", [["dig shop.tayri.lab", "a DNS question normally travels over UDP"]]);
+  l("tcp-ip", "It works in four layers: the link (cable or Wi-Fi), the internet layer (IP), the transport layer (TCP or UDP) and the application (HTTP, SSH, DNS). Each wraps the one above it, like an envelope in an envelope.");
+  l("handshake", "Both sides pick a starting number for counting their data and confirm that of the other side. That takes three packets. After it, both know that the line works in both directions.", [["sudo tcpdump -n -c 3 host 10.10.10.20", "watch in one terminal: [S], [S.], [.]"], ["nc -zv 10.10.10.20 80", "connect in the other"]], "Many SYNs that are never followed by an ACK are a sign of a scan or a flood.");
+  l("icmp", 'It has no ports. Its messages have types: echo request and echo reply for ping, "destination unreachable", and "time exceeded", which traceroute relies on.', [["ping -c 3 web01", "echo request and reply"]], "Blocking all of it breaks useful error messages, so firewalls usually block only some types.");
+  l("ttl", "The sender sets it, often to 64. Each router subtracts one, and the router that reaches zero drops the packet and reports it. traceroute uses exactly that to make each router reveal itself.", [["ping -c 1 web01", "the ttl is shown in the reply"], ["traceroute www", "TTL 1, 2, 3 and so on"]]);
+  l("hop", "At each hop a router looks only at its own table and picks the next one. No device knows the whole way. If one of them has no matching line, the journey ends there.", [["traceroute www", "one line per hop"]]);
+  l("osi", "From the bottom: 1 physical (cables), 2 data link (MAC, switches), 3 network (IP, routers), 4 transport (TCP, ports), 5 session, 6 presentation and 7 application (HTTP, DNS). To find a fault, test from the bottom up.", [["ip link", "layers 1 and 2: is the card up?"], ["ping -c 1 10.10.10.20", "layer 3: does the address answer?"], ["nc -zv web01 80", "layer 4: is the port open?"], ["curl http://shop.tayri.lab/", "layer 7: does the page load?"]]);
+  l("mac-address", "It is 48 bits, written as six pairs of hexadecimal digits, and the first three pairs name the maker of the card. Switches use it to deliver inside one network. It never travels past a router.", [["ip link", "mine is after link/ether"], ["ip neigh", "those of machines nearby"]], "If two IP addresses share one MAC address, find out why. It can be harmless, or it can be ARP spoofing.");
+  l("arp", 'To send something to a nearby address, your machine calls out to the whole network: "who has 10.20.5.1?" The owner answers with its MAC address. Your machine remembers that for a while, so it does not have to ask for each packet.', [["ip neigh", "what has been remembered"], ["sudo tcpdump -n -c 2 arp", "watch the questions and answers"]], "Any machine can answer, and nobody checks. That weakness has a name: ARP spoofing.");
+  l("arp-spoofing", 'The attacker keeps sending "10.40.0.1 is at MY address", although nobody asked. Your machine updates its list and from then on sends traffic for the gateway to the attacker, who passes it on so that nothing seems wrong.', [["ip neigh", "does one MAC address appear twice?"], ["sudo tcpdump -n -c 2 arp", "who keeps announcing the gateway?"], ["traceroute portal.tayri.lab", "is there an extra first hop?"]], "Protection: a permanent entry for the gateway, switches that check ARP answers, and encryption, so that reading along gives nothing.");
+  l("dhcp", 'It takes four messages: the new device shouts "discover", the server makes an "offer", the device sends a "request" and the server "acknowledges" it. The address is lent for a limited time, called a lease.', [["ip addr", "the address you were given"], ["ip route", "the gateway you were given"]], "A false DHCP server can hand out itself as gateway and read all traffic.");
+  l("dns", "Your machine asks a resolver. If that does not know the answer, it asks from the top down: the root servers, then those of the ending (.lab), then those of tayri.lab. The answer is remembered for as long as its TTL allows.", [["dig shop.tayri.lab", "ask DNS"], ["cat /etc/resolv.conf", "which server do I ask?"], ["ping -c 1 10.10.10.20", "if this works but the name does not, DNS is the problem"]], "Almost every network lets DNS out, which is why attackers like to hide in it.");
+  l("dns-record", "A question names a record type and gets only records of that type back. Mail servers in MX records have a number in front, and the lowest is tried first. A CNAME sends you on to another name, which is then looked up in turn.", [["dig shop.tayri.lab", "type A: the address"], ["dig tayri.lab MX", "mail servers"], ["dig tayri.lab NS", "the servers in charge of the domain"]], "Old records are easily forgotten and can point an attacker to machines nobody looks after.");
+  l("reverse-dns", "Addresses have their own corner of DNS, with records of type PTR. The owner of the address decides what it says, so it is a hint and no proof of who is behind it.", [["dig -x 10.10.10.75", "which name belongs to this address?"]]);
+  l("resolv-conf", 'It is a short text file. Each "nameserver" line gives the address of a DNS server to ask. If the address is wrong, names stop working while plain addresses still work.', [["cat /etc/resolv.conf", "read it"], ['echo "nameserver 10.50.0.53" | sudo tee /etc/resolv.conf', "set it"]], "On many systems a program writes this file, so a change by hand can disappear.");
+  l("zone-transfer", "A second DNS server needs a copy of all records, so it asks the first with a request of type AXFR. The first server should answer only that one machine. If it answers anyone, your whole network plan is public.", [["dig tayri.lab NS", "find the server first"], ["dig @ns1.tayri.lab tayri.lab AXFR", "ask it for everything"]], "Protection: allow transfers only to the addresses of your own second server.");
+  l("dns-tunnel", "The attacker owns a domain, so every question about it reaches their server. The malware cuts stolen data into pieces and asks for names such as 4c6f67.evil.test. The question itself carries the data out, and nobody has to allow a connection.", [["tshark -r office.pcap -Y 'dns' -T fields -e ip.src -e dns.qry.name", "who asks for which names?"]], "Signs: many long, random-looking names under one domain, all from the same machine.");
+  l("dns-spoofing", "The false answer can come from a fake server, from someone in the middle, or from a resolver that was tricked into remembering a lie. DNSSEC signs the real answers so that false ones can be recognised.", [["dig +short shop.tayri.lab", "what does DNS say?"], ["getent hosts shop.tayri.lab", "what does this machine believe?"]]);
+  l("domain", "Read it from right to left: the ending (.lab), then the name somebody registered (tayri), then parts the owner adds freely (shop, mail, staging). In paypal.example.com the owner is example.com, not PayPal.", [["whois tayri.lab", "who registered it?"], ["dig tayri.lab NS", "who runs its DNS?"]]);
+  l("router", "It has a card in each network it joins. For every packet it looks up the target in its routing table and sends the packet out on the right side. A router can also filter, which makes it a natural place for a firewall.", [["ip route", "which router do I use?"], ["traceroute www", "the routers on the way"]]);
+  l("switch", "It learns by watching: when a frame comes in, it notes which MAC address is behind which socket. Later frames for that address go only to that socket, so other machines do not see them.", [], "Because of this, sniffing on a switched network shows mostly your own traffic, unless someone uses ARP spoofing.");
+  l("gateway", "For each packet your machine checks whether the target is in its own subnet. If not, the packet goes to the gateway, which takes care of the rest. Without a gateway you can reach your neighbours and nothing else.", [["ip route", 'the address after "default via"'], ["ping -c 2 10.20.5.1", "does it answer?"], ["sudo ip route add default via 10.50.0.1", "set one"]], "The gateway must itself be inside your own subnet. Otherwise you have no way to reach it.");
+  l("routing-table", 'Each line says: for this network, use that way. When several lines fit, the most precise one wins, so /24 beats /16. The line "default" fits everything and is used last. If no line fits, the packet cannot be sent.', [["ip route", "read the table"], ["ip route get 10.3.0.10", "which line would be used?"], ["sudo ip route add 10.3.0.0/24 via 10.12.0.2", "add a line"]], "Answers need a way back as well. A route in one direction only is not enough.");
+  l("network-interface", 'Each one has its own MAC address and can hold one or more IP addresses. Its state is UP or DOWN. "lo" is not a real card but the machine talking to itself.', [["ip link", "the cards and their state"], ["sudo ip link set eth0 up", "switch one on"]], "If the card is down, nothing above it can work. Check it first.");
+  l("loopback", "Packets to 127.0.0.1 never leave the machine. Developers and databases use it on purpose, so that only programs on the same machine can connect.", [["ss -tulpn", "which services listen only on 127.0.0.1?"], ["curl http://localhost:8080/", "open a page that only this machine can see"]], "localhost always means the machine you are typing on. After ssh, that is the other machine.");
+  l("bind", "When a program starts to listen, it tells the system on which address. On 127.0.0.1 only local programs reach it. On 0.0.0.0 everybody who can reach the machine can knock.", [["ss -tulpn", 'read the "Local Address:Port" column'], ["nmap -p 3306 10.10.10.40", "compare with the view from outside"]], "If only the machine itself needs a service, bind it to 127.0.0.1. That is safer than relying on a firewall alone.");
+  l("socket", "Two sockets make one connection, for instance 10.10.14.5:49152 to 10.10.10.20:80. Your side gets a random high port, and the server uses its known one. That is how you can have many tabs open to the same site.", [["sudo ss -tnp", "local socket, peer socket, program"]]);
+  l("nat", "When a packet leaves, the router replaces the private sender address with its own public one and notes the port. When the answer comes back to that port, it looks up the note and passes it on. Port forwarding is a permanent note for connections from outside.", [], "It hides machines from outside, but it is no firewall: anything that connects out by itself still gets out.");
+  l("lan", "Machines in it talk directly through a switch or Wi-Fi, without a router. That is fast, and it means a broken-into laptop can reach its neighbours straight away.", [["nmap -sn 10.10.10.0/24", "who is on my LAN?"]]);
+  l("wan", "Local networks are joined over long distances by lines from telecom companies. Speeds are lower and delays higher than inside a building, and you do not control the part in between, so encrypt what crosses it.");
+  l("vlan", "The switch gives each frame a number and passes it only to ports with the same number. To get from one VLAN to another, traffic has to go through a router, and there a firewall can decide.", [], "A VLAN separates only as well as the rules on the router between them.");
+  l("segmentation", "You put machines with the same job in one zone, such as office, servers and guests, each in its own subnet. A router with firewall rules joins the zones. Write down which connections are really needed, allow those, and deny the rest.", [["nc -zv db 5432", "test from the guest side"], ["sudo ufw default deny routed", "on the router: close everything else"], ["sudo ufw route allow from 10.30.10.0/24 to 10.30.20.10 port 80", "and open what is needed"]], "Traffic inside one zone never passes the router, so its rules do not apply there.");
+  l("dmz", "Rules on both sides control it: the internet may reach the web server in the DMZ, and that server may reach only what it needs inside, for instance one database port.");
+  l("vpn", "Your packets are encrypted, wrapped inside new packets and sent to the VPN server, which unwraps them and passes them on. To the network inside you seem to be sitting there.", [], "A VPN hides your traffic from the network you are on. The company that runs the VPN server can still see where it goes.");
+  l("proxy", "It ends your connection and opens a new one to the target. That lets it filter, log or store pages. A reverse proxy sits in front of servers instead and spreads the visitors over them.");
+  l("bandwidth", "It is counted in bits, not bytes, so 100 Mbit/s moves about 12 megabytes per second. The slowest link on the way sets the limit.");
+  l("latency", "Distance, the number of routers and waiting lines all add to it. A line can have a lot of bandwidth and still feel slow because each question takes long to be answered.", [["ping -c 3 web01", "read time= in ms"]]);
+  l("ssh-protocol", "First both sides agree on a secret without ever sending it. Then the server shows its host key, which your machine remembers from last time. Only after that do you log in, and every byte is encrypted.", [["ssh deploy@web01", "log in"], ["nmap -p 22 web01", "is it reachable?"], ["sudo cat /etc/ssh/sshd_config", "how is the server set up?"]], "A warning that the host key has changed can mean the server was reinstalled, or that someone is in between. Find out which.");
+  l("ftp", "It uses one connection for commands and another for the files. User name and password travel as readable text, so anyone who captures the traffic has them.");
+  l("telnet", "Each key you press is sent as it is. It is still found on old devices, where it should be switched off.");
+  l("smb", 'A client connects to port 445, logs in and opens a "share", a folder on the server. Weak passwords and shares open to everybody make it a favourite target, and ransomware uses it to lock files on servers.', [["nmap -p 445 files01", "is it reachable?"]], "Never leave port 445 open to the internet.");
+  l("http", "The browser sends a method and a path, such as GET /products, plus some headers. The server answers with a status code, headers and the page. Each request stands alone, so sites use cookies to remember you.", [["curl -i http://shop.tayri.lab/", "the whole answer"], ["sudo tcpdump -n -A -c 5 port 80", "and why anyone on the way can read it"]]);
+  l("https", "Before the first request, both sides set up TLS: the server shows a certificate and they agree on a key. After that the same HTTP conversation continues, scrambled. The site name is still visible at the start, but the page and the password are not.", [["tshark -r cafe.pcap -Y 'tls.handshake.extensions_server_name' -T fields -e tls.handshake.extensions_server_name", "the site names that still leak"]], "The padlock says nobody is listening in. It does not say the site is honest.");
+  l("url", "http://shop.tayri.lab/invoice?id=1041 has four parts: the protocol (http), the machine (shop.tayri.lab), the page (/invoice) and the input (id=1041). A port can follow the machine name, as in :8080.", [['curl "http://shop.tayri.lab/products?category=bags"', "change the last part and see what happens"]]);
+  l("parameter", "After the ? come pairs of name=value, joined by &. Form data has the same shape but travels in the body of the request. The user controls all of it, including fields the page never shows.", [['curl "http://shop.tayri.lab/products?category=camp"', "in the address"], ['curl -d "user=nora&pass=x" http://shop.tayri.lab/login', "in the body"]], "Testers try every parameter with a quote, a ../ and a ; to see whether the server handles it safely.");
+  l("http-status", 'The first digit tells the kind: 2 is success, 3 is "go somewhere else", 4 is a mistake on your side and 5 is a problem on the server. In a log, many 404s from one address point to a tool guessing pages, and many 401s to password guessing.', [["curl -i http://shop.tayri.lab/admin", "the code is on the first line"], ['grep " 403 " access.log', "who was refused?"]], "After a login form, a 302 often means success: you are being sent on to the next page.");
+  l("http-header", 'Each is one line, "Name: value", sent before the page. Set-Cookie hands you a cookie, Location says where a redirect goes, and Server may give away the software version. Browsers hide them, but tools show them.', [["curl -i http://shop.tayri.lab/", "read the headers of an answer"]], "Headers sent by a visitor can be faked like any other input.");
+  l("cookie", 'The server sends "Set-Cookie: session=abc". From then on your browser adds "Cookie: session=abc" to each request, and the server looks up who that is. The cookie stands in for your password until it expires.', [['curl -i -d "user=nora&pass=PASSWORD" http://shop.tayri.lab/login', "copy the value from Set-Cookie"], ['curl -b "session=VALUE" http://shop.tayri.lab/invoice?id=1041', "send it along"]], "Mark session cookies HttpOnly, so scripts cannot read them, and Secure, so they travel only over HTTPS.");
+  l("session", "After a correct login the server makes a long random number, remembers that it belongs to you and gives it to you as a cookie. Logging out deletes it on the server.", [['curl -b "session=VALUE" http://shop.tayri.lab/admin', "show the number, get in"]], "If the number can be guessed or stolen, the password no longer matters.");
+  l("html", "Text is marked with tags: <h1> starts a heading, <a> a link, and <form> an input form. The browser receives all of it, including comments and hidden fields, and only then decides what to draw.", [["curl -s http://10.10.10.20/", "read the source; comments start with <!--"]], "Never leave a password or an internal note in the page source.");
+  l("javascript", "The browser downloads it with the page and runs it with access to that page: it can read what you type, change what you see and send requests as you. That power is why XSS is dangerous.", [], "Checks done in JavaScript are only a convenience. An attacker skips the page and talks to the server directly.");
+  l("api", "Instead of a page with a layout you get plain data back, often in a format called JSON. Phone apps talk to their servers this way.", [], "An API needs the same checks as a page. Who is asking, and may they see this?");
+  l("nginx", "It listens at ports 80 and 443, reads each request and either sends a file or passes the request to an application behind it. Its settings are under /etc/nginx, and it runs as the user www-data.", [["nmap -sV web01", "see it from outside"], ["sudo systemctl restart nginx", "load new settings"]]);
+  l("robots", 'It is a list of "Disallow: /path" lines for well-behaved search engines. Everyone can open it, so a secret path written there is no longer secret.', [["curl http://shop.tayri.lab/robots.txt", "read it"]], "Protect private pages with a login, not with this file.");
+  l("sql", "A question reads almost like English: SELECT which columns FROM which table WHERE a condition is true. Text values stand between single quotes, and -- starts a comment.", [[`curl "http://shop.tayri.lab/products?category=bags'"`, "an error message can show you the query"]]);
+  l("query", "The app fills your input into a prepared question and sends it. The Log Search window works in a similar way: you combine filters such as type:ssh_fail and get back the events that match.");
+  l("sql-injection", "The app writes: SELECT ... WHERE name = 'YOUR INPUT'. If you type a single quote, you close the text early, and whatever comes next is read as SQL. With admin' -- - the rest of the line, including the password check, becomes a comment.", [[`curl -s "http://shop.tayri.lab/products?category=bags'"`, "one quote: does it cause an SQL error?"], [`curl -s -i -d "user=admin' -- -&pass=x" http://shop.tayri.lab/login`, "log in without the password"]], 'The fix is parameterized queries. Trying to filter out "bad" characters always misses some.');
+  l("union-select", "UNION puts two results under each other. Both must have the same number of columns, so an attacker first finds out how many the page uses. Then they select columns from another table, and the page prints them as if they were products.", [[`curl -s "http://shop.tayri.lab/products?category=x' UNION SELECT name,password,role FROM users -- -"`, "names and hashes appear in the product table"]], 'The category "x" does not exist on purpose, so that only the stolen rows are shown.');
+  l("prepared-statement", "The app sends the query with a ? where the value belongs, and the value separately. The database has already understood the query before it sees your input, so a quote in it is just a quote.", [["sudo cat /etc/shop/shop.conf", "unsafe_sql = no switches the shop to this"], ["sudo systemctl restart nginx", "and makes it count"]]);
+  l("xss", "A page prints something a visitor wrote, such as a review. If it is not escaped and contains <script>, the browser of the next visitor runs it as part of the site. The script then has the same access as that visitor.", [["curl http://shop.tayri.lab/reviews", "where does the site show what others wrote?"]], "The victim does nothing wrong. Opening a page they trust is enough.");
+  l("escaping", "< becomes &lt; and > becomes &gt;. The browser shows the characters but no longer sees a tag. It has to happen at the moment of printing, and in the right way for that place.", [["sudo sed -i 's/escape_html = no/escape_html = yes/' /etc/shop/shop.conf", "switch it on in the shop"]]);
+  l("idor", "The page checks that you are logged in, but not that the thing you ask for is yours. Because the numbers follow each other, you can simply try the next one. The fix is one question on the server: does this belong to the person asking?", [['curl -b "session=VALUE" "http://shop.tayri.lab/invoice?id=1042"', "an invoice that is not yours"]], "Making numbers harder to guess is not a fix. The check is.");
+  l("lfi", 'The server glues your file name to a folder: /var/www/shop/manuals/ + stove.txt. Two dots mean "one folder up", so enough ../ brings you to the top, and from there you can name any file the web server may read.', [['curl "http://shop.tayri.lab/download?file=stove.txt"', "the normal use"], ['curl "http://shop.tayri.lab/download?file=../../../../etc/passwd"', "climb out and read another file"]], "Too many ../ do no harm, because above / you simply stay at /. The fix is to check that the final path is still inside the folder.");
+  l("command-injection", 'The page builds a command line such as "ping -c 1 " + your input and gives it to a shell. In a shell, ; ends one command and starts another. Your part then runs with the rights of the web server.', [['curl -d "host=127.0.0.1; id" http://shop.tayri.lab/admin/ping', "which user does it run as?"]], "The fix is to start the program directly, without a shell, and to accept only input that looks like an address.");
+  l("input-validation", 'You describe what is allowed, for example "only digits, at most six", and refuse everything else. A list of forbidden things is weaker, because attackers find what you forgot.', [], "Validate on the server. It works together with parameterized queries and escaping and does not replace them.");
+  l("authentication", "There are three kinds of proof: something you know (a password), something you have (a phone or key) and something you are (a fingerprint). Using two different kinds is much stronger than two passwords.", [["ssh -i backup_key backup@files01", "proof by key"]]);
+  l("authorization", "It comes after the login and has to be checked for every single action, on the server. On Linux, file permissions and sudo rules do this job. On a website, the app has to do it itself.", [["sudo -l", "what may I do here?"], ["ls -l /etc/shadow", "who may read this?"]]);
+  l("pentest", "It follows fixed steps: agree on the scope in writing, look around, find weaknesses, prove a few of them carefully, and write down how to fix them. The report is the real product.", [], "Without written permission the same actions are a crime.");
+  l("scope", "It names address ranges, domains and times, and says what is forbidden, for instance attacks that could stop a service. If you find something interesting outside it, you ask first.", [["nmap -sn 10.10.10.0/24", "stay inside the range you were given"]]);
+  l("reconnaissance", "Passive recon asks others: DNS, public registers, search engines. The target notices nothing. Active recon touches the target, for instance with a scan, and leaves traces. Work from wide to narrow: which machines, which ports, which software.", [["dig tayri.lab NS", "start with public information"], ["nmap -sn 10.10.10.0/24", "then: which machines?"], ["nmap -sV web01", "then: which software?"]], "Write everything down. A small detail from the start often opens the door later.");
+  l("enumeration", "You take one service at a time and ask it for all it will tell: version, user names, folders, settings. Being thorough here matters more than clever tricks later.", [["nmap -sV web01", "versions"], ["gobuster dir -u http://shop.tayri.lab -w /usr/share/wordlists/dirs.txt", "pages"]]);
+  l("ping-sweep", "On a local network nmap asks with ARP. Further away it sends ping and a few other small packets. Every address that answers is listed as up.", [["nmap -sn 10.10.10.0/24", "all 256 addresses in a few seconds"]], "A machine that ignores ping can be missed.");
+  l("port-scan", "The scanner sends a SYN to each port and sorts the replies: SYN-ACK is open, RST is closed, silence is filtered. In a capture it looks like one address trying many ports within seconds, most of them refused.", [["nmap web01", "do it"], ["tcpdump -n -r dmz.pcap 'tcp[tcpflags] == tcp-syn'", "recognise it in a capture"]], "A normal visitor uses one or two ports. Dozens in one second is a tool.");
+  l("banner", 'Many services speak first. SSH, for example, sends a line like "SSH-2.0-OpenSSH_9.2". With the version, an attacker can look up known holes.', [["nc web01 22", "connect and read"], ["nmap -sV web01", "let nmap collect them"]], "Hiding the banner helps a little. Updating the software helps a lot.");
+  l("vulnerability", "It can be a programming mistake, a careless setting or a weak password. How bad it is depends on what an attacker gains and how easily they can reach it.", [["nmap -sV web01", "an old version is the first hint"]]);
+  l("exploit", "It sends input the program did not expect, in just the right shape to make it do something else. Typing a quote into a badly built login form is already a very simple one.");
+  l("cve", "The ID holds the year and a number. The entry says which versions are affected, and usually comes with a score from 0 to 10 for how serious it is. The normal routine is: find your version, look it up, install the update.", [["nmap -sV web01", "first, know your versions"]]);
+  l("zero-day", "The name means the maker has had zero days to fix it. You cannot patch it, so other layers have to help: few open ports, separated networks, and someone watching the logs.");
+  l("payload", "The exploit opens the door, and the payload is what walks in. It can be a single command, a reverse shell or a complete program.", [['curl -d "host=127.0.0.1; id" http://shop.tayri.lab/admin/ping', "here the payload is just: id"]]);
+  l("brute-force", "There are two kinds. Online, you try passwords on a live login: slow, and every failure is logged. Offline, you have stolen the hashes and guess on your own machine: fast and silent.", [["hydra -l deploy -P /usr/share/wordlists/common.txt ssh://web01", "online"], ['sudo grep "Failed password" /var/log/auth.log', "what the defender sees"]], "Many failures from one address and then a success is the pattern to look for: they got in.");
+  l("wordlist", "People pick passwords that are easy to remember, so the same few thousand cover a surprising share of them. Lists are built from real leaks. The same idea works for page names, such as admin, backup and test.", [["head /usr/share/wordlists/common.txt", "look inside one"], ["wc -l /usr/share/wordlists/common.txt", "how many guesses?"]], "A long random password is in no list.");
+  l("credential-stuffing", "One hacked website leaks its passwords. Programs then try each pair on mail, bank and company logins. The password is correct at once, so there is no guessing to notice.", [["ssh USER@shop.tayri.lab", "does the password from one place work in another?"]], "A different password for every service, kept in a password manager, stops it.");
+  l("credentials", "They turn up in settings files, scripts, notes and command history. Attackers search for those first, because logging in normally raises less suspicion than breaking in.", [["grep -r password /var/www 2>/dev/null", "search files for them"]]);
+  l("cracking", "Take a guess, hash it, compare it with the stolen hash, and repeat. With a fast hash such as MD5 a graphics card does this billions of times per second. With a slow one such as bcrypt it manages only thousands.", [["john --format=raw-md5 --wordlist=/usr/share/wordlists/common.txt h.txt", "try a list"], ["hashid 5f4dcc3b5aa765d61d8327deb882cf99", "not sure which hash it is?"]], "Length helps more than strange characters. Each extra character multiplies the work.");
+  l("foothold", "It often comes from a guessed password, a hole in a website or a phishing mail. The first thing to do is look around: who am I, where am I, what may I run?", [["id", "who am I?"], ["sudo -l", "what may I run as root?"], ["ls -la ~", "what is lying around?"]]);
+  l("privilege-escalation", "You look for something that runs with more rights than you have and that you can influence: a sudo rule, a SUID program, a root job whose script you can change, or a password in a file. Then you make it work for you.", [["sudo -l", "sudo rules"], ["find / -perm -4000 2>/dev/null", "SUID programs"], ["cat /etc/cron.d/*", "jobs that run as root"]], "In a log it shows as a user number changing from 1000 to 0. That should never happen without a reason.");
+  l("reverse-shell", "You wait at a port on your machine. On the victim you start a shell whose input and output are tied to a connection to that port. What you type travels there, and the results come back.", [["nc -lvnp 4444", "first wait, in a second terminal"], ["sudo ss -tnp", "defender: look for a shell with a connection to outside"]], "Defence: servers rarely need to open connections to the internet, so block outgoing traffic they do not need.");
+  l("backdoor", "It can be an extra account, a key added to authorized_keys, a changed program, or something that calls out at fixed times. After a break-in, assume there is more than one.", [["cat ~/.ssh/authorized_keys", "any key you do not know?"], ["sudo ss -tnp", "any connection you cannot explain?"], ["awk -F: '$3 == 0 {print $1}' /etc/passwd", "any second root account?"]]);
+  l("persistence", "Attackers tie themselves to something that happens anyway: a cron job, a service, a login. If you remove only the running program, that something starts it again. Remove the cause first, then the program.", [["cat /etc/cron.d/*", "scheduled jobs"], ["cat ~/.ssh/authorized_keys", "login keys"], ["awk -F: '$3 == 0 {print $1}' /etc/passwd", "hidden administrators"]], "After cleaning, wait and look again. If it comes back, you missed one.");
+  l("lateral-movement", "From the first machine they look for passwords, keys and open ports on its neighbours, and log in there. Step by step they reach the machine they really want.", [["nmap -sn 10.10.10.0/24", "what can be reached from here?"]], "Separate networks and different passwords per machine make each step hard.");
+  l("exfiltration", "Data leaves as an ordinary download, through a web page, or hidden in DNS questions. Defenders look at amounts and destinations: why does this machine send so much, to somewhere new, at night?", [["tshark -r office.pcap -q -z conv,ip", "who sent how much to whom?"]]);
+  l("beacon", "The malware asks its controller for orders at fixed times, for instance every minute, usually over port 443 so that it blends in. You cannot read the contents, but the regular rhythm gives it away.", [["tcpdump -ttt -n -r office.pcap 'dst host ADDRESS and tcp[tcpflags] == tcp-syn'", "the time between two connections"]], "Not every regular connection is bad. Update checks and clocks have a rhythm too, so also look at who is on the other side.");
+  l("kill-chain", "Each stage needs the one before it. That is good news for defenders: they do not have to stop everything, only one link. The earlier, the cheaper.", [], "In live defense mode you see all the stages: scan, guess, log in, become root, hide, steal.");
+  l("malware", "It arrives by mail, by download or through a hole, then usually does three things: makes sure it starts again, calls its controller, and does its job. You can look for each of those.", [["ps aux", "programs from odd folders"], ["sudo ss -tnp", "connections to unknown places"], ["strings suspicious.bin", "addresses and texts inside a file"]]);
+  l("ransomware", "It walks through all files it can write to, including shared folders on servers, encrypts them and leaves a note. Many gangs also copy the data first and threaten to publish it.", [["sudo isolate ws07", "first: cut off the source"], ["sha256sum -c SHA256SUMS", "then: which backup is intact?"], ["sudo cp /backup/DAY/* /srv/share/", "last: restore"]], "The newest backup may already contain locked files. Check it before you restore.");
+  l("phishing", 'The message creates pressure ("your account will be closed today") and leads to a page that looks real. What you type there goes to the attacker. Check the real address of the link, not its text.', [], "If you are unsure, do not use the link. Open the site the way you always do.");
+  l("social-engineering", "It uses normal human habits: helping, obeying the boss, fearing trouble. The answer is a fixed procedure, such as calling back on a known number, that also applies to the boss.");
+  l("sniffing", "A network card can hand over every packet it sees. On open Wi-Fi, or after ARP spoofing, those include the packets of others. Plain HTTP, FTP and Telnet can then be read like a postcard.", [["sudo tcpdump -n -A -c 5 port 80", "read live web traffic"], ["tcpdump -n -A -r cafe.pcap port 80 | grep pass=", "find a password in a capture"]], "Use HTTPS and SSH. Then what is captured is only noise.");
+  l("mitm", "The attacker first gets into the path, for example by ARP spoofing or with a false Wi-Fi network. Then they pass everything on so nothing seems wrong. TLS defeats this, because they cannot show the right certificate.", [["traceroute portal.tayri.lab", "an extra hop at the start?"], ["ip neigh", "two addresses with the same MAC?"]], "Never click away a certificate warning on a network you do not know.");
+  l("spoofing", "Many old protocols simply believe what a message says about its sender. ARP, UDP packets and email are easy to fake. Cryptographic proof, such as certificates and signatures, is the way out.", [["ip neigh", "who claims to be whom on my network?"]]);
+  l("ddos", "Either the line is filled with traffic, or the server is kept busy with half-open connections or expensive requests. Because it comes from thousands of machines, blocking single addresses does not help, so large providers filter it.", [], "In a SYN flood the last step of the handshake never comes, and the server keeps waiting.");
+  l("red-team", "It works like a real attacker, with a goal and as quietly as possible, and tests whether the defenders notice. A penetration test looks for many weaknesses. A red team tests the whole response.");
+  l("blue-team", "Before an attack it hardens systems and sets up logging. During one it detects, blocks and cleans up. Afterwards it learns from what happened. In live defense mode that is you.");
+  l("soc", "Alerts come in, and an analyst decides for each: harmless, or worth a closer look? Real ones become an incident and go to the people who respond. Your analyst account and the Alerts and Log Search windows are a small SOC.");
+  l("siem", "Each machine sends its log lines to one place. There they are cut into fields, such as source, type, user and ip, so you can filter and count them. Rules run all the time and raise an alert when a pattern appears.", [], "In Log Search, type:ssh_fail | count by ip > 5 in 60s means: take failed logins, group them by address, and show addresses with more than five in a minute.");
+  l("alert", "It names the rule, the machine, the address and how serious it is. Work through it with questions: is it true, what happened before and after, did it succeed, and what else did that address do?", [['sudo grep "Accepted" /var/log/auth.log', "did the guessing succeed?"]]);
+  l("detection-rule", "It has a filter (which events), a threshold (how many) and a time window (how fast). A low threshold catches more and also raises more false alarms. A high one lets slow attackers through.", [], "Attackers who know the limit stay just below it. Do not rely on one rule.");
+  l("false-positive", "A colleague who mistypes a password three times looks a bit like an attacker. The usual fix is to make the rule more precise, not to switch it off. The opposite, a missed attack, is a false negative.");
+  l("severity", 'It combines how likely an event is a real attack and how much damage it could do. "Port scan" is low because it happens all day. "A normal user became root" is critical.');
+  l("triage", "The word comes from hospitals: treat the most urgent first, not the first in line. Ask what is happening right now, what is at stake, and what can wait.");
+  l("incident", "Not every event is one. A failed login is an event, while a stranger logged in with a stolen password is an incident. From then on you keep notes with exact times.");
+  l("incident-response", "The order matters. If you clean up before you understand, you miss a backdoor. If you study for too long, the damage grows. So contain first, then investigate, then remove everything at once, and then restore.", [["sudo isolate ws07", "contain"], ["sudo ss -tnp", "investigate"], ["labcheck", "in fix-it missions: is everything gone?"]]);
+  l("breach", 'The question is not only "did they get in?" but also "what did they reach?" In the logs you look for the first successful login from an address that does not belong, and follow it from there.', [["last", "recent logins"], ['sudo grep "Accepted" /var/log/auth.log', "successful logins and where they came from"]], "When personal data is involved, the law often sets a deadline for reporting it.");
+  l("containment", "You take away the attacker's room to move: cut the machine off, block the address or lock the account. You do not switch the machine off, because its memory holds evidence that is lost without power.", [["sudo isolate ws07", "cut off a machine"], ["sudo ufw insert 1 deny from 203.0.113.66", "block an address"], ["sudo usermod -L deploy", "lock a password"]]);
+  l("forensics", "You make copies and work on those, note the hash of each copy, and write down every step. That way someone else can repeat your work and trust the result.", [["sha256sum capture.pcap", "prove later that the file was not changed"], ["find /tmp -mmin -30", "which files changed in the last half hour?"]]);
+  l("timeline", "You collect times from all sources, such as logs, files and captures, and sort them. Gaps are interesting: what happened between the login at 10:01 and the new account at 10:04?", [['sudo grep "sshd" /var/log/auth.log', "login events in order"]], "Clocks on different machines can differ. Check that before you compare.");
+  l("ioc", "Teams share lists of them: addresses, file hashes and domain names seen in earlier attacks. You search your own logs for each. Addresses change quickly, while ways of working change slowly.", [["sudo grep 203.0.113.66 /var/log/auth.log", "was this address here?"], ["sha256sum suspicious.bin", "a file hash to compare"]]);
+  l("threat-hunting", 'You start with a suspicion, such as "someone may have guessed an SSH password", think about what that would leave in the logs, and go and look. If you find nothing, you have learned what normal looks like.', [['sudo grep "Accepted" /var/log/auth.log', "logins that worked"], ["sudo ss -tnp", "connections nobody can explain"]]);
+  l("firewall", "For each new connection it looks at who is calling, which port they want and in which direction, and goes through its rules from the top. The first one that fits decides. Replies to connections that were allowed get through by themselves.", [["sudo ufw status numbered", "read the rules"], ["sudo ufw allow from 10.10.14.0/24 to any port 22", "let one network in"], ["nmap web01", "check from outside what is really open"]], "It does not look at what is said over an allowed port. A hole in your website stays a hole.");
+  l("rule-order", "A firewall stops reading at the first rule that fits. If rule 2 allows everybody and rule 5 forbids one network, rule 5 is never reached. Put exact rules above general ones.", [["sudo ufw status numbered", "see the order"], ["sudo ufw insert 1 deny from 203.0.113.66", "put a rule on top"], ["sudo ufw delete 2", "remove the one that is too wide"]], "Numbers shift after you delete a rule. List them again before you delete the next.");
+  l("default-deny", 'You turn the question round. Not "what should I block?" but "what do I need?" Everything else, including things you never thought of, stays closed.', [["sudo ufw default deny incoming", "close by default"], ["sudo ufw allow 22", "open what is needed"], ["sudo ufw enable", "then switch it on"]], "Allow SSH before you enable it. Otherwise you lock yourself out.");
+  l("ids", "Some compare traffic with a list of known attacks. Others learn what is normal and report what is not. An IPS stands in the path, so it can stop a packet, but a wrong decision also stops real users.");
+  l("fail2ban", "It follows a log and counts failures for each address. maxretry sets how many are allowed, findtime within which period, and bantime how long the ban lasts. At the limit it adds a firewall rule against that address.", [["sudo cat /etc/fail2ban/jail.local", "its settings"], ["sudo systemctl enable --now fail2ban", "start it, also after a reboot"], ["sudo fail2ban-client status sshd", "who is banned?"]], "Attackers with many addresses try only a few passwords from each. Turning off password logins solves the problem at its root.");
+  l("hardening", 'Go through a machine with three questions: what runs here that is not needed, who can reach the rest, and who has more rights than necessary? Each "not needed" is something you switch off.', [["ss -tulpn", "what is listening?"], ["sudo ufw status", "who can reach it?"], ["sudo cat /etc/ssh/sshd_config", "who may log in, and how?"]], "Test after each change, and keep one session open while you change SSH.");
+  l("attack-surface", "You measure it from outside, because that is where the attacker stands. Every port, page and account you remove is one you no longer have to protect or update.", [["nmap -p- web01", "every port, seen from outside"], ["ss -tulpn", "and from inside"]]);
+  l("least-privilege", "Start with nothing and add what is needed. A backup program needs to read files, not to be root. A web server needs one database, not all of them. If it is broken into, the attacker gets only that much.", [["sudo -l", "does this user need all of this?"], ["sudo ufw allow from 10.10.10.20 to any port 5432", "one machine instead of everybody"]], "Rights pile up over the years. Review them now and then.");
+  l("defense-in-depth", "Assume each layer will fail some day. A guessed password is stopped by a second factor, a break-in on a web server by a separate network, and ransomware by an offline backup.");
+  l("patch", "After an update is released, attackers compare the old and new versions to find the hole. From that moment, machines without it are easy targets, so speed counts.", [["nmap -sV web01", "which version is running?"]], "Test on one machine first, and restart the service so that the new version is really used.");
+  l("mfa", "After the password, the site asks for something from a device you own. A thief with only the password stops there. Hardware keys also resist phishing, because they check the address of the site.", [], "Never approve a login request that you did not start yourself.");
+  l("sshd-config", 'Each line is a setting and a value. The two that matter most are "PermitRootLogin no", so attackers must also guess a user name, and "PasswordAuthentication no", so there is no password to guess at all.', [["sudo cat /etc/ssh/sshd_config", "read the settings"], ["sudo sed -i 's/^PasswordAuthentication yes/PasswordAuthentication no/' /etc/ssh/sshd_config", "keys only"], ["sudo systemctl restart ssh", "make it count"]], "Make sure your key works before you turn passwords off. Otherwise you lock yourself out.");
+  l("honeypot", "It looks like a normal, slightly neglected machine and logs everything. It gives very few false alarms and shows you which methods attackers use.", [], "Keep it apart from real systems, or it becomes a way in.");
+  l("backup", "A good rule is 3-2-1: three copies, on two kinds of storage, with one somewhere else. Keep fingerprints of the files, so you can check later that a copy is intact.", [["sha256sum -c SHA256SUMS", "is this backup intact?"], ["ls /backup", "which days are there?"]], "A backup you have never restored is only a hope. Practise it.");
+  l("encryption", "A public, well-tested method such as AES mixes your data with a secret key. The method can be known to everybody. Only the key has to stay secret.", [["openssl enc -aes-256-cbc -pbkdf2 -a -in report.txt -out report.enc", "lock a file with a passphrase"]], "Never invent your own method. And if you lose the key, the data is gone for you too.");
+  l("decryption", 'The same method runs the other way, with the matching key. With a wrong key you get an error or noise, never "almost right".', [["openssl enc -d -aes-256-cbc -pbkdf2 -a -in vault.enc", "-d means decrypt; use the same options as for encrypting"]]);
+  l("encoding", "It swaps each piece of data for another symbol using a public table. Computers need this to send pictures by email, or special characters in a web address.", [["echo hello | base64", "there"], ["echo aGVsbG8K | base64 -d", "and back, without any key"]], "If something looks scrambled, try decoding it first. People often mistake base64 for encryption.");
+  l("plaintext", "Data can be readable in two places: while travelling (HTTP, FTP, Telnet) and while stored (a file with passwords). Encryption is needed for both.", [["sudo tcpdump -n -A -c 5 port 80", "read it as it travels"], ['curl "http://shop.tayri.lab/download?file=../config.php"', "or where it is stored"]]);
+  l("symmetric", "Both sides hold the same key, like two copies of one house key. AES works on blocks of 16 bytes and is built into modern processors. Because a key is hard to hand over safely, public-key methods are often used to agree on it first.", [["openssl enc -aes-256-cbc -pbkdf2 -a -in secret.txt -out secret.enc", "the passphrase becomes the key"]]);
+  l("public-key", "The two keys belong together mathematically, but the private one cannot be worked out from the public one. What is locked with the public key can be opened only with the private key. What is signed with the private key can be checked with the public one.", [["ls -l ~/.ssh", "your private key should be -rw-------"]], "Send people your .pub file. If the private one ever leaves your machine, make a new pair.");
+  l("ssh-key", "The server keeps your public key in ~/.ssh/authorized_keys. When you log in, your machine signs a fresh message with the private key, and the server checks the signature. The private key itself is never sent.", [["ssh -i backup_key backup@files01", "log in with a key"], ["chmod 600 backup_key", "SSH refuses a key that others can read"], ["cat ~/.ssh/authorized_keys", "which keys may log in here?"]], "A strange line in authorized_keys is a backdoor. It keeps working after a password change.");
+  l("hash", "The function chews through the data and always ends with the same length. A tiny change gives a completely different result. Two different inputs with the same hash exist in theory, but with a good function nobody can find them.", [["sha256sum report.txt", "the fingerprint of a file"], ["echo hello | md5sum", "same input, always the same hash"]], "Hashing is not encryption. There is no key and no way back, only guessing.");
+  l("md5", "It gives 32 hexadecimal digits. People can now make two different files with the same MD5, so it no longer proves that a file is genuine.", [["hashid 5f4dcc3b5aa765d61d8327deb882cf99", "recognise it by its length"], ["john --format=raw-md5 --wordlist=/usr/share/wordlists/common.txt h.txt", "why it is bad for passwords"]]);
+  l("sha256", "It gives 64 hexadecimal digits. You meet it on download pages, in backups and inside HTTPS certificates.", [["sha256sum update.bin", "compare with the number on the website"]], "Being fast is good for files and bad for passwords.");
+  l("bcrypt", "It repeats its work many times, and you choose how many. That costs you a fraction of a second per login and costs an attacker years. It also adds a salt by itself. Its hashes start with $2.");
+  l("salt", "It is not secret and is stored next to the hash. Without it, one ready-made table of hashes would crack everybody at once. With it, each password has to be attacked separately.");
+  l("integrity", "You make a fingerprint while you know the data is good, and compare later. A match means not one bit has changed.", [["sha256sum -c SHA256SUMS", "OK or FAILED for each file"]], "A hash shows that something changed, not who changed it. For that you need a signature.");
+  l("signature", "The maker hashes the file and signs that hash with their private key. You check it with their public key. If the file or the signature was changed, the check fails.", [], "It proves who signed it, not that the software is harmless.");
+  l("tls", "The server shows its certificate, both sides agree on a fresh key, and then everything is encrypted with it. The key is thrown away afterwards, so a recording made today cannot be opened later.", [["tshark -r cafe.pcap -Y 'tls.handshake.extensions_server_name' -T fields -e tls.handshake.extensions_server_name", "the site name is sent before the encryption starts"]]);
+  l("certificate", "It contains the domain name, a public key and an end date, signed by an authority. Your browser has a list of authorities it trusts and checks the signature, the name and the date.", [], "A valid certificate says you reached that domain. A false shop can have a valid one for its own name.");
+
+  // src/glossary/explain.js
+  var isNum = (s2) => /^\d+$/.test(s2);
+  var file = (s2) => /^[A-Z-]+$/.test(s2) ? `put your own value here instead of ${s2}` : /\*/.test(s2) ? "every file whose name fits; the * stands for any text" : "the file to use";
+  var machine = (s2) => /\/\d+$/.test(s2) ? `the range of addresses to check: all of ${s2}` : "the machine to talk to, by name or address";
+  var url = (s2) => {
+    if (/UNION SELECT/i.test(s2)) return "the page to open, with SQL hidden in the category. The ' ends the text the app expected, UNION SELECT adds rows from the users table, and -- - turns whatever follows into a comment";
+    if (/'$/.test(s2)) return "the page to open. The extra ' at the end breaks the database query, which makes the app show an error";
+    if (/\.\.\//.test(s2)) return "the page to open. Each ../ in the file name climbs one folder up, out of the folder you were meant to stay in";
+    if (/\?/.test(s2)) return "the page to open. Everything after the ? is input for the page";
+    if (/localhost|127\.0\.0\.1/.test(s2)) return "the page to open, on this machine itself";
+    return "the page to open";
+  };
+  var form = (s2) => {
+    if (/\/dev\/tcp\//.test(s2)) return "the form data. After the ; comes a second command: bash connects to your address and port and hands over its input and output, which gives you a shell";
+    if (/;/.test(s2)) return "the form data. The ; ends the ping command, so the server runs what follows it as a second command";
+    if (/' -- -/.test(s2)) return "the form data to send. The ' ends the user name inside the query, and -- - turns the password check into a comment";
+    return "the form data to send, as name=value pairs joined by &";
+  };
+  var FILTERS = [
+    [/tcp\[tcpflags\]\s*==\s*\(tcp-syn\|tcp-ack\)/, () => 'SYN-ACK packets, the "yes" of an open port'],
+    [/tcp\[tcpflags\]\s*==\s*tcp-syn/, () => "SYN packets, the ones that start a connection"],
+    [/not dst net (\S+)/, (m2) => `not going to ${m2[1]}`],
+    [/src host (\S+)/, (m2) => `sent by ${m2[1]}`],
+    [/dst host (\S+)/, (m2) => `going to ${m2[1]}`],
+    [/src port (\S+)/, (m2) => `coming from port ${m2[1]}`],
+    [/dst port (\S+)/, (m2) => `going to port ${m2[1]}`],
+    [/(?<!src |dst )host (\S+)/, (m2) => `to or from ${m2[1]}`],
+    [/(?<!src |dst )port (\S+)/, (m2) => `to or from port ${m2[1]}`],
+    [/^arp$/, () => "ARP messages"]
+  ];
+  var filter = (s2) => {
+    const hit = FILTERS.filter(([re]) => re.test(s2)).map(([re, f2]) => f2(s2.match(re)));
+    return hit.length ? `the filter. Show only packets that are: ${hit.join("; ")}` : "the filter: which packets to show";
+  };
+  var FIELDS = [
+    [/dns\.flags\.response == 0/, "DNS questions, not the answers"],
+    [/dns\.qry\.name contains "?(\w+)/, "names that contain that word"],
+    [/ip\.src ==/, "sent by that address"],
+    [/http\.request/, "web requests"],
+    [/^dns$/, "DNS messages"],
+    [/tls\.handshake\.extensions_server_name/, "the start of encrypted connections, where the site name is still readable"]
+  ];
+  var show = (s2) => {
+    const hit = FIELDS.filter(([re]) => re.test(s2)).map((x) => x[1]);
+    return `show only packets that match${hit.length ? ": " + hit.join("; ") : " this filter"}. && means both must be true`.replace(/\. && means.*/, /&&/.test(s2) ? "$&" : "");
+  };
+  var COLUMN = { "ip.src": "who sent it", "dns.qry.name": "the name that was asked for", "http.request.method": "what kind of request it was, such as GET", "http.request.uri": "which page or file was asked for", "tls.handshake.extensions_server_name": "the name of the site" };
+  var awkProg = (s2) => {
+    const cols = [...s2.matchAll(/print ([^}]+)/g)].flatMap((m2) => m2[1].split(",").map((c3) => c3.trim() === "$NF" ? "the last column" : `column ${c3.trim().slice(1)}`));
+    const cond = s2.match(/\$(\d+) == (\S+)/);
+    return `the instruction: ${cond ? `on lines where column ${cond[1]} is ${cond[2]}, ` : "on every line, "}print ${cols.join(" and ")}`;
+  };
+  var sedProg = (s2) => {
+    let m2 = s2.match(/^s\/(\^?)(.*)\/(.*)\/(g?)$/);
+    if (m2) return `the edit: find "${m2[2]}"${m2[1] ? " at the start of a line (that is what ^ means)" : ""} and replace it with "${m2[3]}"`;
+    m2 = s2.match(/^\/(.*)\/d$/);
+    return m2 ? `the edit: delete every line that contains "${m2[1]}"` : "the edit to make";
+  };
+  var login = (s2) => {
+    const [u, h2] = s2.split("@");
+    return h2 ? `log in to ${h2} as the user ${u}` : `the machine to log in to`;
+  };
+  var mode = (s2) => {
+    if (s2 === "4755") return "the new permissions. The 4 in front is the SUID bit, so the program runs as its owner; 755 lets everybody run it and only the owner change it";
+    if (/^\d{3}$/.test(s2)) {
+      const w = (n) => ({ 7: "read, write and run", 6: "read and write", 5: "read and run", 4: "only read", 0: "do nothing" })[n] || n;
+      return `the new permissions: the owner can ${w(s2[0])}, the group can ${w(s2[1])}, everybody else can ${w(s2[2])}`;
+    }
+    return `the change to make: ${s2.replace(/^o/, "others ").replace(/^u/, "owner ").replace(/^g/, "group ").replace("+", "gain ").replace("-", "lose ").replace(/x$/, "the right to run it").replace(/w$/, "the right to change it").replace(/r$/, "the right to read it")}`;
+  };
+  var wordlist = "the list of guesses to try, one per line";
+  var passHash = "the file with the hashes to crack";
+  var DO = { restart: "stop it and start it again, so that it reads its new settings", start: "start it now", stop: "stop it now", status: "show whether it is running", enable: "start it by itself after every reboot" };
+  var SPEC = {
+    ls: { o: { "-l": "long list: permissions, owner, size and date", "-a": "all files, including hidden ones that start with a dot" }, a: "the folder to look in" },
+    cd: { a: (s2) => s2 === ".." ? "the folder above this one" : s2 === "~" ? "your home folder" : "the folder to go to" },
+    cat: { o: { "-n": "number the lines" }, a: file },
+    less: { a: file },
+    more: { a: file },
+    file: { a: file },
+    stat: { a: file },
+    strings: { a: file },
+    touch: { a: "the file to create" },
+    nano: { a: "the file to edit" },
+    vim: { a: "the file to edit" },
+    vi: { a: "the file to edit" },
+    edit: { a: "the file to edit" },
+    diff: { a: (s2, i) => i ? "the second file" : "the first file" },
+    mkdir: { a: "the name of the new folder" },
+    rmdir: { a: "the empty folder to delete" },
+    rm: { o: { "-r": "the folder and everything inside it" }, a: (s2) => /\*/.test(s2) ? "what to delete; the * stands for any text, so check with ls first" : "what to delete" },
+    cp: { a: (s2, i) => (i ? "where to put the copy" : "what to copy") + (/\*/.test(s2) ? "; the * means every file in that folder" : "") },
+    mv: { a: (s2, i) => i ? "the new name or place" : "what to move" },
+    find: { o: { "-name": ["look for this file name; * stands for any text"], "-perm": [(s2) => s2 === "-4000" ? "only files with the SUID bit set" : "only files with these permissions"], "-mmin": ["changed less than this many minutes ago"], "-maxdepth": [(s2) => s2 === "0" ? "do not go into any folders, so the command runs just once" : `go at most ${s2} folders deep`], "-exec": "run the following program on what was found", "-p": "keep the rights bash was started with (root), instead of dropping them", "\\;": "marks the end of the -exec command. The \\ stops the shell from using the ; itself" }, a: (s2) => s2 === "/" ? "search the whole system" : s2 === "." ? "start in the current folder" : /bash$/.test(s2) ? "the program to run: a shell" : "where to search" },
+    chmod: { a: (s2, i) => i ? "the file to change" : mode(s2) },
+    chown: { a: (s2, i) => i ? "the file to change" : "the new owner" },
+    grep: { o: { "-i": "ignore the difference between capitals and small letters", "-v": "keep the lines that do not match", "-c": "only count the matching lines", "-r": "search every file in the folder", "-E": 'extended patterns, where | means "or"', "-o": "print only the piece that matches, not the whole line" }, a: (s2, i) => i ? "where to look" : /\[0-9\.\]\*/.test(s2) ? 'the pattern: the word "from" and the address after it. [0-9.]* means any run of digits and dots' : `the text to look for: ${s2.trim()}` },
+    egrep: { a: (s2, i) => i ? "where to look" : 'the pattern to look for; | means "or"' },
+    awk: { o: { "-F:": "columns are separated by : instead of spaces" }, a: (s2, i) => i ? "the file to read" : awkProg(s2) },
+    sed: { o: { "-i": "change the file itself instead of only printing the result" }, a: (s2, i) => i ? "the file to change" : sedProg(s2) },
+    sort: { o: { "-rn": "as numbers, highest first (-r reverse, -n numeric)", "-n": "as numbers", "-r": "in reverse order", "-u": "drop repeats, so each line appears once" }, a: file },
+    uniq: { o: { "-c": "put a count in front of each line" }, a: file },
+    cut: { o: { "-d.": "split each line at the dots", "-d:": "split each line at the colons", "-f1": "keep the first piece", "-f1-4": "keep pieces 1 to 4: the address without the port" }, a: file },
+    tr: { o: { "-d": ["remove this character everywhere; \\n is the end of a line"] }, a: (s2, i) => i ? "what to change them into" : "the characters to change" },
+    wc: { o: { "-l": "count only the lines" }, a: file },
+    head: { o: { "-n": ["how many lines"] }, a: file },
+    tail: { o: { "-f": "keep watching, and show new lines as they arrive", "-n": ["how many lines"] }, a: file },
+    xxd: { o: { "-r": "the other way round: turn hex back into data", "-p": "plain hex, without line numbers", "-l": ["stop after this many bytes"] }, a: file },
+    hexdump: { a: file },
+    tee: { o: { "-a": "add to the end instead of replacing the file" }, a: "the file to write" },
+    echo: { a: (s2) => /chmod 4755/.test(s2) ? "the line of text to write: copy bash, then set the SUID bit on the copy" : "the text to print" },
+    printf: { a: "the text to print; \\n starts a new line" },
+    id: { a: "the user to look up" },
+    groups: { a: "the user to look up" },
+    sudo: { o: { "-l": "list what you may run with sudo, instead of running something" } },
+    su: { o: { "-": "start in their home folder, as if they had just logged in" }, a: "the user to become" },
+    passwd: { a: "whose password to change" },
+    usermod: { o: { "-L": "lock the password", "-U": "unlock the password", "-s": ["the shell this user gets"] }, a: "the account to change" },
+    useradd: { a: "the name of the new account" },
+    adduser: { a: "the name of the new account" },
+    userdel: { o: { "-r": "remove their home folder as well" }, a: "the account to delete" },
+    deluser: { a: "the account to delete" },
+    ps: { a: "aux: everybody's processes, with their owner and how busy they are" },
+    kill: { a: "the number (PID) of the process to stop" },
+    killall: { a: "the name of the program to stop" },
+    pkill: { o: { "-u": ["stop everything this user is running"], "-f": ["match this text anywhere in the full command, not only in the program name"] }, a: "the name of the program to stop" },
+    ss: { o: { "-tulpn": "five options at once: t TCP, u UDP, l listening, p the program, n numbers instead of names", "-tnp": "t TCP connections, n numbers instead of names, p the program that owns each one" } },
+    netstat: { o: { "-tulpn": "t TCP, u UDP, l listening, p the program, n numbers" } },
+    systemctl: { o: { ...DO, "--now": "and also start it right now" }, a: "the service" },
+    service: { o: DO, a: "the service" },
+    journalctl: { o: { "-u": ["only this service"], "-n": ["how many of the latest lines"] } },
+    crontab: { o: { "-u": ["whose jobs to look at"], "-l": "list the jobs", "-r": "remove all the jobs" } },
+    uname: { o: { "-a": "everything it knows" } },
+    export: { a: "the name and the value" },
+    type: { a: "the command to look up" },
+    which: { a: "the program to look for" },
+    bash: { a: "the script to run", o: { "-p": "keep the borrowed rights (from SUID) instead of dropping them" } },
+    sh: { a: "the script to run" },
+    dash: { a: "the script to run" },
+    ip: { o: {
+      addr: "work with the addresses of this machine",
+      a: "short for addr: the addresses of this machine",
+      route: "work with the routing table",
+      r: "short for route: the routing table",
+      neigh: "work with the neighbour list: which MAC address belongs to which IP address",
+      link: "work with the network cards themselves",
+      set: ["the network card to change"],
+      up: "switch it on",
+      down: "switch it off",
+      add: "add this",
+      del: "remove this",
+      replace: "set this, and overwrite what was there",
+      get: ["ask which way a packet to this address would go"],
+      default: "for every address that no other line covers",
+      via: ["hand the packets to this router"],
+      dev: ["on this network card"],
+      lladdr: ["the MAC address that belongs to it"],
+      nud: ["permanent: never ask again and never accept a different answer"]
+    }, a: (s2) => /\/\d+$/.test(s2) ? "the address or network, with its prefix" : "the address" },
+    arp: { o: { "-a": "show the whole list" } },
+    ipcalc: { a: "the address and prefix to work out" },
+    getent: { o: { hosts: "look in the list of machine names: /etc/hosts first, then DNS" }, a: "the name to look up" },
+    ping: { o: { "-c": [(s2) => `send ${s2} ${s2 === "1" ? "question" : "questions"}, then stop`] }, a: machine },
+    traceroute: { a: "the machine you want to reach" },
+    tracepath: { a: "the machine you want to reach" },
+    mtr: { a: "the machine you want to reach" },
+    dig: { o: { "+short": "print only the answer", "-x": ["go backwards: from this address to its name"] }, a: (s2) => s2[0] === "@" ? "the DNS server to ask, instead of your usual one" : { AXFR: "the record type: a full copy of the zone", MX: "the record type: mail servers", NS: "the record type: the name servers in charge", TXT: "the record type: free text", A: "the record type: the address" }[s2] || "the name to look up" },
+    nslookup: { a: "the name to look up" },
+    host: { a: "the name to look up" },
+    whois: { a: "the domain to look up" },
+    curl: { o: { "-i": "show the headers of the answer too", "-s": "silent: no progress bar", "-d": [form], "--data-urlencode": [form], "-b": ["send this cookie along, so the site knows who you are"], "-H": ["add this header"], "-L": "follow redirects", "-o": ["save the page in this file"] }, a: url },
+    wget: { a: "the file to download" },
+    ssh: { o: { "-i": ["log in with this key instead of a password"] }, a: (s2, i) => i ? "a command to run there, instead of opening a shell" : login(s2) },
+    scp: { o: { "-i": ["log in with this key instead of a password"] }, a: (s2, i) => i ? "where to put it; . means the current folder" : "what to copy, and from which machine" },
+    nc: { o: { "-lvnp": [(s2) => `wait for a connection on port ${s2} (l listen, v say what happens, n no names, p the port)`], "-zv": "z only knock, send nothing; v say what happened" }, a: (s2) => isNum(s2) || s2 === "PORT" ? "the port to knock on" : "the machine to connect to" },
+    tcpdump: { o: { "-n": "show addresses and ports as numbers", "-A": "print the text inside each packet", "-c": [(s2) => `stop after ${s2} packets`], "-r": ["read this capture file instead of the live network"], "-w": ["save the packets in this file"], "-ttt": "show the time since the previous packet" }, rest: filter },
+    tshark: { o: { "-r": ["the capture file to read"], "-q": "only the summary, not every packet", "-z": [(s2) => s2.startsWith("conv") ? "the summary to make: who talked to whom, and how much" : "follow one conversation and print it as text"], "-Y": [show], "-T": ["fields: print columns you choose"], "-e": [(s2) => `a column to print: ${COLUMN[s2] || s2}`] } },
+    python3: { o: { "-m": ["run a module that comes with Python. http.server is a small web server"] }, a: "the port to listen on" },
+    python: { o: { "-m": ["run a module that comes with Python. http.server is a small web server"] }, a: "the port to listen on" },
+    nmap: { o: { "-sn": "only find out which machines are on; do not look at ports", "-sV": "ask each open port which software and version it runs", "-p-": "all 65535 ports instead of only the common ones", "-p": [(s2) => `only ${/,/.test(s2) ? "ports" : "port"} ${s2.replace(/,/g, " and ")}`], "-sS": "half-open scan: send a SYN and never finish the handshake", "-T2": "slower and quieter", "-T4": "faster and louder" }, a: (s2) => /\/\d+$/.test(s2) ? machine(s2) : "the machine to scan" },
+    gobuster: { o: { dir: "look for folders and pages", "-u": ["the website to search"], "-w": [wordlist] } },
+    hydra: { o: { "-l": ["the one user name to try"], "-P": [wordlist] }, a: "which login to attack: the protocol, then the machine" },
+    john: { o: { "--format=raw-md5": "the hashes are plain MD5" }, a: (s2) => s2.startsWith("--wordlist=") ? wordlist : s2 === "--show" ? "show passwords that are already cracked" : passHash },
+    hashcat: { o: { "-m": [(s2) => s2 === "0" ? "hash type 0, which is MD5" : `hash type ${s2}`], "-a": ["attack mode 0: try every line of a wordlist"] }, a: (s2, i) => i ? wordlist : passHash },
+    hashid: { a: "the hash to identify" },
+    submit: { a: "the flag you found" },
+    answer: { a: "your answer" },
+    ufw: { o: {
+      status: "show whether it is on, and its rules",
+      numbered: "with a number in front of each rule",
+      enable: "switch the firewall on",
+      default: "what to do with traffic that no rule mentions",
+      incoming: "for connections coming in to this machine",
+      routed: "for traffic passing through this machine to others",
+      route: "a rule for traffic passing through, not for this machine itself",
+      insert: ["put the rule at this place in the list"],
+      delete: "remove a rule",
+      allow: (s2, all) => all.includes("delete") ? "the one that lets in" : "let it in",
+      deny: "block it without answering",
+      from: [(s2) => s2 === "any" ? "whoever sends it" : `only if it comes from ${s2}`],
+      to: [(s2) => s2 === "any" ? "to any address" : `only if it goes to ${s2}`],
+      port: [(s2) => `on port ${s2}`]
+    }, a: (s2, i, all) => all[all.indexOf(s2) - 1] === "delete" ? "the number of the rule to remove" : `port ${s2}` },
+    "fail2ban-client": { o: { status: "show how many it has caught" }, a: "the jail (set of rules) to look at: the one for SSH" },
+    isolate: { a: "the machine to cut off" },
+    base64: { o: { "-d": "decode: turn it back into readable text" }, a: file },
+    md5sum: { a: file },
+    sha1sum: { a: file },
+    sha256sum: { o: { "-c": "check files against a list of known fingerprints" }, a: "the file, or the list to check" },
+    sha512sum: { a: file },
+    openssl: { o: { enc: "encrypt or decrypt a file", "-d": "decrypt. Without it, the file is encrypted", "-aes-256-cbc": "the method: AES with a 256-bit key", "-pbkdf2": "turn the passphrase into a key in a slow way, so that guessing takes long", "-a": "write the result as base64 text", "-in": ["the file to read"], "-out": ["the file to write"], "-pass": ["the passphrase to use. pass: means that it follows right here"], rand: "make random data", "-hex": "as hexadecimal" }, a: (s2) => isNum(s2) ? "how many bytes" : file(s2) },
+    man: { a: "the command to read about" }
+  };
+  SPEC.ncat = SPEC.netcat = SPEC.nc;
+  SPEC.for = { rest: (s2) => {
+    const m2 = s2.match(/^(\w+) in (.+)/);
+    return m2 ? `repeat what follows with ${m2[1]} set to each of these in turn: ${m2[2]}` : "repeat what follows";
+  } };
+  var WORDS = { do: "the part to repeat starts here", done: "the part to repeat ends here" };
+  function words(line) {
+    const out = [];
+    const re = /\s*(?:(\d?>>?\s*\/dev\/null)|(\|\||&&|>>|[|;>])|((?:"[^"]*"|'[^']*'|\\.|[^\s"'\\|;>])+))/gy;
+    for (let m2; m2 = re.exec(line); ) {
+      if (m2[0] === "") break;
+      out.push(m2[1] ? { op: "null", raw: m2[1] } : m2[2] ? { op: m2[2], raw: m2[2] } : { raw: m2[3], v: m2[3].startsWith("\\") ? m2[3] : m2[3].replace(/^(["'])([\s\S]*)\1$/, "$2").replace(/"([^"]*)"$/, "$1") });
+    }
+    return out;
+  }
+  var OPS = { "|": "pass the result on to the next command", "&&": "if that worked, go on with", ";": "then", null: "hide error messages" };
+  var say = (t2, ...x) => typeof t2 === "function" ? t2(...x) : t2;
+  function explain(line, about = () => "") {
+    const w = words(line), out = [];
+    let i = 0;
+    const push = (part, means) => out.push({ part, means });
+    while (i < w.length) {
+      if (w[i].op) {
+        const o = w[i++];
+        if (o.op === ">" || o.op === ">>") push(`${o.raw} ${w[i]?.raw || ""}`, `save the result in this file, ${o.op === ">" ? "replacing what was in it" : "added to the end"}`), i++;
+        else push(o.raw, OPS[o.op] || "");
+        continue;
+      }
+      const name = w[i].v, spec = SPEC[name] || {};
+      let end = i + 1;
+      while (end < w.length && !w[end].op) end++;
+      if (WORDS[name]) {
+        push(name, WORDS[name]);
+        i++;
+        continue;
+      }
+      if (name === "sudo" && w[i + 1] && !w[i + 1].op && w[i + 1].v[0] !== "-") {
+        push("sudo", "run what follows as root, the user who may do everything");
+        i++;
+        continue;
+      }
+      if (name[0] === "/" || name[0] === ".") push(w[i].raw, "start the program at this place");
+      else push(w[i].raw, about(name));
+      const args = w.slice(i + 1, end), opts2 = name[0] === "/" ? SPEC.bash.o : spec.o || {}, all = args.map((x) => x.v);
+      let pos = 0;
+      for (let k = 0; k < args.length; k++) {
+        const { raw, v } = args[k], o = Object.hasOwn(opts2, v) ? opts2[v] : void 0;
+        if (Array.isArray(o)) {
+          const n = args[++k];
+          push(n ? `${raw} ${n.raw}` : raw, say(o[0], n?.v || ""));
+        } else if (o) push(raw, say(o, v, all));
+        else if (/^-\d+$/.test(v) && (name === "head" || name === "tail")) push(raw, `only the ${name === "head" ? "first" : "last"} ${v.slice(1)} lines`);
+        else if (spec.rest) {
+          push(args.slice(k).map((x) => x.raw).join(" "), spec.rest(all.slice(k).join(" ")));
+          break;
+        } else if (/^-[a-zA-Z]{2,}$/.test(v) && [...v.slice(1)].every((c3) => typeof opts2["-" + c3] === "string")) push(raw, [...v.slice(1)].map((c3) => `${c3}: ${opts2["-" + c3]}`).join("; "));
+        else push(raw, v[0] === "-" && v.length > 1 && !v.startsWith("--wordlist") && v !== "--show" ? "" : say(spec.a, v, pos++, all) || "");
+      }
+      i = end;
+    }
+    return out;
+  }
+  var LEAD = /^(?:(?:Terminal \d|From the terminal|On the soc console|Check it|To check|Then|Try|So|Yours is KEY-soc\. Then|or edit with|Save the hash to a file)\s*:|then:?|and then|and|or|Use sed, e\.g\.|Check it with)\s+/i;
+  var PROSE = /^\S+ (?:the|is|to|it|puts|shows|lists|can|with|back|twice|once|again|\/\w+ with)\b/;
+  function hintCommands(hint, isCommand2) {
+    const out = [], quotes = [];
+    const safe = hint.replace(/"[^"]*"|'[^']*'/g, (q) => `${quotes.push(q) - 1}`);
+    for (let s2 of safe.split(/\s{3,}|,?\s+then:?\s+|\s+—\s+|\s{2}(?=[a-z(])|(?<=\S)\s*;\s+(?=sudo)|\.\s+(?=[A-Z]|sudo )|:\s+(?=[a-z])/)) {
+      s2 = s2.trim();
+      for (let p; p !== s2; ) {
+        p = s2;
+        s2 = s2.replace(LEAD, "").trim();
+      }
+      s2 = s2.replace(/,\s+with the\s.*$/, "").replace(/\s+(?:once you are|shows?|and look|and read)\s.*$/, "").replace(/\u0001(\d+)\u0002/g, (_, n) => quotes[n]).replace(/,$/, "");
+      const bare = s2.replace(/^sudo\s+(?!-)/, "");
+      if ((isCommand2(bare.split(/\s/)[0]) || bare.startsWith("/tmp/")) && !PROSE.test(bare) && !/[a-z]\.$/.test(bare) && !out.includes(s2)) out.push(s2);
+    }
+    return out;
+  }
+
   // src/glossary/match.js
   var ENTRIES = [...COMMAND_ENTRIES, ...TERMS].sort((a, b) => a.title.replace(/^\W+/, "").localeCompare(b.title.replace(/^\W+/, ""), "en", { sensitivity: "base" }));
   var byId = new Map(ENTRIES.map((e) => [e.id, e]));
+  for (const e of ENTRIES) Object.assign(e, { how: "", use: [], watch: "" }, lessons_default[e.id]);
+  var inShort = (name) => byId.get("cmd:" + name)?.text.replace(/^[A-Z]\w+(?: \w+){0,2}\. /, "").split(/(?<=[.?])\s/)[0].replace(/\.$/, "") || "";
+  var breakdown = (line) => explain(line, inShort);
   var exact = /* @__PURE__ */ new Map();
   var loose = /* @__PURE__ */ new Map();
   for (const e of ENTRIES) for (const n of e.names) (e.command || /[A-Z]/.test(n) ? exact : loose).set(n, e);
@@ -5074,9 +5648,62 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
       if (n.includes(s2)) return 0;
       if (n.some((x) => x.startsWith(s2))) return 1;
       if (n.some((x) => x.includes(s2))) return 2;
-      return s2.length > 2 && `${e.text} ${e.why || ""}`.toLowerCase().includes(s2) ? 3 : 9;
+      return s2.length > 2 && `${e.text} ${e.why || ""} ${e.how}`.toLowerCase().includes(s2) ? 3 : 9;
     };
     return pool.map((e) => [score(e), e]).filter(([n]) => n < 9).sort((a, b) => a[0] - b[0]).map(([, e]) => e);
+  }
+
+  // src/glossary/hints.js
+  var MAP = {
+    "term-1": "$pwd $ls path, $cat, $cd path $cat, hidden-file $ls home-folder, flag $submit",
+    "term-2": "$wc log, $grep http-status, $awk $sort $uniq pipe, $cat flag",
+    "term-perms": "permissions $ls, $chmod permissions, ssh-key $ssh permissions, $chmod ssh-key, ssh-key $ssh, permissions $chmod $cat",
+    "net-address": "ip-address $ip network-interface, gateway $ip routing-table, $ping icmp gateway, arp mac-address $ip, subnet cidr gateway $ip, $curl http",
+    "net-ports": "port loopback $ss, open-port $nc, open-port $nmap firewall, port-scan $nmap, banner $nc",
+    "pkt-handshake": "handshake $tcpdump $nc, tcp-flags open-port $tcpdump, open-port firewall $tcpdump, open-port tcp-flags $tcpdump, http-header $tcpdump $curl",
+    "recon-1": "ping-sweep $nmap cidr, port-scan $nmap banner, bind open-port $nmap, html $curl",
+    "def-harden": "sshd-config $ssh $sudo, root $sed sshd-config, ssh-key $sed brute-force, $systemctl service, default-deny $ufw firewall, hardening $cat",
+    "term-services": "process pid $top, $kill pid, service $systemctl, $systemctl service, port $ss loopback, $curl loopback",
+    "term-crypto": "encoding $base64, hash integrity $sha256sum, encryption $openssl symmetric, decryption $openssl",
+    "recon-dns": "dns-record $dig, zone-transfer $dig, dns-record reconnaissance, $gobuster wordlist, $curl backup",
+    "def-brute": "brute-force log $grep $uniq, fail2ban $sed, $systemctl fail2ban, $fail2ban-client fail2ban, ssh-key sshd-config $sed, $labcheck hardening",
+    "net-subnet": "cidr subnet $ipcalc, subnet $ipcalc, broadcast subnet, cidr subnet, subnet cidr $ip $ipcalc, $ip cidr, $curl",
+    "net-dns": "dns-record $dig, dns-record $dig, reverse-dns $dig, $curl dns, $getent hosts-file $dig, hosts-file $sed, $curl hosts-file",
+    "pkt-cleartext": "pcap $tcpdump packet, http $tcpdump ip-address, plaintext sniffing $tcpdump, https tls $tshark, session cookie $curl",
+    "nd-firewall": "attack-surface $nmap, firewall $ufw, rule-order $ufw, rule-order $ufw least-privilege, least-privilege $ufw, $labcheck firewall",
+    "web-sqli": "sql-injection $curl sql, sql-injection http-status $curl, union-select hash $curl, cracking $john md5, cookie session $curl",
+    "creds-1": "port-scan $nmap ssh-protocol, brute-force $hydra wordlist, $ssh credentials, foothold $cat",
+    "def-hunt": "siem brute-force detection-rule, breach siem, privilege-escalation persistence backdoor, firewall $ufw, $sudo $cat",
+    "web-lfi": "parameter $curl, lfi etc-passwd $curl, etc-passwd account, lfi config-file $curl, credential-stuffing $ssh, $cat flag",
+    "def-ransom": "ransomware siem, containment $isolate, ransomware $ls, backup integrity $sha256sum, $cp $rm backup, $labcheck",
+    "net-route": "hop $traceroute router, routing-table $traceroute, routing-table $ip, routing-table $ip, $traceroute hop, $curl",
+    "net-trouble": "network-interface osi $ip, gateway $ip $ping, routing-table $ip $ping, gateway routing-table $ip, dns resolv-conf $tee, $curl osi",
+    "pkt-scan": "port-scan tcp-flags $tcpdump, port-scan $tcpdump $wc, open-port tcp-flags $tcpdump, http $tshark, exfiltration $tcpdump",
+    "nd-segment": "segmentation $nc, default-deny $ufw router, segmentation $ufw, least-privilege $ufw, default-deny $ufw, segmentation $nc, $labcheck segmentation",
+    "privesc-1": "sudoers $sudo, privilege-escalation $find, root $cat",
+    "def-webfix": "sql-injection union-select $curl, config-file $ssh, prepared-statement escaping idor command-injection $sed, $systemctl config-file, sql-injection prepared-statement, $cat",
+    "web-cmdi": "parameter $curl, command-injection $id, reverse-shell $nc, reverse-shell command-injection $bash, service-account $cat",
+    "privesc-cron": "cron $cat, permissions cron $ls, suid $chmod redirect-output, suid $ls, suid $bash, root $cat",
+    "def-persist": "backdoor $ss socket, $kill persistence, persistence cron $pkill, uid $awk $userdel, ssh-key persistence $sed, $labcheck persistence",
+    "pkt-beacon": "pcap $tshark, beacon $tcpdump, beacon $tcpdump, beacon containment, dns-tunnel $tshark, dns-tunnel hexadecimal $xxd",
+    "nd-arp": "mitm $traceroute hop, arp-spoofing mac-address $ip, arp-spoofing $tcpdump, mac-address arp, arp $ip, $traceroute mitm, $labcheck arp-spoofing"
+  };
+  var HINTS = Object.fromEntries(Object.entries(MAP).map(([id, s2]) => [id, s2.split(",").map((g) => g.trim().split(" ").map((x) => x.replace("$", "cmd:")))]));
+  var isCommand = /* @__PURE__ */ ((names2) => (n) => names2.has(n))(new Set(COMMAND_ENTRIES.map((e) => e.title)));
+  var SUPPORT = /* @__PURE__ */ new Set(["cmd:cat", "cmd:exit", "cmd:submit", "cmd:head", "cmd:cd", "flag"]);
+  var IDEAS = [[/UNION SELECT/i, "union-select"], [/category=bags'/, "sql-injection"], [/john /, "cracking"], [/hydra /, "brute-force"], [/robots\.txt/, "robots"], [/-b "session=/, "cookie"], [/authorized_keys|ssh -i|publickey/, "ssh-key"], [/cron\.d/, "cron"], [/sudoers/, "sudoers"], [/find .* -exec/, "privilege-escalation"], [/nmap -sn/, "ping-sweep"], [/filtered/, "open-port"], [/\btype:|\bip:\d|Watch the alerts/, "siem"], [/user number 0/, "uid"], [/isolate /, "containment"], [/auth\.log/, "log"], [/ls -la/, "hidden-file"], [/> ?~?\//, "redirect-output"], [/usermod -L/, "account"]];
+  function forHint(text, { missionId, step } = {}) {
+    const commands = hintCommands(text || "", isCommand);
+    let ids = HINTS[missionId]?.[step];
+    if (!ids) {
+      const found = new Set(commands.flatMap((c3) => findTerms(c3, { code: true }).map((x) => x.entry.id)).filter((id) => id.startsWith("cmd:")));
+      for (const [re, id] of IDEAS) if (re.test(text)) found.add(id);
+      if (found.size < 2) findTerms(text || "").forEach((x) => found.add(x.entry.id));
+      ids = [...found];
+      const main2 = ids.filter((id) => !SUPPORT.has(id));
+      ids = (main2.length ? main2 : ids).slice(0, 4);
+    }
+    return { entries: ids.map((id) => byId.get(id)).filter(Boolean), commands };
   }
 
   // src/ui/glossary.js
@@ -5098,15 +5725,42 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
     }
     return root;
   }
-  function body(e, go, { full = false } = {}) {
+  var hintOf = /* @__PURE__ */ new WeakMap();
+  function addHintLinks(hint, text, where) {
+    const ctx = forHint(text, where);
+    if (!ctx.entries.length) return hint;
+    hintOf.set(hint, ctx);
+    hint.append(h("div", { class: "hint-gl" }, h("span", {}, "Learn how it works:"), ...ctx.entries.map((e) => h("button", { class: e.command ? "mono" : "", "data-go": e.id, onclick: () => openEntry(e.id, ctx) }, e.title))));
+    return hint;
+  }
+  function openEntry(id, ctx, rect, back) {
+    if (onOpen(id, ctx) === false) showCard(id, rect || document.querySelector(`[data-go="${id}"]`)?.getBoundingClientRect() || new DOMRect(40, 60), back);
+  }
+  var sec = (title, ...kids) => h("section", { class: "gl-sec" }, h("h5", {}, title), ...kids);
+  var pieces = (line) => h("div", { class: "gl-line" }, h("code", {}, line), h("dl", { class: "gl-pieces" }, ...breakdown(line).flatMap((r) => [h("dt", {}, r.part), h("dd", {}, r.means)])));
+  var related = (e, go) => {
     const see = e.see.map((id) => byId.get(id)).filter(Boolean);
+    return see.length ? h("div", { class: "gl-see" }, h("h5", {}, "Related"), ...see.map((x) => h("button", { onclick: () => go(x.id) }, x.title))) : null;
+  };
+  function brief(e, go) {
+    const ex = e.use[0]?.[0] || e.examples?.[0];
+    return [h("p", { class: "gl-text" }, e.text), e.why && h("p", { class: "gl-why" }, h("b", {}, "Why it matters "), e.why), ex && sec("Example", h("code", {}, ex)), related(e, go)].filter(Boolean);
+  }
+  function lesson(e, go, ctx) {
+    const uses = (line) => new RegExp(`(^|[\\s|;(/"])${e.title.replace(/\W/g, "\\$&")}(\\s|"|$)`).test(line);
+    const lines2 = !ctx ? [] : e.command ? ctx.commands.filter(uses) : ctx.first === e.id ? ctx.commands : [];
+    const examples = e.examples || [], rich = e.command && !lines2.length ? [...examples].sort((a, b) => breakdown(b).length - breakdown(a).length)[0] : null;
     return [
       h("p", { class: "gl-text" }, e.text),
-      e.why && h("p", { class: "gl-why" }, h("b", {}, "Why it matters "), e.why),
-      e.usage && h("div", { class: "gl-sec" }, h("h5", {}, "How to type it"), h("code", {}, e.usage)),
-      e.examples?.length ? h("div", { class: "gl-sec" }, h("h5", {}, full && e.examples.length > 1 ? "Examples" : "Example"), ...e.examples.slice(0, full ? 3 : 1).map((x) => h("code", {}, x))) : null,
-      full && e.options?.length ? h("div", { class: "gl-sec" }, h("h5", {}, "Options"), h("pre", {}, e.options.join("\n"))) : null,
-      see.length ? h("div", { class: "gl-see" }, h("h5", {}, "Related"), ...see.map((s2) => h("button", { onclick: () => go(s2.id) }, s2.title))) : null
+      lines2.length && sec(lines2.length > 1 ? "The commands in your hint, piece by piece" : "The command in your hint, piece by piece", ...lines2.map(pieces)),
+      e.how && sec("How it works", h("p", {}, e.how)),
+      e.why && sec("Why it matters", h("p", {}, e.why)),
+      e.usage && sec("How to type it", h("code", {}, e.usage)),
+      e.use.length ? sec("Try it", h("dl", { class: "gl-try" }, ...e.use.flatMap(([c3, d]) => [h("dt", {}, h("code", {}, c3)), h("dd", {}, d)]))) : examples.length > 1 ? sec("Examples", ...examples.map((x) => h("code", {}, x))) : null,
+      rich && breakdown(rich).length > 1 && sec("Piece by piece", pieces(rich)),
+      e.watch && sec("Watch out", h("p", {}, e.watch)),
+      e.options?.length ? sec("Options", h("pre", {}, e.options.join("\n"))) : null,
+      related(e, go)
     ].filter(Boolean);
   }
   var heading = (e) => h("div", { class: "gl-h" }, h("h4", { class: e.command ? "mono" : "" }, e.title), h("span", { class: "gl-cat" }, e.command ? "Command" : e.cat));
@@ -5126,12 +5780,12 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
     const fill2 = (e) => {
       node.replaceChildren(
         h("div", { class: "gl-top" }, heading(e), h("button", { class: "gl-x", "aria-label": "Close", html: ICON.x, onclick: closeCard })),
-        h("div", { class: "gl-body" }, ...body(e, (to) => fill2(byId.get(to)))),
+        h("div", { class: "gl-body" }, ...brief(e, (to) => fill2(byId.get(to)))),
         h("div", { class: "gl-foot" }, h("button", { onclick: () => {
+          if (onOpen(e.id) === false) return;
           card = null;
           node.remove();
-          onOpen(e.id);
-        } }, "Open in glossary"), h("kbd", {}, "Esc"))
+        } }, "Full explanation"), h("kbd", {}, "Esc"))
       );
       place();
     };
@@ -5180,6 +5834,11 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
       const g = e.target.closest?.(".gl");
       if (g) {
         if (getSelection().toString()) return;
+        const ctx = hintOf.get(g.closest(".hint"));
+        if (ctx) {
+          openEntry(g.dataset.gl, ctx, g.getClientRects()[0], back);
+          return;
+        }
         showCard(g.dataset.gl, g.getClientRects()[0], back);
         if (back !== document.body) back?.focus?.({ preventScroll: true });
         return;
@@ -5203,6 +5862,11 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
         return;
       }
       const g = (e.key === "Enter" || e.key === " ") && e.target.closest?.(".gl");
+      if (g && hintOf.has(g.closest(".hint"))) {
+        e.preventDefault();
+        openEntry(g.dataset.gl, hintOf.get(g.closest(".hint")), g.getClientRects()[0], g);
+        return;
+      }
       if (g) {
         e.preventDefault();
         showCard(g.dataset.gl, g.getClientRects()[0], g);
@@ -5214,37 +5878,47 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
     }, true);
     addEventListener("resize", closeCard);
   }
-  function GlossaryApp(startId) {
-    let cat = "", cur = null;
+  function GlossaryApp(startId, startCtx) {
+    let cat = "", cur = null, hint = null;
     const trail = [];
     const input = h("input", { placeholder: `Search ${ENTRIES.length} terms and commands`, spellcheck: "false", "aria-label": "Search the glossary" });
     const chips = h("div", { class: "gl-chips" }), list2 = h("div", { class: "gl-list" }), detail = h("div", { class: "gl-detail" });
     const node = h("div", { class: "glossary" }, h("div", { class: "gl-side" }, h("div", { class: "gl-q" }, input), chips, list2), detail);
     const mark2 = () => list2.querySelectorAll("button").forEach((b) => b.classList.toggle("sel", b.dataset.id === cur));
-    const show = (id, { keep: keep2 = true } = {}) => {
+    const show2 = (id, { keep: keep2 = true, ctx } = {}) => {
       const e = byId.get(id);
       if (!e) return;
+      if (ctx) hint = { ...ctx, first: id };
       if (keep2 && cur && cur !== id) trail.push(cur);
       cur = id;
       node.classList.add("reading");
       mark2();
       const backBtn = h("button", { class: "gl-back", onclick: () => {
         const p = trail.pop();
-        if (p) show(p, { keep: false });
+        if (p) show2(p, { keep: false });
         else {
           node.classList.remove("reading");
           input.focus();
         }
       } }, h("span", { class: "ic", html: ICON.back }), trail.length ? byId.get(trail.at(-1)).title : "All terms");
       if (!trail.length) backBtn.classList.add("root");
-      detail.replaceChildren(backBtn, heading(e), ...body(e, show, { full: true }));
+      detail.replaceChildren(backBtn, heading(e), ...lesson(e, show2, hint));
       detail.scrollTop = 0;
+      requestAnimationFrame(reveal);
+    };
+    const reveal = () => {
+      const sel = list2.querySelector(".sel");
+      if (sel) {
+        const top = sel.offsetTop - list2.offsetTop;
+        if (top < list2.scrollTop || top + sel.offsetHeight > list2.scrollTop + list2.clientHeight) list2.scrollTop = top - list2.clientHeight / 3;
+      }
     };
     const render = () => {
       const hits = search(input.value, cat);
       list2.replaceChildren(...hits.map((e) => h("button", { "data-id": e.id, onclick: () => {
         trail.length = 0;
-        show(e.id, { keep: false });
+        hint = null;
+        show2(e.id, { keep: false });
       } }, h("span", { class: e.command ? "nm mono" : "nm" }, e.title), h("span", { class: "gl-cat" }, e.command ? "Command" : e.cat))));
       if (!hits.length) list2.append(h("div", { class: "gl-none" }, `Nothing matches "${input.value.trim()}"${cat ? ` in ${cat}` : ""}.`, cat && search(input.value).length ? h("button", { class: "gl-all", onclick: () => {
         cat = "";
@@ -5281,8 +5955,8 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
     drawChips();
     render();
     detail.append(h("div", { class: "gl-none" }, "Pick a word to see what it means."));
-    if (startId) show(startId, { keep: false });
-    return { icon: ICON.glossary, title: "Glossary", sub: `${ENTRIES.length} entries`, node, glossary: true, show, focus: () => {
+    if (startId) show2(startId, { keep: false, ctx: startCtx });
+    return { icon: ICON.glossary, title: "Glossary", sub: `${ENTRIES.length} entries`, node, glossary: true, show: show2, focus: () => {
       if (!node.contains(document.activeElement)) input.focus();
     } };
   }
@@ -5327,23 +6001,23 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
   var ICON_span = (i) => h("span", { class: "ic", html: i });
   function askRow(session2) {
     const input = h("input", { spellcheck: "false", autocomplete: "off", placeholder: "your answer", "aria-label": "Your answer" });
-    const say = h("span", { class: "say", role: "status" });
+    const say2 = h("span", { class: "say", role: "status" });
     const go = () => {
       const v = input.value.trim();
       if (!v) return;
       const e = session2.w.emit("answer", { v, reply: null });
       if (!e.reply) return;
-      say.textContent = e.reply.msg;
-      say.className = "say " + (e.reply.ok ? "ok" : "no");
+      say2.textContent = e.reply.msg;
+      say2.className = "say " + (e.reply.ok ? "ok" : "no");
     };
     input.addEventListener("keydown", (e) => {
       if (e.key === "Enter") go();
     });
-    return h("div", { class: "ask" }, input, h("button", { onclick: go }, "Answer"), say);
+    return h("div", { class: "ask" }, input, h("button", { onclick: go }, "Answer"), say2);
   }
   function LessonApp(session2, wm2) {
     const m2 = session2.mission;
-    const say = h("div", { class: "radio-last", hidden: true });
+    const say2 = h("div", { class: "radio-last", hidden: true });
     const head = h("div", {}), stepsEl = h("ul", { class: "steps" });
     const progFill = h("i");
     const badge = h("div", { class: "win-badge" }, ICON_span(ICON.check), m2.track === "Campaign" ? "Chapter complete" : "Mission complete!");
@@ -5364,6 +6038,7 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
             hint.classList.add("show");
             for (const k of commandsIn(st.hint, MAN)) hint.append(h("div", { class: "cmd-note" }, h("code", {}, k), " " + MAN[k].d));
           } else txt.append(h("button", { class: "hintbtn", onclick: () => hint.classList.toggle("show") }, "Show hint"));
+          addHintLinks(hint, st.hint, { missionId: m2.id, step: i });
           txt.append(hint);
         }
         const row = h("li", { class: "step", "data-i": i }, box, txt);
@@ -5382,7 +6057,7 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
       "div",
       { class: "lesson" },
       h("div", { class: "lesson-h" }, h("div", { class: "track" }, m2.track === "Campaign" ? `Chapter ${m2.number} \xB7 ${m2.place}` : `${m2.track} \xB7 Level ${m2.level}`), h("h2", {}, m2.title), picker),
-      h("div", { class: "lesson-body" }, say, head, stepsEl),
+      h("div", { class: "lesson-body" }, say2, head, stepsEl),
       h("div", { class: "lesson-foot" }, h("div", { class: "bar-prog" }, progFill), badge)
     );
     const refresh = () => {
@@ -5411,8 +6086,8 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
       if (state.won && !session2._won) session2.win();
     };
     session2.onSay = (text) => {
-      say.hidden = false;
-      say.textContent = text;
+      say2.hidden = false;
+      say2.textContent = text;
     };
     draw();
     const off = session2.w.on(() => refresh());
@@ -5522,7 +6197,7 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
         pos[hh.name] = [cx + Math.cos(a - Math.PI) * Math.min(W2, 560) * 0.37, 70 + i % 2 * 36];
       });
       if (w.routed) {
-        const row = (L, y, dy) => L.forEach((q, i) => pos[q.name] = [W2 * (i + 1) / (L.length + 1), y + i % 2 * dy]);
+        const row = (L2, y, dy) => L2.forEach((q, i) => pos[q.name] = [W2 * (i + 1) / (L2.length + 1), y + i % 2 * dy]);
         const seg = (q) => q.nics[0].seg;
         row(servers.filter((q) => !q.forward || !q.role.includes("Router")).sort((p, q) => seg(p) < seg(q) ? -1 : 1), 60, 34);
         row(servers.filter((q) => q.forward && q.role.includes("Router")), H2 * 0.52, 0);
@@ -5595,7 +6270,7 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
   <h3>Colors</h3>
   <p>Click <strong>Theme</strong> at the right end of the top bar to change the colors of the whole app. Your choice is remembered.</p>
   <h3>Words you do not know</h3>
-  <p>Click any word with a <span class="gl-sample">dotted line</span> under it for a plain explanation. The <strong>Glossary</strong> has every term and command in one place, with a search box.</p>
+  <p>Click any word with a <span class="gl-sample">dotted line</span> under it for a plain explanation. Under every hint are links to the <strong>Glossary</strong>, which takes the command in the hint apart and shows how it works. It has every term and command in one place, with a search box.</p>
   <h3>In the terminal</h3>
   <p>Type <code>help</code> to list every command on the machine, and <code>man nmap</code> (or any command) for how to use it with examples. Start with the <strong>Foundations</strong> missions if the terminal is new to you.</p>
   <h3>Flags</h3>
@@ -5880,8 +6555,8 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
           } }, ICON_span(ICON.x))
         )
       );
-      const body2 = h("div", { class: "wb" }, a.node);
-      const w = h("div", { class: "win", onmousedown: () => this.setFocus(win) }, titlebar, body2);
+      const body = h("div", { class: "wb" }, a.node);
+      const w = h("div", { class: "win", onmousedown: () => this.setFocus(win) }, titlebar, body);
       win._sub = a.sub ? titlebar.querySelector(".sub") : null;
       return w;
     }
@@ -5904,6 +6579,10 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
         this.tiles.append(win.el);
       });
       if (n === 2 && ws.some((x) => x.app.title === "Lesson")) this.tiles.style.gridTemplateColumns = ws[0].app.title === "Lesson" ? "0.82fr 1.18fr" : "1.18fr 0.82fr";
+      const side = n === 3 && ws[0].app.title === "Lesson" && ws.some((x) => x.app.glossary);
+      ws.forEach((win, i) => {
+        win.el.style.gridRow = side && !i ? "span 2" : "";
+      });
       this.renderWs();
     }
     emptyHint() {
@@ -6224,7 +6903,7 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
       if (!name) return null;
       if (name === "localhost") return "127.0.0.1";
       if (isIp(name)) return name;
-      const e = from?.fs.read("/etc/hosts").split("\n").map((l) => l.trim().split(/\s+/)).find((a) => a.slice(1).includes(name));
+      const e = from?.fs.read("/etc/hosts").split("\n").map((l2) => l2.trim().split(/\s+/)).find((a) => a.slice(1).includes(name));
       if (e) return e[0];
       if (this.strictDns && from && !this.nameservers(from).some((s2) => this.dnsUp(from, s2))) return null;
       let n = name;
@@ -6268,8 +6947,8 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
         for (const a of n.addrs) if (inCidr(dst, `${a.ip}/${a.plen}`)) take({ plen: a.plen, via: null, dev: n.dev, src: a.ip, seg: n.seg });
       }
       for (const r of h2.rt) if (inCidr(dst, r.dst)) {
-        const l = r.via ? linked(r.via) : null;
-        if (l) take({ plen: cidr(r.dst).plen, via: r.via, dev: l.n.dev, src: l.a.ip, seg: l.n.seg });
+        const l2 = r.via ? linked(r.via) : null;
+        if (l2) take({ plen: cidr(r.dst).plen, via: r.via, dev: l2.n.dev, src: l2.a.ip, seg: l2.n.seg });
       }
       return best;
     }
@@ -6378,9 +7057,9 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
     /* ---- telemetry ---- */
     log(host, src, msg, meta = {}) {
       const t2 = meta.t || Date.now();
-      const file = { auth: "/var/log/auth.log", web: "/var/log/nginx/access.log", fw: "/var/log/ufw.log", sys: "/var/log/syslog", proc: "/var/log/audit.log", mail: "/var/log/mail.log" }[src] || "/var/log/syslog";
+      const file2 = { auth: "/var/log/auth.log", web: "/var/log/nginx/access.log", fw: "/var/log/ufw.log", sys: "/var/log/syslog", proc: "/var/log/audit.log", mail: "/var/log/mail.log" }[src] || "/var/log/syslog";
       const line = src === "web" ? msg : `${syslogDate(t2)} ${host.name} ${msg}`;
-      host.fs.append(file, line + "\n");
+      host.fs.append(file2, line + "\n");
       const ev = { id: ++this.evid, t: t2, host: host.name, source: src, msg, sev: "info", ...meta };
       this.events.push(ev);
       if (this.events.length > 6e3) this.events.splice(0, 1e3);
@@ -6393,12 +7072,12 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
       this.emit("pkt");
     }
     /* ---- http ---- */
-    async http(from, { url, method = "GET", headers = {}, body: body2 = "", cookies = {} }) {
+    async http(from, { url: url2, method = "GET", headers = {}, body = "", cookies = {} }) {
       let u;
       try {
-        u = new URL(/^\w+:\/\//.test(url) ? url : "http://" + url);
+        u = new URL(/^\w+:\/\//.test(url2) ? url2 : "http://" + url2);
       } catch {
-        return { status: 0, err: `Could not parse the address: ${url}` };
+        return { status: 0, err: `Could not parse the address: ${url2}` };
       }
       const srcH = typeof from === "string" ? null : from;
       const ip = this.resolve(u.hostname, srcH);
@@ -6408,8 +7087,8 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
       const lsn = this.listeners.get(`${ip}:${port}`);
       if (lsn?.http) {
         const q = u.pathname + u.search;
-        lsn.http({ method, path: q, from: r.src, headers, body: body2 });
-        this.emit("exfil", { url, path: q });
+        lsn.http({ method, path: q, from: r.src, headers, body });
+        this.emit("exfil", { url: url2, path: q });
         return { status: 200, headers: {}, body: "ok" };
       }
       if (r.state === "unreachable") return { status: 0, err: `Failed to connect to ${u.hostname} port ${port}: No route to host` };
@@ -6417,14 +7096,14 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
       if (r.state === "closed") return { status: 0, err: `Failed to connect to ${u.hostname} port ${port}: Connection refused` };
       const sport2 = this.knock(from, ip, port).sport || rand(4e4, 6e4);
       if (!r.svc.site) return { status: 0, err: `Received non-HTTP response from ${u.hostname}:${port}` };
-      const form = Object.fromEntries(new URLSearchParams(body2));
-      const req = { method, url: u, path: decodeURIComponent(u.pathname), q: Object.fromEntries(u.searchParams), form, headers, cookies, ip: r.src, tls: u.protocol === "https:" };
+      const form2 = Object.fromEntries(new URLSearchParams(body));
+      const req = { method, url: u, path: decodeURIComponent(u.pathname), q: Object.fromEntries(u.searchParams), form: form2, headers, cookies, ip: r.src, tls: u.protocol === "https:" };
       if (!req.tls) {
         const head = `${method} ${u.pathname + u.search} HTTP/1.1\r
 Host: ${u.host}\r
 ` + Object.entries(headers).map(([k, v]) => `${k}: ${v}\r
 `).join("") + (Object.keys(cookies).length ? `Cookie: ${Object.entries(cookies).map((x) => x.join("=")).join("; ")}\r
-` : "") + "\r\n" + body2;
+` : "") + "\r\n" + body;
         this.pkt({ src: r.src, dst: ip, proto: "HTTP", flags: "P.", sport: sport2, dport: port, info: `${method} ${u.pathname + u.search} HTTP/1.1`, data: head });
       } else this.pkt({ src: r.src, dst: ip, proto: "TLSv1.3", flags: "P.", sport: sport2, dport: port, info: "Application Data", data: Array.from({ length: 90 }, () => String.fromCharCode(rand(33, 250))).join("") });
       let res;
@@ -6436,7 +7115,7 @@ Host: ${u.host}\r
       res = { status: 200, headers: {}, ...res };
       res.headers = { Server: `${r.svc.product.toLowerCase()}/${r.svc.version}`, "Content-Type": "text/html", ...res.headers };
       const ua = headers["User-Agent"] || "Mozilla/5.0 (X11; Linux x86_64) Firefox/140.0";
-      this.log(r.host, "web", `${r.src} - - [${clfDate(Date.now())}] "${method} ${u.pathname + u.search} HTTP/1.1" ${res.status} ${String(res.body || "").length} "-" "${ua}"`, { ip: r.src, path: u.pathname + u.search, status: res.status, ua, method, body: body2, type: "http" });
+      this.log(r.host, "web", `${r.src} - - [${clfDate(Date.now())}] "${method} ${u.pathname + u.search} HTTP/1.1" ${res.status} ${String(res.body || "").length} "-" "${ua}"`, { ip: r.src, path: u.pathname + u.search, status: res.status, ua, method, body, type: "http" });
       if (!req.tls) this.pkt({ src: ip, dst: r.src, proto: "HTTP", flags: "P.", sport: port, dport: sport2, info: `HTTP/1.1 ${res.status}`, data: `HTTP/1.1 ${res.status}\r
 ` + Object.entries(res.headers).map(([k, v]) => `${k}: ${v}\r
 `).join("") + "\r\n" + String(res.body || "").slice(0, 1500) });
@@ -6588,9 +7267,9 @@ MaxAuthTries 6
     }
     parseConf(p) {
       const o = {};
-      for (const l of this.fs.read(p).split("\n")) {
-        const m2 = l.trim().match(/^([\w.]+)\s*[=\s]\s*(.+)$/);
-        if (m2 && !l.trim().startsWith("#")) o[m2[1].toLowerCase()] ??= m2[2].trim().toLowerCase();
+      for (const l2 of this.fs.read(p).split("\n")) {
+        const m2 = l2.trim().match(/^([\w.]+)\s*[=\s]\s*(.+)$/);
+        if (m2 && !l2.trim().startsWith("#")) o[m2[1].toLowerCase()] ??= m2[2].trim().toLowerCase();
       }
       return o;
     }
@@ -6653,14 +7332,14 @@ MaxAuthTries 6
   // src/engine/kit.js
   var YEARS = ["2024", "2025", "2026"];
   var NOUN = "summer winter autumn spring dragon monkey shadow football sunshine princess master welcome charlie freedom whatever trustno hunter ranger buster killer pepper ginger cookie banana orange purple silver golden diamond phoenix tiger falcon eagle panda rabbit turtle dolphin mustang ferrari yamaha guitar soccer hockey tennis baseball coffee chocolate butterfly rainbow flower garden mountain river ocean island forest thunder lightning blizzard volcano rocket galaxy pirate wizard knight castle".split(" ");
-  var WORDS = ["123456", "password", "12345678", "qwerty", "123456789", "letmein", "admin", "iloveyou", "abc123", "password1", ...NOUN.flatMap((n) => [n, n + "1", n + "123", ...YEARS.map((y) => n + y)])];
+  var WORDS2 = ["123456", "password", "12345678", "qwerty", "123456789", "letmein", "admin", "iloveyou", "abc123", "password1", ...NOUN.flatMap((n) => [n, n + "1", n + "123", ...YEARS.map((y) => n + y)])];
   var DIRS = "images css js img assets static uploads files login logout search products reviews about contact blog api v1 test dev old new tmp backup backups admin administrator config private secret docs download invoice robots.txt .git .env server-status phpmyadmin cgi-bin status health".split(" ");
   var strong = () => `${pick(["Copper", "Velvet", "Quartz", "Maple", "Harbor"])}-${pick(["otter", "lantern", "anvil", "comet", "thistle"])}-${rand(100, 999)}-${pick(["kite", "moss", "drum", "fern"])}`;
-  var weak = () => pick(WORDS.slice(30));
+  var weak = () => pick(WORDS2.slice(30));
   var mkFlag = () => `FLAG{${Array.from({ length: 12 }, () => "0123456789abcdef"[rand(0, 15)]).join("")}}`;
   function newWorld(o) {
     const w = new World(o);
-    w.data.words = new Set(WORDS);
+    w.data.words = new Set(WORDS2);
     return w;
   }
   function attacker(w, x = {}) {
@@ -6674,7 +7353,7 @@ MaxAuthTries 6
       users: { learner: { pass: "learner", groups: ["sudo", "adm"] } },
       sudoers: ["learner ALL=(ALL) NOPASSWD: ALL"],
       ...x,
-      files: { "/usr/share/wordlists/common.txt": WORDS.join("\n") + "\n", "/usr/share/wordlists/dirs.txt": DIRS.join("\n") + "\n", "/home/learner/.ssh/id_ed25519": { c: "-----BEGIN OPENSSH PRIVATE KEY-----\nKEY-learner\n-----END OPENSSH PRIVATE KEY-----\n", owner: "learner", mode: 384 }, "/home/learner/README.txt": { c: "This is your lab machine. Everything you can reach from here is simulated.\nWordlists: /usr/share/wordlists\n", owner: "learner" }, ...x.files || {} }
+      files: { "/usr/share/wordlists/common.txt": WORDS2.join("\n") + "\n", "/usr/share/wordlists/dirs.txt": DIRS.join("\n") + "\n", "/home/learner/.ssh/id_ed25519": { c: "-----BEGIN OPENSSH PRIVATE KEY-----\nKEY-learner\n-----END OPENSSH PRIVATE KEY-----\n", owner: "learner", mode: 384 }, "/home/learner/README.txt": { c: "This is your lab machine. Everything you can reach from here is simulated.\nWordlists: /usr/share/wordlists\n", owner: "learner" }, ...x.files || {} }
     });
   }
   var SOC_KEY = "KEY-soc";
@@ -6690,7 +7369,7 @@ MaxAuthTries 6
       sudoers: ["analyst ALL=(ALL) NOPASSWD: ALL"],
       bin: ["isolate", "nmap", "hashid", "john", "whois", "submit"],
       ...x,
-      files: { "/usr/share/wordlists/common.txt": WORDS.join("\n") + "\n", "/home/analyst/.ssh/id_ed25519": { c: `-----BEGIN OPENSSH PRIVATE KEY-----
+      files: { "/usr/share/wordlists/common.txt": WORDS2.join("\n") + "\n", "/home/analyst/.ssh/id_ed25519": { c: `-----BEGIN OPENSSH PRIVATE KEY-----
 ${SOC_KEY}
 -----END OPENSSH PRIVATE KEY-----
 `, owner: "analyst", mode: 384 }, ...x.files || {} }
@@ -6711,21 +7390,21 @@ ${SOC_KEY}
     w.detector = new Detector(w);
   }
   var CUSTOMERS = ["198.51.100.14", "198.51.100.27", "198.51.100.63", "198.51.100.88"];
-  function customers(w, url = "http://shop.tayri.lab", ms = 2600) {
+  function customers(w, url2 = "http://shop.tayri.lab", ms = 2600) {
     w.data.uptime = { ok: 0, bad: 0 };
     const P = ["/", "/products?category=bags", "/products?category=camp", "/reviews", "/search?q=rope", "/download?file=stove.txt"];
     return w.every(ms, async () => {
-      const r = await w.http(pick(CUSTOMERS), { url: url + pick(P) });
+      const r = await w.http(pick(CUSTOMERS), { url: url2 + pick(P) });
       r.status && r.status < 500 ? w.data.uptime.ok++ : w.data.uptime.bad++;
       w.emit("uptime");
     });
   }
   function cron(w, h2, ms = 12e3) {
     return w.every(ms, async () => {
-      for (const f2 of [...h2.fs.list("/etc/cron.d").map((n) => "/etc/cron.d/" + n), ...h2.fs.list("/var/spool/cron").map((n) => "/var/spool/cron/" + n)]) for (const l of h2.fs.read(f2).split("\n")) {
+      for (const f2 of [...h2.fs.list("/etc/cron.d").map((n) => "/etc/cron.d/" + n), ...h2.fs.list("/var/spool/cron").map((n) => "/var/spool/cron/" + n)]) for (const l2 of h2.fs.read(f2).split("\n")) {
         const sys = f2.startsWith("/etc");
-        const m2 = l.match(sys ? /^\S+ \S+ \S+ \S+ \S+ (\S+) (.+)$/ : /^\S+ \S+ \S+ \S+ \S+ (.+)$/);
-        if (!m2 || l[0] === "#") continue;
+        const m2 = l2.match(sys ? /^\S+ \S+ \S+ \S+ \S+ (\S+) (.+)$/ : /^\S+ \S+ \S+ \S+ \S+ (.+)$/);
+        if (!m2 || l2[0] === "#") continue;
         const u = sys ? m2[1] : f2.split("/").pop(), cmd = sys ? m2[2] : m2[1];
         if (h2.users[u]) {
           await w.run(h2, u, cmd);
@@ -7188,23 +7867,23 @@ You work from the SOC console. \`isolate HOST\` cuts a machine off, and \`ssh op
       const src = this._src = pick(["ws04", "ws07", "ws11"]), who = pick(["dana", "oleg", "priya"]);
       soc(w);
       const names2 = ["budget.xlsx", "contracts.docx", "customers.csv", "designs.svg", "invoices.xlsx", "minutes.docx", "payroll.xlsx", "plan.docx", "prices.csv", "roadmap.docx"];
-      const body2 = Object.fromEntries(names2.map((n) => [n, `${n}
+      const body = Object.fromEntries(names2.map((n) => [n, `${n}
 record ${rand(1e4, 99999)}
 `]));
-      this._body = body2;
+      this._body = body;
       const lock = (n) => `LOCKED ${sha2562(n + this._flag)}
 `;
       const files = {};
       const day = (d, bad) => {
-        const L = names2.map((n) => [n, bad.includes(n)]);
-        L.forEach(([n, b]) => files[`/backup/${d}/${n}`] = b ? lock(n) : body2[n]);
-        files[`/backup/${d}/SHA256SUMS`] = names2.map((n) => `${sha2562(body2[n])}  ${n}`).join("\n") + "\n";
+        const L2 = names2.map((n) => [n, bad.includes(n)]);
+        L2.forEach(([n, b]) => files[`/backup/${d}/${n}`] = b ? lock(n) : body[n]);
+        files[`/backup/${d}/SHA256SUMS`] = names2.map((n) => `${sha2562(body[n])}  ${n}`).join("\n") + "\n";
       };
       const DAYS = this._days = pick([["monday", "tuesday", "wednesday"], ["tuesday", "wednesday", "thursday"]]);
       day(DAYS[0], []);
       day(DAYS[1], []);
       day(DAYS[2], names2.slice(2, 6));
-      names2.forEach((n) => files[`/srv/share/${n}`] = body2[n]);
+      names2.forEach((n) => files[`/srv/share/${n}`] = body[n]);
       const h2 = w.addHost({ name: "files01", ips: ["10.10.10.30", "10.10.20.30"], dns: ["files.tayri.lab"], role: "File server", users: { ...opsUser }, sudoers: opsSudo, services: [{ name: "ssh" }, { name: "smb", port: 445, product: "Samba", version: "4.17.12" }], files });
       ["ws04", "ws07", "ws11"].forEach((n) => w.addHost({ name: n, ip: `10.10.20.${70 + +n.slice(2)}`, role: "Office computer", services: [] }));
       detectors(w);
@@ -7534,12 +8213,12 @@ User-Agent: ${ua}\r
 Accept: */*\r
 \r
 `];
-  var ok = (body2, type = "text/html") => [false, "HTTP/1.1 200 OK", `HTTP/1.1 200 OK\r
+  var ok = (body, type = "text/html") => [false, "HTTP/1.1 200 OK", `HTTP/1.1 200 OK\r
 Server: nginx\r
 Content-Type: ${type}\r
-Content-Length: ${body2.length}\r
+Content-Length: ${body.length}\r
 \r
-${body2}`];
+${body}`];
   var save = (w, path, cap) => w.hosts.tayri.fs.put(path, packPcap(w, cap.done()), { owner: "learner", group: "learner" });
   var T0 = () => Math.floor(Date.now() / 1e3) * 1e3 - 72e5;
   var sport = /* @__PURE__ */ (() => {
@@ -7612,13 +8291,13 @@ Traffic can be saved to a file, a **capture**, and studied later. You have one f
       t2 += 2e3;
       cap.tcp(t2, me, shop, sport(), 80, "HTTP", [get("/login", "shop.tayri.lab"), ok("<h1>Log in</h1>")]);
       t2 += 6500;
-      const form = `user=nora&pass=${pass}`;
+      const form2 = `user=nora&pass=${pass}`;
       cap.tcp(t2, me, shop, sport(), 80, "HTTP", [[true, "POST /login HTTP/1.1", `POST /login HTTP/1.1\r
 Host: shop.tayri.lab\r
 Content-Type: application/x-www-form-urlencoded\r
-Content-Length: ${form.length}\r
+Content-Length: ${form2.length}\r
 \r
-${form}`], [false, "HTTP/1.1 302 Found", `HTTP/1.1 302 Found\r
+${form2}`], [false, "HTTP/1.1 302 Found", `HTTP/1.1 302 Found\r
 Location: /\r
 Set-Cookie: session=${md52(pass)}\r
 \r
@@ -8480,8 +9159,8 @@ Log in to fix it with: **ssh ops@shop.tayri.lab** (password **TayriOps-2026**).`
       const m11 = ((x1 - x0) * (c3.y - a.y) - (x2 - x0) * (b.y - a.y)) / det, m21 = ((x2 - x0) * (b.x - a.x) - (x1 - x0) * (c3.x - a.x)) / det;
       const m12 = ((y1 - y0) * (c3.y - a.y) - (y2 - y0) * (b.y - a.y)) / det, m22 = ((y2 - y0) * (b.x - a.x) - (y1 - y0) * (c3.x - a.x)) / det;
       const mx = (x0 + x1 + x2) / 3, my = (y0 + y1 + y2) / 3, grow = (x, y) => {
-        const dx = x - mx, dy = y - my, l = Math.hypot(dx, dy) || 1;
-        return [x + dx / l * 1.1, y + dy / l * 1.1];
+        const dx = x - mx, dy = y - my, l2 = Math.hypot(dx, dy) || 1;
+        return [x + dx / l2 * 1.1, y + dy / l2 * 1.1];
       };
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.save();
@@ -8612,7 +9291,7 @@ Log in to fix it with: **ssh ops@shop.tayri.lab** (password **TayriOps-2026**).`
 
   // src/ui/story.js
   var wait = (ms) => new Promise((r) => setTimeout(r, ms));
-  function stage(cls, head, body2) {
+  function stage(cls, head, body) {
     return new Promise((resolve) => {
       document.querySelector(".story")?.remove();
       const main2 = h("div", { class: "st-main" }, head.kicker && h("div", { class: "st-kick" }, head.kicker), head.title && h("h1", {}, head.title));
@@ -8638,7 +9317,7 @@ Log in to fix it with: **ssh ops@shop.tayri.lab** (password **TayriOps-2026**).`
       el("#root").append(root);
       root.focus();
       k.pose({ spread: 0.15, look: -1 }).enter();
-      body2({ main: main2, end });
+      body({ main: main2, end });
     });
   }
   var scene = ({ kicker, title, lines: lines2, next = "Continue", skip = "Skip" }) => briefing({ lines: lines2, go: next, skip, kicker: [kicker, title].filter(Boolean).join(" \xB7 ") });
@@ -8736,7 +9415,7 @@ Log in to fix it with: **ssh ops@shop.tayri.lab** (password **TayriOps-2026**).`
     store2()?.removeItem(KEY3);
   }
   async function newCase() {
-    const simple = WORDS.filter((w2) => /^[a-z]+20\d\d$/.test(w2));
+    const simple = WORDS2.filter((w2) => /^[a-z]+20\d\d$/.test(w2));
     const deployPw = pick(simple);
     let supportPw = pick(simple);
     while (supportPw === deployPw) supportPw = pick(simple);
@@ -8770,10 +9449,10 @@ Log in to fix it with: **ssh ops@shop.tayri.lab** (password **TayriOps-2026**).`
 # pulled night ${n}
 `;
   }
-  function nightAt(c3, n, sec = 0) {
+  function nightAt(c3, n, sec2 = 0) {
     const d = new Date(c3.start - (9 - n) * DAY);
     d.setHours(2, 17, 0, 0);
-    return d.getTime() + sec * 1e3;
+    return d.getTime() + sec2 * 1e3;
   }
   var dayOf = (c3, back) => {
     const d = new Date(c3.start - back * DAY);
@@ -8828,7 +9507,7 @@ Log in to fix it with: **ssh ops@shop.tayri.lab** (password **TayriOps-2026**).`
 ${id}
 -----END OPENSSH PRIVATE KEY-----
 `;
-  var f = (c3, owner = "root", mode = 420) => ({ c: c3, owner, group: owner, mode });
+  var f = (c3, owner = "root", mode2 = 420) => ({ c: c3, owner, group: owner, mode: mode2 });
   function buildNetwork(w, c3, { seat = "learner", ops = false, scars = false } = {}) {
     const X = c3.facts, night = c3.night;
     const me = seat === "learner" ? attacker(w) : soc(w);
@@ -8988,16 +9667,16 @@ E.C.
     if (!web3.svc.ssh.active || !web3.fwAllows("203.0.113.201", 22) || web3.isolated) return "firewall";
     return null;
   }
-  var implantGone = (web3) => !web3.fs.read(IMPLANT).split("\n").some((l) => l[0] !== "#" && l.includes(SCRIPT)) || !web3.fs.get(SCRIPT) || !web3.fs.get("/root/.cache/id_sync");
+  var implantGone = (web3) => !web3.fs.read(IMPLANT).split("\n").some((l2) => l2[0] !== "#" && l2.includes(SCRIPT)) || !web3.fs.get(SCRIPT) || !web3.fs.get("/root/.cache/id_sync");
   var keyShut = (files) => !files.users.mira || !!files.users.mira.nologin || !files.fs.read("/home/mira/.ssh/authorized_keys").includes(MIRA_KEY) || files.sshConf?.pubkeyauthentication === "no" || !files.svc.ssh.active || !files.fwAllows(OLD, 22) || !!files.isolated;
   var shopUp = (web3) => web3.svc.nginx.active && !web3.isolated && web3.fwAllows("198.51.100.14", 80);
   var PREP = { beginner: 300, standard: 210, expert: 120 };
   var NinthNight = class {
-    constructor(w, net, c3, { level = "standard", say = () => {
+    constructor(w, net, c3, { level = "standard", say: say2 = () => {
     }, onTick = () => {
     }, onEnd = () => {
     } } = {}) {
-      Object.assign(this, { w, web: net.web, files: net.files, c: c3, say, onTick, onEnd });
+      Object.assign(this, { w, web: net.web, files: net.files, c: c3, say: say2, onTick, onEnd });
       this.wary = c3.choices.implant === "pull";
       this.left = Math.round(PREP[level] * (this.wary ? 0.75 : 1));
       this.ip = INTRUDER;
@@ -9169,9 +9848,9 @@ E.C.
     if (who !== CULPRIT) return { ending: "wrong", strong: strong2 };
     return { ending: strong2 >= 2 && !n.lost.length && !n.shopDown && !c3.wrong ? "clean" : "scarred", strong: strong2 };
   }
-  var keep = (net, path, text, mode = 420) => {
+  var keep = (net, path, text, mode2 = 420) => {
     const u = net.me.kind === "you" && net.me.users.learner ? "learner" : "analyst", p = net.me.users[u].home + "/" + path;
-    if (!net.me.fs.get(p)) net.me.fs.put(p, text, { owner: u, group: u, mode });
+    if (!net.me.fs.get(p)) net.me.fs.put(p, text, { owner: u, group: u, mode: mode2 });
   };
   var staff = (c3) => `TAYRI GEAR, people with a shop account
 
@@ -9520,14 +10199,14 @@ You know whose machine this was, and you have already cracked one of the intrude
   function endingLines(c3, v) {
     if (v.ending === "clean") return ENDINGS.clean.lines;
     if (v.ending === "scarred") {
-      const L = ["Elias Crane. Yes."], n = c3.night || { lost: [] };
-      if (v.strong < 2) L.push("But your proof is thin. A good lawyer walks him out by the evening. The name was right. The case was not.");
-      if (n.lost.includes("files")) L.push("Eight nights of orders reached the buyer. Tayri Gear is calling every customer today, one by one.");
-      else if (n.lost.includes("web")) L.push("The last night of orders reached the buyer. Tayri Gear is calling those customers today.");
-      if (c3.wrong) L.push("You gave me an innocent name first. The client heard it. That person will not forget it either.");
-      if (n.shopDown) L.push("And the shop was dark in the busiest week of the year. They will remember that part.");
-      L.push("He warned them three times and nobody wrote it down. Put that in the report too.", "It is over. It could have cost less. You know where.");
-      return L;
+      const L2 = ["Elias Crane. Yes."], n = c3.night || { lost: [] };
+      if (v.strong < 2) L2.push("But your proof is thin. A good lawyer walks him out by the evening. The name was right. The case was not.");
+      if (n.lost.includes("files")) L2.push("Eight nights of orders reached the buyer. Tayri Gear is calling every customer today, one by one.");
+      else if (n.lost.includes("web")) L2.push("The last night of orders reached the buyer. Tayri Gear is calling those customers today.");
+      if (c3.wrong) L2.push("You gave me an innocent name first. The client heard it. That person will not forget it either.");
+      if (n.shopDown) L2.push("And the shop was dark in the busiest week of the year. They will remember that part.");
+      L2.push("He warned them three times and nobody wrote it down. Put that in the report too.", "It is over. It could have cost less. You know where.");
+      return L2;
     }
     return [];
   }
@@ -9656,8 +10335,8 @@ You know whose machine this was, and you have already cracked one of the intrude
       try {
         await radio.drain();
         if (s2.w.dead) return;
-        const say = (o) => scene({ kicker: `Chapter ${NUM[i].toLowerCase()}`, title: ch.title, ...o });
-        await say({ lines: typeof ch.outro === "function" ? ch.outro(c3) : ch.outro, next: "Continue" });
+        const say2 = (o) => scene({ kicker: `Chapter ${NUM[i].toLowerCase()}`, title: ch.title, ...o });
+        await say2({ lines: typeof ch.outro === "function" ? ch.outro(c3) : ch.outro, next: "Continue" });
         if (ch.live && c3.night.lost.length) {
           const pick2 = await ask({ kicker: "The ninth night", title: "They got something. Do you live with it?", options: [
             { id: "on", label: "Carry on", text: "The loss stays in the story, and in the ending." },
@@ -9742,11 +10421,11 @@ You know whose machine this was, and you have already cracked one of the intrude
           } }, "Replay")
         );
       }));
-      const file = h("div", { class: "camp-file" }, h("h3", {}, "Case file"));
-      if (!c3?.evidence.length) file.append(h("p", { class: "muted" }, "Empty. What you find in each chapter is kept here, and you will need it at the end."));
-      else file.append(h("ul", {}, ...c3.evidence.map((id) => h("li", {}, h("b", {}, EVIDENCE[id].name), h("span", {}, EVIDENCE[id].text)))));
+      const file2 = h("div", { class: "camp-file" }, h("h3", {}, "Case file"));
+      if (!c3?.evidence.length) file2.append(h("p", { class: "muted" }, "Empty. What you find in each chapter is kept here, and you will need it at the end."));
+      else file2.append(h("ul", {}, ...c3.evidence.map((id) => h("li", {}, h("b", {}, EVIDENCE[id].name), h("span", {}, EVIDENCE[id].text)))));
       const made = CHAPTERS.map((mk) => mk(facts).choice).filter((q) => q && c3?.choices[q.id]);
-      if (made.length || c3?.night) file.append(h("h3", {}, "What you decided"), h(
+      if (made.length || c3?.night) file2.append(h("h3", {}, "What you decided"), h(
         "ul",
         {},
         ...made.map((q) => h("li", {}, h("b", {}, q.options.find((o) => o.id === c3.choices[q.id]).label), h("span", {}, q.ask))),
@@ -9756,9 +10435,9 @@ You know whose machine this was, and you have already cracked one of the intrude
         const again = h("button", { class: "st-skip", onclick: async () => {
           if (await ask({ title: "Start the story over?", options: [{ id: "yes", label: "Start over", text: "The case file is deleted. New passwords, same intruder." }, { id: "no", label: "Keep playing", text: "Nothing changes." }] }) === "yes") camp.restart();
         } }, "Start over");
-        file.append(again);
+        file2.append(again);
       }
-      node.append(h("div", { class: "camp-body" }, list2, file));
+      node.append(h("div", { class: "camp-body" }, list2, file2));
     };
     window.addEventListener("bp-case", draw);
     draw();
@@ -10325,10 +11004,10 @@ TODO: stop leaving passwords.old world-readable in /srv/share
         if (Math.abs(goal[n] - b[n]) < 0.4) b[n] = goal[n];
       }
       const set = (e, x2, y2, r2, m3) => Object.assign(e.style, { left: x2 + "px", top: y2 + "px", width: Math.max(0, r2 - x2) + "px", height: Math.max(0, m3 - y2) + "px" });
-      const [T, L, R, B] = this.dims, W2 = innerWidth, H2 = innerHeight;
+      const [T, L2, R, B] = this.dims, W2 = innerWidth, H2 = innerHeight;
       const x = Math.round(b.x), y = Math.round(b.y), r = Math.round(b.r), m2 = Math.round(b.b);
       set(T, 0, 0, W2, y);
-      set(L, 0, y, x, m2);
+      set(L2, 0, y, x, m2);
       set(R, r, y, W2, m2);
       set(B, 0, m2, W2, H2);
       set(this.ring, x, y, r, m2);
@@ -10625,8 +11304,8 @@ TODO: stop leaving passwords.old world-readable in /srv/share
       const [, m2, d] = day.split("-"), date = `${d}/${MON2[m2 - 1]}/${day.slice(0, 4)}`;
       const [bad, loud, ...rest] = uniq(7, () => outside(r));
       const V = r.pick([{ st: 403, path: ["/admin", "/admin/users", "/backup", "/private"], what: "was turned away with a **403**" }, { st: 401, path: ["/login", "/api/token", "/api/session"], what: "failed to sign in, a **401**," }, { st: 404, path: ["/old", "/.git", "/test.php", "/wp-login.php", "/config.bak"], what: "asked for pages that do not exist, a **404**," }]);
-      const L = [];
-      const hit = (ip, st, path) => L.push([ip, st, path]);
+      const L2 = [];
+      const hit = (ip, st, path) => L2.push([ip, st, path]);
       const n = r.int(17, 26);
       for (let i = 0; i < n; i++) hit(bad, V.st, r.pick(V.path));
       for (let i = 0; i < n + r.int(15, 25); i++) hit(loud, 200, r.pick(["/", "/products", "/reviews", "/search?q=rope"]));
@@ -10635,7 +11314,7 @@ TODO: stop leaving passwords.old world-readable in /srv/share
         for (let i = r.int(3, 9); i > 0; i--) hit(ip, 200, r.pick(["/", "/products", "/reviews"]));
       }
       let t2 = r.int(2e4, 6e4);
-      const log = r.shuffle(L).map(([ip, st, path]) => `${ip} - - [${date}:${clock(t2 += r.int(1, 40))} +0000] "GET ${path} HTTP/1.1" ${st} ${r.int(120, 990)}`).join("\n") + "\n";
+      const log = r.shuffle(L2).map(([ip, st, path]) => `${ip} - - [${date}:${clock(t2 += r.int(1, 40))} +0000] "GET ${path} HTTP/1.1" ${st} ${r.int(120, 990)}`).join("\n") + "\n";
       return {
         title: "The one who kept knocking",
         skill: "Log reading",
@@ -10650,7 +11329,7 @@ The busiest visitor overall is not the one you want.`,
       };
     },
     cracked(r) {
-      const [algo, fn] = r.pick([["MD5", md52], ["SHA-1", sha12], ["SHA-256", sha2562]]), who = r.some(PEOPLE2, 5), weak2 = r.pick(who), pw = r.pick(WORDS.slice(30));
+      const [algo, fn] = r.pick([["MD5", md52], ["SHA-1", sha12], ["SHA-256", sha2562]]), who = r.some(PEOPLE2, 5), weak2 = r.pick(who), pw = r.pick(WORDS2.slice(30));
       const dump = who.map((u) => `${u}:${fn(u === weak2 ? pw : code2(r) + code2(r))}`).join("\n") + "\n";
       return {
         title: "Five hashes, one mistake",
@@ -10707,20 +11386,20 @@ ${ok2}
     },
     stolen(r, day) {
       const bad = outside(r), who = r.some(PEOPLE2, 7), victim = r.pick(who.slice(0, 5)), [, m2, d] = day.split("-");
-      const L = [];
-      const say = (u, ip, ok2) => L.push(`sshd[${r.int(2e3, 9e3)}]: ${ok2 ? "Accepted" : "Failed"} password for ${u} from ${ip} port ${r.int(3e4, 6e4)} ssh2`);
+      const L2 = [];
+      const say2 = (u, ip, ok2) => L2.push(`sshd[${r.int(2e3, 9e3)}]: ${ok2 ? "Accepted" : "Failed"} password for ${u} from ${ip} port ${r.int(3e4, 6e4)} ssh2`);
       const from = Object.fromEntries(who.map((u) => [u, `10.10.20.${r.int(20, 200)}`]));
       for (let i = 0; i < 46; i++) {
-        say(r.pick(who.slice(0, 5)), bad, false);
+        say2(r.pick(who.slice(0, 5)), bad, false);
         if (r.next() < 0.35) {
           const u = r.pick(who);
-          if (r.next() < 0.3) say(u, from[u], false);
-          say(u, from[u], true);
+          if (r.next() < 0.3) say2(u, from[u], false);
+          say2(u, from[u], true);
         }
-        if (i === 37) say(victim, bad, true);
+        if (i === 37) say2(victim, bad, true);
       }
       let t2 = r.int(3e3, 6e4);
-      const log = L.map((l) => `${MON2[m2 - 1]} ${String(+d).padStart(2)} ${clock(t2 += r.int(1, 25))} web01 ${l}`).join("\n") + "\n";
+      const log = L2.map((l2) => `${MON2[m2 - 1]} ${String(+d).padStart(2)} ${clock(t2 += r.int(1, 25))} web01 ${l2}`).join("\n") + "\n";
       return {
         title: "Which account fell?",
         skill: "Log reading",
@@ -10861,14 +11540,14 @@ Everything else: denied
       };
     },
     tampered(r) {
-      const names2 = r.some(["sshd.conf", "nginx.conf", "hosts.allow", "sudoers.bak", "login.defs", "resolv.conf", "rsyslog.conf", "pam.conf", "crontab.txt", "sysctl.conf"], 7), bad = r.pick(names2), body2 = (n) => `# ${n}
+      const names2 = r.some(["sshd.conf", "nginx.conf", "hosts.allow", "sudoers.bak", "login.defs", "resolv.conf", "rsyslog.conf", "pam.conf", "crontab.txt", "sysctl.conf"], 7), bad = r.pick(names2), body = (n) => `# ${n}
 revision = ${r.int(100, 999)}
 owner = ${r.pick(PEOPLE2)}
 mode = strict
 `;
       const F = {};
       const sums = names2.map((n) => {
-        const c3 = body2(n);
+        const c3 = body(n);
         F["configs/" + n] = n === bad ? c3.replace("mode = strict", "mode = strlct") : c3;
         return `${sha2562(c3)}  ${n}`;
       }).join("\n") + "\n";
@@ -10944,11 +11623,11 @@ ${u}
       };
     },
     beacon(r) {
-      const c22 = `${r.pick(["api", "cdn", "sync", "telemetry"])}.${r.pick(CODE)}${r.int(10, 99)}.example`, box = `10.10.20.${r.int(20, 60)}`, step = r.pick([60, 90, 120]), start = r.int(2e4, 5e4), L = [];
-      for (let i = 0; i < 24; i++) L.push([start + i * step, box, c22]);
+      const c22 = `${r.pick(["api", "cdn", "sync", "telemetry"])}.${r.pick(CODE)}${r.int(10, 99)}.example`, box = `10.10.20.${r.int(20, 60)}`, step = r.pick([60, 90, 120]), start = r.int(2e4, 5e4), L2 = [];
+      for (let i = 0; i < 24; i++) L2.push([start + i * step, box, c22]);
       const others = uniq(9, () => `10.10.20.${r.int(61, 200)}`), sites = ["shop.tayri.lab", "mail.tayri.lab", "wiki.tayri.lab", "files.tayri.lab", "weather.example", "news.example", "maps.example", "music.example", "time.example", "video.example", "search.example", "books.example"];
-      for (let i = 0; i < 110; i++) L.push([start + r.int(0, 24 * step), r.pick([box, ...others]), r.pick(sites)]);
-      const log = L.sort((a, b) => a[0] - b[0]).map(([t2, c3, n]) => `${clock(t2)} client=${c3} query=${n} type=A`).join("\n") + "\n";
+      for (let i = 0; i < 110; i++) L2.push([start + r.int(0, 24 * step), r.pick([box, ...others]), r.pick(sites)]);
+      const log = L2.sort((a, b) => a[0] - b[0]).map(([t2, c3, n]) => `${clock(t2)} client=${c3} query=${n} type=A`).join("\n") + "\n";
       return {
         title: "A pulse in the noise",
         skill: "Threat hunting",
@@ -10987,12 +11666,12 @@ ${u}
     const top = 38 - n * 8 + 8;
     const blade = `<path d="M32 8L34.4 13V${top}H29.6V13Z" fill="${steel}" stroke="#000" stroke-opacity=".55" stroke-width=".5"/><path d="M32 9V${top}" stroke="#000" stroke-opacity=".4" stroke-width=".6"/>`;
     const wings = '<path d="M13 19L24 14V18L13 23.5ZM13 26L24 21V24.6L13 30.2ZM51 19L40 14V18L51 23.5ZM51 26L40 21V24.6L51 30.2Z" fill="' + steel + '" stroke="#000" stroke-opacity=".5" stroke-width=".5"/>';
-    const body2 = tier >= 9 ? "" : chev + (group >= 1 ? blade : "") + (group >= 2 ? wings : "");
+    const body = tier >= 9 ? "" : chev + (group >= 1 ? blade : "") + (group >= 2 ? wings : "");
     const svg2 = `<svg viewBox="0 0 64 66" aria-hidden="true"><defs>
     <linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6e8ea"/><stop offset=".5" stop-color="#9da1a6"/><stop offset="1" stop-color="#5a5e64"/></linearGradient>
     <linearGradient id="${id}p" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#34373c"/><stop offset=".55" stop-color="#17181b"/><stop offset="1" stop-color="#0a0a0c"/></linearGradient></defs>
     <path d="M32 2L59 11V34C59 48 47 58 32 64C17 58 5 48 5 34V11Z" fill="url(#${id}p)" stroke="${steel}" stroke-width="${1.4 + group * 0.5}"/>
-    <path d="M32 6L55 13.8V34C55 45.6 45 54.4 32 59.8C19 54.4 9 45.6 9 34V13.8Z" fill="none" stroke="var(--arch)" stroke-opacity="${0.35 + group * 0.2}" stroke-width=".9"/>${body2}</svg>`;
+    <path d="M32 6L55 13.8V34C55 45.6 45 54.4 32 59.8C19 54.4 9 45.6 9 34V13.8Z" fill="none" stroke="var(--arch)" stroke-opacity="${0.35 + group * 0.2}" stroke-width=".9"/>${body}</svg>`;
     const el2 = h("span", { class: "insignia", style: { width: size + "px", height: Math.round(size * 1.03) + "px" }, html: svg2 });
     if (tier >= 9) el2.append(h("img", { src: "brand.png", alt: "" }));
     return el2;
@@ -11032,12 +11711,12 @@ ${u}
       if (!v.trim()) return;
       const good = puzzle.check(v);
       if (over) {
-        say(good, good ? "Correct. You already solved this one, so it pays no more XP." : "Not that.");
+        say2(good, good ? "Correct. You already solved this one, so it pays no more XP." : "Not that.");
         return;
       }
       tries++;
       if (!good) {
-        say(false, `"${v.trim().slice(0, 40)}" is not it. Try again as often as you like.`);
+        say2(false, `"${v.trim().slice(0, 40)}" is not it. Try again as often as you like.`);
         return;
       }
       over = true;
@@ -11046,10 +11725,10 @@ ${u}
       time.textContent = mmss(secs);
       const got = prog.daily(puzzle.day, { secs, tries });
       input.value = puzzle.answer;
-      say(true, `Solved in ${mmss(secs)} with ${tries === 1 ? "one answer" : tries + " answers"}. +${got} XP`);
+      say2(true, `Solved in ${mmss(secs)} with ${tries === 1 ? "one answer" : tries + " answers"}. +${got} XP`);
       drawFoot();
     };
-    const say = (ok2, text) => {
+    const say2 = (ok2, text) => {
       msg.className = "dy-msg " + (ok2 ? "ok" : "no");
       msg.textContent = text;
     };
@@ -11070,7 +11749,7 @@ ${u}
       foot
     );
     drawFoot();
-    if (over) say(true, "You already solved this one. Play it again if you like.");
+    if (over) say2(true, "You already solved this one. Play it again if you like.");
     const tick = setInterval(() => {
       if (!over) time.textContent = mmss((Date.now() - t0) / 1e3);
     }, 1e3);
@@ -11118,7 +11797,7 @@ ${u}
         fill(r.pct),
         h("div", { class: "pf-xp" }, h("b", {}, `${n0(prog.xp)} XP`), h("span", {}, r.next ? `${n0(r.next.at - prog.xp)} XP to ${r.next.name}` : "Highest rank reached"))
       )));
-      const stat = (v, l) => h("div", {}, h("b", {}, String(v)), h("span", {}, l));
+      const stat = (v, l2) => h("div", {}, h("b", {}, String(v)), h("span", {}, l2));
       node.append(h("div", { class: "pf-stats" }, stat(prog.missions.filter((m2) => prog.done.has(m2.id)).length + "/" + prog.missions.length, "missions"), stat(prog.streak, "day streak"), stat(prog.best, "best streak"), stat(days, "dailies solved"), stat(prog.stat("liveWins"), "defenses won")));
       node.append(h("h3", {}, "Ranks"), h("div", { class: "pf-ranks" }, ...RANKS.map((x) => h("div", { class: "rk" + (x.tier < r.tier ? " past" : x.tier === r.tier ? " now" : ""), title: `${n0(x.at)} XP` }, insignia(x.tier, 38), h("span", {}, x.name), h("small", {}, n0(x.at))))));
       const got = prog.achievements.filter((a) => prog.has(a.id));
@@ -11331,10 +12010,10 @@ ${u}
   }
   function startLive() {
     clearAll();
-    const L = buildLive({ speed: 1 });
-    session = new Session({ w: L.w, entry: L.entry, kind: "live", targets: [] });
+    const L2 = buildLive({ speed: 1 });
+    session = new Session({ w: L2.w, entry: L2.entry, kind: "live", targets: [] });
     const scoreState = { ended: false };
-    redteam = new RedTeam(L.w, L.web, {
+    redteam = new RedTeam(L2.w, L2.web, {
       pace: 1,
       onNarrate: ({ sev, text }) => wm.toast(text, sev === "high" ? "bad" : sev === "med" ? "warn" : ""),
       onEnd: ({ win, reason }) => {
@@ -11348,30 +12027,39 @@ ${u}
     wm.open(MapApp(session, wm), { ws: 1, tag: "map" });
     liveTray = h("div", { class: "tray live" }, h("span", { class: "dot" }), h("b", {}, "RED TEAM LIVE"));
     const pauseBtn = h("button", { class: "tray", onclick: () => {
-      L.w.paused = !L.w.paused;
-      pauseBtn.innerHTML = L.w.paused ? "\u25B6 Resume" : "\u23F8 Pause";
+      L2.w.paused = !L2.w.paused;
+      pauseBtn.innerHTML = L2.w.paused ? "\u25B6 Resume" : "\u23F8 Pause";
     } }, "\u23F8 Pause");
     wm.setTray([liveTray, pauseBtn]);
     wm.goWs(0);
     redteam.start();
     wm.toast("<b>Live defense started.</b> You are the analyst on the SOC. Open a terminal and stop them. Try: ssh ops@web01", "warn");
-    session._live = L;
+    session._live = L2;
   }
   function endLive(win, reason) {
     progression.live({ win, clean: !redteam?.narrated.login });
     wm.setTray([h("div", { class: "tray" }, h("b", { style: { color: win ? "var(--green)" : "var(--red)" } }, win ? "\u2713 DEFENDED" : "\u2717 BREACHED"))]);
     wm.toast(`<b>${win ? "You held the line!" : "They got in."}</b> ${reason}`, win ? "good" : "bad");
   }
-  function openGlossary(id) {
-    const ws = wm.wss.findIndex((l) => l.some((x) => x.app.glossary));
-    if (ws < 0) return wm.open(GlossaryApp(id), { tag: "glossary" });
+  function openGlossary(id, ctx) {
+    if (!wm.may("run:Glossary")) return false;
+    const ws = wm.wss.findIndex((l2) => l2.some((x) => x.app.glossary));
+    if (ws < 0) {
+      wm.open(GlossaryApp(id, ctx), { tag: "glossary" });
+      return true;
+    }
     const win = wm.wss[ws].find((x) => x.app.glossary);
-    wm.goWs(ws);
-    if (id) win.app.show(id);
+    if (ctx && ws !== wm.cur) {
+      wm.wss[ws].splice(wm.wss[ws].indexOf(win), 1);
+      wm.wss[wm.cur].push(win);
+      wm.layout();
+    } else wm.goWs(ws);
+    if (id) win.app.show(id, { ctx });
     wm.setFocus(win);
+    return true;
   }
   function registerLauncher() {
-    const L = [
+    const L2 = [
       { name: "Terminal", icon: ICON.term, desc: "Super+Enter", run: () => {
         if (!session) startSandbox();
         newTerm();
@@ -11391,7 +12079,7 @@ ${u}
       { name: "Glossary", icon: ICON.glossary, desc: "F1 \xB7 terms explained", run: () => openGlossary() },
       { name: "Help", icon: ICON.help, desc: "how to use this", run: () => wm.open(HelpApp()) }
     ];
-    L.forEach((i) => wm.addLaunch(i));
+    L2.forEach((i) => wm.addLaunch(i));
   }
   function home() {
     startSandbox();
@@ -11405,8 +12093,8 @@ ${u}
   var BOOT = ["[ OK ] Reached target TAyriBox base system", "[ OK ] Started simulated network 10.10.10.0/24", "[ OK ] Started lab web + database services", "[ OK ] Loaded detection rules", "[ OK ] Mounted self-contained sandbox (no real network access)", "[ OK ] Started tiling desktop"];
   async function boot() {
     const logEl = el("#boot .log");
-    for (const l of BOOT) {
-      logEl.append(h("div", { html: l.replace("[ OK ]", '<span class="ok">[ OK ]</span>') }));
+    for (const l2 of BOOT) {
+      logEl.append(h("div", { html: l2.replace("[ OK ]", '<span class="ok">[ OK ]</span>') }));
       await new Promise((r) => setTimeout(r, 230));
     }
     await new Promise((r) => setTimeout(r, 350));

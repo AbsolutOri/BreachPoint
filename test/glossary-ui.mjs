@@ -38,7 +38,7 @@ const at = await page.evaluate(() => { const w = document.createTreeWalker(docum
 await page.mouse.click(...at); check(await card.count() === 0, 'a plain click in the terminal opens nothing');
 await page.keyboard.down('Control'); await page.mouse.click(...at); await page.keyboard.up('Control');
 check(await card.count() === 1 && /which ports they have open/.test(await card.innerText()), 'Ctrl+click in the terminal explains the word');
-await card.getByText('Open in glossary').click();
+await card.getByText('Full explanation').click();
 check(await page.locator('.glossary .gl-detail h4').innerText() === 'nmap', 'the card opens its entry in the glossary');
 await shot('glossary-tiled');
 await page.keyboard.press('F1');
@@ -56,6 +56,28 @@ await page.locator('.gl-q input').fill('zzzz'); check(/Nothing matches/.test(awa
 await page.locator('.gl-q input').fill('hydra'); await page.locator('.gl-all').click();
 check(await page.locator('.gl-list button .nm').first().innerText() === 'hydra', 'a filtered-out word can be searched everywhere');
 if (OUT) for (const t of ['archblue', 'graphite', 'evergreen', 'daylight']) { await page.evaluate((x) => { document.documentElement.dataset.theme = x; }, t); await page.locator('.gl-q input').fill('hydra'); await page.keyboard.press('Enter'); await shot('glossary-' + t); }
+
+/* hints lead into the glossary, and follow the difficulty level */
+const detail = page.locator('.glossary .gl-detail');
+const start = async (id, l = 'standard', wait = 400) => { await page.evaluate(([i, x]) => { document.documentElement.dataset.theme = 'crimson'; localStorage.setItem('bp-difficulty', x); window.__ch.startMission(window.__ch.byId(i)); }, [id, l]); await page.waitForTimeout(wait); };
+await start('recon-1');
+check(await page.locator('.hint-gl:visible').count() === 0, 'Standard: links stay hidden until the hint is shown');
+await page.locator('.lesson .step button', { hasText: /hint/i }).first().click();
+const go = page.locator('.hint-gl button:visible').first(), goes = await go.innerText(); await go.click();
+check(await detail.locator('h4').innerText() === goes && await page.locator('.gl-list button.sel').evaluate((x) => { const a = x.getBoundingClientRect(), b = x.parentElement.getBoundingClientRect(); return a.top >= b.top - 1 && a.bottom <= b.bottom + 1; }), 'a hint button opens the glossary entry');
+check(/piece by piece/i.test(await detail.innerText()) && await detail.locator('.gl-pieces dt').count() >= 2, 'the entry takes the command from the hint apart');
+check(/How it works/i.test(await detail.innerText()), 'the entry explains how it works');
+await shot('hint-standard');
+await start('recon-1', 'expert'); check(await page.locator('.hint-gl').count() === 0, 'Expert: no hint links');
+await start('recon-1', 'beginner'); check(await page.locator('.hint-gl:visible').count() === 1, 'Beginner: links show with the hint'); await shot('hint-beginner');
+const word = page.locator('.lesson .hint:visible .gl').first();
+if (await word.count()) { const id = await word.getAttribute('data-gl'); await word.click(); check(await page.locator(`.gl-list button.sel[data-id="${id}"]`).count() === 1, 'a word inside a hint opens its full entry'); }
+const everyHint = () => page.evaluate(() => { const out = []; for (const hint of document.querySelectorAll('.lesson .hint')) { const bs = hint.querySelectorAll('.hint-gl button'); if (!bs.length) out.push('no link: ' + hint.textContent); for (const b of bs) { b.click(); const d = document.querySelector('.glossary .gl-detail'); if (d?.querySelector('h4')?.textContent !== b.textContent || !/How it works/i.test(d.textContent)) out.push('dead link: ' + b.textContent); if ([...d?.querySelectorAll('dd') || []].some((x) => !x.textContent.trim())) out.push('empty piece: ' + b.textContent); } } return [document.querySelectorAll('.lesson .hint-gl button').length, out]; });
+const { MISSIONS } = await import('../src/missions/missions.js'); let links = 0; const dead = [];
+for (const m of MISSIONS) { await start(m.id, 'standard', 80); const [n, out] = await everyHint(); links += n; dead.push(...out.map((x) => `${m.id}: ${x}`)); }
+await page.evaluate(() => window.__ch.campaign.ensure());
+for (let n = 0; n < 8; n++) { await page.evaluate((x) => { const c = window.__ch.campaign.c; c.chapter = x; window.__ch.campaign.play(x); }, n); await page.waitForSelector('.kbrief.on'); await page.keyboard.press('Escape'); await page.waitForTimeout(700); const [k, out] = await everyHint(); links += k; if (!k) dead.push(`chapter ${n + 1}: no hints`); dead.push(...out.map((x) => `chapter ${n + 1}: ${x}`)); if (n === 1) await shot('hint-chapter'); }
+dead.slice(0, 20).forEach((x) => console.log('    ' + x)); check(!dead.length && links > 200, `every hint in every mission and chapter leads to a full entry (${links} links)`);
 
 /* keyboard, and a card at the bottom edge of the screen */
 await page.evaluate(() => window.__ch.startMission(window.__ch.byId('def-hunt'))); await page.waitForTimeout(400);

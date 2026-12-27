@@ -97,6 +97,12 @@ export const CMD = {
   ip: c('Shows how this machine is connected. "ip a" lists its addresses and "ip r" shows which way traffic leaves.', { see: ['ip-address', 'network-interface', 'routing-table'] }),
   ifconfig: c('The older tool for showing addresses.', { same: 'ip', u: 'ifconfig', e: ['ifconfig'] }),
   ping: c('Asks a machine "are you there?" and times the answer. No answer does not prove it is off, because many firewalls ignore ping.', { see: ['icmp', 'latency', 'cmd:nmap'] }),
+  arp: c('Shows which MAC address belongs to which IP address nearby. ip neigh is the newer way.', { see: ['arp', 'mac-address', 'cmd:ip'] }),
+  traceroute: c('Lists every router between you and another machine, in order. It shows where on the way a connection stops.', { see: ['hop', 'ttl', 'routing-table'] }),
+  tracepath: c('A simpler tool that lists the routers on the way.', { same: 'traceroute', u: 'tracepath host', e: ['tracepath www'] }),
+  mtr: c('Combines traceroute and ping: the routers on the way, with how well each one answers.', { same: 'traceroute', u: 'mtr host', e: ['mtr www'] }),
+  ipcalc: c('Does subnet sums for you: the first and last address of a network, and how many machines fit in it.', { see: ['subnet', 'cidr', 'broadcast'] }),
+  getent: c('Looks a name up the way programs do: first in /etc/hosts, then in DNS.', { see: ['hosts-file', 'dns', 'cmd:dig'] }),
   dig: c('Asks DNS which address belongs to a name. Add a record type such as MX to ask for something else.', { see: ['dns', 'dns-record', 'zone-transfer'] }),
   nslookup: c('A simpler tool that asks DNS for an address.', { same: 'dig', u: 'nslookup name', e: ['nslookup shop.tayri.lab'] }),
   host: c('The shortest way to look a name up in DNS.', { same: 'dig', u: 'host name', e: ['host shop.tayri.lab'] }),
@@ -109,6 +115,7 @@ export const CMD = {
   ncat: c('A newer version of netcat, made by the nmap project.', { same: 'nc', u: 'ncat HOST PORT', e: ['ncat -lvnp 4444'] }),
   netcat: c('The full name of nc.', { same: 'nc', u: 'netcat HOST PORT', e: ['netcat -lvnp 4444'] }),
   tcpdump: c('Records the packets passing through this machine. With -A it prints their contents, which shows why sending passwords without encryption is dangerous.', { see: ['packet', 'sniffing', 'encryption'] }),
+  tshark: c('Reads captured traffic and understands what is in it: web requests, DNS questions, conversations. It is Wireshark for the terminal.', { see: ['pcap', 'cmd:tcpdump', 'packet'] }),
   python3: c('Runs Python programs. In this lab it is used for its one-line web server, a quick way to hand files to another machine.', { see: ['http', 'script'] }),
   python: c('Another name for Python.', { same: 'python3', u: 'python -m http.server PORT', e: ['python -m http.server 8000'] }),
   /* attack */
@@ -119,6 +126,8 @@ export const CMD = {
   hashcat: c('Cracks hashes very fast, usually with a graphics card. You choose the hash type by number: -m 0 is MD5 and -m 1400 is SHA-256.', { see: ['hash', 'cracking', 'cmd:john'] }),
   hashid: c('Guesses which type of hash you have from its length and shape. Several types look alike, so treat the answer as a hint.', { see: ['hash', 'cmd:hashcat'] }),
   submit: c('Hands in a flag. This command belongs to Breachpoint and does not exist on real systems.', { see: ['flag'] }),
+  answer: c('Answers a question in a mission step, just like the answer box in the lesson panel. This command belongs to Breachpoint.', { see: ['cmd:submit'] }),
+  labcheck: c('Checks your work in missions where you fix something, and gives you the flag when everything is right. This command belongs to Breachpoint.', { see: ['cmd:submit', 'hardening'] }),
   newip: c('Gives you a different lab address after a defender blocks you. It belongs to Breachpoint, and shows why blocking one address is rarely enough.', { see: ['ip-address', 'firewall'] }),
   /* defense */
   ufw: c('A simple firewall for Linux. Block everything incoming by default, then allow only the ports you need. Allow SSH before you enable it, or you can lock yourself out.', { see: ['firewall', 'default-deny', 'port'] }),
@@ -144,7 +153,7 @@ export const CMD = {
 
 /* Names that are also everyday English words. In running text they only become
    links where they are clearly used as a command (see match.js). */
-export const COMMON_WORDS = new Set('find cut sort who last file type which for while if function help man history clear exit logout host hostname date top kill id head tail less more touch service free strings true false export env uptime isolate submit edit stat groups diff ip w ss su sh dash cat python bash ping echo'.split(' '));
+export const COMMON_WORDS = new Set('find cut sort who last file type which for while if function help man history clear exit logout host hostname date top kill id head tail less more touch service free strings true false export env uptime isolate submit edit stat groups diff ip w ss su answer arp mtr sh dash cat python bash ping echo'.split(' '));
 
 const opts = (name) => MAN[name]?.o || [];
 export const COMMAND_ENTRIES = Object.entries(CMD).map(([name, x]) => {

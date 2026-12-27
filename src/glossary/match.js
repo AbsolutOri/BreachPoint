@@ -1,10 +1,17 @@
 import { TERMS, CATEGORIES } from './terms.js';
 import { COMMAND_ENTRIES, COMMON_WORDS } from './commands.js';
+import LESSONS from './lessons.js';
+import { explain } from './explain.js';
 
 /* Lookup and text matching for the glossary. No DOM in here, so tests can use it. */
 export { CATEGORIES };
 export const ENTRIES = [...COMMAND_ENTRIES, ...TERMS].sort((a, b) => a.title.replace(/^\W+/, '').localeCompare(b.title.replace(/^\W+/, ''), 'en', { sensitivity: 'base' }));
 export const byId = new Map(ENTRIES.map((e) => [e.id, e]));
+for (const e of ENTRIES) Object.assign(e, { how: '', use: [], watch: '' }, LESSONS[e.id]);
+
+/* A command line, piece by piece. Command names get the first sentence of their entry. */
+const inShort = (name) => byId.get('cmd:' + name)?.text.replace(/^[A-Z]\w+(?: \w+){0,2}\. /, '').split(/(?<=[.?])\s/)[0].replace(/\.$/, '') || '';
+export const breakdown = (line) => explain(line, inShort);
 
 const exact = new Map(), loose = new Map();
 for (const e of ENTRIES) for (const n of e.names) (e.command || /[A-Z]/.test(n) ? exact : loose).set(n, e);
@@ -48,7 +55,7 @@ export function search(q, cat = '') {
     if (n.includes(s)) return 0;
     if (n.some((x) => x.startsWith(s))) return 1;
     if (n.some((x) => x.includes(s))) return 2;
-    return s.length > 2 && `${e.text} ${e.why || ''}`.toLowerCase().includes(s) ? 3 : 9;
+    return s.length > 2 && `${e.text} ${e.why || ''} ${e.how}`.toLowerCase().includes(s) ? 3 : 9;
   };
   return pool.map((e) => [score(e), e]).filter(([n]) => n < 9).sort((a, b) => a[0] - b[0]).map(([, e]) => e);
 }

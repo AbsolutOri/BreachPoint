@@ -5,7 +5,7 @@ import { runQuery } from '../engine/siem.js';
 import { MAN } from '../engine/man.js';
 import { progressOf, goalOf, mustOf, commandsIn } from '../missions/difficulty.js';
 import { DifficultyPicker } from './difficulty.js';
-import { linkTerms } from './glossary.js';
+import { addHintLinks, linkTerms } from './glossary.js';
 
 /* Each app returns { icon, title, sub, node, focus?, dispose? } */
 
@@ -56,7 +56,7 @@ export function LessonApp(session, wm) {
         const hint = h('div', { class: 'hint', html: md(st.hint) }), open = level === 'beginner';
         if (open) { hint.classList.add('show'); for (const k of commandsIn(st.hint, MAN)) hint.append(h('div', { class: 'cmd-note' }, h('code', {}, k), ' ' + MAN[k].d)); }
         else txt.append(h('button', { class: 'hintbtn', onclick: () => hint.classList.toggle('show') }, 'Show hint'));
-        txt.append(hint);
+        addHintLinks(hint, st.hint, { missionId: m.id, step: i }); txt.append(hint);
       }
       const row = h('li', { class: 'step', 'data-i': i }, box, txt); stepsEl.append(row); return { row, box };
     });
@@ -193,7 +193,7 @@ export function HelpApp() {
   <h3>Colors</h3>
   <p>Click <strong>Theme</strong> at the right end of the top bar to change the colors of the whole app. Your choice is remembered.</p>
   <h3>Words you do not know</h3>
-  <p>Click any word with a <span class="gl-sample">dotted line</span> under it for a plain explanation. The <strong>Glossary</strong> has every term and command in one place, with a search box.</p>
+  <p>Click any word with a <span class="gl-sample">dotted line</span> under it for a plain explanation. Under every hint are links to the <strong>Glossary</strong>, which takes the command in the hint apart and shows how it works. It has every term and command in one place, with a search box.</p>
   <h3>In the terminal</h3>
   <p>Type <code>help</code> to list every command on the machine, and <code>man nmap</code> (or any command) for how to use it with examples. Start with the <strong>Foundations</strong> missions if the terminal is new to you.</p>
   <h3>Flags</h3>
