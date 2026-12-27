@@ -31,6 +31,8 @@ and legally.
 - **Live red-vs-blue** — a scripted attacker runs a real-time kill chain while you defend from
   a SOC console (alerts, log search, firewall, host isolation). Stop them before they reach
   the customer data.
+- **XP, ranks and achievements** — ten ranks from Initiate to Arch Knight. Finished missions count.
+- **Daily challenge** — a short new puzzle every day, made offline from the date, with a streak.
 
 The lab web apps run on a real in-memory SQL database with genuinely exploitable flaws
 (SQLi, XSS, IDOR, LFI, command injection), so the techniques actually work — safely, against

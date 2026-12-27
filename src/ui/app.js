@@ -8,13 +8,22 @@ import { TermApp, LessonApp, LogApp, AlertApp, MapApp, ScoreApp, HelpApp, ICON_s
 import { BrowserApp } from './browser.js';
 import { Campaign } from './campaign.js';
 import { recordLevel } from '../missions/difficulty.js';
-import { MISSIONS, byId } from '../missions/missions.js';
+import { MISSIONS, TRACKS, byId } from '../missions/missions.js';
 import { buildSandbox } from '../missions/sandbox.js';
 import { buildLive, RedTeam } from '../missions/live.js';
 import { startTour, tourSeen } from './tour.js';
+import { Progression } from '../progress/xp.js';
+import { dailyFor } from '../progress/daily.js';
+import { mountProgress, ProfileApp, PICON } from './progress.js';
+import { DailyApp } from './daily.js';
 
 const DONE = new Set(JSON.parse(localStorage.getItem('ch-done') || '[]'));
 const saveDone = () => localStorage.setItem('ch-done', JSON.stringify([...DONE]));
+
+const progression = new Progression({ storage: localStorage, missions: MISSIONS, tracks: TRACKS, done: DONE });
+/* the campaign and difficulty levels report through window events */
+window.addEventListener('bp-complete', ({ detail: d }) => { if (d?.kind === 'chapter') progression.chapter(d.id, d.level); else { const m = byId(d?.id); if (m) progression.mission(m, d.level); } });
+window.addEventListener('bp-campaign-end', () => progression.campaign());
 
 let wm, session, redteam, liveTray, campaign;
 
@@ -62,13 +71,28 @@ function startSandbox() {
   clearAll();
   const sb = buildSandbox();
   session = new Session({ w: sb.w, entry: sb.entry, targets: sb.targets, flags: sb.flags, kind: 'sandbox' });
-  session.onFlag = (v, ok) => { if (ok) wm.toast(`<b>Flag captured</b> — ${session.flagsFound.size}/${session.targets.length}`, 'good'); if (session.flagsFound.size === session.targets.length) wm.toast('<b>All flags captured — TAyriBox cleared!</b>', 'good'); };
+  session.onFlag = (v, ok) => { if (ok) countFlag(v); if (ok) wm.toast(`<b>Flag captured</b> — ${session.flagsFound.size}/${session.targets.length}`, 'good'); if (session.flagsFound.size === session.targets.length) wm.toast('<b>All flags captured — TAyriBox cleared!</b>', 'good'); };
   newTerm(0);
   wm.open(MapApp(session, wm), { ws: 0, tag: 'map' });
   wm.open(ScoreApp(session, wm), { ws: 1, tag: 'flags' });
   wm.open(HelpApp(), { ws: 1 });
   wm.goWs(0);
   wm.toast('<b>TAyriBox free-play</b> — 4 machines, 8 flags. Start with: nmap -sn 10.10.10.0/24', '');
+}
+function countFlag(v) {
+  const t = session.targets.find((x) => x.flag === v); if (!t || (session._counted ??= new Set()).has(v)) return;
+  session._counted.add(v); progression.flag(t.name); if (session._counted.size === session.targets.length) progression.sweep();
+}
+function startDaily() {
+  clearAll();
+  const puzzle = dailyFor(progression.today), w = newWorld({ speed: 1 }), entry = puzzle.build(w);
+  session = new Session({ w, entry, flags: puzzle.accepted, kind: 'daily' });
+  wm.open(DailyApp(session, progression, puzzle), { ws: 0, tag: 'daily' });
+  newTerm(0);
+}
+function openProfile() {
+  for (const [i, ws] of wm.wss.entries()) { const w = ws.find((x) => x.tag === 'rank'); if (w) { wm.goWs(i); wm.setFocus(w); return; } }
+  wm.open(ProfileApp(progression), { tag: 'rank' });
 }
 function startLive() {
   clearAll();
@@ -94,6 +118,7 @@ function startLive() {
   session._live = L;
 }
 function endLive(win, reason) {
+  progression.live({ win, clean: !redteam?.narrated.login });
   wm.setTray([h('div', { class: 'tray' }, h('b', { style: { color: win ? 'var(--green)' : 'var(--red)' } }, win ? '✓ DEFENDED' : '✗ BREACHED'))]);
   wm.toast(`<b>${win ? 'You held the line!' : 'They got in.'}</b> ${reason}`, win ? 'good' : 'bad');
 }
@@ -106,6 +131,8 @@ function registerLauncher() {
     { name: 'Story campaign', icon: ICON.play, desc: 'The Ninth Night', run: () => campaign.open() },
     { name: 'TAyriBox free-play', icon: ICON.target, desc: 'attack the lab network', run: () => startSandbox() },
     { name: 'Live defense (red vs blue)', icon: ICON.swords, desc: 'realtime', run: () => startLive() },
+    { name: 'Daily challenge', icon: PICON.day, desc: 'new every day', run: () => startDaily() },
+    { name: 'Rank and achievements', icon: PICON.rank, desc: 'your progress', run: () => openProfile() },
     { name: 'Log Search', icon: ICON.log, desc: 'SOC', run: () => session && wm.open(LogApp(session, wm), { tag: 'logs' }) },
     { name: 'Alerts', icon: ICON.bell, desc: 'detections', run: () => session && wm.open(AlertApp(session, wm), { tag: 'alerts' }) },
     { name: 'Network Map', icon: ICON.map, desc: 'topology', run: () => session && wm.open(MapApp(session, wm), { tag: 'map' }) },
@@ -138,12 +165,14 @@ async function main() {
   wm = new WM(el('#root'));
   campaign = new Campaign({ wm, startMission, clearAll, startSandbox });
   registerLauncher();
+  mountProgress(wm, progression, { openProfile, openDaily: startDaily });
   // the first start opens with the Arch Knight; later ones land on the mission browser and help
   const first = !tourSeen();
   if (first) { startSandbox(); await boot(); runTour(); return; }
   await boot();
   home();
+  if (progression.isNew && progression.recovered) wm.toast(`<b>Your finished missions now count.</b> ${progression.xp.toLocaleString('en-US')} XP makes you ${progression.rank.name}.`, 'good');
 }
 window.addEventListener('unhandledrejection', (e) => { if (e.reason && e.reason.name === 'AbortError') e.preventDefault(); });
 window.addEventListener('DOMContentLoaded', main);
-window.__ch = { get campaign() { return campaign; }, runTour, startMission, startSandbox, startLive, byId, get session() { return session; }, get wm() { return wm; }, get redteam() { return redteam; } };
+window.__ch = { startDaily, openProfile, progression, get campaign() { return campaign; }, runTour, startMission, startSandbox, startLive, byId, get session() { return session; }, get wm() { return wm; }, get redteam() { return redteam; } };
