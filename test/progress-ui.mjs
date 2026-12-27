@@ -14,6 +14,7 @@ const shot = (n) => OUT && page.screenshot({ path: `${OUT}/${n}.png` });
 const load = async () => { await page.goto(`http://localhost:${srv.address().port}/index.html`); await page.waitForSelector('#boot', { state: 'detached', timeout: 15000 }); await page.waitForFunction(() => window.__ch.session); };
 /* an Alpha save: four finished missions and nothing else */
 await page.addInitScript(() => { if (!localStorage.getItem('ch-done')) localStorage.setItem('ch-done', JSON.stringify(['term-1', 'term-2', 'recon-1', 'web-sqli'])); });
+await page.addInitScript(() => localStorage.setItem('bp-tour', 'done')); // the tour has its own test
 await load(); await shot('1-old-save');
 const xp = () => page.evaluate(() => window.__ch.progression.xp);
 const first = await xp(); assert.ok(first >= 550, 'old missions count');
