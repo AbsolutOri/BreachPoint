@@ -5,7 +5,7 @@ self-contained simulated network called **TAyriBox**. Everything runs offline in
 app; nothing it does can reach a real computer or the internet, so you can practice freely
 and legally.
 
-> **Alpha 0.1.0.** Built and fully tested on Linux (all 32 missions solve end-to-end; the UI
+> **Alpha 0.2.0.** Built and fully tested on Linux (all 32 missions solve end-to-end; the UI
 > runs clean in the bundled Chromium). Not yet launched on real Windows from the build box.
 
 ## What's inside?
