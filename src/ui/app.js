@@ -50,19 +50,8 @@ function startMission(m, run = {}) {
   // defense/hunt missions get the SOC tools on ws2
   if (r.siem || m.siem || m.track === 'Defense') { wm.open(LogApp(session, wm), { ws: 1, tag: 'logs' }); wm.open(AlertApp(session, wm), { ws: 1, tag: 'alerts' }); }
   wm.open(MapApp(session, wm), { ws: 2, tag: 'map' });
-  // hunt mission: clicking the stock queries marks the step checks
-  if (m.id === 'def-hunt') {
-    session.onLogQuery = (q, res) => {
-      const p = session.progress;
-      if (/type:ssh_fail/.test(q) && res.alerts?.length) p.marks.foundBadIp = true;
-      if (/type:ssh_ok/.test(q) && res.hits.some((e) => e.ip === '203.0.113.66')) p.marks.foundBreach = true;
-      if (/type:privesc/.test(q) && res.hits.length) p.marks._priv = true;
-      if (/type:useradd/.test(q) && res.hits.length) p.marks._user = true;
-      p.marks.foundPost = p.marks._priv && p.marks._user;
-      session.onCheck?.();
-    };
-  }
-  if (m.onLog) session.onLogQuery = (q, res) => { m.onLog(q, res, session.progress); session.onCheck?.(); session.w.emit('query'); };
+  // missions can react to what the learner searches for in Log Search
+  if (m.onLogQuery) session.onLogQuery = (q, res) => { m.onLogQuery(q, res, session.progress); session.onCheck?.(); session.w.emit('query'); };
   if (m.verify) session._verifyTimer = setInterval(() => { m.verify(w); session.onCheck?.(); }, 1200);
   const oldDispose = session.dispose.bind(session); session.dispose = () => { clearInterval(session._verifyTimer); oldDispose(); };
   wm.goWs(0);

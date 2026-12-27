@@ -25,7 +25,7 @@ export function ansi(s) {
 /* very small markdown for lesson briefs: **bold**, `code`, paragraphs */
 export function md(s) {
   return String(s).split('\n\n').map((p) =>
-    '<p>' + esc(p).replace(/`([^`]+)`/g, (_, c) => `<code>${c}</code>`).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\n-\s/g, '<br>• ').replace(/\n/g, '<br>') + '</p>'
+    '<p>' + esc(p).replace(/`([^`]+)`/g, (_, c) => `<code>${c}</code>`).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/^-\s/, '• ').replace(/\n-\s/g, '<br>• ').replace(/\n/g, '<br>') + '</p>'
   ).join('');
 }
 export const fmtClock = (d = new Date()) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;

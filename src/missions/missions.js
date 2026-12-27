@@ -1,9 +1,15 @@
 import { newWorld, attacker, soc, shopHost, detectors, customers, cron, opsUser, opsSudo, mkFlag, strong, weak, PageSite } from '../engine/kit.js';
 import { md5, sha256, pick, rand } from '../engine/util.js';
+import { flagFor } from './helpers.js';
+import { FOUNDATIONS } from './packs/foundations.js';
+import { ATTACK } from './packs/attack.js';
+import { DEFENSE } from './packs/defense.js';
+import { NETBASICS } from './packs/netbasics.js';
+import { TRAFFIC } from './packs/traffic.js';
+import { NETDEFENSE } from './packs/netdefense.js';
 
 /* A mission builds its own small world and lists ordered steps.
    Each step's check(p) reads the Progress object (src/missions/state.js). */
-const flagFor = (slug) => `FLAG{${slug}-${Array.from({ length: 6 }, () => '0123456789abcdef'[rand(0, 15)]).join('')}}`;
 
 export const MISSIONS = [];
 const add = (m) => { MISSIONS.push(m); return m; };
@@ -190,6 +196,13 @@ add({
     { do: 'Log into web01 as ops and block the attacker IP at the firewall.', hint: 'ssh ops@web01, then: sudo ufw deny from 203.0.113.66 ; sudo ufw enable', check: (p) => p.banned('web01', '203.0.113.66') || p.host('web01')?.fw.rules.some((r) => r.from.includes('203.0.113.66') && r.act === 'deny') },
     { do: 'Read /root/incident-reward.txt on web01 and submit the flag.', hint: 'sudo cat /root/incident-reward.txt', check: (p) => p.flags.size > 0 },
   ],
+  onLogQuery(q, res, p) {
+    if (/type:ssh_fail/.test(q) && res.alerts?.length) p.marks.foundBadIp = true;
+    if (/type:ssh_ok/.test(q) && res.hits.some((e) => e.ip === '203.0.113.66')) p.marks.foundBreach = true;
+    if (/type:privesc/.test(q) && res.hits.length) p.marks._priv = true;
+    if (/type:useradd/.test(q) && res.hits.length) p.marks._user = true;
+    p.marks.foundPost = p.marks._priv && p.marks._user;
+  },
 });
 
 /* ================= DEFENSE: WEB FIX ================= */
@@ -218,9 +231,15 @@ Log in to fix it with: **ssh ops@shop.tayri.lab** (password **TayriOps-2026**).`
   ],
 });
 
-/* resolve nested _mission reference for checks that need mission-local data */
-MISSIONS.forEach((m) => { const b = m.build.bind(m); m.build = (w) => { const r = b(w); w._mission = m; return r; }; m.steps.forEach((s) => { const c = s.check; s.check = (p) => { p._mission = m; return c.call(m, p); }; }); });
+[...FOUNDATIONS, ...ATTACK, ...DEFENSE, ...NETBASICS, ...TRAFFIC, ...NETDEFENSE].forEach(add);
+MISSIONS.sort((a, b) => a.level - b.level); // easiest first inside every category
+/* question steps are done once they are answered */
+MISSIONS.forEach((m) => m.steps.forEach((s, i) => { if (s.ask) s.check = (p) => p.answered.has(i); }));
 
-export const TRACKS = ['Foundations', 'Attack', 'Defense'];
+/* resolve nested _mission reference for checks that need mission-local data */
+/* a step's text may depend on this run's random addresses: it is filled in when the mission is built */
+MISSIONS.forEach((m) => { const b = m.build.bind(m), text = m.steps.map((s) => s.do); m.steps.forEach((s) => { if (typeof s.do === 'function') s.do = ''; }); m.build = (w) => { const r = b(w); w._mission = m; m.steps.forEach((s, i) => { if (typeof text[i] === 'function') s.do = text[i].call(m); }); return r; }; m.steps.forEach((s) => { const c = s.check; s.check = (p) => { p._mission = m; return c.call(m, p); }; }); });
+
+export const TRACKS = ['Foundations', 'Networking Basics', 'Traffic Analysis', 'Attack', 'Defense', 'Network Defense'];
 export const byId = (id) => MISSIONS.find((m) => m.id === id);
 void md5; void sha256; void cron; void PageSite;

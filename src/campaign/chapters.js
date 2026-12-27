@@ -161,7 +161,7 @@ export const CHAPTERS = [
       put(`${t + 19}-slow-shop.txt`, `TICKET ${t + 19}\nOpened by   Jonas\n\nShop is slow for a few minutes around 02:15 at night. Probably backups.\n\nStatus      closed, "probably backups"\nClosed by   jonas\n`);
       net.live(); return { entry: { host: 'soc', user: 'analyst' }, net };
     },
-    onLog(q, r, p) {
+    onLogQuery(q, r, p) {
       const saw = (fn) => r.hits.some(fn);
       if (/203\.0\.113\.66|ssh_ok/.test(q) && saw((e) => e.ip === INTRUDER && e.type === 'ssh_ok')) p.marks.intruder = true;
       if (/mira|10\.10\.10\.77/.test(q) && saw((e) => e.ip === OLD && e.user === 'mira')) p.marks.mira = true;

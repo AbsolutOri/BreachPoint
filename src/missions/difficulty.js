@@ -38,12 +38,36 @@ export const GOALS = {
   'def-harden': { goal: 'Harden **web01** before it goes live. SSH must take keys only and never root, and the firewall must let in SSH and HTTPS and nothing else. Your account there is **ops**. The flag is in `/root/REWARD.txt`.', must: [1, 2, 3, 4] },
   'def-hunt': { goal: 'Someone broke into **web01**. Find their address in the logs and block it on the host. Your account there is **ops**. The flag is in `/root/incident-reward.txt`.', must: [3] },
   'def-webfix': { goal: 'Close every hole in the shop at `shop.tayri.lab` without taking it offline. Log in as **ops** with the password **TayriOps-2026**. The flag is in `/root/patched-flag.txt`.', must: [2, 4] },
+  'term-perms': { goal: 'Someone put a login key in your home folder with the wrong permissions. In `shared`, one file can be changed by everybody. Close it to `rw-r-----`, log in to **files01** as **backup** with the key, and submit the flag you find there.', must: [1] },
+  'term-services': { goal: 'Your machine is slow and its status page is down. Stop what is eating the processor, bring the page back, and submit the flag it shows.', must: [1] },
+  'term-crypto': { goal: 'In your home folder, `note.b64`, the `download` folder and `vault.enc` belong together. Find out which download was changed, encrypt `report.txt` into `report.enc`, open the vault and submit its flag.', must: [2] },
+  'recon-dns': { goal: 'Get the complete list of machines out of the DNS server for `tayri.lab`. One of them was never meant for visitors. Submit the flag it hides.' },
+  'def-brute': { goal: 'Someone is guessing SSH passwords on **web01** (`ssh ops@web01`). Get fail2ban running with a limit of **5**, starting by itself after a reboot, and leave no password login to guess at. `labcheck` shows what is still open and gives you the flag.' },
+  'net-address': { goal: (m) => `Find your own address, your gateway and its MAC address. A printer at \`${m._near}\` and a scanner at \`${m._far}\` answer web requests, but only one of them is on your network. Submit the flag from the other one.` },
+  'net-ports': { goal: 'Find every open port on `srv.tayri.lab`, not only the common ones. One of them introduces itself with a flag. Submit it.' },
+  'net-subnet': { goal: 'The office network `192.168.40.0/24` is split into four equal parts. The wiki at `192.168.40.100` is in your part, but your machine cannot reach it. Repair your own address, open the wiki and submit the flag.' },
+  'net-dns': { goal: '`http://intranet.tayri.lab/` opens the wrong server, although DNS has the right address. Find out why, repair it on your machine, and submit the flag from the real intranet.' },
+  'net-route': { goal: 'You can reach `www` (10.2.0.10) but not `vault` (10.3.0.10). Find where the journey ends and repair it. You may log in to the first router with `ssh netadmin@r1`. Submit the flag from the page on vault.' },
+  'net-trouble': { goal: 'This machine has three network faults, one above the other. The right settings are in `~/network-card.txt`. Open `http://news.tayri.lab/` and submit the flag.' },
+  'pkt-handshake': { goal: 'Watch the traffic between you and `10.10.10.20` while you connect to it. The web server sends a flag in a header that the page never shows. Catch it on the wire and submit it. You can open a second terminal with **Super+Enter**.', must: [4] },
+  'pkt-cleartext': { goal: 'In `~/cafe.pcap`, one visitor sent a password in plain text. Find it, log in to `http://shop.tayri.lab` as **nora**, and submit the flag in the note of invoice 1041.' },
+  'pkt-scan': { goal: 'Someone scanned `10.10.10.20` and then took a file. It is all in `~/dmz.pcap`. Find the address, the port and the file, and submit the flag inside it.' },
+  'pkt-beacon': { goal: 'One office machine in `~/office.pcap` is infected. It reports to its controller like clockwork and smuggles data out through DNS. Put the stolen data back together and submit the flag.' },
+  'nd-firewall': { goal: 'Repair the firewall on **db01** (`ssh ops@db01`). Port 5432 is only for web01, `10.10.10.20`. Port 22 is only for the admin network, `10.10.14.0/24`. `labcheck` shows what is still open and gives you the flag.' },
+  'nd-segment': { goal: 'Separate the networks on the router (`ssh netadmin@router`). The office `10.30.10.0/24` may open the erp page at `10.30.20.10` on port 80. Your machine, `10.30.10.5`, may use SSH to anywhere. Nothing else crosses. You can test from `ssh guest@laptop`. `labcheck` shows what is still open and gives you the flag.' },
+  'nd-arp': { goal: 'Someone sits between you and your gateway, `10.40.0.1`, and reads along. Make your machine use the real gateway for good. The office equipment is listed in `~/inventory.csv`. `labcheck` shows what is still open and gives you the flag.' },
+  'web-lfi': { goal: 'The shop at `shop.tayri.lab` offers its manuals through `/download?file=stove.txt`. Turn that link into a login on the server and submit the flag in `flag.txt`.' },
+  'web-cmdi': { goal: 'The shop has a forgotten ping tool at `http://shop.tayri.lab/admin/ping`. Turn it into a shell on the server and submit the flag in `/var/www/flag.txt`. Your address is `10.10.14.5`.' },
+  'privesc-cron': { goal: 'You are **deploy** on the web server (password `dragon2025`), without sudo. Something on this machine runs as root every few seconds. Use it to become root and submit the flag.' },
+  'def-ransom': { goal: 'Something is locking the files on **files01** (`ssh ops@files01`) right now. Cut the source off from your console, then restore `/srv/share` from a backup in `/backup` that you have checked. `labcheck` shows what is still open and gives you the flag.' },
+  'def-persist': { goal: 'An intruder left four ways back into **web01** (`ssh ops@web01`). Find and remove all of them, and keep your own access. `labcheck` shows what is still open and gives you the flag.' },
 };
-export function goalOf(m) { return m.goal || GOALS[m.id]?.goal || m.brief.split('\n\n')[0]; }
+export function goalOf(m) { const g = m.goal || GOALS[m.id]?.goal || m.brief.split('\n\n')[0]; return typeof g === 'function' ? g(m) : g; }
 export function mustOf(m) { return m.must || GOALS[m.id]?.must || []; }
 
 /* finished = every step for beginner and standard. An expert may take any route,
-   so only the last step and the `must` steps count. */
+   so only the last step and the `must` steps count. Question steps are guidance too,
+   so an expert does not have to answer them. */
 export function progressOf(m, level, done) {
   if (level !== 'expert') { const left = m.steps.map((_, i) => i).filter((i) => !done(i)); return { won: !left.length, left }; }
   const need = [...new Set([...mustOf(m), m.steps.length - 1])];
