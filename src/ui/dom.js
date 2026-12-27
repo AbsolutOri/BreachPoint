@@ -12,7 +12,7 @@ export function h(tag, props = {}, ...kids) {
 export const el = (sel, r = document) => r.querySelector(sel);
 export const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
 /* ANSI SGR -> span.an-* (only the colours our commands use) */
-const AN = { 1: 'bold', 31: 'red', 32: 'green', 33: 'yellow', 34: 'blue', 35: 'magenta', 36: 'cyan', 90: 'dim' };
+const AN = { 1: 'bold', 31: 'red', 32: 'green', 33: 'yellow', 34: 'blue', 35: 'magenta', 36: 'cyan', 90: 'dim', 95: 'accent' };
 export function ansi(s) {
   let out = '', open = 0; const parts = String(s).split(/\x1b\[(\d+)m/);
   for (let i = 0; i < parts.length; i++) {

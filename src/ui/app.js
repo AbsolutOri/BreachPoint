@@ -110,6 +110,7 @@ function registerLauncher() {
     { name: 'Alerts', icon: ICON.bell, desc: 'detections', run: () => session && wm.open(AlertApp(session, wm), { tag: 'alerts' }) },
     { name: 'Network Map', icon: ICON.map, desc: 'topology', run: () => session && wm.open(MapApp(session, wm), { tag: 'map' }) },
     { name: 'Flags', icon: ICON.flag, desc: 'scoreboard', run: () => session && session.targets.length && wm.open(ScoreApp(session, wm), { tag: 'flags' }) },
+    { name: 'Color theme', icon: ICON.palette, desc: 'change the look', run: () => wm.themes.show() },
     { name: 'Help', icon: ICON.help, desc: 'how to use this', run: () => wm.open(HelpApp()) },
   ];
   L.forEach((i) => wm.addLaunch(i));

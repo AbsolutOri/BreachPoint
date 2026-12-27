@@ -1,6 +1,7 @@
 import { h, el, fmtClock } from './dom.js';
 import { ICON } from './icons.js';
 import { ICON_span } from './apps.js';
+import { ThemePicker, sceneFor, onTheme } from './theme.js';
 
 /* A small i3/sway-style tiling window manager across 5 workspaces. */
 export class WM {
@@ -17,7 +18,8 @@ export class WM {
     this.trayEls = h('div', { class: 'right' });
     this.wsBtns = h('div', { class: 'ws' });
     this.bar.append(h('div', { class: 'logo' }, h('img', { class: 'brandimg', src: 'brand.png', alt: '' }), 'Breachpoint'), this.wsBtns, this.title, this.trayEls);
-    this.trayEls.append(this.clock);
+    this.themes = new ThemePicker(() => this.focus?.app.focus?.());
+    this.desk.append(this.themes.root); this.setTray([]);
     this.renderWs();
     setInterval(() => (this.clock.textContent = fmtClock()), 15000);
     this.buildLauncher();
@@ -28,7 +30,8 @@ export class WM {
     const tools = ('nmap masscan rustscan hydra medusa john hashcat sqlmap gobuster ffuf dirb feroxbuster wfuzz nikto wpscan nuclei amass subfinder theharvester recon-ng maltego netcat socat tcpdump wireshark tshark ettercap bettercap responder mitm6 impacket crackmapexec evil-winrm mimikatz bloodhound kerbrute enum4linux smbclient smbmap ldapsearch snmpwalk dnsrecon dnsenum fierce whatweb httpx katana hakrawler arjun dalfox xsstrike commix tplmap jwt-tool hashid hash-identifier cewl crunch cupp aircrack-ng reaver wifite kismet bully hcxdumptool macchanger proxychains tor sshuttle chisel ligolo frp msfconsole msfvenom searchsploit exploitdb empire covenant sliver havoc villain pwncat radare2 ghidra gdb pwndbg ltrace strace binwalk volatility autopsy foremost steghide exiftool openvas nessus nexpose lynis chkrootkit rkhunter clamav yara snort suricata zeek fail2ban ufw iptables nftables wireguard hping3 scapy mitmproxy burpsuite zaproxy sqlninja beef setoolkit gophish king-phisher').split(' ');
     const rows = [];
     for (let i = 0; i < 90; i++) { let line = '', n = 0; while (line.length < 260 && n < 18) { line += tools[(i * 7 + n * 13) % tools.length] + '  ' + (520 + ((i * 29 + n * 101) % 480)) + ')  '; n++; } rows.push(line); }
-    this.wall.append(h('div', { class: 'moon' }), h('div', { class: 'names', text: rows.join('\n') }), h('img', { class: 'emblem', src: 'brand.png', alt: '' }));
+    const scene = h('div', { class: 'scene' }); onTheme((id) => { scene.innerHTML = sceneFor(id); });
+    this.wall.append(scene, h('div', { class: 'moon' }), h('div', { class: 'names', text: rows.join('\n') }), h('img', { class: 'emblem', src: 'brand.png', alt: '' }));
   }
   renderWs() {
     this.wsBtns.innerHTML = '';
@@ -100,7 +103,7 @@ export class WM {
       else if (e.key === 'Enter') { const it = vis[this.lSel]; if (it) { this.hideLauncher(); it.run(this); } }
     });
   }
-  showLauncher() { this.launch.classList.add('show'); this.lInput.value = ''; this.lSel = 0; this.renderLauncher(); this.lInput.focus(); }
+  showLauncher() { this.themes.hide(); this.launch.classList.add('show'); this.lInput.value = ''; this.lSel = 0; this.renderLauncher(); this.lInput.focus(); }
   hideLauncher() { this.launch.classList.remove('show'); this.focus?.app.focus?.(); }
   renderLauncher(keepSel) {
     const q = this.lInput.value.toLowerCase();
@@ -110,7 +113,7 @@ export class WM {
     vis.forEach((it, i) => this.lOpts.append(h('div', { class: 'opt' + (i === this.lSel ? ' sel' : ''), onmouseenter: () => { this.lSel = i; this.renderLauncher(true); }, onclick: () => { this.hideLauncher(); it.run(this); } }, h('span', { class: 'ic', html: it.icon }), h('span', { class: 'nm' }, it.name), h('span', { class: 'ds' }, it.desc || ''))));
   }
   toast(text, kind = '') { const t = h('div', { class: 'toast ' + kind, html: text }); this.toasts.append(t); setTimeout(() => { t.style.transition = 'opacity .4s'; t.style.opacity = '0'; setTimeout(() => t.remove(), 400); }, kind === 'bad' || kind === 'warn' ? 5200 : 3200); }
-  setTray(els) { this.trayEls.innerHTML = ''; els.forEach((e) => this.trayEls.append(e)); this.trayEls.append(this.clock); }
+  setTray(els) { this.trayEls.innerHTML = ''; els.forEach((e) => this.trayEls.append(e)); this.trayEls.append(this.themes.btn, this.clock); }
   key(e) {
     const sup = e.metaKey || (e.altKey && !e.ctrlKey && e.key.length === 1 && /[0-9dw]/i.test(e.key));
     if ((e.ctrlKey && e.code === 'Space') || (e.metaKey && e.key.toLowerCase() === 'd')) { e.preventDefault(); this.launch.classList.contains('show') ? this.hideLauncher() : this.showLauncher(); return; }

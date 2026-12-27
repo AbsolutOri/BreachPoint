@@ -17,6 +17,7 @@ export const ICON = {
   flag: s('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'),
   help: s('<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 4.5 1.5c0 1.5-2 2-2 3"/><path d="M12 17h.01"/>'),
   edit: s('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>'),
+  palette: s('<path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.3-1-1.5-1-2.6 0-.9.7-1.5 1.7-1.5H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><path d="M7.5 12h.01M9.5 7.8h.01M14.5 7.8h.01"/>'),
   x: s('<path d="M6 6l12 12M18 6 6 18"/>'),
   min: s('<path d="M5 12h14"/>'),
   play: s('<path d="M7 5l12 7-12 7z"/>'),

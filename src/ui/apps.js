@@ -123,7 +123,7 @@ export function MapApp(session, wm) {
     const pos = {}; const cx = W / 2;
     you.forEach((hh, i) => pos[hh.name] = [W * 0.5 + (i - (you.length - 1) / 2) * 150, H - 64]);
     servers.forEach((hh, i) => { const a = Math.PI * (0.18 + 0.64 * (servers.length === 1 ? 0.5 : i / (servers.length - 1))); pos[hh.name] = [cx + Math.cos(a - Math.PI) * Math.min(W, 560) * 0.37, 70 + (i % 2) * 36]; });
-    for (const hh of servers) for (const y of you) { if (!w.routable(y.ips[0], hh.ips[0]) && !y.ips.some((i) => w.routable(i, hh.ips[0]))) continue; const [x1, y1] = pos[y.name], [x2, y2] = pos[hh.name]; const ln = document.createElementNS(svg.namespaceURI, 'line'); ln.setAttribute('x1', x1); ln.setAttribute('y1', y1); ln.setAttribute('x2', x2); ln.setAttribute('y2', y2); ln.setAttribute('stroke', hh.isolated ? '#ffd43b' : '#2d384a'); ln.setAttribute('stroke-width', '1.3'); if (hh.isolated) ln.setAttribute('stroke-dasharray', '4 4'); svg.append(ln); }
+    for (const hh of servers) for (const y of you) { if (!w.routable(y.ips[0], hh.ips[0]) && !y.ips.some((i) => w.routable(i, hh.ips[0]))) continue; const [x1, y1] = pos[y.name], [x2, y2] = pos[hh.name]; const ln = document.createElementNS(svg.namespaceURI, 'line'); ln.setAttribute('x1', x1); ln.setAttribute('y1', y1); ln.setAttribute('x2', x2); ln.setAttribute('y2', y2); ln.setAttribute('class', hh.isolated ? 'ln iso' : 'ln'); svg.append(ln); }
     for (const hh of hosts) { const [x, y] = pos[hh.name] || [cx, H / 2]; const owned = hh.sessions.some((sx) => /203\.0\.113|198\.51/.test(sx.src)) || hh._owned; const cls = 'node' + (hh.kind === 'you' ? ' you' : '') + (hh.down ? ' down' : '') + (hh.isolated ? ' iso' : '') + (owned ? ' owned' : ''); node.append(h('div', { class: cls, style: { left: x + 'px', top: y + 'px' } }, h('div', { class: 'box', html: roleIcon(hh) }), h('div', { class: 'lab' }, hh.name), h('div', { class: 'ip' }, hh.ips[0]))); }
   };
   const off = w.on((e) => { if (['hosts', 'fw', 'isolate', 'login', 'priv', 'svc'].includes(e.type)) render(); });
@@ -153,6 +153,8 @@ export function HelpApp() {
   <tr><td>Tab (in terminal)</td><td>Auto-complete commands and paths</td></tr>
   <tr><td>Ctrl+C</td><td>Stop a running command</td></tr>
   </table>
+  <h3>Colors</h3>
+  <p>Click <strong>Theme</strong> at the right end of the top bar to change the colors of the whole app. Your choice is remembered.</p>
   <h3>In the terminal</h3>
   <p>Type <code>help</code> to list every command on the machine, and <code>man nmap</code> (or any command) for how to use it with examples. Start with the <strong>Foundations</strong> missions if the terminal is new to you.</p>
   <h3>Flags</h3>

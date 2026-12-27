@@ -1,6 +1,6 @@
 import { ShErr } from './shell.js';
 import { modeStr, norm, dirname, basename } from './fs.js';
-import { c, pad, lpad, md5, sha1, sha256, sha512, b64e, b64d, lsDate, syslogDate, hms, isIp, net24, inCidr, rand, enc, strip } from './util.js';
+import { c, DESKTOP, pad, lpad, md5, sha1, sha256, sha512, b64e, b64d, lsDate, syslogDate, hms, isIp, net24, inCidr, rand, enc, strip } from './util.js';
 import { MAN } from './man.js';
 
 export const COMMANDS = {};
@@ -341,14 +341,14 @@ def('newip', async (x) => { x.out('Switching to another lab address...\n'); awai
 def('neofetch fastfetch', (x) => {
   const art = ['                   -.', '                  .o+.', '                 `ooo/', '                `+oooo:', '               `+oooooo:', '               -+oooooo+:', '             `/:-:++oooo+:', '            `/++++/+++++++:', '           `/++++++++++++++:', '          `/+++ooooooooooooo/`', '         ./ooosssso++osssssso+`', '        .oossssso-````/ossssss+`', '       -osssssso.      :ssssssso.', '      :osssssss/        osssso+++.', '     /ossssssss/        +ssssooo/-', '   `/ossssso+/:-        -:/+osssso+-', '  `+sso+:-`                 `.-/+oso:', ' `++:.                           `-/+/', ' .`                                 `/'];
   const h = x.h, up = '1 hour, ' + (12 + (h.name.length * 7) % 48) + ' mins';
-  const info = [`${c.red(c.bold('root'))}@${c.red(c.bold(h.name))}`, c.red('-----------------'),
-    `${c.red('OS')}: ${h.os}`, `${c.red('Kernel')}: 6.13.8-zen1-1-zen`, `${c.red('Uptime')}: ${up}`,
-    `${c.red('Packages')}: 383 (pacman)`, `${c.red('Shell')}: bash 5.2.37`, `${c.red('WM')}: Breachpoint (tiling)`,
-    `${c.red('Theme')}: BlackArch-red`, `${c.red('Terminal')}: breach-term`, `${c.red('CPU')}: AMD Ryzen 5 7500F (sim)`,
-    `${c.red('Memory')}: 333MiB / 3869MiB`, `${c.red('Local IP')}: ${h.ips[0]}`, '', `${c.red('Scope')}: TAyriBox lab network only`,
+  const info = [`${c.accent(c.bold('root'))}@${c.accent(c.bold(h.name))}`, c.accent('-----------------'),
+    `${c.accent('OS')}: ${h.os}`, `${c.accent('Kernel')}: 6.13.8-zen1-1-zen`, `${c.accent('Uptime')}: ${up}`,
+    `${c.accent('Packages')}: 383 (pacman)`, `${c.accent('Shell')}: bash 5.2.37`, `${c.accent('WM')}: Breachpoint (tiling)`,
+    `${c.accent('Theme')}: ${DESKTOP.theme}`, `${c.accent('Terminal')}: breach-term`, `${c.accent('CPU')}: AMD Ryzen 5 7500F (sim)`,
+    `${c.accent('Memory')}: 333MiB / 3869MiB`, `${c.accent('Local IP')}: ${h.ips[0]}`, '', `${c.accent('Scope')}: TAyriBox lab network only`,
     [c.dim, c.red, c.green, c.yellow, c.blue, c.magenta, c.cyan, c.bold].map((f) => f('\u2588\u2588\u2588')).join('')];
   const n = Math.max(art.length, info.length);
-  for (let k = 0; k < n; k++) x.out(c.red(pad(art[k] || '', 38)) + '  ' + (info[k] || '') + '\n');
+  for (let k = 0; k < n; k++) x.out(c.accent(pad(art[k] || '', 38)) + '  ' + (info[k] || '') + '\n');
 });
 
 export const OFFENSIVE_BIN = ['nmap', 'gobuster', 'hydra', 'john', 'hashcat', 'whois', 'submit', 'hashid', 'newip'];

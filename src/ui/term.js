@@ -46,7 +46,7 @@ export class Terminal {
     else if (e.key === 'c' && e.ctrlKey) { if (this.busy && this.abort) { this.abort.abort(); } else { this.write(this.rendered() + '^C\n'); this.input.value = ''; } }
     else if (e.key === 'l' && e.ctrlKey) { e.preventDefault(); this.out.innerHTML = ''; }
   }
-  rendered() { const p = this.sh.ps1; return `\x1b[31m[ \x1b[0m\x1b[31m${p.user}\x1b[0m@\x1b[32m${p.host}\x1b[0m\x1b[33m ${p.dir}\x1b[0m\x1b[31m ]${p.root ? '#' : '$'} \x1b[0m`; }
+  rendered() { const p = this.sh.ps1; return `\x1b[95m[ \x1b[0m\x1b[95m${p.user}\x1b[0m@\x1b[32m${p.host}\x1b[0m\x1b[33m ${p.dir}\x1b[0m\x1b[95m ]${p.root ? '#' : '$'} \x1b[0m`; }
   tab() {
     const { word, opts } = this.sh.complete(this.input.value);
     if (opts.length === 1) this.input.value = this.input.value.slice(0, this.input.value.length - word.length) + opts[0];

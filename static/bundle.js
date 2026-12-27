@@ -948,7 +948,8 @@
   var b64e = (s2) => btoa(String.fromCharCode(...enc(s2)));
   var b64d = (s2) => new TextDecoder().decode(Uint8Array.from(atob(s2.replace(/\s+/g, "")), (c2) => c2.charCodeAt(0)));
   var col = (n) => (s2) => `\x1B[${n}m${s2}\x1B[0m`;
-  var c = { red: col(31), green: col(32), yellow: col(33), blue: col(34), magenta: col(35), cyan: col(36), dim: col(90), bold: col(1) };
+  var c = { red: col(31), green: col(32), yellow: col(33), blue: col(34), magenta: col(35), cyan: col(36), dim: col(90), accent: col(95), bold: col(1) };
+  var DESKTOP = { theme: "BlackArch-red" };
   var strip = (s2) => s2.replace(/\x1b\[\d+m/g, "");
   var esc = (s2) => String(s2 ?? "").replace(/[&<>"']/g, (m2) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[m2]);
   var pad = (s2, n) => String(s2).padEnd(n);
@@ -1156,7 +1157,7 @@ ${tidy(r.out.replace(/\x1b\[\d+m/g, ""))}</pre>`;
   }
   var el = (sel, r = document) => r.querySelector(sel);
   var esc2 = (s2) => String(s2 ?? "").replace(/[&<>"]/g, (m2) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[m2]);
-  var AN = { 1: "bold", 31: "red", 32: "green", 33: "yellow", 34: "blue", 35: "magenta", 36: "cyan", 90: "dim" };
+  var AN = { 1: "bold", 31: "red", 32: "green", 33: "yellow", 34: "blue", 35: "magenta", 36: "cyan", 90: "dim", 95: "accent" };
   function ansi(s2) {
     let out = "", open = 0;
     const parts = String(s2).split(/\x1b\[(\d+)m/);
@@ -1224,6 +1225,7 @@ ${tidy(r.out.replace(/\x1b\[\d+m/g, ""))}</pre>`;
     flag: s('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'),
     help: s('<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 4.5 1.5c0 1.5-2 2-2 3"/><path d="M12 17h.01"/>'),
     edit: s('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>'),
+    palette: s('<path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.3-1-1.5-1-2.6 0-.9.7-1.5 1.7-1.5H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><path d="M7.5 12h.01M9.5 7.8h.01M14.5 7.8h.01"/>'),
     x: s('<path d="M6 6l12 12M18 6 6 18"/>'),
     min: s('<path d="M5 12h14"/>'),
     play: s('<path d="M7 5l12 7-12 7z"/>'),
@@ -3039,25 +3041,25 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
     const art = ["                   -.", "                  .o+.", "                 `ooo/", "                `+oooo:", "               `+oooooo:", "               -+oooooo+:", "             `/:-:++oooo+:", "            `/++++/+++++++:", "           `/++++++++++++++:", "          `/+++ooooooooooooo/`", "         ./ooosssso++osssssso+`", "        .oossssso-````/ossssss+`", "       -osssssso.      :ssssssso.", "      :osssssss/        osssso+++.", "     /ossssssss/        +ssssooo/-", "   `/ossssso+/:-        -:/+osssso+-", "  `+sso+:-`                 `.-/+oso:", " `++:.                           `-/+/", " .`                                 `/"];
     const h2 = x.h, up = "1 hour, " + (12 + h2.name.length * 7 % 48) + " mins";
     const info = [
-      `${c.red(c.bold("root"))}@${c.red(c.bold(h2.name))}`,
-      c.red("-----------------"),
-      `${c.red("OS")}: ${h2.os}`,
-      `${c.red("Kernel")}: 6.13.8-zen1-1-zen`,
-      `${c.red("Uptime")}: ${up}`,
-      `${c.red("Packages")}: 383 (pacman)`,
-      `${c.red("Shell")}: bash 5.2.37`,
-      `${c.red("WM")}: Breachpoint (tiling)`,
-      `${c.red("Theme")}: BlackArch-red`,
-      `${c.red("Terminal")}: breach-term`,
-      `${c.red("CPU")}: AMD Ryzen 5 7500F (sim)`,
-      `${c.red("Memory")}: 333MiB / 3869MiB`,
-      `${c.red("Local IP")}: ${h2.ips[0]}`,
+      `${c.accent(c.bold("root"))}@${c.accent(c.bold(h2.name))}`,
+      c.accent("-----------------"),
+      `${c.accent("OS")}: ${h2.os}`,
+      `${c.accent("Kernel")}: 6.13.8-zen1-1-zen`,
+      `${c.accent("Uptime")}: ${up}`,
+      `${c.accent("Packages")}: 383 (pacman)`,
+      `${c.accent("Shell")}: bash 5.2.37`,
+      `${c.accent("WM")}: Breachpoint (tiling)`,
+      `${c.accent("Theme")}: ${DESKTOP.theme}`,
+      `${c.accent("Terminal")}: breach-term`,
+      `${c.accent("CPU")}: AMD Ryzen 5 7500F (sim)`,
+      `${c.accent("Memory")}: 333MiB / 3869MiB`,
+      `${c.accent("Local IP")}: ${h2.ips[0]}`,
       "",
-      `${c.red("Scope")}: TAyriBox lab network only`,
+      `${c.accent("Scope")}: TAyriBox lab network only`,
       [c.dim, c.red, c.green, c.yellow, c.blue, c.magenta, c.cyan, c.bold].map((f) => f("\u2588\u2588\u2588")).join("")
     ];
     const n = Math.max(art.length, info.length);
-    for (let k = 0; k < n; k++) x.out(c.red(pad(art[k] || "", 38)) + "  " + (info[k] || "") + "\n");
+    for (let k = 0; k < n; k++) x.out(c.accent(pad(art[k] || "", 38)) + "  " + (info[k] || "") + "\n");
   });
   var OFFENSIVE_BIN = ["nmap", "gobuster", "hydra", "john", "hashcat", "whois", "submit", "hashid", "newip"];
   var BASE_BIN = Object.keys(COMMANDS).filter((k) => !COMMANDS[k].builtin && ![...OFFENSIVE_BIN, "bash", "sh", "dash", "isolate"].includes(k));
@@ -3627,7 +3629,7 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
     }
     rendered() {
       const p = this.sh.ps1;
-      return `\x1B[31m[ \x1B[0m\x1B[31m${p.user}\x1B[0m@\x1B[32m${p.host}\x1B[0m\x1B[33m ${p.dir}\x1B[0m\x1B[31m ]${p.root ? "#" : "$"} \x1B[0m`;
+      return `\x1B[95m[ \x1B[0m\x1B[95m${p.user}\x1B[0m@\x1B[32m${p.host}\x1B[0m\x1B[33m ${p.dir}\x1B[0m\x1B[95m ]${p.root ? "#" : "$"} \x1B[0m`;
     }
     tab() {
       const { word, opts } = this.sh.complete(this.input.value);
@@ -3993,9 +3995,7 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
         ln.setAttribute("y1", y1);
         ln.setAttribute("x2", x2);
         ln.setAttribute("y2", y2);
-        ln.setAttribute("stroke", hh.isolated ? "#ffd43b" : "#2d384a");
-        ln.setAttribute("stroke-width", "1.3");
-        if (hh.isolated) ln.setAttribute("stroke-dasharray", "4 4");
+        ln.setAttribute("class", hh.isolated ? "ln iso" : "ln");
         svg.append(ln);
       }
       for (const hh of hosts) {
@@ -4044,12 +4044,184 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
   <tr><td>Tab (in terminal)</td><td>Auto-complete commands and paths</td></tr>
   <tr><td>Ctrl+C</td><td>Stop a running command</td></tr>
   </table>
+  <h3>Colors</h3>
+  <p>Click <strong>Theme</strong> at the right end of the top bar to change the colors of the whole app. Your choice is remembered.</p>
   <h3>In the terminal</h3>
   <p>Type <code>help</code> to list every command on the machine, and <code>man nmap</code> (or any command) for how to use it with examples. Start with the <strong>Foundations</strong> missions if the terminal is new to you.</p>
   <h3>Flags</h3>
   <p>Challenges hide a <code>FLAG{...}</code>. When you find one, hand it in with <code>submit FLAG{...}</code>.</p>`;
     return { icon: ICON.help, title: "Help", sub: "getting started", node };
   }
+
+  // src/ui/theme.js
+  var THEMES = [
+    { id: "crimson", name: "Crimson", about: "The original. Black and blood red.", sys: "BlackArch-red" },
+    { id: "archblue", name: "Arch Blue", about: "Deep navy with the classic Arch blue.", sys: "Arch-blue" },
+    { id: "graphite", name: "Graphite", about: "Soft gray, low glare. Good for long sessions.", sys: "Graphite" },
+    { id: "evergreen", name: "Evergreen", about: "Dark forest with moss highlights.", sys: "Evergreen" },
+    { id: "daylight", name: "Daylight", about: "Light background for bright rooms.", sys: "Daylight" }
+  ];
+  var KEY = "bp-theme";
+  var known = (id) => THEMES.some((t) => t.id === id);
+  var listeners = /* @__PURE__ */ new Set();
+  var current = THEMES[0].id;
+  try {
+    const saved = localStorage.getItem(KEY);
+    if (known(saved)) current = saved;
+  } catch {
+  }
+  var apply = () => {
+    document.documentElement.dataset.theme = current;
+    DESKTOP.theme = THEMES.find((t) => t.id === current).sys;
+    listeners.forEach((f) => f(current));
+  };
+  apply();
+  function onTheme(f) {
+    listeners.add(f);
+    f(current);
+    return () => listeners.delete(f);
+  }
+  function setTheme(id) {
+    if (!known(id) || id === current) return;
+    current = id;
+    try {
+      localStorage.setItem(KEY, id);
+    } catch {
+    }
+    if (document.startViewTransition) document.startViewTransition(apply).finished.catch(() => {
+    });
+    else apply();
+    window.dispatchEvent(new CustomEvent("bp-theme", { detail: id }));
+  }
+  var rng = (s2) => () => ((s2 = s2 * 16807 % 2147483647) - 1) / 2147483646;
+  var n1 = (v) => v.toFixed(1);
+  var layer = (pts, k, extra = "") => `<path d="M${pts.map(([x, y]) => `${n1(x)} ${n1(y)}`).join("L")}L1600 900L0 900Z" style="fill:var(--sc${k})${extra}"/>`;
+  function ridge(seed, y0, rough, peaks) {
+    const r = rng(seed);
+    let pts = peaks.map(([x, y]) => [x, y0 - y]);
+    for (let d = 0, amp = rough; d < 5; d++, amp *= 0.52) {
+      pts = pts.flatMap((p, i) => {
+        const q = pts[i + 1];
+        return q ? [p, [(p[0] + q[0]) / 2 + (r() - 0.5) * amp * 0.5, (p[1] + q[1]) / 2 + (r() - 0.5) * amp]] : [p];
+      });
+    }
+    return pts;
+  }
+  function mountains() {
+    const r = rng(77);
+    let stars = "";
+    for (let i = 0; i < 110; i++) stars += `<circle cx="${n1(r() * 1600)}" cy="${n1(r() * r() * 480)}" r="${n1(0.5 + r() * 0.8)}" opacity="${(0.15 + r() * 0.5).toFixed(2)}"/>`;
+    return `<g style="fill:var(--sc5)">${stars}</g>` + layer(ridge(5, 700, 60, [[0, 60], [180, 170], [360, 90], [560, 330], [760, 120], [960, 210], [1180, 100], [1390, 250], [1600, 110]]), 1) + layer(ridge(9, 780, 60, [[0, 170], [160, 60], [420, 130], [680, 50], [900, 190], [1120, 370], [1330, 130], [1600, 210]]), 2) + layer(ridge(21, 830, 50, [[0, 60], [250, 200], [470, 70], [760, 130], [1020, 40], [1300, 150], [1600, 60]]), 3) + layer(ridge(34, 880, 34, [[0, 90], [330, 40], [640, 90], [980, 30], [1280, 70], [1600, 110]]), 4);
+  }
+  function contours() {
+    let out = "";
+    for (let i = 1; i <= 34; i++) {
+      const pts = [];
+      for (let k = 0; k < 120; k++) {
+        const a = k / 120 * Math.PI * 2, base = 12 + i * 27 + i * i * 0.55;
+        const warp = 1 + 0.17 * Math.sin(2 * a + 0.6 + i * 0.05) + 0.09 * Math.sin(3 * a + 1.9 - i * 0.06) + 0.035 * Math.sin(7 * a + i * 0.11);
+        pts.push(`${n1(1130 + Math.cos(a) * base * warp * 1.25)} ${n1(330 + Math.sin(a) * base * warp * 0.85)}`);
+      }
+      out += `<path d="M${pts.join("L")}Z" style="fill:none;stroke:var(--sc1);stroke-width:${i % 5 ? 0.8 : 1.7}" opacity="${i % 5 ? 0.5 : 0.75}"/>`;
+    }
+    return out;
+  }
+  function forest() {
+    const r = rng(43);
+    const trees = (k, ground, size, step, roll) => {
+      let d = `M0 900L0 ${ground}`;
+      for (let x = -10; x < 1600; x += step * (0.55 + r() * 0.8)) {
+        const y = ground + Math.sin(x / 210 + k * 2) * roll, H = size * (0.55 + r() * 0.75), W = H * 0.2, tiers = 6;
+        d += `L${n1(x - W)} ${n1(y)}`;
+        for (let t = 0; t < tiers; t++) {
+          const f = 1 - t / tiers, g = 1 - (t + 1) / tiers;
+          d += `L${n1(x - W * f)} ${n1(y - H * t / tiers)}L${n1(x - W * g * 0.62)} ${n1(y - H * (t + 0.85) / tiers)}`;
+        }
+        d += `L${n1(x)} ${n1(y - H * 1.06)}`;
+        for (let t = tiers - 1; t >= 0; t--) {
+          const f = 1 - t / tiers, g = 1 - (t + 1) / tiers;
+          d += `L${n1(x + W * g * 0.62)} ${n1(y - H * (t + 0.85) / tiers)}L${n1(x + W * f)} ${n1(y - H * t / tiers)}`;
+        }
+        d += `L${n1(x + W)} ${n1(y)}`;
+      }
+      return `<path d="${d}L1600 900Z" style="fill:var(--sc${k})"/>`;
+    };
+    return trees(1, 610, 95, 26, 26) + trees(2, 690, 150, 42, 24) + trees(3, 785, 215, 66, 20) + trees(4, 890, 300, 120, 14);
+  }
+  function dunes() {
+    const wave = (y, parts) => Array.from({ length: 81 }, (_, i) => {
+      const x = i * 20;
+      return [x, y + parts.reduce((s2, [amp, len, ph]) => s2 + amp * Math.sin(x / len + ph), 0)];
+    });
+    return '<circle cx="1190" cy="330" r="118" style="fill:var(--sc5)"/>' + layer(wave(560, [[44, 230, 0.4], [14, 90, 1]]), 1) + layer(wave(650, [[50, 280, 2.6], [12, 110, 0]]), 2) + layer(wave(745, [[42, 250, 4.6], [14, 120, 2]]), 3) + layer(wave(830, [[34, 300, 1.2], [10, 130, 3]]), 4);
+  }
+  var SCENES = { archblue: mountains, graphite: contours, evergreen: forest, daylight: dunes };
+  var drawn = {};
+  var sceneFor = (id) => drawn[id] ??= SCENES[id] ? `<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${SCENES[id]()}</svg>` : "";
+  var ThemePicker = class {
+    constructor(onClose) {
+      this.onClose = onClose;
+      this.btn = h("button", { id: "theme-btn", title: "Change color theme", "aria-haspopup": "dialog", "aria-expanded": "false", onclick: () => this.toggle() }, h("span", { html: ICON.palette }), "Theme");
+      this.cards = THEMES.map((t) => h(
+        "button",
+        { class: "swatch", "data-theme": t.id, role: "radio", onclick: () => setTheme(t.id) },
+        h(
+          "span",
+          { class: "pv" },
+          sceneFor(t.id) ? h("span", { class: "scene", html: sceneFor(t.id) }) : h("span", { class: "moon" }),
+          h("span", { class: "pw", "aria-hidden": "true", html: '<span class="pt"></span><span class="pl"><span class="an-accent">root</span>@<span class="an-green">lab</span> $ nmap</span><span class="pl"><span class="an-green">open</span> <span class="an-dim">22/tcp</span></span><span class="pl"><span class="an-yellow">warn</span> <span class="an-red">alert</span></span>' })
+        ),
+        h("span", { class: "cap" }, h("b", {}, t.name, h("span", { html: ICON.check })), h("span", {}, t.about))
+      ));
+      this.box = h(
+        "div",
+        { class: "box", role: "dialog", "aria-label": "Color theme" },
+        h("h2", {}, "Color theme"),
+        h("p", { class: "lead" }, "Click one to try it. Your choice is saved."),
+        h("div", { class: "grid", role: "radiogroup", "aria-label": "Color theme" }, this.cards)
+      );
+      this.root = h("div", { id: "themes", onmousedown: (e) => {
+        if (e.target === this.root) this.hide();
+      } }, this.box);
+      this.box.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          this.hide();
+          return;
+        }
+        const d = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 3, ArrowUp: -3 }[e.key];
+        const i = this.cards.indexOf(document.activeElement);
+        if (d && i >= 0) {
+          e.preventDefault();
+          const n = Math.min(Math.max(i + d, 0), this.cards.length - 1);
+          this.cards[n].focus();
+          setTheme(THEMES[n].id);
+        }
+      });
+      onTheme((id) => this.cards.forEach((c2, i) => {
+        const on = THEMES[i].id === id;
+        c2.setAttribute("aria-checked", String(on));
+        c2.tabIndex = on ? 0 : -1;
+      }));
+    }
+    get open() {
+      return this.root.classList.contains("show");
+    }
+    toggle() {
+      this.open ? this.hide() : this.show();
+    }
+    show() {
+      this.root.classList.add("show");
+      this.btn.setAttribute("aria-expanded", "true");
+      this.cards.find((c2) => c2.dataset.theme === current).focus();
+    }
+    hide() {
+      if (!this.open) return;
+      this.root.classList.remove("show");
+      this.btn.setAttribute("aria-expanded", "false");
+      this.onClose?.();
+    }
+  };
 
   // src/ui/wm.js
   var WM = class {
@@ -4073,7 +4245,9 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
       this.trayEls = h("div", { class: "right" });
       this.wsBtns = h("div", { class: "ws" });
       this.bar.append(h("div", { class: "logo" }, h("img", { class: "brandimg", src: "brand.png", alt: "" }), "Breachpoint"), this.wsBtns, this.title, this.trayEls);
-      this.trayEls.append(this.clock);
+      this.themes = new ThemePicker(() => this.focus?.app.focus?.());
+      this.desk.append(this.themes.root);
+      this.setTray([]);
       this.renderWs();
       setInterval(() => this.clock.textContent = fmtClock(), 15e3);
       this.buildLauncher();
@@ -4093,7 +4267,11 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
         }
         rows2.push(line);
       }
-      this.wall.append(h("div", { class: "moon" }), h("div", { class: "names", text: rows2.join("\n") }), h("img", { class: "emblem", src: "brand.png", alt: "" }));
+      const scene = h("div", { class: "scene" });
+      onTheme((id) => {
+        scene.innerHTML = sceneFor(id);
+      });
+      this.wall.append(scene, h("div", { class: "moon" }), h("div", { class: "names", text: rows2.join("\n") }), h("img", { class: "emblem", src: "brand.png", alt: "" }));
     }
     renderWs() {
       this.wsBtns.innerHTML = "";
@@ -4244,6 +4422,7 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
       });
     }
     showLauncher() {
+      this.themes.hide();
       this.launch.classList.add("show");
       this.lInput.value = "";
       this.lSel = 0;
@@ -4281,7 +4460,7 @@ ${z.host.motd ? z.host.motd + "\n" : ""}`);
     setTray(els) {
       this.trayEls.innerHTML = "";
       els.forEach((e) => this.trayEls.append(e));
-      this.trayEls.append(this.clock);
+      this.trayEls.append(this.themes.btn, this.clock);
     }
     key(e) {
       const sup = e.metaKey || e.altKey && !e.ctrlKey && e.key.length === 1 && /[0-9dw]/i.test(e.key);
@@ -5586,6 +5765,7 @@ TODO: stop leaving passwords.old world-readable in /srv/share
       { name: "Alerts", icon: ICON.bell, desc: "detections", run: () => session && wm.open(AlertApp(session, wm), { tag: "alerts" }) },
       { name: "Network Map", icon: ICON.map, desc: "topology", run: () => session && wm.open(MapApp(session, wm), { tag: "map" }) },
       { name: "Flags", icon: ICON.flag, desc: "scoreboard", run: () => session && session.targets.length && wm.open(ScoreApp(session, wm), { tag: "flags" }) },
+      { name: "Color theme", icon: ICON.palette, desc: "change the look", run: () => wm.themes.show() },
       { name: "Help", icon: ICON.help, desc: "how to use this", run: () => wm.open(HelpApp()) }
     ];
     L.forEach((i) => wm.addLaunch(i));

@@ -11,7 +11,9 @@ export const b64e = (s) => btoa(String.fromCharCode(...enc(s)));
 export const b64d = (s) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s+/g, '')), (c) => c.charCodeAt(0)));
 
 const col = (n) => (s) => `\x1b[${n}m${s}\x1b[0m`;
-export const c = { red: col(31), green: col(32), yellow: col(33), blue: col(34), magenta: col(35), cyan: col(36), dim: col(90), bold: col(1) };
+export const c = { red: col(31), green: col(32), yellow: col(33), blue: col(34), magenta: col(35), cyan: col(36), dim: col(90), accent: col(95), bold: col(1) };
+/* what the simulated desktop reports about itself; the UI keeps it in step with the color theme */
+export const DESKTOP = { theme: 'BlackArch-red' };
 export const strip = (s) => s.replace(/\x1b\[\d+m/g, '');
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
