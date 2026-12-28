@@ -67,6 +67,9 @@ The renderer is bundled with esbuild:
 npm run bundle
 ```
 
+If the window stays black or flickers, the graphics driver is the likely cause. Start the app with
+`--disable-gpu` to draw with the processor instead.
+
 ## Tests
 
 ```bash
@@ -82,6 +85,8 @@ node test/boss-ui.mjs      # boss fight screens in a headless browser
 node test/live.mjs   # live red-vs-blue outcomes
 node test/progress.mjs     # XP, old saves, and a year of daily challenges
 node test/progress-ui.mjs  # ranks and the daily challenge in the UI
+node test/motion.mjs       # input during animations, hurried changes, reduce motion
+node test/perf.mjs         # time limits for the busy moments
 node test/ui.mjs     # drives the full UI headless and screenshots it
 ```
 
@@ -93,6 +98,7 @@ src/missions/  missions + per-step checks, free-play sandbox, live mode
 src/bosses/    boss fights: the referee (fight.js) and one file per opponent
 src/campaign/  story campaign: chapters, case file, network, the live night
 src/ui/        renderer (window manager, terminal, panels) — bundled to static/bundle.js
+src/ui/motion.js   the one motion style: durations, curves and helpers
 src/main.cjs   Electron main process
 static/        index.html, app.css, fonts, sql-wasm (WASM), built bundle
 ```
