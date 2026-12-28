@@ -2,7 +2,8 @@
    Nothing here is a picture file. Colors come from the theme, or from `dark` on full-screen scenes.
 
    state: { fury 0..1, hurt 0..1 (the player was hit), struck 0..1 (the boss was hit), hp 0..1, dead } */
-const TAU = Math.PI * 2, still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+import { calm as still, onFrames } from './motion.js';
+const TAU = Math.PI * 2;
 const seeded = (n) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
 
 /* c: 2d context, W/H size, t seconds, s state, ink(a) and hot(a) colors */
@@ -64,7 +65,7 @@ export class Presence {
     this.id = id; this.dark = dark; this.frozen = frozen; this.node = document.createElement('canvas'); this.node.className = 'presence'; this.node.setAttribute('aria-hidden', 'true');
     this.s = { fury: 0.15, hurt: 0, struck: 0, hp: 1, dead: false }; this.to = { fury: 0.15, hp: 1 }; this.t = 3 + seeded(id.length) * 5; this.fit = new ResizeObserver(() => this.size()); this.fit.observe(this.node);
     this.theme = new MutationObserver(() => { this.pal = null; this.draw(); }); this.theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    let last = performance.now(), skip = false; const loop = (now) => { if (this.over) return; this.raf = requestAnimationFrame(loop); if (document.hidden || !this.node.isConnected || (skip = !skip)) return; const dt = Math.min(0.1, (now - last) / 1000); last = now; this.step(dt); }; if (!frozen && !still()) this.raf = requestAnimationFrame(loop);
+    if (!frozen && !still()) this.halt = onFrames(this.node, (dt) => this.step(dt));
   }
   size() { const r = this.node.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); if (!r.width) return; this.W = this.node.clientWidth; this.H = this.node.clientHeight; this.node.width = this.W * d; this.node.height = this.H * d; this.node.getContext('2d').setTransform(d, 0, 0, d, 0, 0); this.draw(); }
   step(dt) { const s = this.s, k = Math.min(1, dt * 2.5); s.fury += (this.to.fury - s.fury) * k; s.hp += (this.to.hp - s.hp) * k; s.hurt = Math.max(0, s.hurt - dt * 1.4); s.struck = Math.max(0, s.struck - dt * 0.9); this.t += dt * (1 + s.hurt * 2); this.draw(); }
@@ -74,5 +75,5 @@ export class Presence {
   }
   mood(fury, hp) { this.to = { fury, hp }; if (still()) this.draw(); return this; }
   hurt() { this.s.hurt = 1; } struck() { this.s.struck = 1; }
-  dispose() { this.over = true; cancelAnimationFrame(this.raf); this.fit.disconnect(); this.theme.disconnect(); }
+  dispose() { this.halt?.(); this.fit.disconnect(); this.theme.disconnect(); }
 }

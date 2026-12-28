@@ -1,6 +1,13 @@
 const { app, BrowserWindow, Menu, screen, shell } = require('electron');
 const path = require('path');
-app.commandLine.appendSwitch('disable-gpu');
+const fs = require('fs');
+/* The graphics card draws the app, so motion follows the refresh rate of the screen. If its driver keeps
+   crashing, this version remembers that and draws with the processor from the next start on.
+   Starting with --disable-gpu does the same by hand. */
+const SLOW = path.join(app.getPath('userData'), 'software-drawing');
+try { if (fs.readFileSync(SLOW, 'utf8') === app.getVersion()) app.disableHardwareAcceleration(); } catch { /* no such file: all is well */ }
+let crashes = 0;
+app.on('child-process-gone', (_e, d) => { if (d.type === 'GPU' && !['clean-exit', 'killed'].includes(d.reason) && ++crashes === 2) try { fs.mkdirSync(path.dirname(SLOW), { recursive: true }); fs.writeFileSync(SLOW, app.getVersion()); } catch { /* the next start tries the graphics card again */ } });
 /* One copy at a time: two would write to the same save, and the last one to close would win. */
 if (!app.requestSingleInstanceLock()) app.quit();
 else {

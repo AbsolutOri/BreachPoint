@@ -1,6 +1,7 @@
 import { h } from './dom.js';
 import { ICON } from './icons.js';
 import { DESKTOP } from '../engine/util.js';
+import { calm, T } from './motion.js';
 
 /* Color themes. The colors themselves are the [data-theme] blocks in static/app.css.
    To add one: a block there, an entry here, and (optionally) a backdrop scene. */
@@ -22,11 +23,15 @@ apply();
 export const getTheme = () => current;
 /* calls f now and after every change */
 export function onTheme(f) { listeners.add(f); f(current); return () => listeners.delete(f); }
-export function setTheme(id) {
+export function setTheme(id, from) {
   if (!known(id) || id === current) return;
   current = id;
   try { localStorage.setItem(KEY, id); } catch { /* still applies for this run */ }
-  if (document.startViewTransition) document.startViewTransition(apply).finished.catch(() => {}); else apply();
+  if (document.startViewTransition && !calm()) {
+    /* a click opens the new colors from that spot; with the keyboard they fade over */
+    const root = document.documentElement; root.classList.toggle('spread', !!from); const v = document.startViewTransition(apply); v.finished.catch(() => {});
+    if (from) v.ready.then(() => { const [x, y] = from, R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)); root.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${R}px at ${x}px ${y}px)`] }, { duration: T.scene, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' }); }, () => {});
+  } else apply();
   window.dispatchEvent(new CustomEvent('bp-theme', { detail: id }));
 }
 
@@ -98,7 +103,7 @@ export class ThemePicker {
   constructor(onClose) {
     this.onClose = onClose;
     this.btn = h('button', { id: 'theme-btn', title: 'Change color theme', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', onclick: () => this.toggle() }, h('span', { html: ICON.palette }), 'Theme');
-    this.cards = THEMES.map((t) => h('button', { class: 'swatch', 'data-theme': t.id, role: 'radio', onclick: () => setTheme(t.id) },
+    this.cards = THEMES.map((t) => h('button', { class: 'swatch', 'data-theme': t.id, role: 'radio', onclick: (e) => setTheme(t.id, e.detail && [e.clientX, e.clientY]) },
       h('span', { class: 'pv' }, sceneFor(t.id) ? h('span', { class: 'scene', html: sceneFor(t.id) }) : h('span', { class: 'moon' }),
         h('span', { class: 'pw', 'aria-hidden': 'true', html: '<span class="pt"></span><span class="pl"><span class="an-accent">root</span>@<span class="an-green">lab</span> $ nmap</span><span class="pl"><span class="an-green">open</span> <span class="an-dim">22/tcp</span></span><span class="pl"><span class="an-yellow">warn</span> <span class="an-red">alert</span></span>' })),
       h('span', { class: 'cap' }, h('b', {}, t.name, h('span', { html: ICON.check })), h('span', {}, t.about))));

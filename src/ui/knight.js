@@ -1,5 +1,6 @@
 import { h } from './dom.js';
 import { play } from './sound.js';
+import { calm } from './motion.js';
 
 /* The Arch Knight, animated from the brand artwork itself (static/knight.webp).
    The picture is laid over a mesh and the mesh is bent around the shoulders, so
@@ -11,7 +12,6 @@ const SHOULDER = [[262, 238], [504, 238]];
 const EYES = [[371, 221], [398, 221]], CORE = [388, 310];
 const PAD = 0.2; // room around the art for spread wings
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 let art = null;
 function loadArt() {
@@ -42,6 +42,33 @@ function buildMesh(img) {
   return (mesh = { verts, cells });
 }
 
+/* The same mesh drawn by the graphics card, which is fast enough for every refresh of a 120 Hz or faster
+   screen. Without one, make() returns null and the knight draws himself at 30 frames a second. */
+class MeshGL {
+  static make(img, { verts, cells }) {
+    try {
+      const canvas = document.createElement('canvas'), gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: true, depth: false, failIfMajorPerformanceCaveat: true }); if (!gl) return null;
+      const part = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }, p = gl.createProgram();
+      gl.attachShader(p, part(gl.VERTEX_SHADER, 'attribute vec2 a,t;uniform vec2 s;varying vec2 v;void main(){v=t;gl_Position=vec4(a.x/s.x*2.-1.,1.-a.y/s.y*2.,0,1);}'));
+      gl.attachShader(p, part(gl.FRAGMENT_SHADER, 'precision mediump float;varying vec2 v;uniform sampler2D m;void main(){gl_FragColor=texture2D(m,v);}'));
+      gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return null; gl.useProgram(p);
+      const fill = (name, data, how) => { const at = gl.getAttribLocation(p, name), b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, how); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0); return b; };
+      fill('t', new Float32Array(verts.flatMap((v) => [v.x / W, v.y / H])), gl.STATIC_DRAW); const pts = new Float32Array(verts.length * 2), spots = fill('a', pts, gl.DYNAMIC_DRAW), idx = new Uint16Array(cells.flatMap(([a, b, d, e]) => [a, b, d, e, d, b]));
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+      for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+      return Object.assign(new MeshGL(), { canvas, gl, pts, spots, n: idx.length, size: gl.getUniformLocation(p, 's') });
+    } catch { return null; }
+  }
+  draw(P, w, h) {
+    const { gl, canvas, pts } = this;
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } gl.viewport(0, 0, w, h);
+    P.forEach(([x, y], i) => { pts[i * 2] = x; pts[i * 2 + 1] = y; }); gl.bindBuffer(gl.ARRAY_BUFFER, this.spots); gl.bufferSubData(gl.ARRAY_BUFFER, 0, pts);
+    gl.uniform2f(this.size, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawElements(gl.TRIANGLES, this.n, gl.UNSIGNED_SHORT, 0); return true;
+  }
+  dispose() { this.gl.getExtension('WEBGL_lose_context')?.loseContext(); }
+}
+
 const REST = { spread: 0, left: 0, right: 0, look: 0, lit: 1, eyes: 1, core: 0.45, rise: 0, alpha: 1 };
 
 export class Knight {
@@ -51,7 +78,7 @@ export class Knight {
     this.canvas = h('canvas', { class: 'knight-art' });
     this.node = h('div', { class: 'knight', 'aria-hidden': 'true' }, h('div', { class: 'knight-aura' }), this.canvas);
     this.resize(width);
-    loadArt().then((img) => { this.img = img; this.mesh = buildMesh(img); });
+    loadArt().then((img) => { if (this.dead) return; this.img = img; this.mesh = buildMesh(img); this.gl = MeshGL.make(img, this.mesh); if (this.gl) this.gap = 0; });
     const loop = (t) => { if (this.dead) return; this.raf = requestAnimationFrame(loop); if (t - this.last < this.gap) return; const dt = Math.min(0.1, (t - this.last) / 1000); this.last = t; this.step(dt, (t - this.t0) / 1000); this.subs.forEach((f) => f(dt)); };
     this.raf = requestAnimationFrame(loop);
   }
@@ -99,7 +126,9 @@ export class Knight {
     };
     const P = verts.map(bend);
     g.globalAlpha = Math.min(1, c.alpha);
-    for (const [a, b, d, e] of cells) { this.tri(g, verts, P, a, b, d); this.tri(g, verts, P, e, d, b); }
+    if (this.gl?.gl.isContextLost()) { this.gl = null; this.gap = 31; }
+    if (this.gl?.draw(P, this.canvas.width, this.canvas.height)) g.drawImage(this.gl.canvas, 0, 0);
+    else for (const [a, b, d, e] of cells) { this.tri(g, verts, P, a, b, d); this.tri(g, verts, P, e, d, b); }
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
     // light only where there is armour
     g.globalCompositeOperation = 'source-atop';
@@ -132,7 +161,7 @@ export class Knight {
     const sx = Math.max(0, Math.min(a.x, b.x, c.x) - 3), sy = Math.max(0, Math.min(a.y, b.y, c.y) - 3), sw = Math.min(W - sx, W / COLS + 6), sh = Math.min(H - sy, H / ROWS + 6);
     g.drawImage(this.img, sx, sy, sw, sh, sx, sy, sw, sh); g.restore();
   }
-  dispose() { this.dead = true; cancelAnimationFrame(this.raf); this.subs.clear(); this.node.remove(); }
+  dispose() { this.dead = true; this.gl?.dispose(); this.gl = null; cancelAnimationFrame(this.raf); this.subs.clear(); this.node.remove(); }
 }
 
 /* Types a line into `node` letter by letter. The full line keeps its final size from

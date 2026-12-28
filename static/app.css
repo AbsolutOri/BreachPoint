@@ -9,7 +9,10 @@
    --glow                accent as "r,g,b" for rgba()   --strong    brightest text
    --green --yellow --red --cyan --sev-*                 meaning colors, never decoration
    Names, descriptions and backdrops live in src/ui/theme.js. */
-:root{--mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;--sans:'Plex Sans',system-ui,sans-serif}
+:root{
+  /* motion: the same values as T and EASE in src/ui/motion.js */
+  --quick:.12s;--enter:.2s;--move:.23s;--scene:.48s;--ease:cubic-bezier(.2,.8,.2,1);--glide:cubic-bezier(.25,.9,.25,1);
+  --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;--sans:'Plex Sans',system-ui,sans-serif}
 :root,[data-theme="crimson"]{color-scheme:dark;
   --bg:#000000;--bg2:#0a0a0b;--panel:#0c0c0e;--panel2:#141416;--line:#202023;--line2:#2e2e32;
   --ink:#e9e9ec;--dim:#9a9aa1;--faint:#7f7f88;--strong:#fff;--arch:#dc143c;--arch-ink:#ff2f4d;--on-arch:#ffffff;--glow:224,30,55;
@@ -86,10 +89,11 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px so
 #bar .logo svg{height:19px;width:auto}
 #bar .logo .brandimg{height:22px;width:auto;margin:-4px 2px -4px 0;object-fit:contain}
 .empty .brandimg.lg{width:132px;height:auto;opacity:.92;margin-bottom:4px}
-.ws{display:flex;gap:2px}
-.ws button{padding:3px 10px;border-radius:4px;color:var(--dim);font-family:var(--mono);font-size:12px;transition:background .12s,color .12s}
-.ws button:hover{background:var(--panel2);color:var(--ink)}
-.ws button.active{background:var(--arch);color:var(--on-arch);font-weight:700}
+.ws{display:flex;gap:2px;position:relative}
+.ws .pill-on{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:4px;background:var(--arch);transition:transform var(--move) var(--glide),width var(--move) var(--glide)}
+.ws button{padding:3px 10px;border-radius:4px;color:var(--dim);font-family:var(--mono);font-size:12px;position:relative;z-index:1;transition:background var(--quick),color var(--quick)}
+.ws button:not(.active):hover{background:var(--panel2);color:var(--ink)}
+.ws button.active{color:var(--on-arch);font-weight:700}
 .ws button .n{opacity:.6;margin-right:5px;font-size:10px}
 #bar .title{color:var(--faint);font-family:var(--mono);margin-left:8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #bar .right{margin-left:auto;display:flex;align-items:center;gap:3px;padding-right:4px}
@@ -103,14 +107,21 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px so
 /* ===== desktop / tiling ===== */
 #desk{position:relative;flex:1;overflow:hidden;background:var(--desk)}
 /* BlackArch-style backdrop: scattered tool names + a big faint emblem, behind the tiles */
-#wall{position:absolute;inset:0;overflow:hidden;z-index:0;pointer-events:none}
+/* a little wider than the desk: it shifts behind the windows when the workspace changes */
+#wall{position:absolute;inset:0 -36px;overflow:hidden;z-index:0;pointer-events:none;contain:strict;will-change:transform;transform:translateX(calc(24px - var(--ws,0)*12px));transition:transform .42s var(--glide)}
 #wall .names{position:absolute;inset:-2% -2% 0 -2%;font-family:var(--mono);font-size:11px;line-height:1.5;color:rgba(255,45,62,.09);white-space:pre-wrap;word-break:break-word;letter-spacing:.5px;text-shadow:0 0 6px rgba(224,30,55,.12);transform:rotate(-1deg)}
 #wall .emblem{position:absolute;right:3%;bottom:1%;width:min(40vh,400px);opacity:var(--emblem)}
 #wall .scene,#wall .scene svg{position:absolute;inset:0;width:100%;height:100%}
 #wall .scene:not(:empty)~.moon,#wall .scene:not(:empty)~.names{display:none}
 #wall .moon{position:absolute;right:11%;top:5%;width:min(30vh,300px);height:min(30vh,300px);border-radius:50%;background:radial-gradient(circle at 42% 40%,rgba(255,70,90,.30),rgba(120,8,20,.14) 55%,transparent 72%);box-shadow:0 0 90px 20px rgba(200,20,40,.18)}
-#tiles{position:absolute;inset:8px;display:grid;gap:8px;z-index:1}
-.win{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--panel);border:1px solid var(--edge);border-radius:7px;overflow:hidden;box-shadow:0 10px 34px rgba(0,0,0,var(--shade)),0 0 0 1px rgba(0,0,0,calc(var(--shade)*.7))}
+#tiles{position:absolute;inset:8px;z-index:1}
+/* one page per workspace. A hidden page keeps its layout and its scroll positions, and costs nothing. */
+.page{position:absolute;inset:0;display:grid;gap:8px;visibility:hidden;content-visibility:hidden}
+.page.on,.page.going{visibility:visible;content-visibility:visible}.page.going{pointer-events:none}.page.on{z-index:1}
+#ghosts{position:absolute;inset:0;z-index:0;pointer-events:none}
+.slab{position:absolute;background:var(--panel);border:1px solid var(--edge);border-radius:7px;box-shadow:0 10px 34px rgba(0,0,0,var(--shade))}.slab.focus{border-color:var(--arch)}
+.fly{position:fixed;z-index:50;transform-origin:0 0;pointer-events:none;overflow:hidden;background:var(--panel);border:1px solid var(--arch);border-radius:7px}
+.win{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--panel);border:1px solid var(--edge);border-radius:7px;overflow:hidden;box-shadow:0 10px 34px rgba(0,0,0,var(--shade)),0 0 0 1px rgba(0,0,0,calc(var(--shade)*.7));transition:border-color var(--quick);contain:layout paint style}
 .win.focus{border-color:var(--arch);box-shadow:0 10px 36px rgba(0,0,0,var(--shade)),0 0 16px rgba(var(--glow),.22)}
 .win.focus .wt{background:linear-gradient(180deg,var(--head1),var(--head2));border-bottom-color:rgba(var(--glow),.5)}
 .win.focus .wt .nm{color:var(--head-ink)}
@@ -131,6 +142,7 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px so
 .term{height:100%;display:flex;flex-direction:column;background:var(--term);font-family:var(--mono);font-size:13.5px;line-height:1.5}
 .term-out{flex:1;overflow:auto;padding:10px 12px;white-space:pre-wrap;word-break:break-word}
 .term-line{min-height:1px}
+.term-block.full{content-visibility:auto}
 .term-out,.logv .result,.alerts,.score .fl,.score .tiny,.lesson-body{user-select:text}
 .term-inrow{display:flex;padding:1px 12px 11px}
 .prompt{white-space:pre;flex:0 0 auto}
@@ -151,20 +163,25 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px so
 .lesson-body strong{color:var(--strong);font-weight:600}
 .steps{list-style:none;margin:8px 0 0}
 .step{display:flex;gap:11px;padding:11px 0;border-top:1px solid var(--line)}
-.step .box{flex:0 0 auto;width:21px;height:21px;border-radius:6px;border:1.5px solid var(--line2);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--faint);transition:.2s}
+.step .box{flex:0 0 auto;width:21px;height:21px;border-radius:6px;border:1.5px solid var(--line2);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--faint);transition:background var(--enter),border-color var(--enter),color var(--enter),box-shadow var(--enter)}
 .step.done .box{background:var(--green);border-color:var(--green);color:var(--on-green)}
 .step.active .box{border-color:var(--arch);color:var(--arch-ink);box-shadow:0 0 0 3px rgba(var(--glow),.16)}
 .step .txt{flex:1}
+/* a step that was just finished: the box lands, the check is drawn, a light runs along the line */
+.step.just{position:relative}.step.just .box{animation:land .42s var(--ease)}.step.just .box path{stroke-dasharray:24;animation:draw .34s .08s var(--ease) backwards}
+.step.just::after{content:'';position:absolute;inset:0 -15px;pointer-events:none;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--green) 13%,transparent),transparent);opacity:0;animation:pass .7s var(--ease)}
+.steps.lv-beginner .step.active:not([data-i="0"]){animation:rise .26s .1s var(--ease) backwards}
+@keyframes land{from{transform:scale(1.5)}}@keyframes draw{from{stroke-dashoffset:24}}@keyframes pass{from{transform:translateX(-70%);opacity:1}to{transform:translateX(70%);opacity:0}}@keyframes rise{from{transform:translateY(8px);opacity:0}}
 .step .do{color:var(--ink)}.step.done .do{color:var(--dim)}
 .step .hint{margin-top:7px;font-size:12.5px;color:var(--dim);background:var(--bg2);border-left:2px solid var(--line2);border-radius:0 5px 5px 0;padding:7px 10px;display:none;line-height:1.55}
-.step .hint.show{display:block}.step .hint code{user-select:text}
+.step .hint.show{display:block;animation:rise var(--enter) var(--ease)}.step .hint code{user-select:text}
 .step .hintbtn{margin-top:5px;font-family:var(--mono);font-size:11.5px;color:var(--arch-ink)}
 .step .hintbtn:hover{text-decoration:underline}
 .lesson-foot{padding:11px 15px;border-top:1px solid var(--line);background:var(--panel2);display:flex;align-items:center;gap:10px}
 .bar-prog{flex:1;height:7px;background:var(--bg2);border-radius:4px;overflow:hidden}
-.bar-prog i{display:block;height:100%;background:linear-gradient(90deg,var(--arch),var(--arch-ink));width:0;transition:width .4s}
+.bar-prog i{display:block;height:100%;background:linear-gradient(90deg,var(--arch),var(--arch-ink));transform:translateX(calc(var(--p,0)*1% - 100%));transition:transform .5s var(--glide)}
 .win-badge{color:var(--green);font-weight:600;font-size:13px;display:none;align-items:center;gap:6px}
-.win-badge.show{display:flex}
+.win-badge.show{display:flex;animation:rise .42s .15s var(--ease) backwards}
 
 /* ===== generic lists / panels ===== */
 .pad{padding:12px 14px}
@@ -185,8 +202,8 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px so
 .browser h3{font-family:var(--mono);color:var(--arch-ink);font-size:12px;letter-spacing:.07em;text-transform:uppercase;margin:16px 0 9px}
 .browser h3:first-child{margin-top:0}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:11px}
-.card{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:13px 14px;cursor:pointer;transition:.14s;position:relative;overflow:hidden}
-.card:hover{border-color:var(--arch);transform:translateY(-2px)}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:13px 14px;cursor:pointer;transition:border-color var(--quick),transform .16s var(--ease);position:relative;overflow:hidden}
+.card:hover{border-color:var(--arch);transform:translateY(-2px)}.card:active{transform:scale(.985);transition-duration:.06s}
 .card .lv{position:absolute;top:0;right:0;font-family:var(--mono);font-size:10px;color:var(--faint);padding:5px 9px}
 .card h4{font-size:14.5px;font-weight:600;margin:0 0 6px;padding-right:40px}
 .card p{font-size:12.5px;color:var(--dim);line-height:1.5;margin:0 0 10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -215,8 +232,7 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px so
 
 /* alerts */
 .alerts{height:100%;overflow:hidden auto}
-.alert{padding:10px 13px;border-bottom:1px solid var(--line);border-left:3px solid var(--line2);animation:slidein .3s}
-@keyframes slidein{from{transform:translateX(14px);opacity:0}to{transform:none;opacity:1}}
+.alert{padding:10px 13px;border-bottom:1px solid var(--line);border-left:3px solid var(--line2)}
 .alert.crit{border-left-color:var(--sev-crit)}.alert.high{border-left-color:var(--sev-high)}.alert.med{border-left-color:var(--sev-med)}.alert.low{border-left-color:var(--sev-low)}
 .alert .top{display:flex;align-items:center;gap:8px;margin-bottom:4px}
 .alert .nm{font-weight:600}.alert .tip{font-size:12px;color:var(--dim);line-height:1.5}
@@ -226,7 +242,7 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px so
 .map{height:100%;position:relative;overflow:hidden;background:
   linear-gradient(var(--bg2),transparent),repeating-linear-gradient(0deg,transparent,transparent 23px,var(--grid) 24px),repeating-linear-gradient(90deg,transparent,transparent 23px,var(--grid) 24px)}
 .node{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px;cursor:default;width:94px}
-.node .box{width:50px;height:44px;border-radius:9px;background:var(--panel2);border:1.5px solid var(--line2);display:flex;align-items:center;justify-content:center;color:var(--dim);transition:.2s}
+.node .box{width:50px;height:44px;border-radius:9px;background:var(--panel2);border:1.5px solid var(--line2);display:flex;align-items:center;justify-content:center;color:var(--dim);transition:border-color .3s,color .3s,box-shadow .3s,opacity .3s}
 .node .box svg{width:22px;height:22px}
 .map.low .node{gap:1px}.map.low .node .box{width:34px;height:28px}.map.low .node .box svg{width:16px;height:16px}
 .node.you .box{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 16px rgba(57,208,216,.28)}
@@ -237,11 +253,19 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px so
 .node .ip{font-family:var(--mono);font-size:10px;color:var(--faint)}
 .map svg.links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .map .ln{stroke:var(--link);stroke-width:1.3}.map .ln.iso{stroke:var(--yellow);stroke-dasharray:4 4}
-.map .pkt{fill:var(--arch-ink)}
+.map .pkt{position:absolute;left:-2.5px;top:-2.5px;width:5px;height:5px;border-radius:50%;background:var(--arch-ink);pointer-events:none}
+.map .node{z-index:1}.map .ln{transition:stroke .3s}
 
 /* launcher (rofi-style) */
-#launch{position:absolute;inset:0;background:var(--scrim);backdrop-filter:blur(3px);display:none;align-items:flex-start;justify-content:center;z-index:60}
+#launch{position:absolute;inset:0;background:var(--scrim);display:none;align-items:flex-start;justify-content:center;z-index:60}
 #launch.show{display:flex}
+/* panels: open at once and settle in, and are gone for the mouse the moment they close */
+#launch,#themes,#soundbox{opacity:0;pointer-events:none;transition:opacity .1s,display .1s allow-discrete}
+#launch.show,#themes.show,#soundbox:not([hidden]){opacity:1;pointer-events:auto;transition:opacity var(--quick) var(--ease),display var(--quick) allow-discrete}
+@starting-style{#launch.show,#themes.show,#soundbox:not([hidden]){opacity:0}}
+#launch .box{transform:translateY(-6px) scale(.985);transition:transform .1s}#launch.show .box{transform:none;transition:transform .17s var(--ease)}
+#themes .box,#soundbox{transform-origin:100% 0}#themes .box{transform:scale(.97);transition:transform .1s}#themes.show .box{transform:none;transition:transform .17s var(--ease)}
+@starting-style{#launch.show .box{transform:translateY(-10px) scale(.975)}#themes.show .box{transform:translateY(-6px) scale(.965)}}
 #launch .box{margin-top:12vh;width:520px;max-width:92vw;background:var(--panel);border:1px solid var(--arch);border-radius:11px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,var(--shade))}
 #launch input{width:100%;background:var(--panel2);border:0;border-bottom:1px solid var(--line);padding:14px 17px;color:var(--ink);font-family:var(--mono);font-size:15px;outline:0}
 #launch .opts{max-height:46vh;overflow:auto}
@@ -261,21 +285,22 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px so
 
 /* scoreboard */
 .score .row .fl{font-family:var(--mono);color:var(--dim)}
-.score .row.got .fl{color:var(--green)}
+.score .row.got .fl{color:var(--green)}.score .row.just{animation:mark 1.1s var(--ease)}@keyframes mark{from{background:color-mix(in srgb,var(--green) 32%,transparent);transform:translateX(-10px)}}
 .score .row .st{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--faint)}
 .score .row.got .st{color:var(--green)}
 
 /* toast */
 /* bottom right: a prompt starts at the left, so a message never covers what is being typed */
 #toasts{position:absolute;bottom:16px;right:16px;max-width:min(420px,calc(100% - 32px));display:flex;flex-direction:column;gap:8px;z-index:70;align-items:flex-end;pointer-events:none}
-.toast{background:var(--panel);border:1px solid var(--line2);border-left:3px solid var(--arch);border-radius:8px;padding:11px 16px;box-shadow:0 12px 34px rgba(0,0,0,var(--shade));animation:pop .3s;max-width:560px;font-size:13px}
+.toast{background:var(--panel);border:1px solid var(--line2);border-left:3px solid var(--arch);border-radius:8px;padding:11px 16px;box-shadow:0 12px 34px rgba(0,0,0,var(--shade));max-width:560px;font-size:13px}
 .toast.good{border-left-color:var(--green)}.toast.bad{border-left-color:var(--red)}.toast.warn{border-left-color:var(--yellow)}
 .toast b{color:var(--strong)}
-@keyframes pop{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
 
 /* boot + help */
-#boot{position:absolute;inset:0;background:var(--bg);z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;font-family:var(--mono);transition:opacity .5s}
-#boot .logo{width:200px;height:auto}
+#boot{position:absolute;inset:0;background:var(--bg);z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;font-family:var(--mono)}
+#boot.out{pointer-events:none}
+#boot .logo{width:200px;height:auto}#boot .logo,#boot .nm{animation:kin .3s}
+#boot .log div{animation:rise .16s var(--ease)}
 #boot .nm{font-size:22px;font-weight:600;color:var(--ink);letter-spacing:.02em}
 #boot .nm span{color:var(--arch-ink)}
 #boot .log{width:420px;max-width:86vw;height:118px;overflow:hidden;color:var(--faint);font-size:12px;line-height:1.7}
@@ -294,7 +319,7 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px so
 #theme-btn svg,.barbtn svg{width:15px;height:15px;color:var(--arch-ink);display:block}
 #themes{position:absolute;inset:0;z-index:65;display:none}
 #themes.show{display:block}
-#themes .box{position:absolute;top:8px;right:8px;width:640px;max-width:calc(100% - 16px);max-height:calc(100% - 16px);overflow:auto;background:var(--panel);border:1px solid var(--line2);border-radius:11px;padding:16px;box-shadow:0 24px 70px rgba(0,0,0,var(--shade));animation:pop .18s}
+#themes .box{position:absolute;top:8px;right:8px;width:640px;max-width:calc(100% - 16px);max-height:calc(100% - 16px);overflow:auto;background:var(--panel);border:1px solid var(--line2);border-radius:11px;padding:16px;box-shadow:0 24px 70px rgba(0,0,0,var(--shade))}
 #themes h2{font-size:15px;font-weight:600}
 #themes .lead{color:var(--dim);font-size:12.5px;margin:2px 0 13px}
 #themes .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
@@ -312,8 +337,9 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px so
 .swatch .cap b svg{width:14px;height:14px;color:var(--arch-ink);visibility:hidden}
 .swatch[aria-checked="true"] .cap b svg{visibility:visible}
 .swatch .cap span{display:block;color:var(--dim);font-size:11.5px;line-height:1.4;margin-top:2px}
+::view-transition{pointer-events:none}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
-@media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}#themes .box{animation:none}}
+.spread::view-transition-old(root),.spread::view-transition-new(root){animation:none;mix-blend-mode:normal}
 .term-in:focus-visible{outline:0}
 /* text that sits directly on a drawn backdrop needs more contrast than text in a window */
 [data-theme]:not([data-theme="crimson"]) .empty,[data-theme]:not([data-theme="crimson"]) .empty .muted{color:var(--ink)}
@@ -383,7 +409,6 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px so
   .gl-side{border-right:0}.glossary:not(.reading) .gl-detail,.glossary.reading .gl-side{display:none}
   .gl-back.root{display:flex}
 }
-@media (prefers-reduced-motion:reduce){.gl-card{animation:none}}
 /* ===== sound ===== */
 #sound-btn.off svg{color:var(--faint)}
 #sound-btn[aria-expanded="true"]{background:var(--panel2);color:var(--ink)}
@@ -404,4 +429,16 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px so
 .coach{display:flex;align-items:flex-start;gap:9px;margin:3px 0 7px;padding:5px 11px 5px 7px;width:fit-content;max-width:100%;border-left:2px solid var(--line2);background:var(--panel);color:var(--dim);font:13px/1.5 var(--sans);white-space:normal;animation:glin .25s}
 .coach img{height:19px;flex:0 0 auto;margin-top:0;opacity:.9}
 .coach code{font-family:var(--mono);font-size:12.5px;color:var(--ink)}
-@media (prefers-reduced-motion:reduce){.coach{animation:none}}
+/* ===== depth and rest ===== */
+/* a full-screen scene pushes the desk back; when it leaves, the desk comes forward again */
+#desk{transition:transform .5s var(--glide)}
+body:has(>.kbrief:not(.out),>.bintro:not(.out),>.bend:not(.out),#root>.story:not(.bye)) #desk{transform:scale(.965)}
+/* a press is felt at once */
+button{transition:background var(--quick),color var(--quick),border-color var(--quick)}
+.kbtn:active,.st-go:active,.st-opt:active,.bcard:active,.camp-link:active,.swatch:active,.ask button:active{transform:scale(.98)}
+/* reduce motion: nothing travels, everything is simply there. New UI needs no rule of its own. */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
+  ::view-transition-old(root),::view-transition-new(root){animation:none!important}
+  #wall,body #desk{transform:none!important}
+}

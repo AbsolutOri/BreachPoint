@@ -3,7 +3,7 @@
 .insignia svg{width:100%;height:100%;display:block}
 .insignia img{position:absolute;left:17%;top:19%;width:66%;height:58%;object-fit:contain}
 .xpbar{height:4px;border-radius:2px;background:var(--line2);overflow:hidden}
-.xpbar i{display:block;height:100%;background:var(--arch);transition:width .6s}
+.xpbar i{display:block;height:100%;background:var(--arch);transform:translateX(calc(var(--p,0)*1% - 100%));transition:transform .7s var(--glide)}
 
 /* top bar */
 #bar .title{min-width:0;flex:1 1 0}
@@ -81,13 +81,21 @@
 .toast.xp b,.toast.ach-t b{color:var(--ink)}
 #promote{position:fixed;inset:0;z-index:85;display:flex;align-items:center;pointer-events:none;background:rgba(0,0,0,.6);animation:pfade .35s}
 #promote .band{width:100%;display:flex;align-items:center;justify-content:center;gap:34px;padding:34px;background:linear-gradient(90deg,transparent,rgba(9,9,11,.96) 22%,rgba(9,9,11,.96) 78%,transparent)}
-#promote .insignia{animation:pstamp .5s cubic-bezier(.2,.8,.2,1)}
+#promote .band{animation:popen .5s var(--ease)}
+#promote .insignia{overflow:hidden;animation:pstamp .5s .06s cubic-bezier(.2,.8,.2,1) backwards}
+#promote .insignia::after{content:'';position:absolute;inset:-20%;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.34) 50%,transparent 58%);transform:translateX(-90%);animation:psheen .9s .55s ease-in-out}
 #promote .tx{animation:pslide .6s .12s both cubic-bezier(.2,.8,.2,1)}
 #promote .tx span{display:block;font-size:14px;color:#a9abb0}
 #promote .tx strong{font-size:46px;font-weight:600;line-height:1.1;color:#f1f2f3}
 #promote.out{opacity:0;transition:opacity .45s}
+@keyframes popen{from{clip-path:inset(46% 0)}to{clip-path:inset(0)}}
+@keyframes psheen{to{transform:translateX(90%)}}
 @keyframes pfade{from{opacity:0}}
 @keyframes pstamp{from{transform:scale(1.45);opacity:0}}
 @keyframes pslide{from{transform:translateX(26px);opacity:0}}
-@media (prefers-reduced-motion:reduce){#promote,#promote *{animation:none}}
 @media (max-width:1150px){.pchip:not(.day) .xpbar{display:none}}
+
+/* a finished mission. The knight stays black and white in every theme. */
+.winband{position:fixed;inset:21vh 0 auto;z-index:84;pointer-events:none}
+.wb-in{display:flex;align-items:center;justify-content:center;gap:24px;padding:20px;background:linear-gradient(90deg,transparent,rgba(9,9,11,.95) 24%,rgba(9,9,11,.95) 76%,transparent)}
+.wb-in img{height:74px}.wb-in span{display:block;font-size:13.5px;color:#a9abb0}.wb-in strong{display:block;font-size:30px;font-weight:600;line-height:1.2;color:#f1f2f3}

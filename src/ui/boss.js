@@ -60,11 +60,11 @@ function BossApp(fight, session, wm) {
   const tile = (map, u, box) => { let n = map.get(u.id); if (!n) { n = h('div', { class: 'bu' }, h('i', {}), h('span', {}, h('b', {}), u.note && h('small', {}, u.note))); map.set(u.id, n); box.append(n); } const b = n.querySelector('b'); if (b.textContent !== u.label) b.textContent = u.label; if (n.dataset.s !== u.state) { if (n.dataset.s && ['lost', 'gone'].includes(u.state)) n.classList.add('now'); n.dataset.s = u.state; n.title = `${u.label}: ${WORD[u.state] || u.state}`; } };
   const groups = new Map(); for (const u of fight.units) { const g = u.group || ''; if (!groups.has(g)) { const box = h('div', { class: 'bf-units' }); groups.set(g, box); board.append(g && h('h4', {}, g), box); } }
   const paint = () => {
-    drawTask(); time.textContent = clock(fight.left); time.classList.toggle('late', fight.left <= 60);
-    [...bar.children].forEach((x, i) => { x.className = i < fight.at ? 'gone' : i === fight.at ? 'now' : ''; }); bar.setAttribute('aria-label', `${boss.name}: ${boss.phases.length - fight.at} of ${boss.phases.length} left`);
+    drawTask(); const left = clock(fight.left); if (time.textContent !== left) time.textContent = left; time.classList.toggle('late', fight.left <= 60);
+    [...bar.children].forEach((x, i) => { const c = i < fight.at ? 'gone' : i === fight.at ? 'now' : ''; if (x.className !== c) x.className = c; }); bar.setAttribute('aria-label', `${boss.name}: ${boss.phases.length - fight.at} of ${boss.phases.length} left`);
     for (const u of fight.units) tile(tiles, u, groups.get(u.group || '')); const side = boss.board?.(fight);
     if (side) { if (!foeBox) { foeBox = h('div', { class: 'bf-units foes' }); head.before(h('div', { class: 'bf-h' }, side.title), foeBox); } side.cells.forEach((c) => tile(foes, c, foeBox)); }
-    count.textContent = `${fight.standing().length} of ${fight.units.length} ${boss.unit}`; if (fight.meter) { meter.hidden = false; meter.firstChild.textContent = `${fight.meter.label} ${Math.round(fight.meter.v)}`; const i = meter.querySelector('i'); i.style.width = fight.meter.v + '%'; meter.classList.toggle('high', fight.meter.v >= 60); }
+    count.textContent = `${fight.standing().length} of ${fight.units.length} ${boss.unit}`; if (fight.meter) { meter.hidden = false; meter.firstChild.textContent = `${fight.meter.label} ${Math.round(fight.meter.v)}`; const i = meter.querySelector('i'); i.style.setProperty('--p', fight.meter.v); meter.classList.toggle('high', fight.meter.v >= 60); }
     const danger = Math.max(stake(fight), fight.left < 60 ? 1 - fight.left / 75 : 0); look.mood(0.12 + 0.85 * danger, fight.over && fight.result?.win ? 0 : 1 - fight.at / (boss.phases.length + 0.6));
   };
   const node = h('div', { class: 'lesson bfight' },
