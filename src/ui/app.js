@@ -17,6 +17,8 @@ import { Progression } from '../progress/xp.js';
 import { dailyFor } from '../progress/daily.js';
 import { mountProgress, ProfileApp, PICON } from './progress.js';
 import { DailyApp } from './daily.js';
+import * as sound from './sound.js';
+import { coachOn, setCoach } from './term.js';
 
 const DONE = new Set(JSON.parse(localStorage.getItem('ch-done') || '[]'));
 const saveDone = () => localStorage.setItem('ch-done', JSON.stringify([...DONE]));
@@ -50,7 +52,7 @@ function startMission(m, run = {}) {
   session = new Session({ w, mission: m, entry: r.entry, kind: 'mission' });
   session.onWin = () => {
     const level = session.easiest, first = recordLevel(m.id, level);
-    if (!run.onWin) { DONE.add(m.id); saveDone(); wm.toast(`<b>Mission complete:</b> ${m.title}. Well done.`, 'good'); }
+    if (!run.onWin) { DONE.add(m.id); saveDone(); wm.toast(`<b>Mission complete:</b> ${m.title}. Well done.`, 'good', 'complete'); }
     window.dispatchEvent(new CustomEvent('bp-complete', { detail: { kind: run.onWin ? 'chapter' : 'mission', id: m.id, level, first } }));
     run.onWin?.(level);
   };
@@ -72,7 +74,7 @@ function startSandbox() {
   clearAll();
   const sb = buildSandbox();
   session = new Session({ w: sb.w, entry: sb.entry, targets: sb.targets, flags: sb.flags, kind: 'sandbox' });
-  session.onFlag = (v, ok) => { if (ok) countFlag(v); if (ok) wm.toast(`<b>Flag captured</b> — ${session.flagsFound.size}/${session.targets.length}`, 'good'); if (session.flagsFound.size === session.targets.length) wm.toast('<b>All flags captured — TAyriBox cleared!</b>', 'good'); };
+  session.onFlag = (v, ok) => { if (ok) countFlag(v); if (ok) wm.toast(`<b>Flag captured</b> — ${session.flagsFound.size}/${session.targets.length}`, 'good', 'flag'); if (session.flagsFound.size === session.targets.length) wm.toast('<b>All flags captured — TAyriBox cleared!</b>', 'good', 'complete'); };
   newTerm(0);
   wm.open(MapApp(session, wm), { ws: 0, tag: 'map' });
   wm.open(ScoreApp(session, wm), { ws: 1, tag: 'flags' });
@@ -121,7 +123,7 @@ function startLive() {
 function endLive(win, reason) {
   progression.live({ win, clean: !redteam?.narrated.login });
   wm.setTray([h('div', { class: 'tray' }, h('b', { style: { color: win ? 'var(--green)' : 'var(--red)' } }, win ? '✓ DEFENDED' : '✗ BREACHED'))]);
-  wm.toast(`<b>${win ? 'You held the line!' : 'They got in.'}</b> ${reason}`, win ? 'good' : 'bad');
+  wm.toast(`<b>${win ? 'You held the line!' : 'They got in.'}</b> ${reason}`, win ? 'good' : 'bad', win ? 'win' : 'lose');
 }
 
 /* One glossary window at a time: reuse it wherever it is open. */
@@ -150,6 +152,7 @@ function registerLauncher() {
     { name: 'Network Map', icon: ICON.map, desc: 'topology', run: () => session && wm.open(MapApp(session, wm), { tag: 'map' }) },
     { name: 'Flags', icon: ICON.flag, desc: 'scoreboard', run: () => session && session.targets.length && wm.open(ScoreApp(session, wm), { tag: 'flags' }) },
     { name: 'Color theme', icon: ICON.palette, desc: 'change the look', run: () => wm.themes.show() },
+    { name: 'Mistake coach', icon: ICON.help, get desc() { return coachOn() ? 'on · turn it off' : 'off · turn it on'; }, run: () => { setCoach(!coachOn()); wm.toast(coachOn() ? 'The Arch Knight points out what went wrong with a command. He stays quiet on Expert.' : 'The mistake coach is off.'); } },
     { name: 'Guided tour', icon: ICON.shield, desc: 'with the Arch Knight', run: () => runTour() },
     { name: 'Glossary', icon: ICON.glossary, desc: 'F1 · terms explained', run: () => openGlossary() },
     { name: 'Help', icon: ICON.help, desc: 'how to use this', run: () => wm.open(HelpApp()) },
@@ -180,6 +183,7 @@ async function main() {
   registerLauncher();
   initGlossary({ open: openGlossary });
   wm.addBarButton(h('button', { title: 'Look up a term or command (F1)', onclick: () => openGlossary() }, h('span', { html: ICON.glossary }), 'Glossary'));
+  sound.mountSound(wm);
   mountProgress(wm, progression, { openProfile, openDaily: startDaily });
   // the first start opens with the Arch Knight; later ones land on the mission browser and help
   const first = !tourSeen();
@@ -189,4 +193,4 @@ async function main() {
 }
 window.addEventListener('unhandledrejection', (e) => { if (e.reason && e.reason.name === 'AbortError') e.preventDefault(); });
 window.addEventListener('DOMContentLoaded', main);
-window.__ch = { startDaily, openProfile, progression, get campaign() { return campaign; }, runTour, startMission, startSandbox, startLive, byId, openGlossary, get session() { return session; }, get wm() { return wm; }, get redteam() { return redteam; } };
+window.__ch = { sound, startDaily, openProfile, progression, get campaign() { return campaign; }, runTour, startMission, startSandbox, startLive, byId, openGlossary, get session() { return session; }, get wm() { return wm; }, get redteam() { return redteam; } };

@@ -188,10 +188,15 @@ export function HelpApp() {
   <tr><td>Tab (in terminal)</td><td>Auto-complete commands and paths</td></tr>
   <tr><td>Ctrl+C</td><td>Stop a running command</td></tr>
   <tr><td>F1</td><td>Open the glossary</td></tr>
+  <tr><td>Ctrl+M</td><td>Sound on or off</td></tr>
   <tr><td>Ctrl+click (in terminal)</td><td>Explain the word you click</td></tr>
   </table>
   <h3>Colors</h3>
   <p>Click <strong>Theme</strong> at the right end of the top bar to change the colors of the whole app. Your choice is remembered.</p>
+  <h3>Sound</h3>
+  <p>Click <strong>Sound</strong> in the top bar for the volume. Key clicks and the background hum have their own switches.</p>
+  <h3>When a command fails</h3>
+  <p>The Arch Knight says in one line what went wrong with it. He stays quiet on Expert. To turn him off, open the launcher and choose <strong>Mistake coach</strong>.</p>
   <h3>Words you do not know</h3>
   <p>Click any word with a <span class="gl-sample">dotted line</span> under it for a plain explanation. Under every hint are links to the <strong>Glossary</strong>, which takes the command in the hint apart and shows how it works. It has every term and command in one place, with a search box.</p>
   <h3>In the terminal</h3>

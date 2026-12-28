@@ -2,6 +2,7 @@ import { h } from './dom.js';
 import { ICON } from './icons.js';
 import { insignia } from './insignia.js';
 import { dailyChip } from './daily.js';
+import { play } from './sound.js';
 import { RANKS, keyOfNum, dayNum } from '../progress/xp.js';
 
 const svg = (p) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
@@ -56,7 +57,7 @@ export function mountProgress(wm, prog, { openProfile, openDaily }) {
   let gained = 0, labels = [], timer = null;
   prog.on((e) => {
     if (e.type === 'xp') { gained += e.gained; if (e.label) labels.push(e.label); clearTimeout(timer); timer = setTimeout(() => { const t = h('span', {}, `  ${labels[0] || ''}`); toast(wm, 'xp', h('b', {}, `+${n0(gained)} XP`), t); gained = 0; labels = []; draw(); }, 250); }
-    if (e.type === 'achievement') setTimeout(() => toast(wm, 'ach-t', h('span', { class: 'ai', html: icon(e.a.icon) }), h('div', {}, h('small', {}, 'Achievement'), h('b', {}, e.a.name)), h('span', { class: 'ax' }, `+${e.a.xp} XP`)), 700);
+    if (e.type === 'achievement') setTimeout(() => play('flag') || toast(wm, 'ach-t', h('span', { class: 'ai', html: icon(e.a.icon) }), h('div', {}, h('small', {}, 'Achievement'), h('b', {}, e.a.name)), h('span', { class: 'ax' }, `+${e.a.xp} XP`)), 700);
     if (e.type === 'rank') setTimeout(() => { draw(); whenFree(wm, () => promote(e.rank)); }, 1100);
     setTimeout(draw, 0);
   });
@@ -74,5 +75,5 @@ export function promote(rank) {
   const o = h('div', { id: 'promote', role: 'status' }, h('div', { class: 'band' }, insignia(rank.tier, 128), h('div', { class: 'tx' }, h('span', {}, 'New rank'), h('strong', {}, rank.name))));
   const end = () => { window.removeEventListener('keydown', end, true); clearTimeout(t); o.classList.add('out'); setTimeout(() => o.remove(), 450); };
   const t = setTimeout(end, 4200); setTimeout(() => window.addEventListener('keydown', end, true), 700);
-  document.body.append(o);
+  document.body.append(o); play('rank');
 }

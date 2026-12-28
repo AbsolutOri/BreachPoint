@@ -1,4 +1,5 @@
 import { h } from './dom.js';
+import { play } from './sound.js';
 
 /* The Arch Knight, animated from the brand artwork itself (static/knight.webp).
    The picture is laid over a mesh and the mesh is bent around the shoulders, so
@@ -67,7 +68,7 @@ export class Knight {
   /* eyes open in the dark first, then the light finds the armour */
   enter() {
     this.pose({ alpha: 1, eyes: 1 });
-    setTimeout(() => { if (this.dead) return; this.pose({ lit: 1, core: 0.45 }); this.flare(); }, calm() ? 0 : 1100);
+    setTimeout(() => { if (this.dead) return; this.pose({ lit: 1, core: 0.45 }); this.flare(); play('blade'); }, calm() ? 0 : 1100);
     return this;
   }
   leave() { return this.pose({ alpha: 0, eyes: 0, lit: 0 }); }
@@ -161,7 +162,7 @@ export function briefing({ lines, go = 'Continue', skip = 'Skip', kicker = '' })
     const step = () => {
       if (line && !line.done) return line.finish();
       if (++i >= lines.length) return end('done');
-      next.textContent = i === lines.length - 1 ? go : 'Continue'; k.speak(true); if (i) k.flare(0.5);
+      next.textContent = i === lines.length - 1 ? go : 'Continue'; k.speak(true); if (i) { k.flare(0.5); play('say'); }
       line = typeLine(text, lines[i], { onEnd: () => k.speak(false) });
     };
     const fit = () => k.resize(width());

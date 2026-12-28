@@ -1,6 +1,7 @@
 import { h, el, fmtClock } from './dom.js';
 import { ICON } from './icons.js';
 import { ICON_span } from './apps.js';
+import { play } from './sound.js';
 import { ThemePicker, sceneFor, onTheme } from './theme.js';
 
 /* A small i3/sway-style tiling window manager across 5 workspaces. */
@@ -42,10 +43,10 @@ export class WM {
     });
   }
   may(action) { return !this.gate || this.gate(action); }
-  goWs(i) { if (i === this.cur) return; this.cur = i; this.layout(); this.renderWs(); const f = this.wss[i][0]; if (f) this.setFocus(f); }
+  goWs(i) { if (i === this.cur) return; play('move'); this.cur = i; this.layout(); this.renderWs(); const f = this.wss[i][0]; if (f) this.setFocus(f); }
   open(app, { ws = this.cur, tag } = {}) {
     const win = { app, id: Math.random().toString(36).slice(2), tag };
-    win.el = this.render(win);
+    win.el = this.render(win); if (ws === this.cur) play('open');
     this.wss[ws].push(win);
     if (ws === this.cur) { this.layout(); this.setFocus(win); } else this.renderWs();
     if (app.bindWin) app.bindWin(win);
@@ -86,6 +87,7 @@ export class WM {
     win?.app.focus?.();
   }
   close(win) {
+    play('close');
     const ws = this.wss[this.cur]; const i = ws.indexOf(win); if (i < 0) { for (const s of this.wss) { const j = s.indexOf(win); if (j >= 0) s.splice(j, 1); } return; }
     ws.splice(i, 1); win.app.dispose?.(); this.layout(); if (this.focus === win) this.setFocus(ws[Math.min(i, ws.length - 1)] || null);
   }
@@ -108,7 +110,7 @@ export class WM {
       else if (e.key === 'Enter') { const it = vis[this.lSel]; if (it) this.runItem(it); }
     });
   }
-  showLauncher() { this.themes.hide(); this.launch.classList.add('show'); this.lInput.value = ''; this.lSel = 0; this.renderLauncher(); this.lInput.focus(); }
+  showLauncher() { play('open'); this.themes.hide(); this.launch.classList.add('show'); this.lInput.value = ''; this.lSel = 0; this.renderLauncher(); this.lInput.focus(); }
   runItem(it) { if (!this.may('run:' + it.name)) return; this.hideLauncher(); it.run(this); }
   hideLauncher() { this.launch.classList.remove('show'); this.focus?.app.focus?.(); }
   renderLauncher(keepSel) {
@@ -118,7 +120,7 @@ export class WM {
     this.lOpts.innerHTML = '';
     vis.forEach((it, i) => this.lOpts.append(h('div', { class: 'opt' + (i === this.lSel ? ' sel' : ''), onmouseenter: () => { this.lSel = i; this.renderLauncher(true); }, onclick: () => this.runItem(it) }, h('span', { class: 'ic', html: it.icon }), h('span', { class: 'nm' }, it.name), h('span', { class: 'ds' }, it.desc || ''))));
   }
-  toast(text, kind = '') { const t = h('div', { class: 'toast ' + kind, html: text }); this.toasts.append(t); setTimeout(() => { t.style.transition = 'opacity .4s'; t.style.opacity = '0'; setTimeout(() => t.remove(), 400); }, kind === 'bad' || kind === 'warn' ? 5200 : 3200); }
+  toast(text, kind = '', snd) { play(snd || { good: 'step', bad: 'bad', warn: 'warn' }[kind] || 'note'); const t = h('div', { class: 'toast ' + kind, html: text }); this.toasts.append(t); setTimeout(() => { t.style.transition = 'opacity .4s'; t.style.opacity = '0'; setTimeout(() => t.remove(), 400); }, kind === 'bad' || kind === 'warn' ? 5200 : 3200); }
   setTray(els) { this.trayEls.innerHTML = ''; els.forEach((e) => this.trayEls.append(e)); this.trayEls.append(...this.barBtns, this.themes.btn, this.clock); }
   /* a permanent button at the right end of the bar, left of Theme */
   addBarButton(btn) { btn.classList.add('barbtn'); this.barBtns.push(btn); this.themes.btn.before(btn); }

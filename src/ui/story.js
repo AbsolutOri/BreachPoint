@@ -1,4 +1,5 @@
 import { h, el } from './dom.js';
+import { play } from './sound.js';
 import { Knight, briefing } from './knight.js';
 
 /* Full-screen story scenes with the Arch Knight, and radio lines during play. */
@@ -49,7 +50,7 @@ export class Radio {
   async run() {
     this.busy = true;
     while (this.q.length && this.live) {
-      const [text, kind] = this.q.shift(); this.onSay?.(text);
+      const [text, kind] = this.q.shift(); this.onSay?.(text); play(kind === 'bad' ? 'hurt' : 'say');
       const n = h('div', { class: 'radio ' + kind, role: 'status' }, h('img', { src: 'brand.webp', alt: '' }), h('div', {}, h('div', { class: 'kname' }, 'Arch Knight'), h('p', {}, text))); this.host.append(n);
       const t = 2200 + text.length * 48; await Promise.race([wait(this.q.length ? Math.min(t, 3800) : t), new Promise((r) => n.addEventListener('click', r))]);
       n.classList.add('bye'); await wait(260); n.remove();

@@ -1,5 +1,11 @@
 import { h, ansi, el } from './dom.js';
 import { Shell } from '../engine/shell.js';
+import { coach } from '../engine/coach.js';
+import { play } from './sound.js';
+
+/* the mistake coach can be switched off from the launcher; Expert never has it */
+export const coachOn = () => localStorage.getItem('bp-coach') !== 'off';
+export const setCoach = (on) => localStorage.setItem('bp-coach', on ? 'on' : 'off');
 
 /* A terminal bound to one Shell. Handles typing, history, tab-complete,
    password prompts (sudo/ssh), long-running commands, and the editor hand-off. */
@@ -61,10 +67,20 @@ export class Terminal {
     this.hi = this.hist.length;
     this.busy = true; this.promptEl.innerHTML = '';
     this.abort = new AbortController();
-    const io = { ...this.io, signal: this.abort.signal };
+    const io = { ...this.io, signal: this.abort.signal }; let ev = null;
+    const off = this.w.on((e) => { if (e.type === 'cmd' && e.line === line.trim()) ev = e; });
     try { await this.sh.exec(line, io); } catch (err) { this.write(`\x1b[31m${err.message}\x1b[0m\n`); }
-    this.busy = false; this.abort = null; this.setPrompt();
+    off(); this.busy = false; this.abort = null; this.setPrompt();
+    if (ev && !this.queue.length) this.advise(ev);
     if (this.queue.length) { const next = this.queue.shift(); await this.submit(next); }
+  }
+  /* one line from the Arch Knight under a failed command. The same line is not said twice in a row. */
+  advise(ev) {
+    if (this.session.level === 'expert' || !coachOn()) return;
+    let tip = null; try { tip = coach(ev, this.w); } catch (e) { console.warn(e); } if (!tip) return;
+    const now = Date.now(), last = this.session._tip; if (last?.key === tip.key && now - last.t < 45000) return; this.session._tip = { key: tip.key, t: now };
+    const p = h('span', {}); tip.text.split('`').forEach((s, i) => p.append(i % 2 ? h('code', {}, s) : s));
+    this.out.append(h('div', { class: 'coach', role: 'note' }, h('img', { src: 'brand.webp', alt: 'Arch Knight:' }), p)); this.out.scrollTop = this.out.scrollHeight; play('coach');
   }
   runCanned(line, answers) { if (answers) this.autoAnswers.push(...answers); this.input.value = ''; return this.submit(line); }
   dispose() {}

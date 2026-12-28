@@ -381,3 +381,24 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px so
   .gl-back.root{display:flex}
 }
 @media (prefers-reduced-motion:reduce){.gl-card{animation:none}}
+/* ===== sound ===== */
+#sound-btn.off svg{color:var(--faint)}
+#sound-btn[aria-expanded="true"]{background:var(--panel2);color:var(--ink)}
+#soundbox{position:absolute;top:8px;right:8px;z-index:66;width:308px;max-width:calc(100% - 16px);background:var(--panel);border:1px solid var(--line2);border-radius:11px;padding:14px 8px 8px;box-shadow:0 24px 70px rgba(0,0,0,var(--shade))}
+#soundbox[hidden]{display:none}
+#soundbox .vol{display:grid;grid-template-columns:auto 1fr 30px;align-items:center;gap:13px;padding:0 9px 12px;border-bottom:1px solid var(--line);margin-bottom:6px}
+#soundbox .vol .n{font-family:var(--mono);font-size:12.5px;color:var(--dim);text-align:right}
+#soundbox input[type=range]{appearance:none;width:100%;height:18px;background:none;cursor:pointer;--v:60%}
+#soundbox input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--arch) var(--v),var(--line2) var(--v))}
+#soundbox input[type=range]::-webkit-slider-thumb{appearance:none;width:15px;height:15px;margin-top:-5.5px;border-radius:50%;background:var(--strong);border:1px solid var(--line2);box-shadow:0 1px 4px rgba(0,0,0,.45)}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;text-align:left;padding:8px 9px;border-radius:7px}
+.sw:hover{background:var(--panel2)}
+.sw b{display:block;font-weight:600;font-size:13px}.sw small{display:block;color:var(--dim);font-size:12px;line-height:1.4}
+.sw i{flex:0 0 34px;height:19px;border-radius:10px;background:var(--line2);position:relative;transition:background .15s}
+.sw i::after{content:'';position:absolute;left:2px;top:2px;width:15px;height:15px;border-radius:50%;background:var(--panel);transition:transform .15s}
+.sw[aria-checked="true"] i{background:var(--arch)}.sw[aria-checked="true"] i::after{transform:translateX(15px);background:var(--on-arch)}
+/* the mistake coach: a line under the command that failed */
+.coach{display:flex;align-items:flex-start;gap:9px;margin:3px 0 7px;padding:5px 11px 5px 7px;width:fit-content;max-width:100%;border-left:2px solid var(--line2);background:var(--panel);color:var(--dim);font:13px/1.5 var(--sans);white-space:normal;animation:glin .25s}
+.coach img{height:19px;flex:0 0 auto;margin-top:0;opacity:.9}
+.coach code{font-family:var(--mono);font-size:12.5px;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.coach{animation:none}}

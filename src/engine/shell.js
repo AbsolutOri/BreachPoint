@@ -51,7 +51,8 @@ export class Shell {
   }
   push(h, user, o = {}) {
     const u = h.users[user]; const cwd = o.cwd || (h.fs.get(u.home) ? u.home : '/');
-    this.frames.push({ h, u, env: { HOME: u.home, USER: user, SHELL: '/bin/bash', PATH: '/usr/local/bin:/usr/bin:/bin', ...(o.env || {}) }, ...o, cwd });
+    this.frames.push({ h, u, env: { HOME: u.home, USER: user, SHELL: '/bin/bash', PATH: '/usr/local/bin:/usr/bin:/bin', ...(o.env || {}) }, cwd });
+    const { env, ...rest } = o; void env; Object.assign(this.f, rest, { cwd });
   }
   get f() { return this.frames[this.frames.length - 1]; }
   get ps1() { const f = this.f; const d = f.cwd === f.u.home ? '~' : f.cwd.startsWith(f.u.home + '/') && f.u.home !== '/' ? '~' + f.cwd.slice(f.u.home.length) : f.cwd; return { user: f.u.name, host: f.h.name, dir: d, root: f.u.uid === 0 }; }
