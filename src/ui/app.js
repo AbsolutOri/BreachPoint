@@ -15,6 +15,7 @@ import { buildLive, RedTeam } from '../missions/live.js';
 import { startTour, tourSeen } from './tour.js';
 import { Progression } from '../progress/xp.js';
 import { dailyFor } from '../progress/daily.js';
+import { CardApp } from './card.js';
 import { missionBand, mountProgress, ProfileApp, PICON } from './progress.js';
 import { DailyApp } from './daily.js';
 import * as sound from './sound.js';
@@ -78,7 +79,7 @@ function startMission(m, run = {}) {
   const term = newTerm(0);
   // defense/hunt missions get the SOC tools on ws2
   if (r.siem || m.siem || m.track === 'Defense') { wm.open(LogApp(session, wm), { ws: 1, tag: 'logs' }); wm.open(AlertApp(session, wm), { ws: 1, tag: 'alerts' }); }
-  wm.open(MapApp(session, wm), { ws: 2, tag: 'map' });
+  if (m.track !== 'Forensics') wm.open(MapApp(session, wm), { ws: 2, tag: 'map' }); // evidence is studied on one machine
   // missions can react to what the learner searches for in Log Search
   if (m.onLogQuery) session.onLogQuery = (q, res) => { m.onLogQuery(q, res, session.progress); session.onCheck?.(); session.w.emit('query'); };
   if (m.verify) session._verifyTimer = setInterval(() => { m.verify(w); session.onCheck?.(); }, 1200);
@@ -112,7 +113,13 @@ function startDaily() {
 }
 function openProfile() {
   for (const [i, ws] of wm.wss.entries()) { const w = ws.find((x) => x.tag === 'rank'); if (w) { wm.goWs(i); wm.setFocus(w); return; } }
-  wm.open(ProfileApp(progression), { tag: 'rank' });
+  wm.open(ProfileApp(progression, { openCard }), { tag: 'rank' });
+}
+/* the rank card, or the certificate of one category */
+function openCard(track = '') {
+  if (!wm.may('run:Rank card')) return;
+  for (const [i, ws] of wm.wss.entries()) { const w = ws.find((x) => x.tag === 'card'); if (w) { wm.goWs(i); wm.setFocus(w); w.app.choose(track); return; } }
+  wm.open(CardApp(progression, TRACKS, { wm, show: track }), { tag: 'card' });
 }
 function startLive() {
   clearAll();
@@ -165,11 +172,13 @@ function registerLauncher() {
     { name: 'Live defense (red vs blue)', icon: ICON.swords, desc: 'realtime', run: () => startLive() },
     { name: 'Daily challenge', icon: PICON.day, desc: 'new every day', run: () => startDaily() },
     { name: 'Rank and achievements', icon: PICON.rank, desc: 'your progress', run: () => openProfile() },
+    { name: 'Rank card', icon: ICON.shield, desc: 'save and share', run: () => openCard() },
     { name: 'Log Search', icon: ICON.log, desc: 'SOC', run: () => needLab(session, () => wm.open(LogApp(session, wm), { tag: 'logs' })) },
     { name: 'Alerts', icon: ICON.bell, desc: 'detections', run: () => needLab(session, () => wm.open(AlertApp(session, wm), { tag: 'alerts' })) },
     { name: 'Network Map', icon: ICON.map, desc: 'topology', run: () => needLab(session, () => wm.open(MapApp(session, wm), { tag: 'map' })) },
     { name: 'Flags', icon: ICON.flag, desc: 'scoreboard', run: () => needLab(session?.targets.length, () => wm.open(ScoreApp(session, wm), { tag: 'flags' }), session ? 'There are no flags to find in this one.' : undefined) },
     { name: 'Color theme', icon: ICON.palette, desc: 'change the look', run: () => wm.themes.show() },
+    { name: 'Drawing', icon: ICON.map, hide: () => !DRAWING, get desc() { return drawNext === DRAWING ? `${WITH[DRAWING]} · switch` : `${WITH[drawNext]} from the next start`; }, run: switchDrawing },
     { name: 'Mistake coach', icon: ICON.help, get desc() { return coachOn() ? 'on · turn it off' : 'off · turn it on'; }, run: () => { setCoach(!coachOn()); wm.toast(coachOn() ? 'The Arch Knight points out what went wrong with a command. He stays quiet on Expert.' : 'The mistake coach is off.'); } },
     { name: 'Guided tour', icon: ICON.shield, desc: 'with the Arch Knight', run: () => runTour() },
     { name: 'Glossary', icon: ICON.glossary, desc: 'F1 · terms explained', run: () => openGlossary() },
@@ -200,6 +209,14 @@ async function boot() {
   leave(b, [{ opacity: 1 }, { opacity: 0 }], () => b.remove(), { ms: 340, ease: 'ease-out' });
 }
 
+/* what draws the app: the desktop shell says it in the address and keeps the choice, see src/main.cjs */
+const START = new URLSearchParams(location.search), DRAWING = START.get('drawing'), WITH = { graphics: 'with the graphics card', software: 'with the processor' };
+let drawNext = DRAWING;
+function switchDrawing() {
+  drawNext = drawNext === 'graphics' ? 'software' : 'graphics'; window.open('breachpoint:' + drawNext);
+  wm.toast(`From the next start, Breachpoint draws <b>${WITH[drawNext]}</b>.${drawNext === 'graphics' ? ' If the window stays black, close it and open it again.' : ''}`, '');
+}
+
 async function main() {
   const SQL = await window.initSqlJs({ locateFile: () => 'sql-wasm.wasm' });
   setSQL(SQL);
@@ -209,7 +226,8 @@ async function main() {
   initGlossary({ open: openGlossary });
   wm.addBarButton(h('button', { title: 'Look up a term or command (F1)', onclick: () => openGlossary() }, h('span', { html: ICON.glossary }), 'Glossary'));
   sound.mountSound(wm);
-  mountProgress(wm, progression, { openProfile, openDaily: startDaily });
+  mountProgress(wm, progression, { openProfile, openDaily: startDaily, openCard });
+  if (START.has('tell')) setTimeout(() => wm.push(h('div', { class: 'toast' }, 'Breachpoint now draws ', h('b', {}, 'with the processor'), ', because the last start with the graphics card did not go well. Your save is as it was. To switch back, choose Drawing in the launcher.'), 14000), 5000);
   // the first start opens with the Arch Knight; later ones land on the mission browser and help
   const first = !tourSeen();
   if (first) { startSandbox(); await boot(); runTour(); return; }
@@ -218,4 +236,4 @@ async function main() {
 }
 window.addEventListener('unhandledrejection', (e) => { if (e.reason && e.reason.name === 'AbortError') e.preventDefault(); });
 window.addEventListener('DOMContentLoaded', main);
-window.__ch = { sound, startDaily, openProfile, progression, get campaign() { return campaign; }, runTour, startMission, startSandbox, startLive, fightBoss: (id) => fightBoss(bossById(id)), byId, openGlossary, get session() { return session; }, get wm() { return wm; }, get redteam() { return redteam; } };
+window.__ch = { openCard, sound, startDaily, openProfile, progression, get campaign() { return campaign; }, runTour, startMission, startSandbox, startLive, fightBoss: (id) => fightBoss(bossById(id)), byId, openGlossary, get session() { return session; }, get wm() { return wm; }, get redteam() { return redteam; } };

@@ -1,16 +1,32 @@
 const { app, BrowserWindow, Menu, screen, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
-/* The graphics card draws the app, so motion follows the refresh rate of the screen. If its driver keeps
-   crashing, this version remembers that and draws with the processor from the next start on.
-   Starting with --disable-gpu does the same by hand. */
-const SLOW = path.join(app.getPath('userData'), 'software-drawing');
-try { if (fs.readFileSync(SLOW, 'utf8') === app.getVersion()) app.disableHardwareAcceleration(); } catch { /* no such file: all is well */ }
-let crashes = 0;
-app.on('child-process-gone', (_e, d) => { if (d.type === 'GPU' && !['clean-exit', 'killed'].includes(d.reason) && ++crashes === 2) try { fs.mkdirSync(path.dirname(SLOW), { recursive: true }); fs.writeFileSync(SLOW, app.getVersion()); } catch { /* the next start tries the graphics card again */ } });
+/* The graphics card draws the app, so motion follows the refresh rate of the screen. Some drivers fail: the
+   window stays black, or the app closes. So a start with the graphics card counts as good only after the
+   player has really used the window. If the last start never got that far, or the driver crashed twice, this
+   version draws with the processor from then on. The launcher can switch back. --disable-gpu does it by hand.
+   The notes are small files next to the save, and hold the app version. The save itself is never touched. */
+const note = (name) => path.join(app.getPath('userData'), name);
+const SLOW = note('software-drawing'), GOOD = note('graphics-good'), TRY = note('graphics-try');
+const read = (f) => { try { const [v, more] = fs.readFileSync(f, 'utf8').split('\n'); return v === app.getVersion() ? more || 'yes' : ''; } catch { return ''; } };
+const write = (f, more = '') => { try { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, app.getVersion() + '\n' + more); } catch { /* the next start decides again */ } };
+const forget = (...files) => { for (const f of files) try { fs.unlinkSync(f); } catch { /* not there */ } };
+const slowFromNowOn = (more = '') => { write(SLOW, more); forget(GOOD, TRY); };
+let drawing = 'graphics', tell = false, crashes = 0;
+function chooseDrawing() {
+  if (app.commandLine.hasSwitch('disable-gpu')) { drawing = 'software'; app.disableHardwareAcceleration(); return; }
+  if (!read(SLOW) && !read(GOOD)) { if (read(TRY)) slowFromNowOn(); else write(TRY); }
+  const slow = read(SLOW); if (!slow) return;
+  drawing = 'software'; app.disableHardwareAcceleration();
+  if (slow !== 'told') { tell = true; write(SLOW, 'told'); }
+}
+app.on('child-process-gone', (_e, d) => { if (drawing === 'graphics' && d.type === 'GPU' && !['clean-exit', 'killed'].includes(d.reason) && ++crashes === 2) slowFromNowOn(); });
+/* in the page: six clicks on something that can be clicked, or keys typed, and at least 15 seconds */
+const USED = `new Promise((ok) => { const from = Date.now(); let n = 0; const on = (e) => { if (!e.isTrusted || e.repeat || (e.type === 'pointerdown' && !e.target.closest?.('button,input,textarea,.term,.opt,[role=button]')) || (e.type === 'keydown' && (e.altKey || (e.key.length > 1 && e.key !== 'Enter')))) return; if (++n >= 6 && Date.now() - from > 15000) { removeEventListener('pointerdown', on, true); removeEventListener('keydown', on, true); ok(true); } }; addEventListener('pointerdown', on, true); addEventListener('keydown', on, true); })`;
 /* One copy at a time: two would write to the same save, and the last one to close would win. */
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
+  chooseDrawing();
   app.on('second-instance', () => {
     const [win] = BrowserWindow.getAllWindows(); if (!win) return;
     if (win.isMinimized()) win.restore(); win.show(); win.focus();
@@ -29,9 +45,16 @@ function createWindow() {
     autoHideMenuBar: true,
   });
   win.once('ready-to-show', () => { if (room.width <= 1360 || room.height <= 860) win.maximize(); win.show(); });
-  win.loadFile(path.join(__dirname, '..', 'static', 'index.html'));
+  win.loadFile(path.join(__dirname, '..', 'static', 'index.html'), { query: { drawing, ...(tell && { tell: '1' }) } });
   const web = win.webContents;
-  web.setWindowOpenHandler(({ url }) => { if (url.startsWith('http')) shell.openExternal(url); return { action: 'deny' }; });
+  if (drawing === 'graphics' && !read(GOOD)) web.once('did-finish-load', () => web.executeJavaScript(USED).then(() => { if (!read(SLOW)) { write(GOOD); forget(TRY); } }).catch(() => {}));
+  web.setWindowOpenHandler(({ url }) => {
+    /* the switch in the launcher: it counts from the next start */
+    if (url === 'breachpoint:software') slowFromNowOn('told');
+    else if (url === 'breachpoint:graphics') forget(SLOW, GOOD, TRY);
+    else if (url.startsWith('http')) shell.openExternal(url);
+    return { action: 'deny' };
+  });
   /* a file dropped on the window must not replace the app */
   web.on('will-navigate', (e) => e.preventDefault());
   /* right click: copy and paste, as everywhere else on Windows */

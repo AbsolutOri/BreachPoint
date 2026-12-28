@@ -99,3 +99,25 @@
 .winband{position:fixed;inset:21vh 0 auto;z-index:84;pointer-events:none}
 .wb-in{display:flex;align-items:center;justify-content:center;gap:24px;padding:20px;background:linear-gradient(90deg,transparent,rgba(9,9,11,.95) 24%,rgba(9,9,11,.95) 76%,transparent)}
 .wb-in img{height:74px}.wb-in span{display:block;font-size:13.5px;color:#a9abb0}.wb-in strong{display:block;font-size:30px;font-weight:600;line-height:1.2;color:#f1f2f3}
+
+/* rank card and certificates */
+.pf-card{margin-top:12px;border:1px solid var(--line2);border-radius:6px;padding:6px 13px;font-size:13px;font-weight:600;color:var(--ink);background:var(--panel2)}
+.pf-card:hover{border-color:var(--arch)}
+.cardwin{height:100%;overflow:auto;container-type:inline-size;padding:16px}
+.cd-pic{display:block;width:100%;max-height:72vh;object-fit:contain;border-radius:4px}
+.cd-name{display:flex;align-items:center;gap:11px;font-size:13px;color:var(--dim)}
+.cd-name input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line2);border-radius:6px;padding:8px 11px;color:var(--ink);font:inherit;font-size:14px;outline:0}
+.cd-name input:focus{border-color:var(--arch)}.cd-name input::placeholder{color:var(--dim)}
+.cd-do{display:flex;gap:8px;margin:11px 0 16px}
+.cd-do button{flex:1;padding:8px 13px;border:1px solid var(--line2);border-radius:6px;background:var(--panel2);color:var(--ink);font-size:13px;font-weight:600}
+.cd-do button:hover{border-color:var(--arch)}
+.cd-do .cd-save{background:var(--arch);border-color:var(--arch);color:var(--on-arch)}.cd-do .cd-save:hover{filter:brightness(1.1)}
+.cd-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:2px 10px}
+.cd-list button{display:flex;justify-content:space-between;gap:12px;align-items:baseline;text-align:left;padding:7px 10px;border-radius:6px;font-size:13px;color:var(--ink)}
+.cd-list b{font-weight:600}.cd-list span{font-size:12px;color:var(--dim);white-space:nowrap}
+.cd-list button:hover:not(:disabled){background:var(--panel2)}.cd-list .on{background:var(--panel2);box-shadow:inset 2px 0 var(--arch)}
+.cd-list button:disabled b{color:var(--dim);font-weight:400}.cd-list button:disabled{cursor:default}
+.cd-note{margin:12px 0 0;font-size:12.5px;line-height:1.5;color:var(--dim)}
+.cd-in{display:grid;gap:18px;align-content:start}.cd-pic{margin:0 auto}
+@container (min-width:860px){.cd-in{grid-template-columns:minmax(0,1fr) 270px}.cd-list{grid-template-columns:1fr}}
+.toast.cert-t{pointer-events:auto;text-align:left;color:var(--ink);cursor:pointer}.toast.cert-t:hover{border-color:var(--arch)}

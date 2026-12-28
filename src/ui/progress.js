@@ -26,13 +26,13 @@ export function weekRow(prog, today = prog.today) {
   }));
 }
 
-export function ProfileApp(prog) {
+export function ProfileApp(prog, { openCard } = {}) {
   const node = h('div', { class: 'profile' });
   const render = () => {
     const r = prog.rank, days = Object.keys(prog.days).length; const at = node.scrollTop; node.innerHTML = '';
     node.append(h('div', { class: 'pf-head' }, insignia(r.tier, 92), h('div', { class: 'pf-id' },
       h('div', { class: 'k' }, `Rank ${r.tier + 1} of ${RANKS.length}`), h('h2', {}, r.name), fill(r.pct),
-      h('div', { class: 'pf-xp' }, h('b', {}, `${n0(prog.xp)} XP`), h('span', {}, r.next ? `${n0(r.next.at - prog.xp)} XP to ${r.next.name}` : 'Highest rank reached')))));
+      h('div', { class: 'pf-xp' }, h('b', {}, `${n0(prog.xp)} XP`), h('span', {}, r.next ? `${n0(r.next.at - prog.xp)} XP to ${r.next.name}` : 'Highest rank reached')), openCard && h('button', { class: 'pf-card', onclick: () => openCard() }, 'Make a rank card'))));
     const stat = (v, l) => h('div', {}, h('b', {}, String(v)), h('span', {}, l));
     node.append(h('div', { class: 'pf-stats' }, stat(prog.missions.filter((m) => prog.done.has(m.id)).length + '/' + prog.missions.length, 'missions'), stat(prog.streak, 'day streak'), stat(prog.best, 'best streak'), stat(days, 'dailies solved'), stat(prog.stat('liveWins'), 'defenses won')));
     node.append(h('h3', {}, 'Ranks'), h('div', { class: 'pf-ranks' }, ...RANKS.map((x) => h('div', { class: 'rk' + (x.tier < r.tier ? ' past' : x.tier === r.tier ? ' now' : ''), title: `${n0(x.at)} XP` }, insignia(x.tier, 38), h('span', {}, x.name), h('small', {}, n0(x.at))))));
@@ -48,7 +48,7 @@ export function ProfileApp(prog) {
 }
 
 /* Bar chips, pop-ups and the promotion screen. Returns nothing the rest of the app needs to manage. */
-export function mountProgress(wm, prog, { openProfile, openDaily }) {
+export function mountProgress(wm, prog, { openProfile, openDaily, openCard }) {
   const ask = (what, run) => () => { if (wm.may(what)) run(); };
   const chip = h('button', { class: 'pchip', onclick: ask('run:Rank and achievements', openProfile) }); const daily = dailyChip(prog, ask('run:Daily challenge', openDaily));
   wm.bar.insertBefore(h('div', { class: 'pchips' }, daily.node, chip), wm.trayEls);
@@ -64,6 +64,7 @@ export function mountProgress(wm, prog, { openProfile, openDaily }) {
   prog.on((e) => {
     if (e.type === 'xp') { gained += e.gained; if (e.label) labels.push(e.label); clearTimeout(timer); timer = setTimeout(() => { const sum = h('b', {}, `+${n0(gained)} XP`); toast(wm, 'xp', sum, h('span', {}, `  ${labels[0] || ''}`)); count(sum, 0, gained, (n) => `+${n0(n)} XP`); gained = 0; labels = []; draw(); }, 250); }
     if (e.type === 'achievement') setTimeout(() => play('flag') || toast(wm, 'ach-t', h('span', { class: 'ai', html: icon(e.a.icon) }), h('div', {}, h('small', {}, 'Achievement'), h('b', {}, e.a.name)), h('span', { class: 'ax' }, `+${e.a.xp} XP`)), 700);
+    if (e.type === 'achievement' && e.a.track) setTimeout(() => whenFree(wm, () => { const t = h('button', { class: 'toast cert-t', onclick: () => { t.remove(); openCard(e.a.track); } }, h('b', {}, `${e.a.track} is complete.`), ' Get your certificate'); wm.push(t, 12000); }), 1500);
     if (e.type === 'rank') setTimeout(() => { draw(); whenFree(wm, () => promote(e.rank)); }, 1100);
     setTimeout(draw, 0);
   });

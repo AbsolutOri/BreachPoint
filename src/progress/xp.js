@@ -56,7 +56,7 @@ export function achievementsFor(missions, tracks) {
     count('missions-15', 'book', 'Hardened', 'Complete 15 missions.', 100, (c) => c.done.size, 15),
     count('missions-30', 'book', 'Veteran', 'Complete 30 missions.', 200, (c) => c.done.size, 30),
     count('deep-end', 'swords', 'Deep end', 'Complete a mission of level 4 or higher.', 50, (c) => deep.filter((i) => c.done.has(i)).length, 1),
-    ...tracks.map((t) => { const ids = missions.filter((m) => m.track === t).map((m) => m.id); return ids.length ? count('track-' + t.toLowerCase().replace(/\W+/g, '-'), 'shield', `${t} cleared`, `Complete every ${t} mission.`, 100, (c) => ids.filter((i) => c.done.has(i)).length, ids.length) : null; }).filter(Boolean),
+    ...tracks.map((t) => { const ids = missions.filter((m) => m.track === t).map((m) => m.id); return ids.length ? Object.assign(count('track-' + t.toLowerCase().replace(/\W+/g, '-'), 'shield', `${t} cleared`, `Complete every ${t} mission.`, 100, (c) => ids.filter((i) => c.done.has(i)).length, ids.length), { track: t }) : null; }).filter(Boolean),
     count('flag-1', 'flag', 'Trespasser', 'Capture a flag in TAyriBox free-play.', 25, (c) => c.stat('flags'), 1),
     count('flag-all', 'flag', 'Clean sweep', 'Capture every TAyriBox flag in one run.', 150, (c) => c.stat('sweeps'), 1),
     count('live-win', 'shield', 'Held the line', 'Win a live defense.', 50, (c) => c.stat('liveWins'), 1),

@@ -9,7 +9,7 @@ self-contained simulated network called **TAyriBox**. Everything runs offline in
 app; nothing it does can reach a real computer or the internet, so you can practice freely
 and legally.
 
-> **Alpha 0.3.0.** Built and fully tested on Linux (all 37 missions solve end-to-end; the UI
+> **Alpha 0.4.0.** Built and fully tested on Linux (all 37 missions solve end-to-end; the UI
 > runs clean in the bundled Chromium). Not yet launched on real Windows from the build box.
 
 ## What's inside?
@@ -43,6 +43,9 @@ and legally.
   term and command. Every hint links to the entries behind it, which explain how the idea works and take the
   command from the hint apart piece by piece.
 - **XP, ranks and achievements** — ten ranks from Initiate to Arch Knight. Finished missions count.
+- **Rank card and certificates**: type a name and save a picture with your rank and the Arch Knight, or a certificate
+  for every category you finished. They are made on your computer and nothing is uploaded. A certificate is a record
+  of progress in this game, not a professional qualification.
 - **Daily challenge** — a short new puzzle every day, made offline from the date, with a streak.
 
 The lab web apps run on a real in-memory SQL database with genuinely exploitable flaws
@@ -68,8 +71,9 @@ The renderer is bundled with esbuild:
 npm run bundle
 ```
 
-If the window stays black or flickers, the graphics driver is the likely cause. Start the app with
-`--disable-gpu` to draw with the processor instead.
+If the window stays black or flickers, the graphics driver is the likely cause. Close the app and open it
+again: after a start that went wrong it draws with the processor instead, and your save is not touched. *Drawing*
+in the launcher switches between the two, and `--disable-gpu` forces the processor for one start.
 
 ## Tests
 
@@ -86,6 +90,7 @@ node test/boss-ui.mjs      # boss fight screens in a headless browser
 node test/live.mjs   # live red-vs-blue outcomes
 node test/progress.mjs     # XP, old saves, and a year of daily challenges
 node test/progress-ui.mjs  # ranks and the daily challenge in the UI
+node test/card-ui.mjs      # the rank card and certificates, saved as files
 node test/motion.mjs       # input during animations, hurried changes, reduce motion
 node test/perf.mjs         # time limits for the busy moments
 node test/ui.mjs     # drives the full UI headless and screenshots it

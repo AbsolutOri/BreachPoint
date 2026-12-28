@@ -1,14 +1,16 @@
-Breachpoint — TAyriBox  (Alpha 0.3.0)
+Breachpoint — TAyriBox  (Alpha 0.4.0)
 =====================================
 A Windows desktop app that teaches cybersecurity by doing it, attack and defense,
 in a safe simulated network called TAyriBox. Everything runs offline inside the app;
 nothing it does can reach a real computer or the internet.
 
 HOW TO RUN
-  Double-click  Breachpoint-0.3.0-portable.exe
+  Double-click  Breachpoint-Alpha-0.4.0.exe
   It needs no installation. On first launch Windows SmartScreen may warn because the
   file is not code-signed — click "More info" then "Run anyway".
   (64-bit Windows 10/11.)
+  If the window stays black, close it and open it again: Breachpoint then draws with the
+  processor instead of the graphics card. Your save is not touched.
 
 WHAT'S INSIDE
   - An Arch-Linux-style tiling desktop: top bar, workspaces (Alt+1..5), app launcher
@@ -22,6 +24,9 @@ WHAT'S INSIDE
       Network Defense    firewall rules, segmentation, ARP spoofing
       Forensics          disk images, deleted files, photos, memory, timelines
   - TAyriBox free-play: a 4-machine network with 8 hidden flags to capture.
+  - A boss fight at the end of every category, and a story campaign in eight chapters.
+  - A rank card and category certificates to save as pictures. They are a record of
+    progress in this game, not a professional qualification.
   - Live red-vs-blue: a simulated attacker runs a real-time kill chain while you defend
     from a SOC console (alerts, log search, firewall, host isolation). Stop them before
     they reach the customer data.
