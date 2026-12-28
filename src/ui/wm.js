@@ -74,9 +74,10 @@ export class WM {
     this.tiles.style.gridTemplateRows = `repeat(${rows},1fr)`;
     ws.forEach((win) => { if (win._sub && win.app.sub !== undefined) win._sub.textContent = win.app.sub; this.tiles.append(win.el); });
     // let a single terminal + lesson feel natural: lesson narrower
-    if (n === 2 && ws.some((x) => x.app.title === 'Lesson')) this.tiles.style.gridTemplateColumns = ws[0].app.title === 'Lesson' ? '0.82fr 1.18fr' : '1.18fr 0.82fr';
+    const guide = (x) => x.app.title === 'Lesson' || x.app.aside;
+    if (n === 2 && ws.some(guide)) this.tiles.style.gridTemplateColumns = guide(ws[0]) ? '0.82fr 1.18fr' : '1.18fr 0.82fr';
     // a glossary opened next to a mission goes under the terminal; the lesson keeps its full height
-    const side = n === 3 && ws[0].app.title === 'Lesson' && ws.some((x) => x.app.glossary);
+    const side = n === 3 && guide(ws[0]) && ws.some((x) => x.app.glossary);
     ws.forEach((win, i) => { win.el.style.gridRow = side && !i ? 'span 2' : ''; });
     this.renderWs();
   }

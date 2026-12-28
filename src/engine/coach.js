@@ -90,7 +90,7 @@ export function coach(ev, w) {
   if ((m = out.match(/^(?:\w+: )?.*?['"]?([^\s'":]+)['"]?: Is a directory$/m) || out.match(/omitting directory '(.+)'/) || out.match(/^(?:\w+: )?(\S+) is a directory$/m))) return say('dir', /^(rm|cp)$/.test(cmd) ? `${q(m[1])} is a folder. ${q(cmd)} needs ${q('-r')} to take a folder and everything in it.` : `${q(m[1])} is a folder, not a file. ${q('ls')} shows what is in it.`);
   if ((m = out.match(/cd: (.+): Not a directory/))) return say('dir', `${q(m[1])} is a file, and ${q('cd')} only goes into folders.`);
   if ((m = out.match(/Identity file (\S+) not accessible/))) return say('path', missingPath(m[1], ev, w, h, u));
-  if ((m = out.match(/(?:'([^']+)'|(?:^|: )([^\s:']+)): No such file or directory/m))) return say('path', missingPath(m[1] || m[2], ev, w, h, u));
+  if (!/^(md5|sha\d+)sum$/.test(cmd) && ((m = out.match(/(?:'([^']+)'|(?:^|: )([^\s:']+)): No such file or directory/m)))) return say('path', missingPath(m[1] || m[2], ev, w, h, u));
 
   /* names and logins */
   if ((m = out.match(/resolve hostname (\S+):|Could not resolve host: (\S+)|^ping: (\S+): Name or service|^(\S+): Name or service not known|could not resolve (\S+)/m))) {
@@ -109,7 +109,7 @@ export function coach(ev, w) {
   if (/not in the sudoers file|may not run sudo/.test(out)) return say('sudo', `${u.name} has no sudo rights on ${h.name} at all.`);
   if (/is not allowed to execute/.test(out)) return say('sudo', `${u.name} may use sudo here, but not for this command.`);
   if (/BAD PASSWORD|Sorry, passwords do not match|Sorry, try again/.test(out)) return null;
-  if (/must be root|requires root privileges|must be privileged|Use sudo\.|need root|don't have permission/.test(out)) return say('root', fullSudo(h, u) ? `This one needs root. Put ${q('sudo')} in front.` : `This one needs root, and ${u.name} is not root.`);
+  if (/must be root|requires root privileges|must be privileged|Use sudo\.|RTNETLINK answers: Operation not permitted/.test(out)) return say('root', fullSudo(h, u) ? `This one needs root. Put ${q('sudo')} in front.` : `This one needs root, and ${u.name} is not root.`);
   if ((m = out.match(/\((\d+)\) - Operation not permitted/))) return say('root', `Process ${m[1]} belongs to ${h.procs.find((p) => p.pid === +m[1])?.user || 'someone else'}, not to ${u.name}.${fullSudo(h, u) ? ` ${q('sudo')} gives you the right.` : ''}`);
   if ((m = out.match(/(?:'([^']+)'|(?:^|: )([^\s:']+)): (?:Permission denied|Operation not permitted)$/m))) return say('denied', denied(m[1] || m[2], ev, h, u));
 

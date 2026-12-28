@@ -197,6 +197,8 @@ export function HelpApp() {
   <p>Click <strong>Sound</strong> in the top bar for the volume. Key clicks and the background hum have their own switches.</p>
   <h3>When a command fails</h3>
   <p>The Arch Knight says in one line what went wrong with it. He stays quiet on Expert. To turn him off, open the launcher and choose <strong>Mistake coach</strong>.</p>
+  <h3>Boss fights</h3>
+  <p>Every category in <strong>Missions</strong> ends with one opponent. It reacts to you, the clock runs, and you have something to lose. You can try one at any time, as often as you like. Press <strong>Pause</strong> in the top bar when you need a break.</p>
   <h3>Words you do not know</h3>
   <p>Click any word with a <span class="gl-sample">dotted line</span> under it for a plain explanation. Under every hint are links to the <strong>Glossary</strong>, which takes the command in the hint apart and shows how it works. It has every term and command in one place, with a search box.</p>
   <h3>In the terminal</h3>

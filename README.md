@@ -27,6 +27,9 @@ and legally.
   - *Attack*: recon, DNS, SQL injection, path traversal, command injection, passwords, privilege escalation
   - *Defense*: hardening SSH, log hunting, fail2ban, removing an intruder, ransomware recovery
   - *Network Defense*: firewall rules, segmentation, ARP spoofing
+- **Boss fights**: every category ends in one opponent that reacts to what you do. Moth eats your files,
+  Blackout cuts your lines, Whisper hides in the traffic, The Warden guards its server, The Tenant will not move
+  out, and Rot spreads. Each has a clock, something to lose, and its own record.
 - **Story campaign, *The Ninth Night***: eight chapters about one long breach, with the Arch Knight as your
   guide. Access, files and evidence carry over, your decisions change later chapters, and you name the culprit.
 - **Three difficulty levels** for every mission and chapter: *Beginner* shows one step at a time and explains
@@ -74,6 +77,8 @@ node test/missions.mjs     # plays all other missions, step by step
 node test/ui-missions.mjs  # mission screens in a headless browser, with real key presses
 node test/campaign.mjs     # plays the campaign down every decision route
 node test/story-ui.mjs     # campaign and difficulty screens in a headless browser
+node test/bosses.mjs       # wins and loses every boss fight with real commands, on every level
+node test/boss-ui.mjs      # boss fight screens in a headless browser
 node test/live.mjs   # live red-vs-blue outcomes
 node test/progress.mjs     # XP, old saves, and a year of daily challenges
 node test/progress-ui.mjs  # ranks and the daily challenge in the UI
@@ -85,6 +90,7 @@ node test/ui.mjs     # drives the full UI headless and screenshots it
 ```
 src/engine/    world, shell, 90+ commands, lab web apps, detection engine
 src/missions/  missions + per-step checks, free-play sandbox, live mode
+src/bosses/    boss fights: the referee (fight.js) and one file per opponent
 src/campaign/  story campaign: chapters, case file, network, the live night
 src/ui/        renderer (window manager, terminal, panels) — bundled to static/bundle.js
 src/main.cjs   Electron main process

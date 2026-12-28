@@ -18,6 +18,8 @@ import { dailyFor } from '../progress/daily.js';
 import { mountProgress, ProfileApp, PICON } from './progress.js';
 import { DailyApp } from './daily.js';
 import * as sound from './sound.js';
+import { BossesApp, startBoss } from './boss.js';
+import { bossById } from '../bosses/index.js';
 import { coachOn, setCoach } from './term.js';
 
 const DONE = new Set(JSON.parse(localStorage.getItem('ch-done') || '[]'));
@@ -25,7 +27,7 @@ const saveDone = () => localStorage.setItem('ch-done', JSON.stringify([...DONE])
 
 const progression = new Progression({ storage: localStorage, missions: MISSIONS, tracks: TRACKS, done: DONE });
 /* the campaign and difficulty levels report through window events */
-window.addEventListener('bp-complete', ({ detail: d }) => { if (d?.kind === 'chapter') progression.chapter(d.id, d.level); else { const m = byId(d?.id); if (m) progression.mission(m, d.level); } });
+window.addEventListener('bp-complete', ({ detail: d }) => { if (d?.kind === 'boss') return; if (d?.kind === 'chapter') progression.chapter(d.id, d.level); else { const m = byId(d?.id); if (m) progression.mission(m, d.level); } });
 window.addEventListener('bp-campaign-end', () => progression.campaign());
 
 let wm, session, redteam, liveTray, campaign;
@@ -41,8 +43,16 @@ function newTerm(ws = wm.cur) { if (!session) return; return wm.open(TermApp(ses
 
 /* ---------- modes ---------- */
 function openMissions() {
-  const app = BrowserApp(DONE, (m) => startMission(m), () => campaign.open());
-  wm.open(app, { tag: 'missions' });
+  const app = BrowserApp(DONE, (m) => startMission(m), () => campaign.open(), fightBoss);
+  wm.open(app, { tag: 'missions' }); return app;
+}
+function openBosses() { wm.open(BossesApp(DONE, fightBoss), { tag: 'bosses' }); }
+function fightBoss(boss) {
+  return startBoss(boss, {
+    wm, clearAll, setSession: (s) => { session = s; },
+    openMissions: (id) => { const app = openMissions(); if (id) app.node.querySelector(`[data-boss="${id}"]`)?.scrollIntoView({ block: 'center' }); },
+    onWin: (b, level, r) => { window.dispatchEvent(new CustomEvent('bp-complete', { detail: { kind: 'boss', id: b.id, level, first: r.first } })); return progression.boss(b, level, r); },
+  });
 }
 /* run: the campaign passes { onStart, onWin } to wrap a chapter around the same screen */
 function startMission(m, run = {}) {
@@ -143,6 +153,7 @@ function registerLauncher() {
     { name: 'Terminal', icon: ICON.term, desc: 'Super+Enter', run: () => { if (!session) startSandbox(); newTerm(); }, },
     { name: 'Missions', icon: ICON.book, desc: 'guided lessons', run: () => openMissions() },
     { name: 'Story campaign', icon: ICON.play, desc: 'The Ninth Night', run: () => campaign.open() },
+    { name: 'Boss fights', icon: ICON.swords, desc: 'six opponents', run: () => openBosses() },
     { name: 'TAyriBox free-play', icon: ICON.target, desc: 'attack the lab network', run: () => startSandbox() },
     { name: 'Live defense (red vs blue)', icon: ICON.swords, desc: 'realtime', run: () => startLive() },
     { name: 'Daily challenge', icon: PICON.day, desc: 'new every day', run: () => startDaily() },
@@ -193,4 +204,4 @@ async function main() {
 }
 window.addEventListener('unhandledrejection', (e) => { if (e.reason && e.reason.name === 'AbortError') e.preventDefault(); });
 window.addEventListener('DOMContentLoaded', main);
-window.__ch = { sound, startDaily, openProfile, progression, get campaign() { return campaign; }, runTour, startMission, startSandbox, startLive, byId, openGlossary, get session() { return session; }, get wm() { return wm; }, get redteam() { return redteam; } };
+window.__ch = { sound, startDaily, openProfile, progression, get campaign() { return campaign; }, runTour, startMission, startSandbox, startLive, fightBoss: (id) => fightBoss(bossById(id)), byId, openGlossary, get session() { return session; }, get wm() { return wm; }, get redteam() { return redteam; } };

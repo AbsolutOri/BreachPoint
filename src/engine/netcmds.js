@@ -111,7 +111,7 @@ export function installNet({ def, opt, E }) {
     const show = (p) => { n++; if (f.w) { got.push(p); return; } const d = p.t - (prev ?? p.t); prev = p.t; first ??= p.t; const el = T === 5 ? p.t - first : d; const ts = T === 1 ? '' : T === 2 ? `${(p.t / 1000).toFixed(6)} ` : T >= 3 && T !== 4 ? ` ${String(Math.floor(el / 3600000)).padStart(2, '0')}:${String(Math.floor(el / 60000) % 60).padStart(2, '0')}:${String(Math.floor(el / 1000) % 60).padStart(2, '0')}.${String(Math.round((el % 1000) * 1000)).padStart(6, '0')} ` : `${stamp(p.t)} `; x.out(`${ts}${fmtPkt(p)}\n`); if ((f.A || f.X) && (p.data || '').length && plenOf(p)) x.out(printable(p.data).replace(/\n*$/, '') + '\n\n'); };
     if (f.r) { x.err(`reading from file ${f.r}, link-type EN10MB (Ethernet)\n`); for (const p of load(x, f.r)) { if (n >= max) break; if (keep(p)) show(p); } if (f.w) x.write(f.w, packPcap(x.w, got)); return 0; }
     x.err(`${f.w ? 'tcpdump: ' : ''}listening on ${f.i || 'eth0'}, link-type EN10MB (Ethernet)\n`); let at = x.w.seq; x.w.emit('listen', { sniff: true });
-    try { while (n < max) { await x.sleep(150); const P = x.w.packets; for (const p of P) { if (p.no <= at || n >= max) continue; at = p.no; if (![p.src, p.dst].some((i) => x.h.ips.includes(i)) || !keep(p)) continue; show(p); } } }
+    try { while (n < max) { await x.sleep(150); const P = x.w.packets; for (const p of P) { if (p.no <= at || n >= max) continue; at = p.no; if (!(x.h.tap || [p.src, p.dst].some((i) => x.h.ips.includes(i))) || !keep(p)) continue; show(p); } } }
     finally { if (f.w) x.write(f.w, packPcap(x.w, got)); x.err(`${n} packet${n === 1 ? '' : 's'} captured\n`); }
   });
   def('tshark', (x) => {

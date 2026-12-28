@@ -1,0 +1,11 @@
+import { MOTH } from './moth.js';
+import { BLACKOUT } from './blackout.js';
+import { WHISPER } from './whisper.js';
+import { WARDEN } from './warden.js';
+import { TENANT } from './tenant.js';
+import { ROT } from './rot.js';
+
+/* one for every mission category, in the order of TRACKS */
+export const BOSSES = [MOTH, BLACKOUT, WHISPER, WARDEN, TENANT, ROT];
+export const bossOf = (track) => BOSSES.find((b) => b.track === track);
+export const bossById = (id) => BOSSES.find((b) => b.id === id);

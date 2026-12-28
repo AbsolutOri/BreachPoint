@@ -24,6 +24,7 @@ export function rankFor(xp) {
 export const XP = {
   mission: (m, level) => (50 + 50 * (m?.level || 1)) * (level === 'expert' ? 1.5 : 1),
   chapter: (level) => (level === 'expert' ? 300 : 200), campaign: 500,
+  boss: (level) => (level === 'expert' ? 375 : 250),
   flag: 30, liveFirst: 200, liveDaily: 40,
   daily: (streak) => 75 + 10 * Math.min(Math.max(streak - 1, 0), 7),
 };
@@ -61,6 +62,10 @@ export function achievementsFor(missions, tracks) {
     count('live-win', 'shield', 'Held the line', 'Win a live defense.', 50, (c) => c.stat('liveWins'), 1),
     count('live-early', 'shield', 'Never got in', 'Win a live defense before the attacker logs in.', 100, (c) => c.stat('liveClean'), 1),
     count('live-5', 'swords', 'Standing watch', 'Win 5 live defenses.', 100, (c) => c.stat('liveWins'), 5),
+    count('boss-1', 'swords', 'Still standing', 'Win a boss fight.', 50, (c) => c.bosses, 1),
+    count('boss-clean', 'shield', 'Untouched', 'Win a boss fight with the result Untouched.', 100, (c) => c.stat('bossClean'), 1),
+    count('boss-expert', 'swords', 'No instructions', 'Win a boss fight on Expert.', 100, (c) => c.stat('bossExpert'), 1),
+    count('boss-all', 'swords', 'Six down', 'Beat the boss of every category.', 300, (c) => c.bosses, tracks.length),
     count('daily-1', 'day', 'Reporting in', 'Solve a daily challenge.', 25, (c) => Object.keys(c.days).length, 1),
     count('daily-clean', 'day', 'One shot', 'Solve a daily challenge on the first answer.', 25, (c) => Object.values(c.days).filter((d) => d.tries === 1).length, 1),
     count('daily-fast', 'day', 'Under pressure', 'Solve a daily challenge in under 2 minutes.', 50, (c) => Object.values(c.days).filter((d) => d.secs < 120).length, 1),
@@ -102,6 +107,7 @@ export class Progression {
   streakIf(day) { return streakOf({ ...this.s.days, [day]: {} }, day); }
   get best() { return bestStreak(this.s.days); }
   stat(k) { return num(this.s.stats[k]); }
+  get bosses() { return Object.keys(this.s.awards).filter((k) => k.startsWith('boss:')).length; }
   bump(k) { this.s.stats[k] = this.stat(k) + 1; }
   has(id) { return !!this.s.got[id]; }
 
@@ -125,6 +131,8 @@ export class Progression {
   /* ---- things the app reports ---- */
   mission(m, level) { return this.award('mission:' + m.id, XP.mission(m, level), m.title); }
   chapter(id, level) { return this.award('chapter:' + id, XP.chapter(level), 'Campaign chapter'); }
+  /* returns everything this win was worth, new achievements included */
+  boss(b, level, { grade } = {}) { const was = this.xp; if (grade === 'Untouched') this.bump('bossClean'); if (level === 'expert') this.bump('bossExpert'); this.award('boss:' + b.id, XP.boss(level), `${b.name} beaten`); return this.xp - was; }
   campaign() { return this.award('campaign', XP.campaign, 'Campaign complete'); }
   flag(name) { this.bump('flags'); return this.award('flag:' + name, XP.flag, name); }
   sweep() { this.bump('sweeps'); return this.award('sweep', 0); }
