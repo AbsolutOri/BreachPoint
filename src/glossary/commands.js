@@ -149,6 +149,26 @@ export const CMD = {
   logout: c('Leaves a login session.', { same: 'exit', u: 'logout', e: ['logout'] }),
   neofetch: c('Prints a summary of the system next to its logo. Purely for show.'),
   fastfetch: c('A faster take on neofetch.', { same: 'neofetch', u: 'fastfetch', e: ['fastfetch'] }),
+  /* evidence */
+  lsblk: c('Lists the disks that are plugged in, and the partitions on them. Look here first, so that you never write to the wrong one.', { see: ['partition', 'cmd:blockdev', 'cmd:mount'] }),
+  blockdev: c('Talks to a disk as a device. Investigators use it to lock a disk, so that nothing can write to it by accident.', { see: ['write-protection', 'cmd:lsblk'] }),
+  dd: c('Copies raw bytes from one place to another. It does not care about files, so it takes everything: empty space and deleted data too.', { see: ['disk-image', 'cmd:sha256sum', 'cmd:lsblk'] }),
+  mount: c('Opens a disk, or an image of one, inside a folder, so that you can walk through its files.', { see: ['cmd:umount', 'write-protection', 'partition'] }),
+  umount: c('Closes a disk that was opened with mount. The name really is spelled without the first n.', { see: ['cmd:mount'] }),
+  mmls: c('Reads the table at the start of a disk image and shows where each partition begins and ends.', { see: ['partition', 'sector', 'cmd:fls'] }),
+  fsstat: c('Prints the general facts about a file system: its kind, its name, and when it was last written to.', { see: ['file-system', 'cmd:mmls'] }),
+  fls: c('Lists the files inside a disk image without opening it, and the deleted ones as well.', { see: ['deleted-file', 'inode', 'cmd:icat'] }),
+  icat: c('Prints the content that belongs to an inode number. It works for deleted files as long as the inode remembers where the data was.', { see: ['inode', 'cmd:fls', 'cmd:istat'] }),
+  istat: c('Prints everything an inode knows about its file: size, owner, all four times and the blocks where the data lies.', { see: ['inode', 'timeline', 'cmd:icat'] }),
+  blkls: c('Copies out all the space that no file claims. Deleted data is in there.', { see: ['deleted-file', 'cmd:foremost', 'cmd:strings'] }),
+  mactime: c('Takes the file times collected by fls and sorts them into one story, line by line.', { see: ['timeline', 'cmd:fls', 'timestomping'] }),
+  foremost: c('Searches raw data for the bytes that files of a kind begin and end with, and cuts out everything between them.', { see: ['carving', 'magic-bytes', 'cmd:blkls'] }),
+  exiftool: c('Shows the details that cameras and office programs write into their files: time, model, place, author.', { see: ['metadata', 'cmd:file'] }),
+  vol: c('Volatility reads the saved memory of a computer. Each plugin answers one question, such as which programs were running.', { see: ['memory-image', 'process-tree'] }),
+  volatility3: c('The long name of vol.', { same: 'vol', u: 'volatility3 -f IMAGE PLUGIN', e: ['volatility3 -f ws12.mem windows.pslist'] }),
+  unzip: c('Unpacks a zip archive, or lists what is in it. It also finds an archive that is stuck behind another file.', { see: ['magic-bytes', 'cmd:file'] }),
+  cmp: c('Compares two files byte by byte. If they are identical it says nothing at all.', { see: ['cmd:diff', 'cmd:sha256sum'] }),
+  iconv: c('Converts text from one encoding to another. Text from Windows often has an extra empty byte behind every letter, and this removes it.', { see: ['encoding', 'cmd:base64'] }),
 };
 
 /* Names that are also everyday English words. In running text they only become

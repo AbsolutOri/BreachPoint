@@ -6,7 +6,7 @@ const theme = process.argv[3] || 'crimson';
 const { page, errs, must, shot, type, text, done } = await openApp({ dir: process.argv[2], store: { 'bp-theme': theme, 'ch-done': ['term-1', 'term-2'], 'bp-progress': { v: 1, awards: { 'mission:term-1': 100, 'mission:term-2': 100 }, days: {}, stats: {}, got: {} } } });
 const js = (f, a) => page.evaluate(f, a), step = (n) => js((n) => { const f = __ch.session.fight; for (let i = 0; i < n && !f.over; i++) f.step(1); }, n);
 const xp0 = await js(() => __ch.progression.xp);
-must((await page.locator('.browser .bcard').count()) === 6, 'every category ends in a boss card'); must(xp0 >= 200, 'an old save keeps its XP');
+must((await page.locator('.browser .bcard').count()) === 7, 'every category ends in a boss card'); must(xp0 >= 200, 'an old save keeps its XP');
 await js(() => document.querySelectorAll('.bcard')[1].scrollIntoView({ block: 'end' })); await shot('1-list');
 /* the first time: the knight speaks, then the name, then the fight */
 await page.click('.bcard[data-boss="moth"]'); await page.waitForSelector('.kbrief.on', { timeout: 6000 }); must(await js(() => __ch.session.w.paused), 'nothing happens while the knight speaks'); await page.waitForTimeout(700); await shot('2-briefing');
@@ -33,5 +33,5 @@ await js(() => __ch.startSandbox()); await page.waitForTimeout(5200); must(!(awa
 /* expert shows the goal only; beginner shows how */
 for (const [lv, id] of [['expert', 'rot'], ['beginner', 'tenant']]) { await js(([lv, id]) => { localStorage.setItem('bp-difficulty', lv); localStorage.setItem('bp-boss-met', JSON.stringify([id])); __ch.fightBoss(id); __ch.session.fight; }, [lv, id]); await page.waitForSelector('.bintro'); await page.waitForTimeout(300); await page.click('.bintro'); await page.waitForTimeout(700); await step(70); await page.waitForTimeout(500); await shot(`12-${lv}`); must((await page.locator('.bf-task .hint.show').count()) === (lv === 'beginner' ? 1 : 0), `${lv} shows the right amount of help (level ${await js(() => __ch.session.level)})`); }
 /* damaged records do not stop the app */
-await js(() => { localStorage.setItem('bp-bosses', '[1,2'); localStorage.setItem('bp-boss-met', '7'); }); await page.reload(); await page.waitForFunction(() => document.querySelector('.browser .bcard') && !document.querySelector('#boot'), null, { timeout: 15000 }); must((await page.locator('.bcard').count()) === 6, 'a damaged record is ignored');
+await js(() => { localStorage.setItem('bp-bosses', '[1,2'); localStorage.setItem('bp-boss-met', '7'); }); await page.reload(); await page.waitForFunction(() => document.querySelector('.browser .bcard') && !document.querySelector('#boot'), null, { timeout: 15000 }); must((await page.locator('.bcard').count()) === 7, 'a damaged record is ignored');
 await done();

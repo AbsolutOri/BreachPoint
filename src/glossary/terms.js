@@ -3,7 +3,7 @@
    The teaching part of each entry is in lessons.js.
    names: spellings to link in mission text. Defaults to the title.
    Spellings with a capital letter match exactly, the rest ignore case. */
-export const CATEGORIES = ['Commands', 'Basics', 'Networking', 'Web', 'Attack', 'Defense', 'Crypto'];
+export const CATEGORIES = ['Commands', 'Basics', 'Networking', 'Web', 'Attack', 'Defense', 'Forensics', 'Crypto'];
 export const TERMS = [];
 const t = (id, cat, title, text, x = {}) => TERMS.push({ id, cat, title, text, names: x.names || [title], why: x.why, see: x.see || [] });
 
@@ -185,8 +185,6 @@ t('incident', 'Defense', 'Incident', 'An event that harms or threatens a system 
 t('incident-response', 'Defense', 'Incident response', 'The planned steps after an attack is noticed: understand it, contain it, remove it, recover, and learn from it.', { names: ['incident response'], see: ['containment', 'forensics', 'incident'] });
 t('breach', 'Defense', 'Breach', 'When someone gets into a system or to data they had no right to.', { names: ['breach', 'breached', 'intrusion'], see: ['incident', 'exfiltration'] });
 t('containment', 'Defense', 'Containment', 'Stopping an attack from spreading, for example by cutting a machine off from the network, before you clean up.', { names: ['containment', 'contain the', 'isolated host'], see: ['cmd:isolate', 'incident-response'] });
-t('forensics', 'Defense', 'Forensics', 'Collecting and studying evidence to work out what happened. Avoid changing the evidence while you do it.', { names: ['forensics', 'forensic'], see: ['log', 'timeline', 'ioc'] });
-t('timeline', 'Defense', 'Timeline', 'The events of an attack put in order of time. It shows how one step led to the next.', { names: ['timeline'], see: ['forensics', 'log'] });
 t('ioc', 'Defense', 'Indicator of compromise', 'A trace that suggests a break-in, such as a known bad address, a strange file or an account nobody created. Often shortened to IOC.', { names: ['indicator of compromise', 'indicators of compromise', 'IOC', 'IOCs'], see: ['threat-hunting', 'forensics'] });
 t('threat-hunting', 'Defense', 'Threat hunting', 'Searching the logs for attackers that no alert has caught.', { names: ['threat hunting', 'hunt', 'hunting'], see: ['siem', 'ioc'] });
 t('firewall', 'Defense', 'Firewall', 'A filter that decides which network traffic is let through and which is blocked.', { names: ['firewall', 'firewalls', 'firewall rule', 'firewall rules'], see: ['default-deny', 'cmd:ufw', 'port'] });
@@ -203,6 +201,26 @@ t('mfa', 'Defense', 'Multi-factor authentication', 'Asking for a second proof be
 t('sshd-config', 'Defense', 'sshd_config', 'The settings file of the SSH server. PermitRootLogin decides whether root may log in, and PasswordAuthentication decides whether passwords are accepted.', { names: ['sshd_config', '/etc/ssh/sshd_config', 'PermitRootLogin', 'PasswordAuthentication'], see: ['ssh-protocol', 'ssh-key', 'hardening'] });
 t('honeypot', 'Defense', 'Honeypot', 'A fake system set up to attract attackers. Nobody has a reason to touch it, so any visit is suspicious.', { names: ['honeypot', 'honeypots'], see: ['alert', 'ioc'] });
 t('backup', 'Defense', 'Backup', 'A copy of your data kept somewhere else. One left on a public website is a gift to attackers.', { names: ['backup', 'backups'], see: ['ransomware'] });
+
+/* ================= FORENSICS ================= */
+t('forensics', 'Forensics', 'Digital forensics', 'Finding out from the traces on computers what happened, in a way that others can check.', { names: ['digital forensics', 'forensics'], see: ['evidence', 'disk-image', 'timeline'] });
+t('evidence', 'Forensics', 'Evidence', 'Data that shows what happened. It counts only if you can prove that nobody changed it since it was found.', { names: ['evidence'], why: 'Who had it, when, and its hash are written down at every step. That record is called the chain of custody.', see: ['hash', 'write-protection', 'disk-image'] });
+t('disk-image', 'Forensics', 'Disk image', 'A copy of a whole disk in one file, down to the last byte. It holds the files, the empty space and whatever was deleted.', { names: ['disk image', 'disk images'], why: 'You work on the copy, and the original stays as it was.', see: ['cmd:dd', 'evidence', 'cmd:mmls'] });
+t('write-protection', 'Forensics', 'Write protection', 'A lock that lets you read a disk but not change it. Laboratories use a small box between the disk and the computer, called a write blocker.', { names: ['write protection', 'write blocker', 'read-only'], see: ['cmd:blockdev', 'evidence'] });
+t('partition', 'Forensics', 'Partition', 'A section of a disk that is used as if it were a disk of its own. A small table at the start of the disk lists them.', { names: ['partition', 'partitions'], see: ['cmd:mmls', 'sector', 'file-system'] });
+t('sector', 'Forensics', 'Sector', 'The smallest piece a disk can read or write, usually 512 bytes. Places on a disk are counted in sectors.', { names: ['sector', 'sectors'], see: ['partition', 'cmd:mmls'] });
+t('file-system', 'Forensics', 'File system', 'The bookkeeping that turns raw disk space into files and folders: names, sizes, times and places.', { names: ['file system', 'file systems'], see: ['inode', 'partition'] });
+t('inode', 'Forensics', 'Inode', 'The record a Linux file system keeps for each file: size, owner, times and where the data is. The name is not in it, because the folder keeps the names.', { names: ['inode', 'inodes'], see: ['cmd:istat', 'cmd:icat', 'deleted-file'] });
+t('deleted-file', 'Forensics', 'Deleted file', 'A file whose name was crossed out and whose space was marked as free. The content stays until something else is written there.', { names: ['deleted file', 'deleted files', 'unallocated space'], why: 'It is why a lost file can often be saved, and why a sold disk has to be wiped.', see: ['cmd:fls', 'cmd:icat', 'carving'] });
+t('carving', 'Forensics', 'File carving', 'Cutting files out of raw data by their first and last bytes, without any help from the file system.', { names: ['file carving', 'carving', 'carver'], see: ['magic-bytes', 'cmd:foremost'] });
+t('magic-bytes', 'Forensics', 'File signature', 'The fixed bytes that every file of a kind begins with, also called magic bytes. A PDF starts with %PDF and a zip archive with PK.', { names: ['file signature', 'magic bytes', 'first bytes'], why: 'An ending like .jpg can be changed by anyone. The first bytes show what the file really is.', see: ['cmd:file', 'cmd:xxd', 'carving'] });
+t('metadata', 'Forensics', 'Metadata', 'Data about data: when a photo was taken, with which camera and where, or who wrote a document.', { names: ['metadata', 'EXIF'], why: 'People share a picture and give away their address with it.', see: ['cmd:exiftool'] });
+t('memory-image', 'Forensics', 'Memory image', 'A copy of everything in the working memory of a computer at one moment: programs, connections, and text that was never saved.', { names: ['memory image', 'memory dump'], why: 'Memory is empty after a restart, so it has to be saved while the computer is still on.', see: ['cmd:vol', 'process-tree', 'fileless'] });
+t('process-tree', 'Forensics', 'Process tree', 'Which program was started by which. Every process has a parent, and a strange parent is often the first clue.', { names: ['process tree', 'family tree', 'PPID'], see: ['process', 'pid', 'cmd:vol'] });
+t('fileless', 'Forensics', 'Fileless malware', 'Malware that runs in memory and leaves little or nothing on the disk, so a scan of the files does not find it.', { names: ['fileless malware', 'fileless'], see: ['memory-image', 'cmd:vol'] });
+t('timeline', 'Forensics', 'Timeline', 'Everything that happened, sorted by time. For a disk it is made from the times of all its files.', { names: ['timeline'], see: ['cmd:mactime', 'log', 'timestomping'] });
+t('timestomping', 'Forensics', 'Timestomping', 'Giving a file a false date so that it blends in with the old ones.', { names: ['timestomping', 'timestomp'], why: 'A file has several times, and the tools of attackers rarely fake them all.', see: ['timeline', 'cmd:istat'] });
+t('web-shell', 'Forensics', 'Web shell', 'A small page that an attacker puts on a web server. It runs any command that is sent to it.', { names: ['web shell', 'web shells'], see: ['backdoor', 'command-injection', 'cmd:grep'] });
 
 /* ================= CRYPTO ================= */
 t('encryption', 'Crypto', 'Encryption', 'Scrambling data so that only someone with the right key can read it.', { names: ['encryption', 'encrypt', 'encrypted'], see: ['symmetric', 'public-key', 'encoding'] });

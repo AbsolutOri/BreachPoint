@@ -65,7 +65,7 @@ export function achievementsFor(missions, tracks) {
     count('boss-1', 'swords', 'Still standing', 'Win a boss fight.', 50, (c) => c.bosses, 1),
     count('boss-clean', 'shield', 'Untouched', 'Win a boss fight with the result Untouched.', 100, (c) => c.stat('bossClean'), 1),
     count('boss-expert', 'swords', 'No instructions', 'Win a boss fight on Expert.', 100, (c) => c.stat('bossExpert'), 1),
-    count('boss-all', 'swords', 'Six down', 'Beat the boss of every category.', 300, (c) => c.bosses, tracks.length),
+    count('boss-all', 'swords', 'None left standing', 'Beat the boss of every category.', 300, (c) => c.bosses, tracks.length),
     count('daily-1', 'day', 'Reporting in', 'Solve a daily challenge.', 25, (c) => Object.keys(c.days).length, 1),
     count('daily-clean', 'day', 'One shot', 'Solve a daily challenge on the first answer.', 25, (c) => Object.values(c.days).filter((d) => d.tries === 1).length, 1),
     count('daily-fast', 'day', 'Under pressure', 'Solve a daily challenge in under 2 minutes.', 50, (c) => Object.values(c.days).filter((d) => d.secs < 120).length, 1),

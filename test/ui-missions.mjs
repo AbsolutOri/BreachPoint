@@ -17,7 +17,7 @@ const text = (i = 0) => page.evaluate((k) => __ch.session.terms[k].out.innerText
 const wait = async (re, i = 0) => { for (let t = 0; t < 60; t++) { if (re.test(await text(i))) return true; await page.waitForTimeout(100); } return false; };
 
 const cards = await page.evaluate(() => { const b = document.querySelector('.browser'); return b && { cards: b.querySelectorAll('.card').length, heads: [...b.querySelectorAll('h3')].map((h) => h.textContent) }; });
-must(cards?.cards === 32, `the picker shows 32 missions in: ${cards?.heads.join(', ')}`); await shot('picker');
+must(cards?.cards === 37, `the picker shows 37 missions in: ${cards?.heads.join(', ')}`); await shot('picker');
 
 await start('creds-1'); await type('ssh deploy@shop.tayri.lab'); await wait(/ssh deploy/); await page.waitForFunction(() => __ch.session.terms[0].pendingPrompt); await type('dragon2025'); must(await wait(/Linux web01/), 'an SSH password can be typed'); must(!/dragon2025/.test(await text()), 'the password is not shown');
 await type('ping web01'); await wait(/icmp_seq=1/); await page.keyboard.press('Control+c'); must(await wait(/ping statistics[\s\S]*\^C/), 'Ctrl+C stops a running command'); await type('whoami'); must(await wait(/\ndeploy\n/), 'the prompt works again afterwards');

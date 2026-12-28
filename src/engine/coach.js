@@ -63,6 +63,7 @@ function missingPath(p, ev, w, h, u) {
 
 function denied(p, ev, h, u) {
   const full = norm(p, ev.cwd, u.home), n = h.fs.get(full), sudo = /\bsudo\b/.test(ev.line);
+  if (h.fs.locked(full)) return n?.blk ? 'That disk is locked against writing, for root as well.' : 'That folder was opened read-only, so nobody can change anything in it.';
   if (sudo && new RegExp(`>\\s*["']?${p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test(ev.line)) return `${q('sudo')} covers the command, but your own shell opens the file after ${q('>')}. Pipe into ${q('sudo tee')} instead.`;
   if (n?.type === 'f' && new RegExp(`^bash: .*${p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}: Permission`, 'm').test(ev.out) && ev.line.trim().startsWith(p)) return `${q(basename(p))} is not marked as a program, so it cannot be run. ${q('ls -l')} shows an x on files that can.`;
   if (sudo) return null; const word = ev.line.trim().split(/\s+/)[0];
@@ -112,6 +113,19 @@ export function coach(ev, w) {
   if (/must be root|requires root privileges|must be privileged|Use sudo\.|RTNETLINK answers: Operation not permitted/.test(out)) return say('root', fullSudo(h, u) ? `This one needs root. Put ${q('sudo')} in front.` : `This one needs root, and ${u.name} is not root.`);
   if ((m = out.match(/\((\d+)\) - Operation not permitted/))) return say('root', `Process ${m[1]} belongs to ${h.procs.find((p) => p.pid === +m[1])?.user || 'someone else'}, not to ${u.name}.${fullSudo(h, u) ? ` ${q('sudo')} gives you the right.` : ''}`);
   if ((m = out.match(/(?:'([^']+)'|(?:^|: )([^\s:']+)): (?:Permission denied|Operation not permitted)$/m))) return say('denied', denied(m[1] || m[2], ev, h, u));
+
+  /* evidence tools */
+  if (/whole disk, and no partition was given/.test(out)) return say('image', `This image holds a whole disk. ${q('mmls')} shows the sector where its partition starts, and ${q('-o')} takes that number.`);
+  if ((m = out.match(/nothing starts at sector (\d+)/))) return say('image', `No partition starts at sector ${m[1]}. ${q('mmls')} prints the right number in the Start column.`);
+  if (/wrong fs type/.test(out)) return say('mount', /whole disk/.test(out) ? `${q('mount')} counts in bytes. Take the start sector from ${q('mmls')} and multiply it by 512.` : `No files begin at that place. The offset is the start sector from ${q('mmls')}, times 512.`);
+  if (/^dd: .*Read-only file system/m.test(out)) return say('dd', `The target disk is locked. Check that ${q('if=')} is your source and ${q('of=')} is where the copy goes.`);
+  if ((m = out.match(/^dd: unrecognized operand '(.*)'/m))) return say('dd', `${q('dd')} wants its words as NAME=VALUE, such as ${q('if=/dev/sdb')} and ${q('of=copy.dd')}.`);
+  if (/Metadata address/.test(out)) return say('inode', `No file has that number. ${q('fls')} prints the numbers in front of the names.`);
+  if (/^ERROR: .* is not empty/m.test(out)) return say('carve', `${q('foremost')} wants a new folder. Give another name after ${q('-o')}.`);
+  if (/is not a memory image/.test(out)) return say('vol', `${q('vol')} reads memory images only. For a disk image use ${q('mmls')} and ${q('fls')}.`);
+  if ((m = out.match(/invalid choice (\S+) \(choose from (.+)\)/))) { const near = nearest(m[1], m[2].split(', ')); return say('vol', near ? `There is no plugin ${q(m[1])}. Did you mean ${q(near)}?` : 'The list in the message shows the plugins. Each one answers one question.'); }
+  if (/binary data/.test(out) && /^(cat|icat|blkls)$/.test(cmd)) return say('binary', `This is not text. ${q('strings')} shows the readable parts, and ${q('>')} saves it to a file.`);
+  if (/target is busy/.test(out)) return say('mount', `You are still inside that folder. ${q('cd')} takes you home first.`);
 
   /* a tool that was asked in the wrong way */
   if ((m = out.match(/\((\d+)\) - No such process/))) return say('pid', `Nothing runs under number ${m[1]} now. Numbers change every time a program starts.`);

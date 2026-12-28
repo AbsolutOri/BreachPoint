@@ -13,13 +13,14 @@ HOW TO RUN
 WHAT'S INSIDE
   - An Arch-Linux-style tiling desktop: top bar, workspaces (Alt+1..5), app launcher
     (Ctrl+Space or Alt+D), a real terminal with 90+ working commands and tab-completion.
-  - 32 guided, step-by-step missions that check your work live:
+  - 37 guided, step-by-step missions that check your work live:
       Foundations        the shell, logs, permissions, services, encryption
       Networking Basics  addresses, ports, subnets, DNS, routing, repairs
       Traffic Analysis   the TCP handshake, reading captures, scans, beacons
       Attack             recon, web attacks, passwords, privilege escalation
       Defense            hardening, log hunting, evicting intruders, ransomware
       Network Defense    firewall rules, segmentation, ARP spoofing
+      Forensics          disk images, deleted files, photos, memory, timelines
   - TAyriBox free-play: a 4-machine network with 8 hidden flags to capture.
   - Live red-vs-blue: a simulated attacker runs a real-time kill chain while you defend
     from a SOC console (alerts, log search, firewall, host isolation). Stop them before

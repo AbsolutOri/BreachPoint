@@ -4,6 +4,8 @@ import { c, DESKTOP, pad, lpad, md5, sha1, sha256, sha512, b64e, b64d, lsDate, s
 import { MAN } from './man.js';
 import { installNet } from './netcmds.js';
 import { cidr } from './net.js';
+import { installForensics, FORENSIC_BIN, isBinary } from './forensics.js';
+import { describe } from './disk.js';
 
 export const COMMANDS = {};
 const def = (names, run, o = {}) => names.split(' ').forEach((n) => { COMMANDS[n] = { run, ...o }; });
@@ -48,8 +50,10 @@ def('man', (x) => { const m = MAN[x.args[0]]; if (!m) throw E(x.args[0] ? `No ma
 
 /* ================= files ================= */
 def('ls', (x) => {
-  const { f, _ } = opt(x.args), multi = _.length > 1; let rc = 0;
-  for (const a of _.length ? _ : ['.']) {
+  const { f, _ } = opt(x.args); let rc = 0, list = _.length ? _ : ['.'];
+  if (f.R) list = list.flatMap((a) => { const p = x.path(a); return x.fs.get(p)?.type === 'd' ? x.fs.walk(p).filter((q) => x.fs.get(q).type === 'd' && (f.a || f.A || !/\/\./.test(q.slice(p.length)))).map((q) => a.replace(/(.)\/$/, '$1') + q.slice(p === '/' ? 0 : p.length)) : [a]; });
+  const multi = list.length > 1;
+  for (const a of list) {
     const p = x.path(a), n = x.fs.get(p);
     if (!n) { x.err(`ls: cannot access '${a}': No such file or directory\n`); rc = 2; continue; }
     let rows;
@@ -60,13 +64,13 @@ def('ls', (x) => {
     } else rows = [[a, n]];
     if (f.t) rows.sort((q, r) => r[1].mtime - q[1].mtime);
     const col = ([k, m]) => m.type === 'd' ? c.blue(k) : m.mode & 0o4000 ? c.red(k) : m.mode & 0o111 ? c.green(k) : k;
-    if (multi && n.type === 'd') x.out(`${a}:\n`);
+    if (multi && n.type === 'd') x.out(`${a === list[0] ? '' : '\n'}${a}:\n`);
     if (f.l) { if (n.type === 'd' && !f.d) x.out(`total ${rows.length * 4}\n`); const w = Math.max(4, ...rows.map((r) => String((r[1].content || '').length).length)); for (const r of rows) x.out(`${modeStr(r[1])} 1 ${pad(r[1].owner, 8)} ${pad(r[1].group, 8)} ${lpad(r[1].type === 'd' ? 4096 : r[1].content.length, w)} ${lsDate(r[1].mtime)} ${col(r)}\n`); }
     else if (rows.length) x.out(rows.map(col).join(x.tty && !f[1] ? '  ' : '\n') + '\n');
   }
   return rc;
 });
-def('cat', (x) => { if (!x.args.length) return x.out(x.stdin ?? ''); const { f, _ } = opt(x.args); let rc = 0; for (const a of _) { try { let s = x.read(a); if (f.n) s = lines(s).map((l, i) => `${lpad(i + 1, 6)}  ${l}`).join('\n') + '\n'; x.out(s.endsWith('\n') || !s || !x.tty ? s : s + '\n'); } catch (e) { x.err(e.message + '\n'); rc = 1; } } return rc; });
+def('cat', (x) => { if (!x.args.length) return x.out(x.stdin ?? ''); const { f, _ } = opt(x.args); let rc = 0; for (const a of _) { try { let s = x.read(a); if (x.tty && isBinary(s)) { x.err(`cat: ${a}: binary data, not shown on screen (try file, strings or xxd)\n`); rc = 1; continue; } if (f.n) s = lines(s).map((l, i) => `${lpad(i + 1, 6)}  ${l}`).join('\n') + '\n'; x.out(s.endsWith('\n') || !s || !x.tty ? s : s + '\n'); } catch (e) { x.err(e.message + '\n'); rc = 1; } } return rc; });
 def('less more', (x) => x.out(x.input(x.args)));
 def('head', (x) => { const { f, _ } = opt(x.args.map((a) => a.replace(/^-(\d+)$/, '-n$1')), 'n'); x.out(lines(x.input(_)).slice(0, +(f.n || 10)).join('\n') + '\n'); });
 def('tail', async (x) => {
@@ -164,11 +168,11 @@ def('chmod', (x) => {
 });
 def('chown', (x) => { x.root(); const [o, ...F] = x.args.filter((a) => a !== '-R'); const [u, g] = o.split(':'); for (const a of F) for (const q of x.fs.walk(x.path(a))) { const n = x.fs.get(q); if (u) n.owner = u; if (g) n.group = g; x.w.emit('fs', { host: x.h.name, path: q }); } });
 def('stat', (x) => { for (const a of x.args) { const p = x.path(a), n = x.fs.get(p); if (!n) throw E(`stat: cannot statx '${a}': No such file or directory`); x.out(`  File: ${a}\n  Size: ${(n.content || '').length}\nAccess: (${(n.mode).toString(8).padStart(4, '0')}/${modeStr(n)})  Uid: (${n.owner})  Gid: (${n.group})\nModify: ${new Date(n.mtime).toISOString()}\n`); } });
-def('file', (x) => { for (const a of x.args) { const n = x.fs.get(x.path(a)); if (!n) { x.out(`${a}: cannot open (No such file or directory)\n`); continue; } const s = n.content || ''; x.out(`${a}: ${n.type === 'd' ? 'directory' : s.startsWith('\x7fELF') ? 'ELF 64-bit LSB pie executable, x86-64, dynamically linked, stripped' : s.startsWith('MZ') ? 'PE32+ executable (GUI) x86-64, for MS Windows' : s.startsWith('#!') ? `${s.split('\n')[0].slice(2).trim()} script, ASCII text executable` : /PRIVATE KEY/.test(s) ? 'OpenSSH private key' : s.startsWith('PK') ? 'Zip archive data' : s ? 'ASCII text' : 'empty'}\n`); } });
-def('strings', (x) => { const s = x.input(opt(x.args, 'n')._); x.out((s.match(/[\x20-\x7e]{4,}/g) || []).join('\n') + '\n'); });
-def('xxd hexdump', (x) => { const { f, _ } = opt(x.args, 'l'); if (f.r) return x.out((x.input(_).replace(/\s/g, '').match(/../g) || []).map((h) => String.fromCharCode(parseInt(h, 16))).join('')); const s = x.input(_).slice(0, +(f.l || 512)); if (f.p) return x.out([...s].map((ch) => ch.charCodeAt(0).toString(16).padStart(2, '0')).join('') + '\n'); for (let i = 0; i < s.length; i += 16) { const k = s.slice(i, i + 16); x.out(`${i.toString(16).padStart(8, '0')}: ${pad([...k].map((ch) => (ch.charCodeAt(0) & 255).toString(16).padStart(2, '0')).join('').replace(/(.{4})/g, '$1 '), 40)} ${k.replace(/[^\x20-\x7e]/g, '.')}\n`); } });
+def('file', (x) => { for (const a of x.args) { const n = x.fs.get(x.path(a)); if (!n) { x.out(`${a}: cannot open (No such file or directory)\n`); continue; } const s = n.content || ''; x.out(`${a}: ${n.type === 'd' ? 'directory' : s.startsWith('\x7fELF') ? 'ELF 64-bit LSB pie executable, x86-64, dynamically linked, stripped' : s.startsWith('MZ') ? 'PE32+ executable (GUI) x86-64, for MS Windows' : s.startsWith('#!') ? `${s.split('\n')[0].slice(2).trim()} script, ASCII text executable` : /PRIVATE KEY/.test(s) ? 'OpenSSH private key' : s.startsWith('PK') ? 'Zip archive data' : describe(s) || (s ? 'ASCII text' : 'empty')}\n`); } });
+def('strings', (x) => { const { f, _ } = opt(x.args, 'n t'), s = x.input(_), hits = [...s.matchAll(new RegExp(`[\\x20-\\x7e]{${Math.max(1, +f.n || 4)},}`, 'g'))]; x.out(hits.map((m) => (f.t ? `${lpad(m.index.toString(f.t === 'x' ? 16 : 10), 7)} ` : '') + m[0]).join('\n') + '\n'); });
+def('xxd hexdump', (x) => { const { f, _ } = opt(x.args, 'l s'), from = +(f.s || 0); if (f.r) return x.out((x.input(_).replace(/\s/g, '').match(/../g) || []).map((h) => String.fromCharCode(parseInt(h, 16))).join('')); const s = x.input(_).slice(from).slice(0, +(f.l || 512)); if (f.p) return x.out([...s].map((ch) => ch.charCodeAt(0).toString(16).padStart(2, '0')).join('') + '\n'); for (let i = 0; i < s.length; i += 16) { const k = s.slice(i, i + 16); x.out(`${(from + i).toString(16).padStart(8, '0')}: ${pad([...k].map((ch) => (ch.charCodeAt(0) & 255).toString(16).padStart(2, '0')).join('').replace(/(.{4})/g, '$1 '), 40)} ${k.replace(/[^\x20-\x7e]/g, '.')}\n`); } });
 def('diff', (x) => { const [a, b] = x.args.filter((q) => q[0] !== '-').map((p) => lines(x.read(p))); const A = new Set(a), B = new Set(b); let d = 0; a.forEach((l, i) => { if (!B.has(l)) { d = 1; x.out(c.red(`${i + 1}< ${l}\n`)); } }); b.forEach((l, i) => { if (!A.has(l)) { d = 1; x.out(c.green(`${i + 1}> ${l}\n`)); } }); return d; });
-def('nano vim vi edit', async (x) => { const a = x.args.find((q) => q[0] !== '-'); if (!a) throw E(`${x.name}: give a file name, for example: ${x.name} notes.txt`); const p = x.path(a), n = x.fs.get(p); if (n?.type === 'd') throw E(`${a} is a directory`); if (n && !x.fs.can(x.u, p, 'r')) throw E(`${x.name}: ${a}: Permission denied`); if (!x.io.edit) throw E(`${x.name}: needs an interactive terminal`); x.io.edit({ host: x.h, path: p, user: x.u, fs: x.fs }); x.out(c.dim(`Opened ${p} in the editor window.${x.fs.canCreate(x.u, p) ? '' : ' Read-only for you: use sudo to change it.'}\n`)); });
+def('nano vim vi edit', async (x) => { const a = x.args.find((q) => q[0] !== '-'); if (!a) throw E(`${x.name}: give a file name, for example: ${x.name} notes.txt`); const p = x.path(a), n = x.fs.get(p); if (n?.type === 'd') throw E(`${a} is a directory`); if (n && !x.fs.can(x.u, p, 'r')) throw E(`${x.name}: ${a}: Permission denied`); if (n && isBinary(n.content)) throw E(`${x.name}: ${a} is binary data, not text`); if (!x.io.edit) throw E(`${x.name}: needs an interactive terminal`); x.io.edit({ host: x.h, path: p, user: x.u, fs: x.fs }); x.out(c.dim(`Opened ${p} in the editor window.${x.fs.canCreate(x.u, p) ? '' : ' Read-only for you: use sudo to change it.'}\n`)); });
 
 /* ================= encoding, hashing, crypto ================= */
 def('base64', (x) => { const { f, _ } = opt(x.args, 'w'); const s = x.input(_); try { x.out(f.d || f.decode ? b64d(s) : b64e(s) + '\n'); } catch { throw E('base64: invalid input'); } });
@@ -292,6 +296,7 @@ def('fail2ban-client', (x) => { x.root(); if (!x.h.svc.fail2ban?.active) throw E
 
 /* ================= network ================= */
 installNet({ def, opt, E });
+installForensics({ def, opt, E });
 def('whois', (x) => { const r = x.w.whois?.[x.args[0]]; if (!r) throw E(`No match for "${x.args[0] || ''}".`); x.out(r + '\n'); });
 const PORTN = { 21: 'ftp', 22: 'ssh', 25: 'smtp', 53: 'domain', 80: 'http', 443: 'https', 445: 'microsoft-ds', 3306: 'mysql', 5432: 'postgresql', 6379: 'redis', 8080: 'http-proxy', 8443: 'https-alt', 31337: 'Elite' };
 const COMMON = [21, 22, 23, 25, 53, 80, 110, 139, 143, 443, 445, 993, 3306, 3389, 5432, 6379, 8000, 8080, 8443];
@@ -364,5 +369,6 @@ def('neofetch fastfetch', (x) => {
   for (let k = 0; k < n; k++) x.out(c.accent(pad(art[k] || '', 38)) + '  ' + (info[k] || '') + '\n');
 });
 
+export { FORENSIC_BIN };
 export const OFFENSIVE_BIN = ['nmap', 'gobuster', 'hydra', 'john', 'hashcat', 'whois', 'hashid', 'newip'];
-export const BASE_BIN = Object.keys(COMMANDS).filter((k) => !COMMANDS[k].builtin && ![...OFFENSIVE_BIN, 'bash', 'sh', 'dash', 'isolate'].includes(k));
+export const BASE_BIN = Object.keys(COMMANDS).filter((k) => !COMMANDS[k].builtin && ![...OFFENSIVE_BIN, ...FORENSIC_BIN, 'volatility3', 'bash', 'sh', 'dash', 'isolate'].includes(k));

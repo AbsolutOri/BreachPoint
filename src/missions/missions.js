@@ -7,6 +7,7 @@ import { DEFENSE } from './packs/defense.js';
 import { NETBASICS } from './packs/netbasics.js';
 import { TRAFFIC } from './packs/traffic.js';
 import { NETDEFENSE } from './packs/netdefense.js';
+import { FORENSICS } from './packs/forensics.js';
 
 /* A mission builds its own small world and lists ordered steps.
    Each step's check(p) reads the Progress object (src/missions/state.js). */
@@ -231,7 +232,7 @@ Log in to fix it with: **ssh ops@shop.tayri.lab** (password **TayriOps-2026**).`
   ],
 });
 
-[...FOUNDATIONS, ...ATTACK, ...DEFENSE, ...NETBASICS, ...TRAFFIC, ...NETDEFENSE].forEach(add);
+[...FOUNDATIONS, ...ATTACK, ...DEFENSE, ...NETBASICS, ...TRAFFIC, ...NETDEFENSE, ...FORENSICS].forEach(add);
 MISSIONS.sort((a, b) => a.level - b.level); // easiest first inside every category
 /* question steps are done once they are answered */
 MISSIONS.forEach((m) => m.steps.forEach((s, i) => { if (s.ask) s.check = (p) => p.answered.has(i); }));
@@ -240,6 +241,6 @@ MISSIONS.forEach((m) => m.steps.forEach((s, i) => { if (s.ask) s.check = (p) => 
 /* a step's text may depend on this run's random addresses: it is filled in when the mission is built */
 MISSIONS.forEach((m) => { const b = m.build.bind(m), text = m.steps.map((s) => s.do); m.steps.forEach((s) => { if (typeof s.do === 'function') s.do = ''; }); m.build = (w) => { const r = b(w); w._mission = m; m.steps.forEach((s, i) => { if (typeof text[i] === 'function') s.do = text[i].call(m); }); return r; }; m.steps.forEach((s) => { const c = s.check; s.check = (p) => { p._mission = m; return c.call(m, p); }; }); });
 
-export const TRACKS = ['Foundations', 'Networking Basics', 'Traffic Analysis', 'Attack', 'Defense', 'Network Defense'];
+export const TRACKS = ['Foundations', 'Networking Basics', 'Traffic Analysis', 'Attack', 'Defense', 'Network Defense', 'Forensics'];
 export const byId = (id) => MISSIONS.find((m) => m.id === id);
 void md5; void sha256; void cron; void PageSite;

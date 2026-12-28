@@ -37,6 +37,11 @@ const MAP = {
   'privesc-cron': 'cron $cat, permissions cron $ls, suid $chmod redirect-output, suid $ls, suid $bash, root $cat',
   'def-persist': 'backdoor $ss socket, $kill persistence, persistence cron $pkill, uid $awk $userdel, ssh-key persistence $sed, $labcheck persistence',
   'pkt-beacon': 'pcap $tshark, beacon $tcpdump, beacon $tcpdump, beacon containment, dns-tunnel $tshark, dns-tunnel hexadecimal $xxd',
+  'for-image': '$lsblk evidence, write-protection $blockdev, disk-image $dd, hash integrity $sha256sum, partition sector $mmls, $mount write-protection partition, evidence $labcheck',
+  'for-deleted': 'deleted-file $fls, inode $icat, inode $istat, inode $istat deleted-file, carving $foremost magic-bytes, $strings, $strings flag',
+  'for-photo': 'magic-bytes $file, $unzip magic-bytes, metadata $exiftool, metadata $exiftool, $unzip magic-bytes, $unzip $cat',
+  'for-memory': 'process-tree $vol memory-image, fileless encoding $base64 $iconv, process-tree $vol pid, memory-image $vol socket, memory-image $vol, $strings memory-image',
+  'for-timeline': 'timeline $fls $mactime, timeline web-shell $grep, web-shell $icat log, timestomping timeline $istat, deleted-file $icat $fls, evidence $nano $labcheck, $labcheck',
   'nd-arp': 'mitm $traceroute hop, arp-spoofing mac-address $ip, arp-spoofing $tcpdump, mac-address arp, arp $ip, $traceroute mitm, $labcheck arp-spoofing',
 };
 export const HINTS = Object.fromEntries(Object.entries(MAP).map(([id, s]) => [id, s.split(',').map((g) => g.trim().split(' ').map((x) => x.replace('$', 'cmd:')))]));
@@ -45,7 +50,7 @@ const isCommand = ((names) => (n) => names.has(n))(new Set(COMMAND_ENTRIES.map((
 const SUPPORT = new Set(['cmd:cat', 'cmd:exit', 'cmd:submit', 'cmd:head', 'cmd:cd', 'flag']);
 
 /* for hints without a line in MAP, such as the campaign: the idea behind a command */
-const IDEAS = [[/UNION SELECT/i, 'union-select'], [/category=bags'/, 'sql-injection'], [/john /, 'cracking'], [/hydra /, 'brute-force'], [/robots\.txt/, 'robots'], [/-b "session=/, 'cookie'], [/authorized_keys|ssh -i|publickey/, 'ssh-key'], [/cron\.d/, 'cron'], [/sudoers/, 'sudoers'], [/find .* -exec/, 'privilege-escalation'], [/nmap -sn/, 'ping-sweep'], [/filtered/, 'open-port'], [/\btype:|\bip:\d|Watch the alerts/, 'siem'], [/user number 0/, 'uid'], [/isolate /, 'containment'], [/auth\.log/, 'log'], [/ls -la/, 'hidden-file'], [/> ?~?\//, 'redirect-output'], [/usermod -L/, 'account']];
+const IDEAS = [[/fls .*-d/, 'deleted-file'], [/icat |istat /, 'inode'], [/foremost /, 'carving'], [/blockdev /, 'write-protection'], [/\bdd if=/, 'disk-image'], [/exiftool /, 'metadata'], [/UNION SELECT/i, 'union-select'], [/category=bags'/, 'sql-injection'], [/john /, 'cracking'], [/hydra /, 'brute-force'], [/robots\.txt/, 'robots'], [/-b "session=/, 'cookie'], [/authorized_keys|ssh -i|publickey/, 'ssh-key'], [/cron\.d/, 'cron'], [/sudoers/, 'sudoers'], [/find .* -exec/, 'privilege-escalation'], [/nmap -sn/, 'ping-sweep'], [/filtered/, 'open-port'], [/\btype:|\bip:\d|Watch the alerts/, 'siem'], [/user number 0/, 'uid'], [/isolate /, 'containment'], [/auth\.log/, 'log'], [/ls -la/, 'hidden-file'], [/> ?~?\//, 'redirect-output'], [/usermod -L/, 'account']];
 
 /* -> { entries, commands }: what to read about, and the command lines in the hint */
 export function forHint(text, { missionId, step } = {}) {

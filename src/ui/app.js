@@ -158,7 +158,7 @@ function registerLauncher() {
     { name: 'Terminal', icon: ICON.term, desc: 'Alt+Enter', run: () => { if (!session) startSandbox(); newTerm(); }, },
     { name: 'Missions', icon: ICON.book, desc: 'guided lessons', run: () => openMissions() },
     { name: 'Story campaign', icon: ICON.play, desc: 'The Ninth Night', run: () => campaign.open() },
-    { name: 'Boss fights', icon: ICON.swords, desc: 'six opponents', run: () => openBosses() },
+    { name: 'Boss fights', icon: ICON.swords, desc: 'one opponent per category', run: () => openBosses() },
     { name: 'TAyriBox free-play', icon: ICON.target, desc: 'attack the lab network', run: () => startSandbox() },
     { name: 'Live defense (red vs blue)', icon: ICON.swords, desc: 'realtime', run: () => startLive() },
     { name: 'Daily challenge', icon: PICON.day, desc: 'new every day', run: () => startDaily() },

@@ -2,6 +2,7 @@ import { World } from './world.js';
 import { ShopSite, PageSite } from './web.js';
 import { Detector, STOCK_RULES } from './siem.js';
 import { pick, rand } from './util.js';
+import { attachDisk, FORENSIC_BIN } from './forensics.js';
 
 const YEARS = ['2024', '2025', '2026'], NOUN = 'summer winter autumn spring dragon monkey shadow football sunshine princess master welcome charlie freedom whatever trustno hunter ranger buster killer pepper ginger cookie banana orange purple silver golden diamond phoenix tiger falcon eagle panda rabbit turtle dolphin mustang ferrari yamaha guitar soccer hockey tennis baseball coffee chocolate butterfly rainbow flower garden mountain river ocean island forest thunder lightning blizzard volcano rocket galaxy pirate wizard knight castle'.split(' ');
 export const WORDS = ['123456', 'password', '12345678', 'qwerty', '123456789', 'letmein', 'admin', 'iloveyou', 'abc123', 'password1', ...NOUN.flatMap((n) => [n, n + '1', n + '123', ...YEARS.map((y) => n + y)])];
@@ -20,6 +21,12 @@ export function soc(w, x = {}) {
   const h = w.addHost({ name: 'soc', ip: '10.10.20.5', ips: ['10.10.20.5', '10.10.10.5'], role: 'Your defense console', kind: 'you', os: 'TAyriBox SOC (Arch-style)', users: { analyst: { pass: 'analyst', groups: ['sudo', 'adm'] } }, sudoers: ['analyst ALL=(ALL) NOPASSWD: ALL'], bin: ['isolate', 'nmap', 'hashid', 'john', 'whois', 'submit'], ...x,
     files: { '/usr/share/wordlists/common.txt': WORDS.join('\n') + '\n', '/home/analyst/.ssh/id_ed25519': { c: `-----BEGIN OPENSSH PRIVATE KEY-----\n${SOC_KEY}\n-----END OPENSSH PRIVATE KEY-----\n`, owner: 'analyst', mode: 0o600 }, ...(x.files || {}) } });
   return h;
+}
+/* the forensics bench: no network needed, only evidence. `disks` = { sdb: image } */
+export function bench(w, { disks = {}, files = {}, ...x } = {}) {
+  const own = Object.fromEntries(Object.entries(files).map(([p, v]) => [p.replace(/^~/, '/home/analyst'), { owner: 'analyst', group: 'analyst', ...(typeof v === 'string' ? { c: v } : v) }]));
+  const h = w.addHost({ name: 'bench', ip: '10.10.20.9', role: 'Your forensics bench', kind: 'you', os: 'TAyriBox forensics bench (Arch-style)', users: { analyst: { pass: 'analyst', groups: ['sudo', 'adm'] } }, sudoers: ['analyst ALL=(ALL) NOPASSWD: ALL'], ...x, bin: [...FORENSIC_BIN, ...(x.bin || [])], files: own });
+  h.fs.mkdirp('/home/analyst/case'); for (const p of h.fs.walk('/home/analyst')) Object.assign(h.fs.get(p), { owner: 'analyst', group: 'analyst' }); h.fs.mkdirp('/mnt'); for (const [n, d] of Object.entries(disks)) attachDisk(h, n, d.img || d, d.img ? d : {}); return h;
 }
 /* every defended server trusts the SOC key through the "ops" account */
 export const opsUser = { ops: { keys: [SOC_KEY], groups: ['sudo', 'adm'], gecos: 'Operations' } };

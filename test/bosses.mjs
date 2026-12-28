@@ -89,6 +89,11 @@ const WIN = {
     await g.run('ping -c 1 10.30.10.1'); await g.run('ip neigh'); const liar = name(g.grab(/10\.30\.10\.1 .*lladdr (\S+)/)); const mac = inv.match(/^router,\S+?,(\S+)/m)?.[1];
     await g.run(`sudo ip neigh replace 10.30.10.1 lladdr ${mac} dev eth0 nud permanent`); await g.run(`sudo isolate ${liar}`);
   },
+  async ash(g) {
+    await g.run('lsblk'); await g.run('sudo blockdev --setro /dev/sdb'); await g.run('sudo dd if=/dev/sdb of=copy.dd bs=1M'); for (let i = 0; i < 3 && g.f.at === 1; i++) await g.run('sudo dd if=/dev/sdb of=copy.dd bs=1M');
+    await g.run('sudo pkill -f feed'); await g.run('fls -r -d -o 2048 copy.dd'); await g.run(`icat -o 2048 copy.dd ${g.grab(/\* (\d+):\torders/)}`); await g.run(`answer ${g.grab(/-- (\w+)/)}`);
+    await g.run('sudo pkill -f feed'); await g.run('fls -r -m / -o 2048 copy.dd | mactime | tail -5'); await g.run(`answer ${g.grab(/ [.m][.a][.c]b r\S+ .*letters\/(\S+)/)}`);
+  },
 };
 
 if (BOSSES.length !== TRACKS.length || BOSSES.some((b, i) => b.track !== TRACKS[i])) fail('all', 'there must be one boss for every category, in the same order');

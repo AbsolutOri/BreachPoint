@@ -41,7 +41,10 @@ export class FS {
     return [...this.n.keys()].filter((k) => k === p || k.startsWith(pre)).sort();
   }
   rm(p) { for (const k of this.walk(p)) if (k !== '/') this.n.delete(k); }
+  /* write protection: a disk set to read-only, or anything below a folder that is mounted read-only */
+  locked(p) { const n = this.n.get(p); if ((n?.disk || n)?.wp) return true; if (this.mounts) for (const [d, m] of this.mounts) if (m.ro && (p === d || p.startsWith(d + '/'))) return true; return false; }
   can(u, p, m) {
+    if (m === 'w' && this.locked(p)) return false;
     if (u.uid === 0) return true;
     const bit = { r: 4, w: 2, x: 1 }[m];
     const test = (n, b) => {

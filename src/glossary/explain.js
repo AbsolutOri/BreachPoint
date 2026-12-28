@@ -51,8 +51,9 @@ const wordlist = 'the list of guesses to try, one per line';
 const passHash = 'the file with the hashes to crack';
 const DO = { restart: 'stop it and start it again, so that it reads its new settings', start: 'start it now', stop: 'stop it now', status: 'show whether it is running', enable: 'start it by itself after every reboot' };
 
+const IMG = 'the image to read', START = (s) => `the sector where the partition starts: ${s}`;
 const SPEC = {
-  ls: { o: { '-l': 'long list: permissions, owner, size and date', '-a': 'all files, including hidden ones that start with a dot' }, a: 'the folder to look in' },
+  ls: { o: { '-R': 'also list every folder inside', '-l': 'long list: permissions, owner, size and date', '-a': 'all files, including hidden ones that start with a dot' }, a: 'the folder to look in' },
   cd: { a: (s) => (s === '..' ? 'the folder above this one' : s === '~' ? 'your home folder' : 'the folder to go to') },
   cat: { o: { '-n': 'number the lines' }, a: file }, less: { a: file }, more: { a: file }, file: { a: file }, stat: { a: file }, strings: { a: file }, touch: { a: 'the file to create' }, nano: { a: 'the file to edit' }, vim: { a: 'the file to edit' }, vi: { a: 'the file to edit' }, edit: { a: 'the file to edit' }, diff: { a: (s, i) => (i ? 'the second file' : 'the first file') },
   mkdir: { a: 'the name of the new folder' }, rmdir: { a: 'the empty folder to delete' }, rm: { o: { '-r': 'the folder and everything inside it' }, a: (s) => (/\*/.test(s) ? 'what to delete; the * stands for any text, so check with ls first' : 'what to delete') },
@@ -105,9 +106,18 @@ const SPEC = {
   base64: { o: { '-d': 'decode: turn it back into readable text' }, a: file }, md5sum: { a: file }, sha1sum: { a: file }, sha256sum: { o: { '-c': 'check files against a list of known fingerprints' }, a: 'the file, or the list to check' }, sha512sum: { a: file },
   openssl: { o: { enc: 'encrypt or decrypt a file', '-d': 'decrypt. Without it, the file is encrypted', '-aes-256-cbc': 'the method: AES with a 256-bit key', '-pbkdf2': 'turn the passphrase into a key in a slow way, so that guessing takes long', '-a': 'write the result as base64 text', '-in': ['the file to read'], '-out': ['the file to write'], '-pass': ['the passphrase to use. pass: means that it follows right here'], rand: 'make random data', '-hex': 'as hexadecimal' }, a: (s) => (isNum(s) ? 'how many bytes' : file(s)) },
   man: { a: 'the command to read about' },
+  lsblk: {}, blockdev: { o: { '--setro': 'lock it: read-only from now on', '--setrw': 'unlock it again', '--getro': 'say whether it is locked' }, a: 'the disk' },
+  dd: { a: (v) => { const [k, x] = v.split(/=(.*)/s); return { if: `the input: read from ${x}`, of: `the output: write to ${x}`, bs: `how much to copy at a time${x === '1M' ? ': one megabyte' : ''}`, skip: `leave out the first ${x} blocks`, count: `stop after ${x} blocks`, status: 'say nothing about the progress' }[k] || ''; } },
+  mount: { o: { '-o': [(v) => v.split(',').map((x) => ({ ro: 'ro: read-only', loop: 'loop: the source is a file, not a real disk' }[x] || (x.startsWith('offset=') ? `offset: the files start at byte ${x.slice(7)}, which is sector ${x.slice(7) / 512}` : x))).join('; ')] }, a: (v, i) => (i ? 'the folder where it will appear' : 'what to open') }, umount: { a: 'the folder to close' },
+  mmls: { a: IMG }, fsstat: { o: { '-o': [START] }, a: IMG }, blkls: { o: { '-o': [START] }, a: IMG },
+  fls: { o: { '-r': 'look into every folder', '-d': 'only names that were deleted', '-p': 'show full paths', '-m': ['print all times of every file, in the form that mactime reads. The / is put in front of the names'], '-o': [START] }, a: (v, i) => (i ? 'the folder to list, by its number' : IMG) },
+  icat: { o: { '-o': [START] }, a: (v, i) => (i ? 'the inode: the number that fls shows in front of the name' : IMG) }, istat: { o: { '-o': [START] }, a: (v, i) => (i ? 'the inode: the number that fls shows in front of the name' : IMG) },
+  mactime: { o: { '-b': ['the list of times that fls made'] }, a: 'only this date' }, foremost: { o: { '-t': [(v) => `which kinds of file to look for: ${v}`], '-i': ['the image to search'], '-o': ['the new folder for what it finds'] }, a: IMG },
+  exiftool: { o: { '-SerialNumber': 'only the serial number of the camera' }, a: file }, unzip: { o: { '-l': 'only list what is inside', '-d': ['unpack into this folder'] }, a: 'the archive, whatever it is called' }, cmp: { a: file }, iconv: { o: { '-f': ['the encoding the text has now. Windows programs like utf-16le, with two bytes for each letter'], '-t': ['the encoding you want'] }, a: file },
+  vol: { o: { '-f': ['the memory image to read'], '--pid': ['only this program, by its number'], '--dump': 'save its memory into a file', '-o': ['the folder for that file'] }, a: (v) => ({ 'windows.pstree': 'list the programs as a tree, with who started whom', 'windows.pslist': 'list the programs', 'windows.cmdline': 'show the full command each program was started with', 'windows.netscan': 'list the network connections', 'windows.memmap': 'look at the memory that belongs to a program' }[v] || 'the plugin: which question to answer') },
 };
 
-SPEC.ncat = SPEC.netcat = SPEC.nc;
+SPEC.volatility3 = SPEC.vol; SPEC.ncat = SPEC.netcat = SPEC.nc;
 SPEC.for = { rest: (s) => { const m = s.match(/^(\w+) in (.+)/); return m ? `repeat what follows with ${m[1]} set to each of these in turn: ${m[2]}` : 'repeat what follows'; } };
 const WORDS = { do: 'the part to repeat starts here', done: 'the part to repeat ends here' };
 

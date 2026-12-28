@@ -9,7 +9,7 @@ self-contained simulated network called **TAyriBox**. Everything runs offline in
 app; nothing it does can reach a real computer or the internet, so you can practice freely
 and legally.
 
-> **Alpha 0.3.0.** Built and fully tested on Linux (all 32 missions solve end-to-end; the UI
+> **Alpha 0.3.0.** Built and fully tested on Linux (all 37 missions solve end-to-end; the UI
 > runs clean in the bundled Chromium). Not yet launched on real Windows from the build box.
 
 ## What's inside?
@@ -20,13 +20,14 @@ and legally.
   tab-completion. Type `help`, or `man nmap` for any command.
 - **A guided tour with the Arch Knight** on first launch. He walks you through the terminal, the map,
   the launcher and your first mission, and you do each step for real. Skip or replay it any time.
-- **32 guided missions** in 6 categories, with live per-step checking and questions to answer:
+- **37 guided missions** in 7 categories, with live per-step checking and questions to answer:
   - *Foundations*: the shell, reading logs, permissions, processes and services, encryption
   - *Networking Basics*: addresses, ports, subnets, DNS, routing, repairing a dead connection
   - *Traffic Analysis*: the TCP handshake, reading captures with `tcpdump` and `tshark`, scans, beacons
   - *Attack*: recon, DNS, SQL injection, path traversal, command injection, passwords, privilege escalation
   - *Defense*: hardening SSH, log hunting, fail2ban, removing an intruder, ransomware recovery
   - *Network Defense*: firewall rules, segmentation, ARP spoofing
+  - *Forensics*: copy evidence without changing it, bring back deleted files, read photos and memory, build a timeline
 - **Boss fights**: every category ends in one opponent that reacts to what you do. Moth eats your files,
   Blackout cuts your lines, Whisper hides in the traffic, The Warden guards its server, The Tenant will not move
   out, and Rot spreads. Each has a clock, something to lose, and its own record.
