@@ -99,6 +99,7 @@ export class WM {
     win?.app.focus?.();
   }
   close(win) {
+    if (win.app.mayClose && !win.app.mayClose()) return;
     play('close');
     const ws = this.wss[this.cur]; const i = ws.indexOf(win); if (i < 0) { for (const s of this.wss) { const j = s.indexOf(win); if (j >= 0) { s.splice(j, 1); win.app.dispose?.(); } } this.renderWs(); return; }
     ws.splice(i, 1); win.app.dispose?.(); this.layout(); if (this.focus === win) this.setFocus(ws[Math.min(i, ws.length - 1)] || null);
