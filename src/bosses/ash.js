@@ -23,7 +23,7 @@ export const ASH = {
     const body = (n) => (n.endsWith('jpg') ? jpeg({ Make: 'Fenn', Model: 'P4' }, rand(2000, 4000)) : n.endsWith('pdf') ? pdf('Half now, half when the van is empty.\n') : `${n}\n${Array.from({ length: 24 }, () => `${rand(1000, 9999)},${rand(10, 999)}`).join('\n')}\n`);
     const files = EVIDENCE.map(([d, n], i) => ({ path: `/${d}/${n}`, c: body(n), t: { m: t - i * day * 1.7 - rand(1, 9e6) } })); const now = Date.now();
     files.push({ path: '/letters/' + s.fake, c: 'I did all of this alone. Nobody else knew.\n', t: { m: t - 30 * day, a: now - 50000, c: now - 50000, b: now - 52000 } }, { path: '/.run', dir: true, t: { m: now - 95000 } }, { path: '/.run/orders.txt', c: `start with the disk. then everything that was copied from it.\nleave one letter, dated last month, so that they stop looking.\ndelete this first.\n-- ${s.boss}\n`, t: { m: now - 90000 }, del: now - 60000 });
-    bench(w, { disks: { sdb: { img: buildDisk(files, { label: 'SEIZED', t }), model: 'Seized disk' } } }); H(f).fs.mkdirp('/dev/shm'); light(f); return { entry: { host: 'bench', user: 'analyst' }, units: EVIDENCE.map(([d, n, g]) => ({ id: `${d}/${n}`, label: n, note: d, group: g })) };
+    bench(w, { disks: { sdb: { img: buildDisk(files, { label: 'SEIZED', t }), model: 'Seized disk' } } }); H(f).fs.mkdirp('/dev/shm'); light(f); return { entry: { host: 'bench', user: 'analyst' }, units: EVIDENCE.map(([d, n, g]) => ({ id: `${d}/${n}`, label: n, note: `from ${new Date(files.find((q) => q.path === `/${d}/${n}`).t.m).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}`, group: g })) };
   },
   on(f, e) {
     if (e.type !== 'answer') return; const v = String(e.v).trim().toLowerCase().replace(/^.*\//, ''), s = f.s;

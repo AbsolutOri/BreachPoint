@@ -30,7 +30,7 @@ and legally.
   - *Forensics*: copy evidence without changing it, bring back deleted files, read photos and memory, build a timeline
 - **Boss fights**: every category ends in one opponent that reacts to what you do. Moth eats your files,
   Blackout cuts your lines, Whisper hides in the traffic, The Warden guards its server, The Tenant will not move
-  out, and Rot spreads. Each has a clock, something to lose, and its own record.
+  out, Rot spreads, and Ash burns the evidence. Each has a clock, something to lose, and its own record.
 - **Story campaign, *The Ninth Night***: eight chapters about one long breach, with the Arch Knight as your
   guide. Access, files and evidence carry over, your decisions change later chapters, and you name the culprit.
 - **Three difficulty levels** for every mission and chapter: *Beginner* shows one step at a time and explains
