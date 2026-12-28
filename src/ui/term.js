@@ -54,6 +54,7 @@ export class Terminal {
   /* Output is kept in blocks of about 40 writes. A finished block never has to be laid out again,
      so printing stays as fast on line 4,000 as on line 1. */
   write(s) {
+    if (this.block && this.block.parentNode !== this.out) this.reset(); // somebody else emptied the screen
     if (!this.block) { this.block = h('div', { class: 'term-block' }); this.blocks.push([this.block, 0]); this.out.append(this.block); }
     const node = h('span', { class: 'term-line', html: ansi(s) }), now = this.blocks.at(-1); this.block.append(node); now[1]++; this.lines++;
     if (now[1] >= 40 && /[^\n]\n$/.test(node.textContent)) this.seal(node);

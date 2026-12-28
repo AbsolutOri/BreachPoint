@@ -20,14 +20,23 @@ export function EditorApp(session, ctx, wm) {
   const { host, path, user, fs } = ctx; const canWrite = fs.canCreate(user, path);
   const ta = h('textarea', { spellcheck: 'false' }, fs.read(path) || '');
   if (!canWrite) ta.readOnly = true;
+  /* the keys of nano, and the ones Windows editors use */
+  let kept = ta.value, warned = false;
+  const save = (close) => { if (!canWrite) return; fs.put(path, ta.value, fs.get(path) ? {} : { owner: user.name }); kept = ta.value; session.w.emit('fs', { host: host.name, path }); wm.toast('Saved ' + esc(path), 'good'); if (close) win.close(); };
+  ta.addEventListener('keydown', (e) => {
+    if (!e.ctrlKey || e.altKey) return; const k = e.code;
+    if (k === 'KeyS' || k === 'KeyO') { e.preventDefault(); save(false); } else if (k === 'KeyX' && ta.selectionStart === ta.selectionEnd) { e.preventDefault(); win.close(); }
+  });
   const node = h('div', { class: 'editor' },
     h('div', { class: 'eh' }, ICON_span(ICON.edit), h('span', {}, path), h('span', { class: 'muted' }, canWrite ? `${host.name} — editing` : `${host.name} — read only`)),
     ta,
     h('div', { class: 'ef' },
       h('button', { class: 'cancel', onclick: () => win.close() }, 'Close'),
-      canWrite && h('button', { class: 'save', onclick: () => { fs.put(path, ta.value, fs.get(path) ? {} : { owner: user.name }); session.w.emit('fs', { host: host.name, path }); wm.toast('Saved ' + path, 'good'); win.close(); } }, 'Save (write)')),
+      canWrite && h('button', { class: 'save', onclick: () => save(true) }, 'Save and close'), canWrite && h('span', { class: 'muted' }, 'Ctrl+S saves, Ctrl+X closes')),
   );
-  const app = { icon: ICON.edit, title: 'Editor', sub: path.split('/').pop(), node, focus: () => ta.focus() };
+  const app = { icon: ICON.edit, title: 'Editor', sub: path.split('/').pop(), node, focus: () => ta.focus(),
+    /* asked before the window closes: the first try with unsaved text only warns */
+    mayClose: () => { if (ta.value === kept || warned === ta.value) return true; warned = ta.value; wm.toast('This file has changes that are not saved. Close again to throw them away.', 'warn'); return false; } };
   const win = { close: () => wm.closeApp(app) }; app._win = win; app.bindWin = (w) => (win.close = () => wm.close(w));
   return app;
 }
@@ -45,7 +54,7 @@ export function LessonApp(session, wm) {
   const m = session.mission; const say = h('div', { class: 'radio-last', hidden: true });
   const head = h('div', {}), stepsEl = h('ul', { class: 'steps' });
   const progFill = h('i'); const badge = h('div', { class: 'win-badge' }, ICON_span(ICON.check), m.track === 'Campaign' ? 'Chapter complete' : 'Mission complete!');
-  let rows = [], doneCount = -1;
+  let rows = [], doneCount = -1, was = [];
   /* the same steps, drawn with as much guidance as the level allows */
   const draw = () => {
     const level = session.level; stepsEl.className = 'steps lv-' + level; stepsEl.innerHTML = ''; head.innerHTML = '';
@@ -88,7 +97,8 @@ export function LessonApp(session, wm) {
     const state = progressOf(m, session.level, (i) => ok[i]);
     if (expert) { const need = new Set([...mustOf(m), m.steps.length - 1]).size; head.querySelector('.locked').textContent = state.won ? '' : state.flagOnly ? 'You have the flag, but the job is not finished. Read the goal again.' : `What you achieve shows up here. ${need - state.left.length} of ${need} done.`; }
     progFill.style.setProperty('--p', (expert ? (state.won ? 1 : done / (rows.length + 1)) : done / rows.length) * 100);
-    if (done > doneCount) { if (doneCount >= 0) toNext(rows[firstOpen]?.row); if (doneCount >= 0 && !state.won && m.track !== 'Campaign') wm.toast(expert ? 'That counted ✓' : `Step ${done} done ✓`, 'good'); doneCount = done; }
+    if (done > doneCount) { if (doneCount >= 0) toNext(rows[firstOpen]?.row); if (doneCount >= 0 && !state.won && m.track !== 'Campaign') wm.toast(expert ? 'That counted ✓' : `${ok.map((x, i) => (x && !was[i] ? i + 1 : 0)).filter(Boolean).map((n) => `Step ${n}`).join(' and ')} done ✓`, 'good'); doneCount = done; }
+    was = ok;
     if (badge.classList.contains('show') !== state.won) badge.classList.toggle('show', state.won); if (state.won && !session._won) session.win();
   };
   session.onSay = (text) => { say.hidden = false; say.textContent = text; };

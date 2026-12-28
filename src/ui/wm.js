@@ -15,7 +15,7 @@ export class WM {
     this.pages = this.wss.map(() => h('div', { class: 'page' })); this.tiles.append(...this.pages); this.slabs = new Map(); this.was = null;
     this.launch = h('div', { id: 'launch' }); this.toasts = h('div', { id: 'toasts' });
     this.wall = h('div', { id: 'wall' });
-    this.desk.append(this.wall, this.ghosts, this.tiles, this.toasts, this.launch);
+    this.desk.append(this.wall, this.tiles, this.toasts, this.launch, this.ghosts); // the ghosts come last, so a search of the page finds the real window first
     this.buildWall();
     root.append(this.bar, this.desk);
     this.title = h('div', { class: 'title' });
@@ -152,6 +152,7 @@ export class WM {
     win?.app.focus?.();
   }
   close(win) {
+    if (win.app.mayClose && !win.app.mayClose()) return;
     play('close'); this.watch();
     const ws = this.wss[this.cur]; const i = ws.indexOf(win); if (i < 0) { for (const s of this.wss) { const j = s.indexOf(win); if (j >= 0) { s.splice(j, 1); win.app.dispose?.(); } } this.renderWs(); return; }
     ws.splice(i, 1); win.app.dispose?.(); this.layout(); if (this.focus === win) this.setFocus(ws[Math.min(i, ws.length - 1)] || null);

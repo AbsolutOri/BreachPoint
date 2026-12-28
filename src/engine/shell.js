@@ -74,7 +74,7 @@ export class Shell {
             const r = await this.sub(m[1] ?? m[2], io); const v = r.replace(/\n+$/, '').replace(/\$/g, '\u0001');
             t = t.slice(0, m.index) + v + t.slice(m.index + m[0].length); if (!p.q) split = true;
           }
-          t = t.replace(/\$(\?|\$|\w+|\{\w+\})/g, (_, n) => { n = n.replace(/[{}]/g, ''); return n === '?' ? this.last : n === '$' ? 4242 : this.f.env[n] ?? ''; }).replace(/\u0001/g, '$');
+          t = t.replace(/\$(\?|\$|\w+|\{\w+\})/g, (_, n) => { n = n.replace(/[{}]/g, ''); return n === '?' ? this.last : n === '$' ? 4242 : n === 'PWD' ? this.f.cwd : this.f.env[n] ?? ''; }).replace(/\u0001/g, '$');
           if (!p.q && /[*?]/.test(t)) glob = true;
         }
         s += t;
@@ -101,6 +101,7 @@ export class Shell {
     const o = { ...io, out: (s) => { s = String(s); if (cap.length < 60000) cap += s; io.out(s); } };
     try {
       if (!this.checkAlive(o.out)) return this.last;
+      if (/^\s*(for|while|until|if|case|function)\s/.test(line)) throw new ShErr('loops and conditionals are not part of this simulated shell. Pipes, &&, ||, ; and $( ) work.', 2);
       for (const { pipe, join } of parse(line)) {
         if ((join === '&&' && this.last !== 0) || (join === '||' && this.last === 0)) continue;
         this.last = await this.pipe(pipe, 0, null, o);
