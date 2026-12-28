@@ -54,7 +54,7 @@
 .bu[data-s=off] i,.bu[data-s=gone] i{background:none;box-shadow:inset 0 0 0 1.5px var(--dim)}.bu[data-s=off] b,.bu[data-s=gone] b{color:var(--dim)}
 .bu.now{animation:bu-now .7s}@keyframes bu-now{0%{background:var(--red)}}.foes .bu.now{animation-name:bu-gone}@keyframes bu-gone{0%{background:var(--green)}}
 .bf-meter{display:flex;align-items:center;gap:12px;margin-top:14px;font-size:13px}.bf-meter span{flex:0 0 66px;font-variant-numeric:tabular-nums}.bf-meter div{flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,transparent 60%,var(--line2) 60%,var(--line2) 60.7%,transparent 60.7%),var(--bg2);border:1px solid var(--line2);overflow:hidden}
-.bf-meter i{display:block;height:100%;background:var(--yellow);opacity:.9;transition:width .8s linear}.bf-meter.high i{background:var(--red)}.bf-meter.high span{color:var(--red)}
+.bf-meter i{display:block;height:100%;background:var(--yellow);opacity:.9;transform:translateX(calc(var(--p,0)*1% - 100%));transition:transform .8s linear,background .4s}.bf-meter.high i{background:var(--red)}.bf-meter.high span{color:var(--red)}
 
 /* the radio must not cover the clock and the pause button */
 #root:has(.bfight) .radio{top:52px}
@@ -77,4 +77,4 @@
 .bend dl div{display:flex;flex-direction:column}.bend dd{font-size:24px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}.bend dt{order:2;font-size:12.5px;color:#a5a5ad}
 .be-note{color:#a5a5ad;margin:0 auto 24px;max-width:56ch}
 @media (max-width:900px){.bs-list{grid-template-columns:1fr}}
-@media (prefers-reduced-motion:reduce){.bintro *,.bend *,.bscar.on,.b-hurt,.bu,.bu i,.bf-task.in{animation:none!important;transition:none!important}.bintro .presence{opacity:.5}}
+@media (prefers-reduced-motion:reduce){.bintro .presence{animation:none!important;opacity:.5}.bscar.on{animation:none!important}}

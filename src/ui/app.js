@@ -15,12 +15,13 @@ import { buildLive, RedTeam } from '../missions/live.js';
 import { startTour, tourSeen } from './tour.js';
 import { Progression } from '../progress/xp.js';
 import { dailyFor } from '../progress/daily.js';
-import { mountProgress, ProfileApp, PICON } from './progress.js';
+import { missionBand, mountProgress, ProfileApp, PICON } from './progress.js';
 import { DailyApp } from './daily.js';
 import * as sound from './sound.js';
 import { BossesApp, startBoss } from './boss.js';
 import { bossById } from '../bosses/index.js';
 import { coachOn, setCoach } from './term.js';
+import { calm, leave, T } from './motion.js';
 
 let done = []; try { done = [].concat(JSON.parse(localStorage.getItem('ch-done') || '[]')); } catch { /* a damaged save must not stop the app */ }
 const DONE = new Set(done);
@@ -34,6 +35,7 @@ window.addEventListener('bp-campaign-end', () => progression.campaign());
 let wm, session, redteam, liveTray, campaign;
 
 function clearAll() {
+  wm.watch(true); // a new desk: windows close and open, no workspace slides
   wm.wss.flat().forEach((w) => w.app.dispose?.());
   if (redteam) { redteam.stop(); redteam = null; }
   if (session) { session.dispose(); session = null; }
@@ -67,7 +69,7 @@ function startMission(m, run = {}) {
   session = new Session({ w, mission: m, entry: r.entry, kind: 'mission' });
   session.onWin = () => {
     const level = session.easiest, first = recordLevel(m.id, level);
-    if (!run.onWin) { DONE.add(m.id); saveDone(); wm.toast(`<b>Mission complete:</b> ${m.title}. Well done.`, 'good', 'complete'); }
+    if (!run.onWin) { DONE.add(m.id); saveDone(); sound.play('complete'); missionBand(m.title); }
     window.dispatchEvent(new CustomEvent('bp-complete', { detail: { kind: run.onWin ? 'chapter' : 'mission', id: m.id, level, first } }));
     run.onWin?.(level);
   };
@@ -147,7 +149,7 @@ function openGlossary(id, ctx) {
   const ws = wm.wss.findIndex((l) => l.some((x) => x.app.glossary));
   if (ws < 0) { wm.open(GlossaryApp(id, ctx), { tag: 'glossary' }); return true; }
   const win = wm.wss[ws].find((x) => x.app.glossary);
-  if (ctx && ws !== wm.cur) { wm.wss[ws].splice(wm.wss[ws].indexOf(win), 1); wm.wss[wm.cur].push(win); wm.layout(); } // from a hint: next to the lesson, not on another workspace
+  if (ctx && ws !== wm.cur) { wm.watch(); wm.wss[ws].splice(wm.wss[ws].indexOf(win), 1); wm.wss[wm.cur].push(win); wm.layout(); } // from a hint: next to the lesson, not on another workspace
   else wm.goWs(ws);
   if (id) win.app.show(id, { ctx }); wm.setFocus(win); return true;
 }
@@ -184,11 +186,18 @@ function runTour() {
 
 /* ---------- boot ---------- */
 const BOOT = ['[ OK ] Reached target TAyriBox base system', '[ OK ] Started simulated network 10.10.10.0/24', '[ OK ] Started lab web + database services', '[ OK ] Loaded detection rules', '[ OK ] Mounted self-contained sandbox (no real network access)', '[ OK ] Started tiling desktop'];
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+/* Any key or click skips it. The crest then takes its place in the bar while the desktop opens behind it. */
 async function boot() {
-  const logEl = el('#boot .log');
-  for (const l of BOOT) { logEl.append(h('div', { html: l.replace('[ OK ]', '<span class="ok">[ OK ]</span>') })); await new Promise((r) => setTimeout(r, 230)); }
-  await new Promise((r) => setTimeout(r, 350));
-  const b = el('#boot'); b.style.opacity = '0'; setTimeout(() => b.remove(), 500);
+  const b = el('#boot'), log = el('#boot .log'); let skip; const skipped = new Promise((r) => { skip = r; }); let over = false; const stop = () => { over = true; skip(); };
+  for (const t of ['keydown', 'pointerdown']) addEventListener(t, stop, true);
+  for (const l of BOOT) { log.append(h('div', { html: l.replace('[ OK ]', '<span class="ok">[ OK ]</span>') })); if (!over) await Promise.race([pause(120), skipped]); }
+  if (!over) await Promise.race([pause(260), skipped]);
+  for (const t of ['keydown', 'pointerdown']) removeEventListener(t, stop, true);
+  b.classList.add('out'); const logo = el('#boot .logo'), to = el('#bar .brandimg'), a = logo.getBoundingClientRect(), z = to.getBoundingClientRect();
+  if (a.width && !calm()) { document.body.append(logo); Object.assign(logo.style, { position: 'fixed', left: a.x + 'px', top: a.y + 'px', width: a.width + 'px', zIndex: 91, transformOrigin: '0 0', pointerEvents: 'none' }); to.style.opacity = 0;
+    leave(logo, [{ transform: 'none' }, { transform: `translate(${z.x - a.x}px,${z.y - a.y}px) scale(${z.width / a.width})` }], () => { to.style.opacity = ''; logo.remove(); }, { ms: T.scene, ease: 'cubic-bezier(.5,0,.15,1)' }); }
+  leave(b, [{ opacity: 1 }, { opacity: 0 }], () => b.remove(), { ms: 340, ease: 'ease-out' });
 }
 
 async function main() {

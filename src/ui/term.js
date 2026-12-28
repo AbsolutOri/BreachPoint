@@ -2,6 +2,7 @@ import { h, ansi, esc } from './dom.js';
 import { Shell } from '../engine/shell.js';
 import { coach } from '../engine/coach.js';
 import { play } from './sound.js';
+import { seen } from './motion.js';
 
 /* the mistake coach can be switched off from the launcher; Expert never has it */
 export const coachOn = () => localStorage.getItem('bp-coach') !== 'off';
@@ -16,15 +17,16 @@ export class Terminal {
   constructor(session, entry, { onEdit, banner } = {}) {
     this.session = session; this.w = session.w; this.onEdit = onEdit;
     this.sh = new Shell(this.w, this.w.hosts[entry.host], entry.user, {});
-    this.hist = []; this.hi = 0; this.busy = false; this.abort = null; this.queue = []; this.pendingPrompt = null; this.autoAnswers = []; this.stick = true;
+    this.hist = []; this.hi = 0; this.busy = false; this.abort = null; this.queue = []; this.pendingPrompt = null; this.autoAnswers = [];
     this.out = h('div', { class: 'term-out' });
+    this.reset();
     this.input = h('input', { class: 'term-in', spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off' });
     this.promptEl = h('span', { class: 'prompt' });
     this.inrow = h('div', { class: 'term-inrow' }, this.promptEl, this.input);
     this.root = h('div', { class: 'term', tabindex: '0' }, this.out, this.inrow);
     this.io = {
       out: (s) => this.write(s),
-      clear: () => { this.out.innerHTML = ''; },
+      clear: () => this.reset(),
       edit: (ctx) => this.onEdit?.(ctx),
       prompt: (text, hidden) => new Promise((res) => { if (this.autoAnswers.length) { const v = this.autoAnswers.shift(); this.write(`${text}${hidden ? '' : v}\n`); return res(v); } this.pendingPrompt = { res, hidden }; this.promptEl.innerHTML = `<span class="s">${esc(text)}</span>`; this.input.type = hidden ? 'password' : 'text'; this.input.value = ''; this.focus(); }),
       get signal() { return undefined; },
@@ -34,14 +36,35 @@ export class Terminal {
     this.root.addEventListener('mousedown', (e) => { if (e.button === 2 && e.target !== this.input) { e.preventDefault(); this.focus(); } });
     this.root.addEventListener('keydown', (e) => this.key(e));
     this.input.addEventListener('paste', (e) => this.paste(e));
-    this.out.addEventListener('scroll', () => { if (this.out.clientHeight) this.stick = this.out.scrollHeight - this.out.scrollTop - this.out.clientHeight < 30; });
+    this.out.addEventListener('scroll', () => {
+      const { scrollTop, scrollHeight, clientHeight } = this.out; if (!clientHeight) return;
+      if (scrollHeight - scrollTop - clientHeight < 30) this.stick = true; else if (scrollTop < this.top - 1) this.stick = false; // only scrolling up lets go
+    }, { passive: true });
+    this.fit = new ResizeObserver(() => this.follow()); this.fit.observe(this.out);
     if (banner) this.write(banner);
     this.setPrompt();
   }
   focus() { this.input.focus(); }
-  /* follow new output, unless the player has scrolled up to read */
-  follow() { if (this.stick) this.out.scrollTop = this.out.scrollHeight; }
-  write(s) { const node = h('span', { class: 'term-line', html: ansi(s) }); this.out.append(node); while (this.out.childNodes.length > 4000) this.out.firstChild.remove(); this.follow(); }
+  /* follow new output, unless the player has scrolled up to read. Once per frame, however much was printed. */
+  follow() {
+    if (this.due) return; this.due = true;
+    requestAnimationFrame(() => { this.due = false; if (this.stick && seen(this.out)) { this.out.scrollTop = this.out.scrollHeight; this.top = this.out.scrollTop; } });
+  }
+  reset() { this.out.replaceChildren(); this.block = null; this.blocks = []; this.lines = 0; this.stick = true; this.top = 0; }
+  /* Output is kept in blocks of about 40 writes. A finished block never has to be laid out again,
+     so printing stays as fast on line 4,000 as on line 1. */
+  write(s) {
+    if (!this.block) { this.block = h('div', { class: 'term-block' }); this.blocks.push([this.block, 0]); this.out.append(this.block); }
+    const node = h('span', { class: 'term-line', html: ansi(s) }), now = this.blocks.at(-1); this.block.append(node); now[1]++; this.lines++;
+    if (now[1] >= 40 && /[^\n]\n$/.test(node.textContent)) this.seal(node);
+    while (this.lines > 4000 && this.blocks.length > 1) { const [old, n] = this.blocks.shift(); while (this.out.firstChild !== old) this.out.firstChild.remove(); old.remove(); this.lines -= n; this.top = 0; }
+    this.follow();
+  }
+  /* the end of a block is a line break by itself, so its last one goes */
+  seal(node) {
+    let t = node; while (t && t.nodeType !== 3) t = [...t.childNodes].findLast((c) => c.textContent); if (t) t.data = t.data.slice(0, -1);
+    const rows = this.block.textContent.split('\n').length; this.block.style.containIntrinsicSize = `auto ${Math.round(rows * 20.25)}px`; this.block.classList.add('full'); this.block = null;
+  }
   setPrompt() {
     if (this.pendingPrompt || this.busy) return;
     const p = this.sh.ps1;
@@ -69,7 +92,7 @@ export class Terminal {
     else if (e.key === 'ArrowDown' || c === 'n') { hold(); if (this.hi < this.hist.length) set(++this.hi === this.hist.length ? this.draft || '' : this.hist[this.hi]); }
     else if (e.key === 'PageUp' || e.key === 'PageDown') { hold(); this.out.scrollTop += (e.key === 'PageUp' ? -0.9 : 0.9) * this.out.clientHeight; }
     else if (c === 'c') { hold(); this.queue.length = 0; if (this.busy) this.abort?.abort(); else { this.write(this.rendered() + el.value + '^C\n'); this.hi = this.hist.length; } el.value = ''; }
-    else if (c === 'l') { hold(); this.out.innerHTML = ''; this.stick = true; }
+    else if (c === 'l') { hold(); this.reset(); }
     /* the line editing keys every Linux shell has */
     else if (c === 'a') set(el.value, 0);
     else if (c === 'e') set(el.value);
@@ -114,8 +137,8 @@ export class Terminal {
     let tip = null; try { tip = coach(ev, this.w); } catch (e) { console.warn(e); } if (!tip) return;
     const now = Date.now(), last = this.session._tip; if (last?.key === tip.key && now - last.t < 45000) return; this.session._tip = { key: tip.key, t: now };
     const p = h('span', {}); tip.text.split('`').forEach((s, i) => p.append(i % 2 ? h('code', {}, s) : s));
-    this.out.append(h('div', { class: 'coach', role: 'note' }, h('img', { src: 'brand.webp', alt: 'Arch Knight:' }), p)); this.follow(); play('coach');
+    this.out.append(h('div', { class: 'coach', role: 'note' }, h('img', { src: 'brand.webp', alt: 'Arch Knight:' }), p)); this.block = null; this.follow(); play('coach');
   }
   runCanned(line, answers) { if (answers) this.autoAnswers.push(...answers); this.input.value = ''; return this.submit(line); }
-  dispose() {}
+  dispose() { this.fit.disconnect(); }
 }

@@ -61,4 +61,4 @@
 .tpips{display:flex;gap:4px;margin-right:auto}
 .tpips i{width:6px;height:6px;border-radius:3px;background:var(--line2);transition:.3s}
 .tpips i.past{background:var(--dim)}.tpips i.now{background:var(--ink);width:15px}
-@media (prefers-reduced-motion:reduce){.knight-aura,.kb-stage,.tring::after,.ttask.nudge{animation:none}.tstage{transition:none}}
+@media (prefers-reduced-motion:reduce){.knight-aura,.kb-stage,.tring::after{animation:none!important}}

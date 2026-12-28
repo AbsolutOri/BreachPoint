@@ -3,6 +3,7 @@ import { ICON } from './icons.js';
 import { insignia } from './insignia.js';
 import { dailyChip } from './daily.js';
 import { play } from './sound.js';
+import { count, leave, move } from './motion.js';
 import { RANKS, keyOfNum, dayNum } from '../progress/xp.js';
 
 const svg = (p) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
@@ -14,7 +15,7 @@ export const PICON = {
 };
 const icon = (k) => PICON[k] || ICON[k] || ICON.check;
 const n0 = (n) => n.toLocaleString('en-US');
-const fill = (pct) => h('div', { class: 'xpbar' }, h('i', { style: { width: Math.round(Math.min(1, pct) * 100) + '%' } }));
+const fill = (pct) => h('div', { class: 'xpbar' }, h('i', { style: `--p:${Math.min(1, pct) * 100}` }));
 
 /* The last seven days, today on the right. */
 export function weekRow(prog, today = prog.today) {
@@ -51,12 +52,17 @@ export function mountProgress(wm, prog, { openProfile, openDaily }) {
   const ask = (what, run) => () => { if (wm.may(what)) run(); };
   const chip = h('button', { class: 'pchip', onclick: ask('run:Rank and achievements', openProfile) }); const daily = dailyChip(prog, ask('run:Daily challenge', openDaily));
   wm.bar.insertBefore(h('div', { class: 'pchips' }, daily.node, chip), wm.trayEls);
-  const draw = () => { const r = prog.rank; chip.innerHTML = ''; chip.title = `${r.name}, ${n0(prog.xp)} XP. Open rank and achievements`; chip.append(insignia(r.tier, 20), h('span', {}, r.name), fill(r.pct)); daily.draw(); };
+  let tier = -1, bar; /* the bar stays the same element, so it moves to its new length */
+  const draw = () => {
+    const r = prog.rank; chip.title = `${r.name}, ${n0(prog.xp)} XP. Open rank and achievements`;
+    if (r.tier !== tier) { const up = tier >= 0; tier = r.tier; bar = fill(up ? 0 : r.pct); chip.replaceChildren(insignia(r.tier, 20), h('span', {}, r.name), bar); if (up) void bar.offsetWidth; }
+    bar.firstChild.style.setProperty('--p', Math.min(1, r.pct) * 100); daily.draw();
+  };
   draw(); setInterval(daily.draw, 30000);
 
   let gained = 0, labels = [], timer = null;
   prog.on((e) => {
-    if (e.type === 'xp') { gained += e.gained; if (e.label) labels.push(e.label); clearTimeout(timer); timer = setTimeout(() => { const t = h('span', {}, `  ${labels[0] || ''}`); toast(wm, 'xp', h('b', {}, `+${n0(gained)} XP`), t); gained = 0; labels = []; draw(); }, 250); }
+    if (e.type === 'xp') { gained += e.gained; if (e.label) labels.push(e.label); clearTimeout(timer); timer = setTimeout(() => { const sum = h('b', {}, `+${n0(gained)} XP`); toast(wm, 'xp', sum, h('span', {}, `  ${labels[0] || ''}`)); count(sum, 0, gained, (n) => `+${n0(n)} XP`); gained = 0; labels = []; draw(); }, 250); }
     if (e.type === 'achievement') setTimeout(() => play('flag') || toast(wm, 'ach-t', h('span', { class: 'ai', html: icon(e.a.icon) }), h('div', {}, h('small', {}, 'Achievement'), h('b', {}, e.a.name)), h('span', { class: 'ax' }, `+${e.a.xp} XP`)), 700);
     if (e.type === 'rank') setTimeout(() => { draw(); whenFree(wm, () => promote(e.rank)); }, 1100);
     setTimeout(draw, 0);
@@ -64,10 +70,9 @@ export function mountProgress(wm, prog, { openProfile, openDaily }) {
   if (prog.isNew && prog.recovered) whenFree(wm, () => wm.toast(`<b>Your finished missions now count.</b> ${n0(prog.xp)} XP makes you ${prog.rank.name}.`, 'warn'));
 }
 /* wait until the boot screen and the guided tour are out of the way */
-function whenFree(wm, fn) { if (!wm.gate && !document.querySelector('#boot')) fn(); else setTimeout(() => whenFree(wm, fn), 400); }
+function whenFree(wm, fn) { if (!wm.gate && !document.querySelector('#boot, .winband')) fn(); else setTimeout(() => whenFree(wm, fn), 400); }
 function toast(wm, cls, ...kids) {
-  const t = h('div', { class: 'toast ' + cls }, ...kids); wm.toasts.append(t);
-  setTimeout(() => { t.style.transition = 'opacity .4s'; t.style.opacity = '0'; setTimeout(() => t.remove(), 400); }, 4200);
+  wm.push(h('div', { class: 'toast ' + cls }, ...kids), 4200);
 }
 /* Never blocks the mouse or the keyboard: any key clears it, and it leaves by itself. */
 export function promote(rank) {
@@ -76,4 +81,12 @@ export function promote(rank) {
   const end = () => { window.removeEventListener('keydown', end, true); clearTimeout(t); o.classList.add('out'); setTimeout(() => o.remove(), 450); };
   const t = setTimeout(end, 4200); setTimeout(() => window.addEventListener('keydown', end, true), 700);
   document.body.append(o); play('rank');
+}
+/* A mission is done: a narrow band with its name. It takes no clicks and no keys, and the next key clears it. */
+export function missionBand(title) {
+  document.querySelector('.winband')?.remove();
+  const o = h('div', { class: 'winband', role: 'status' }, h('div', { class: 'wb-in' }, h('img', { src: 'brand.webp', alt: '' }), h('div', {}, h('span', {}, 'Mission complete'), h('strong', {}, title)))); let over = false;
+  const end = () => { if (over) return; over = true; removeEventListener('keydown', end, true); leave(o, [{ opacity: 1 }, { opacity: 0 }], () => o.remove(), { ms: 260 }); };
+  document.body.append(o); setTimeout(() => addEventListener('keydown', end, true), 600); setTimeout(end, 2400);
+  move(o.firstChild, [{ clipPath: 'inset(0 50% 0 50%)', opacity: 0.4 }, { clipPath: 'inset(0 0 0 0)', opacity: 1 }], { ms: 460 }); move(o.querySelector('strong'), [{ transform: 'translateY(14px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { ms: 420, delay: 130 }); move(o.querySelector('img'), [{ transform: 'scale(1.3)', opacity: 0 }, { transform: 'none', opacity: 1 }], { ms: 420 });
 }
