@@ -15,8 +15,8 @@ and legally.
 ## What's inside?
 (Come see for yourself ;>)
 
- — top bar, workspaces (`Super`+`1..5`), an app launcher
-  (`Super`+`D` / `Ctrl`+`Space`), and a working terminal with **90+ real commands** and
+ — top bar, workspaces (`Alt`+`1..5`), an app launcher
+  (`Ctrl`+`Space` or `Alt`+`D`), and a working terminal with **90+ real commands** and
   tab-completion. Type `help`, or `man nmap` for any command.
 - **A guided tour with the Arch Knight** on first launch. He walks you through the terminal, the map,
   the launcher and your first mission, and you do each step for real. Skip or replay it any time.

@@ -22,7 +22,8 @@ import { BossesApp, startBoss } from './boss.js';
 import { bossById } from '../bosses/index.js';
 import { coachOn, setCoach } from './term.js';
 
-const DONE = new Set(JSON.parse(localStorage.getItem('ch-done') || '[]'));
+let done = []; try { done = [].concat(JSON.parse(localStorage.getItem('ch-done') || '[]')); } catch { /* a damaged save must not stop the app */ }
+const DONE = new Set(done);
 const saveDone = () => localStorage.setItem('ch-done', JSON.stringify([...DONE]));
 
 const progression = new Progression({ storage: localStorage, missions: MISSIONS, tracks: TRACKS, done: DONE });
@@ -33,11 +34,15 @@ window.addEventListener('bp-campaign-end', () => progression.campaign());
 let wm, session, redteam, liveTray, campaign;
 
 function clearAll() {
+  wm.wss.flat().forEach((w) => w.app.dispose?.());
   if (redteam) { redteam.stop(); redteam = null; }
   if (session) { session.dispose(); session = null; }
-  liveTray = null; wm.setTray([]);
+  liveTray = null; wm.setTray([]); wm.toasts.replaceChildren(); wm.launch.classList.remove('show');
   wm.wss = Array.from({ length: 5 }, () => []); wm.cur = 0; wm.focus = null; wm.layout();
 }
+
+/* tools that read the running lab need one */
+const needLab = (ok, open, why = 'Start a mission or TAyriBox free-play first.') => (ok ? open() : wm.toast(why));
 
 function newTerm(ws = wm.cur) { if (!session) return; return wm.open(TermApp(session, session.entry, wm), { ws, tag: 'term' }); }
 
@@ -132,7 +137,7 @@ function startLive() {
 }
 function endLive(win, reason) {
   progression.live({ win, clean: !redteam?.narrated.login });
-  wm.setTray([h('div', { class: 'tray' }, h('b', { style: { color: win ? 'var(--green)' : 'var(--red)' } }, win ? '✓ DEFENDED' : '✗ BREACHED'))]);
+  wm.setTray([h('div', { class: 'tray' }, h('b', { style: { color: win ? 'var(--green)' : 'var(--red)' } }, win ? '✓ DEFENDED' : '✗ BREACHED')), h('button', { class: 'tray', onclick: () => startLive() }, 'Play again')]);
   wm.toast(`<b>${win ? 'You held the line!' : 'They got in.'}</b> ${reason}`, win ? 'good' : 'bad', win ? 'win' : 'lose');
 }
 
@@ -150,7 +155,7 @@ function openGlossary(id, ctx) {
 /* ---------- launcher items ---------- */
 function registerLauncher() {
   const L = [
-    { name: 'Terminal', icon: ICON.term, desc: 'Super+Enter', run: () => { if (!session) startSandbox(); newTerm(); }, },
+    { name: 'Terminal', icon: ICON.term, desc: 'Alt+Enter', run: () => { if (!session) startSandbox(); newTerm(); }, },
     { name: 'Missions', icon: ICON.book, desc: 'guided lessons', run: () => openMissions() },
     { name: 'Story campaign', icon: ICON.play, desc: 'The Ninth Night', run: () => campaign.open() },
     { name: 'Boss fights', icon: ICON.swords, desc: 'six opponents', run: () => openBosses() },
@@ -158,10 +163,10 @@ function registerLauncher() {
     { name: 'Live defense (red vs blue)', icon: ICON.swords, desc: 'realtime', run: () => startLive() },
     { name: 'Daily challenge', icon: PICON.day, desc: 'new every day', run: () => startDaily() },
     { name: 'Rank and achievements', icon: PICON.rank, desc: 'your progress', run: () => openProfile() },
-    { name: 'Log Search', icon: ICON.log, desc: 'SOC', run: () => session && wm.open(LogApp(session, wm), { tag: 'logs' }) },
-    { name: 'Alerts', icon: ICON.bell, desc: 'detections', run: () => session && wm.open(AlertApp(session, wm), { tag: 'alerts' }) },
-    { name: 'Network Map', icon: ICON.map, desc: 'topology', run: () => session && wm.open(MapApp(session, wm), { tag: 'map' }) },
-    { name: 'Flags', icon: ICON.flag, desc: 'scoreboard', run: () => session && session.targets.length && wm.open(ScoreApp(session, wm), { tag: 'flags' }) },
+    { name: 'Log Search', icon: ICON.log, desc: 'SOC', run: () => needLab(session, () => wm.open(LogApp(session, wm), { tag: 'logs' })) },
+    { name: 'Alerts', icon: ICON.bell, desc: 'detections', run: () => needLab(session, () => wm.open(AlertApp(session, wm), { tag: 'alerts' })) },
+    { name: 'Network Map', icon: ICON.map, desc: 'topology', run: () => needLab(session, () => wm.open(MapApp(session, wm), { tag: 'map' })) },
+    { name: 'Flags', icon: ICON.flag, desc: 'scoreboard', run: () => needLab(session?.targets.length, () => wm.open(ScoreApp(session, wm), { tag: 'flags' }), session ? 'There are no flags to find in this one.' : undefined) },
     { name: 'Color theme', icon: ICON.palette, desc: 'change the look', run: () => wm.themes.show() },
     { name: 'Mistake coach', icon: ICON.help, get desc() { return coachOn() ? 'on · turn it off' : 'off · turn it on'; }, run: () => { setCoach(!coachOn()); wm.toast(coachOn() ? 'The Arch Knight points out what went wrong with a command. He stays quiet on Expert.' : 'The mistake coach is off.'); } },
     { name: 'Guided tour', icon: ICON.shield, desc: 'with the Arch Knight', run: () => runTour() },

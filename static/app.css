@@ -131,6 +131,7 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px so
 .term{height:100%;display:flex;flex-direction:column;background:var(--term);font-family:var(--mono);font-size:13.5px;line-height:1.5}
 .term-out{flex:1;overflow:auto;padding:10px 12px;white-space:pre-wrap;word-break:break-word}
 .term-line{min-height:1px}
+.term-out,.logv .result,.alerts,.score .fl,.score .tiny,.lesson-body{user-select:text}
 .term-inrow{display:flex;padding:1px 12px 11px}
 .prompt{white-space:pre;flex:0 0 auto}
 .prompt .br{color:var(--arch-ink);font-weight:700}.prompt .u{color:var(--arch-ink)}.prompt .at{color:var(--faint)}.prompt .h{color:var(--green)}.prompt .d{color:var(--yellow)}.prompt .s{color:var(--dim)}
@@ -213,7 +214,7 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px so
 .logv .grp{display:flex;justify-content:space-between;padding:2px 10px}.logv .grp b{color:var(--yellow)}
 
 /* alerts */
-.alerts{height:100%;overflow:auto}
+.alerts{overflow-x:hidden;height:100%;overflow:auto}
 .alert{padding:10px 13px;border-bottom:1px solid var(--line);border-left:3px solid var(--line2);animation:slidein .3s}
 @keyframes slidein{from{transform:translateX(14px);opacity:0}to{transform:none;opacity:1}}
 .alert.crit{border-left-color:var(--sev-crit)}.alert.high{border-left-color:var(--sev-high)}.alert.med{border-left-color:var(--sev-med)}.alert.low{border-left-color:var(--sev-low)}
@@ -227,6 +228,7 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px so
 .node{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px;cursor:default;width:94px}
 .node .box{width:50px;height:44px;border-radius:9px;background:var(--panel2);border:1.5px solid var(--line2);display:flex;align-items:center;justify-content:center;color:var(--dim);transition:.2s}
 .node .box svg{width:22px;height:22px}
+.map.low .node{gap:1px}.map.low .node .box{width:34px;height:28px}.map.low .node .box svg{width:16px;height:16px}
 .node.you .box{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 16px rgba(57,208,216,.28)}
 .node.owned .box{border-color:var(--red);color:var(--red);box-shadow:0 0 16px rgba(255,70,85,.35)}
 .node.down .box{opacity:.4;border-style:dashed}
@@ -264,7 +266,8 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px so
 .score .row.got .st{color:var(--green)}
 
 /* toast */
-#toasts{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:70;align-items:center;pointer-events:none}
+/* bottom right: a prompt starts at the left, so a message never covers what is being typed */
+#toasts{position:absolute;bottom:16px;right:16px;max-width:min(420px,calc(100% - 32px));display:flex;flex-direction:column;gap:8px;z-index:70;align-items:flex-end;pointer-events:none}
 .toast{background:var(--panel);border:1px solid var(--line2);border-left:3px solid var(--arch);border-radius:8px;padding:11px 16px;box-shadow:0 12px 34px rgba(0,0,0,var(--shade));animation:pop .3s;max-width:560px;font-size:13px}
 .toast.good{border-left-color:var(--green)}.toast.bad{border-left-color:var(--red)}.toast.warn{border-left-color:var(--yellow)}
 .toast b{color:var(--strong)}

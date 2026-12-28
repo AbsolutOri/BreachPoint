@@ -26,7 +26,7 @@ await start('net-address'); await type('ip addr'); await wait(/scope global/); a
 const ip = (await text()).match(/inet (10\.20\S+)\//)[1]; await page.fill('.step.active .ask input', ip); await page.keyboard.press('Enter'); await page.waitForTimeout(200); must(await step(0), 'the right answer in the lesson panel closes the step');
 await focus(0); await type('ip route'); await wait(/default via/); await type('answer 10.20.5.1'); must(await wait(/Correct\./), 'answers work in the terminal too'); must(await step(1), 'and close the step');
 
-await start('pkt-handshake'); await page.keyboard.press('Meta+Enter'); await page.waitForTimeout(400); must(await page.evaluate(() => __ch.session.terms.length) === 2, 'Super+Enter opens a second terminal');
+await start('pkt-handshake'); await page.keyboard.press('Meta+Enter'); await page.waitForTimeout(400); must(await page.evaluate(() => __ch.session.terms.length) === 2, 'Alt+Enter opens a second terminal');
 await focus(0); await type('sudo tcpdump -n -c 3 host 10.10.10.20'); await wait(/listening/); await focus(1); await type('nc -zv 10.10.10.20 80'); must(await wait(/3 packets captured/), 'one terminal sees the traffic of the other'); must(await step(0), 'the handshake step closes'); await shot('handshake');
 
 await page.waitForTimeout(3500); await start('nd-segment'); await page.evaluate(() => __ch.wm.goWs(2)); await page.waitForTimeout(400); await shot('map'); await start('net-trouble'); await page.evaluate(() => __ch.wm.goWs(2)); await page.waitForTimeout(300); await shot('map-down');

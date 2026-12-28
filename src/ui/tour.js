@@ -71,7 +71,7 @@ function steps(api) {
       task: `Run ${code('nmap -sn 10.10.10.0/24')}`, done: () => watch()?.okRan(/nmap\s+.*10\.10\.10\.0\/24/), show: () => type('nmap -sn 10.10.10.0/24'), typing: true },
     { ...lab, target: () => winOf('Network Map'), say: 'The Network Map draws the same machines. You are at the bottom, the servers are above you. In a live attack, a server that falls turns red.' },
     { ...lab, target: () => el('#bar .ws'), say: 'One screen is not enough, so you have workspaces. The lab keeps its flag board on the second one.', allow: ['ws'],
-      task: `Click workspace <b>2</b>, or press ${kbd('Super', '2')}`, done: () => wm.cur === 1, show: () => wm.goWs(1) },
+      task: `Click workspace <b>2</b>, or press ${kbd('Alt', '2')}`, done: () => wm.cur === 1, show: () => wm.goWs(1) },
     { ready: () => S()?.kind === 'sandbox' && wm.cur === 1 && !!winOf('Flags'), before: () => { if (S()?.kind !== 'sandbox' || !wm.wss[1].some((w) => w.app.title === 'Flags')) api.lab(); wm.goWs(1); },
       target: () => winOf('Flags'), say: () => `Flags are proof that you got in. This lab hides ${S().targets.length} of them. When you find one, hand it in with ${code('submit')} and it lights up here.` },
     { target: () => (wm.themes.open ? el('#themes .box') : wm.themes.btn), say: 'You will spend hours in here, so make it easy on your eyes. Open <b>Theme</b> and try a few colors. Press Continue when one suits you.', after: () => wm.themes.hide() },
