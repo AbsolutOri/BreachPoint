@@ -12,7 +12,7 @@ import { addHintLinks, linkTerms } from './glossary.js';
 export function TermApp(session, entry, wm) {
   const t = new Terminal(session, entry, { onEdit: (ctx) => wm.open(EditorApp(session, ctx, wm)) });
   session.terms.push(t);
-  return { icon: ICON.term, title: 'Terminal', sub: `${entry.user}@${entry.host}`, node: t.root, focus: () => t.focus(), term: t, dispose: () => { const i = session.terms.indexOf(t); if (i >= 0) session.terms.splice(i, 1); } };
+  return { icon: ICON.term, title: 'Terminal', sub: `${entry.user}@${entry.host}`, node: t.root, focus: () => t.focus(), shown: () => t.follow(), term: t, dispose: () => { const i = session.terms.indexOf(t); if (i >= 0) session.terms.splice(i, 1); } };
 }
 
 export function EditorApp(session, ctx, wm) {
@@ -146,12 +146,12 @@ export function MapApp(session, wm) {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'links');
     node.append(svg);
     const you = hosts.filter((x) => x.kind === 'you'); const servers = hosts.filter((x) => x.kind !== 'you');
-    const pos = {}; const cx = W / 2;
-    you.forEach((hh, i) => pos[hh.name] = [W * 0.5 + (i - (you.length - 1) / 2) * 150, H - 64]);
-    servers.forEach((hh, i) => { const a = Math.PI * (0.18 + 0.64 * (servers.length === 1 ? 0.5 : i / (servers.length - 1))); pos[hh.name] = [cx + Math.cos(a - Math.PI) * Math.min(W, 560) * 0.37, 70 + (i % 2) * 36]; });
+    const pos = {}; const cx = W / 2, low = H < 260; node.classList.toggle('low', low);
+    you.forEach((hh, i) => pos[hh.name] = [W * 0.5 + (i - (you.length - 1) / 2) * 150, H - (low ? 40 : 64)]);
+    servers.forEach((hh, i) => { const a = Math.PI * (0.18 + 0.64 * (servers.length === 1 ? 0.5 : i / (servers.length - 1))); pos[hh.name] = [cx + Math.cos(a - Math.PI) * Math.min(W, 560) * 0.37, low ? 36 : 70 + (i % 2) * 36]; });
     if (w.routed) { /* routers in the middle, each network's machines side by side above them */
       const row = (L, y, dy) => L.forEach((q, i) => (pos[q.name] = [W * (i + 1) / (L.length + 1), y + (i % 2) * dy])); const seg = (q) => q.nics[0].seg;
-      row(servers.filter((q) => !q.forward || !q.role.includes('Router')).sort((p, q) => seg(p) < seg(q) ? -1 : 1), 60, 34); row(servers.filter((q) => q.forward && q.role.includes('Router')), H * 0.52, 0);
+      row(servers.filter((q) => !q.forward || !q.role.includes('Router')).sort((p, q) => seg(p) < seg(q) ? -1 : 1), low ? 32 : 60, low ? 0 : 34); row(servers.filter((q) => q.forward && q.role.includes('Router')), H * 0.52, 0);
     }
     const wire = (y, hh) => { const [x1, y1] = pos[y.name], [x2, y2] = pos[hh.name]; const ln = document.createElementNS(svg.namespaceURI, 'line'); ln.setAttribute('x1', x1); ln.setAttribute('y1', y1); ln.setAttribute('x2', x2); ln.setAttribute('y2', y2); ln.setAttribute('class', hh.isolated ? 'ln iso' : 'ln'); svg.append(ln); };
     /* routed worlds: draw the real cables, machine to router. Otherwise: who you can reach. */
@@ -160,8 +160,8 @@ export function MapApp(session, wm) {
     for (const hh of hosts) { const [x, y] = pos[hh.name] || [cx, H / 2]; const owned = hh.sessions.some((sx) => /203\.0\.113|198\.51/.test(sx.src)) || hh._owned; const cls = 'node' + (hh.kind === 'you' ? ' you' : '') + (hh.down ? ' down' : '') + (hh.isolated ? ' iso' : '') + (owned ? ' owned' : ''); node.append(h('div', { class: cls, style: { left: x + 'px', top: y + 'px' } }, h('div', { class: 'box', html: roleIcon(hh) }), h('div', { class: 'lab' }, hh.name), h('div', { class: 'ip' }, hh.ips[0] || 'link down'))); }
   };
   const off = w.on((e) => { if (['hosts', 'fw', 'isolate', 'login', 'priv', 'svc', 'net'].includes(e.type)) render(); });
-  setTimeout(render, 30); window.addEventListener('resize', render);
-  return { icon: ICON.map, title: 'Network Map', sub: 'lab', node, focus: render, dispose: () => off() };
+  setTimeout(render, 30); const seen = new ResizeObserver(() => { if (node.clientWidth) render(); }); seen.observe(node);
+  return { icon: ICON.map, title: 'Network Map', sub: 'lab', node, focus: render, dispose: () => { off(); seen.disconnect(); } };
 }
 
 export function ScoreApp(session, wm) {
@@ -180,13 +180,15 @@ export function HelpApp() {
   <p>The Arch Knight can show you around at any time. Open the launcher and choose <strong>Guided tour</strong>.</p>
   <h3>Keyboard</h3>
   <table>
-  <tr><td>Super+D / Ctrl+Space</td><td>Open the app launcher</td></tr>
-  <tr><td>Super+1..5</td><td>Switch workspace</td></tr>
-  <tr><td>Super+Enter</td><td>New terminal</td></tr>
-  <tr><td>Super+W</td><td>Close the focused window</td></tr>
-  <tr><td>Alt+Tab</td><td>Cycle focus between windows</td></tr>
+  <tr><td>Ctrl+Space / Alt+D</td><td>Open the app launcher</td></tr>
+  <tr><td>Alt+1..5</td><td>Switch workspace</td></tr>
+  <tr><td>Alt+Enter</td><td>New terminal</td></tr>
+  <tr><td>Alt+W</td><td>Close the focused window</td></tr>
+  <tr><td>Ctrl+Tab</td><td>Cycle focus between windows</td></tr>
   <tr><td>Tab (in terminal)</td><td>Auto-complete commands and paths</td></tr>
-  <tr><td>Ctrl+C</td><td>Stop a running command</td></tr>
+  <tr><td>Ctrl+C</td><td>Stop a running command, or copy the text you selected</td></tr>
+  <tr><td>Ctrl+V / right click</td><td>Paste. Several lines run one after the other</td></tr>
+  <tr><td>Ctrl+U / Ctrl+W</td><td>Clear the line / the last word</td></tr>
   <tr><td>F1</td><td>Open the glossary</td></tr>
   <tr><td>Ctrl+M</td><td>Sound on or off</td></tr>
   <tr><td>Ctrl+click (in terminal)</td><td>Explain the word you click</td></tr>

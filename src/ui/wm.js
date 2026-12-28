@@ -43,7 +43,10 @@ export class WM {
     });
   }
   may(action) { return !this.gate || this.gate(action); }
-  goWs(i) { if (i === this.cur) return; play('move'); this.cur = i; this.layout(); this.renderWs(); const f = this.wss[i][0]; if (f) this.setFocus(f); }
+  goWs(i) {
+    if (i === this.cur) return; play('move'); const ws = this.wss[i]; if (this.focus) this.wss[this.cur].last = this.focus;
+    this.cur = i; this.layout(); this.renderWs(); this.setFocus(ws.includes(ws.last) ? ws.last : ws[0] || null); // back to the window you left
+  }
   open(app, { ws = this.cur, tag } = {}) {
     const win = { app, id: Math.random().toString(36).slice(2), tag };
     win.el = this.render(win); if (ws === this.cur) play('open');
@@ -65,22 +68,30 @@ export class WM {
     return w;
   }
   layout() {
-    this.tiles.innerHTML = ''; const ws = this.wss[this.cur];
+    /* only touch windows that come or go: taking one off the page loses its scroll position */
+    const ws = this.wss[this.cur], keep = new Set(ws.map((w) => w.el));
+    for (const n of [...this.tiles.children]) if (!keep.has(n)) { n._scroll = [...n.querySelectorAll('div,ul,pre,textarea')].filter((x) => x.scrollTop).map((x) => [x, x.scrollTop]); n.remove(); }
     if (!ws.length) { this.tiles.style.gridTemplate = ''; this.tiles.append(this.emptyHint()); this.title.textContent = ''; return; }
     const n = ws.length;
     let cols = n === 1 ? 1 : n === 2 ? 2 : n <= 4 ? 2 : 3;
     const rows = Math.ceil(n / cols);
     this.tiles.style.gridTemplateColumns = `repeat(${cols},1fr)`;
     this.tiles.style.gridTemplateRows = `repeat(${rows},1fr)`;
-    ws.forEach((win) => { if (win._sub && win.app.sub !== undefined) win._sub.textContent = win.app.sub; this.tiles.append(win.el); });
+    ws.forEach((win) => { if (win._sub && win.app.sub !== undefined) win._sub.textContent = win.app.sub; });
+    ws.forEach((win, i) => {
+      if (this.tiles.children[i] === win.el) return;
+      this.tiles.insertBefore(win.el, this.tiles.children[i] || null);
+      win.el._scroll?.forEach(([x, y]) => (x.scrollTop = y)); win.el._scroll = null; win.app.shown?.();
+    });
     // let a single terminal + lesson feel natural: lesson narrower
     if (n === 2 && ws.some((x) => x.app.title === 'Lesson')) this.tiles.style.gridTemplateColumns = ws[0].app.title === 'Lesson' ? '0.82fr 1.18fr' : '1.18fr 0.82fr';
     // a glossary opened next to a mission goes under the terminal; the lesson keeps its full height
     const side = n === 3 && ws[0].app.title === 'Lesson' && ws.some((x) => x.app.glossary);
-    ws.forEach((win, i) => { win.el.style.gridRow = side && !i ? 'span 2' : ''; });
+    const hole = side ? 0 : cols * rows - n; // the last window fills the row, so no space is wasted
+    ws.forEach((win, i) => { win.el.style.gridRow = side && !i ? 'span 2' : ''; win.el.style.gridColumn = hole && i === n - 1 ? `span ${hole + 1}` : ''; });
     this.renderWs();
   }
-  emptyHint() { return h('div', { class: 'empty' }, h('img', { class: 'brandimg lg', src: 'brand.webp', alt: '' }), h('div', {}, 'Empty workspace'), h('div', { class: 'tiny muted' }, 'Press ', h('kbd', {}, 'Super'), ' + ', h('kbd', {}, 'D'), ' or ', h('kbd', {}, 'Ctrl'), '+', h('kbd', {}, 'Space'), ' to open an app')); }
+  emptyHint() { return h('div', { class: 'empty' }, h('img', { class: 'brandimg lg', src: 'brand.webp', alt: '' }), h('div', {}, 'Empty workspace'), h('div', { class: 'tiny muted' }, 'Press ', h('kbd', {}, 'Ctrl'), ' + ', h('kbd', {}, 'Space'), ' or ', h('kbd', {}, 'Alt'), ' + ', h('kbd', {}, 'D'), ' to open an app')); }
   setFocus(win) {
     this.focus = win; this.title.textContent = win ? `${win.app.title}${win.app.sub ? ' — ' + win.app.sub : ''}` : '';
     for (const w of this.wss[this.cur]) w.el.classList.toggle('focus', w === win);
@@ -88,11 +99,11 @@ export class WM {
   }
   close(win) {
     play('close');
-    const ws = this.wss[this.cur]; const i = ws.indexOf(win); if (i < 0) { for (const s of this.wss) { const j = s.indexOf(win); if (j >= 0) s.splice(j, 1); } return; }
+    const ws = this.wss[this.cur]; const i = ws.indexOf(win); if (i < 0) { for (const s of this.wss) { const j = s.indexOf(win); if (j >= 0) { s.splice(j, 1); win.app.dispose?.(); } } this.renderWs(); return; }
     ws.splice(i, 1); win.app.dispose?.(); this.layout(); if (this.focus === win) this.setFocus(ws[Math.min(i, ws.length - 1)] || null);
   }
   closeApp(app) { for (const s of this.wss) { const w = s.find((x) => x.app === app); if (w) return this.close(w); } }
-  moveWs(win) { const from = this.wss.findIndex((s) => s.includes(win)); const to = (this.cur + 1) % 5; this.wss[from].splice(this.wss[from].indexOf(win), 1); this.wss[to].push(win); this.layout(); this.setFocus(this.wss[this.cur][0] || null); this.toast(`Moved to workspace ${to + 1}`); }
+  moveWs(win) { const from = this.wss.findIndex((s) => s.includes(win)); const to = (this.cur + 1) % 5; this.wss[from].splice(this.wss[from].indexOf(win), 1); this.wss[to].push(win); this.layout(); this.renderWs(); this.setFocus(this.wss[this.cur][0] || null); this.toast(`Moved to workspace ${to + 1}`); }
   cycle(dir = 1) { const ws = this.wss[this.cur]; if (ws.length < 2) return; const i = ws.indexOf(this.focus); this.setFocus(ws[(i + dir + ws.length) % ws.length]); }
   /* launcher */
   addLaunch(item) { this.launcherItems.push(item); }
@@ -105,31 +116,38 @@ export class WM {
     this.lInput.addEventListener('keydown', (e) => {
       const vis = this._lvis || [];
       if (e.key === 'Escape') this.hideLauncher();
-      else if (e.key === 'ArrowDown') { e.preventDefault(); this.lSel = Math.min(this.lSel + 1, vis.length - 1); this.renderLauncher(true); }
-      else if (e.key === 'ArrowUp') { e.preventDefault(); this.lSel = Math.max(this.lSel - 1, 0); this.renderLauncher(true); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); this.lSel = Math.min(this.lSel + 1, vis.length - 1); this.pickOpt(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); this.lSel = Math.max(this.lSel - 1, 0); this.pickOpt(); }
       else if (e.key === 'Enter') { const it = vis[this.lSel]; if (it) this.runItem(it); }
     });
   }
   showLauncher() { play('open'); this.themes.hide(); this.launch.classList.add('show'); this.lInput.value = ''; this.lSel = 0; this.renderLauncher(); this.lInput.focus(); }
   runItem(it) { if (!this.may('run:' + it.name)) return; this.hideLauncher(); it.run(this); }
   hideLauncher() { this.launch.classList.remove('show'); this.focus?.app.focus?.(); }
-  renderLauncher(keepSel) {
+  /* moves the highlight without rebuilding the list, so a mouse resting on it does not steal it back */
+  pickOpt(scroll = true) { [...this.lOpts.children].forEach((o, i) => { o.classList.toggle('sel', i === this.lSel); if (scroll && i === this.lSel) o.scrollIntoView({ block: 'nearest' }); }); }
+  renderLauncher() {
     const q = this.lInput.value.toLowerCase();
     const vis = this.launcherItems.filter((it) => !it.hide?.() && (it.name.toLowerCase().includes(q) || (it.desc || '').toLowerCase().includes(q)));
-    this._lvis = vis; if (!keepSel) this.lSel = 0; this.lSel = Math.min(this.lSel, Math.max(0, vis.length - 1));
+    this._lvis = vis; this.lSel = 0;
     this.lOpts.innerHTML = '';
-    vis.forEach((it, i) => this.lOpts.append(h('div', { class: 'opt' + (i === this.lSel ? ' sel' : ''), onmouseenter: () => { this.lSel = i; this.renderLauncher(true); }, onclick: () => this.runItem(it) }, h('span', { class: 'ic', html: it.icon }), h('span', { class: 'nm' }, it.name), h('span', { class: 'ds' }, it.desc || ''))));
+    vis.forEach((it, i) => this.lOpts.append(h('div', { class: 'opt' + (i === this.lSel ? ' sel' : ''), onmousemove: () => { if (this.lSel !== i) { this.lSel = i; this.pickOpt(false); } }, onclick: () => this.runItem(it) }, h('span', { class: 'ic', html: it.icon }), h('span', { class: 'nm' }, it.name), h('span', { class: 'ds' }, it.desc || ''))));
   }
-  toast(text, kind = '', snd) { play(snd || { good: 'step', bad: 'bad', warn: 'warn' }[kind] || 'note'); const t = h('div', { class: 'toast ' + kind, html: text }); this.toasts.append(t); setTimeout(() => { t.style.transition = 'opacity .4s'; t.style.opacity = '0'; setTimeout(() => t.remove(), 400); }, kind === 'bad' || kind === 'warn' ? 5200 : 3200); }
+  toast(text, kind = '', snd) { play(snd || { good: 'step', bad: 'bad', warn: 'warn' }[kind] || 'note'); const t = h('div', { class: 'toast ' + kind, html: text }); this.toasts.append(t); while (this.toasts.childElementCount > 4) this.toasts.firstChild.remove(); setTimeout(() => { t.style.transition = 'opacity .4s'; t.style.opacity = '0'; setTimeout(() => t.remove(), 400); }, kind === 'bad' || kind === 'warn' ? 5200 : 3200); }
   setTray(els) { this.trayEls.innerHTML = ''; els.forEach((e) => this.trayEls.append(e)); this.trayEls.append(...this.barBtns, this.themes.btn, this.clock); }
   /* a permanent button at the right end of the bar, left of Theme */
   addBarButton(btn) { btn.classList.add('barbtn'); this.barBtns.push(btn); this.themes.btn.before(btn); }
+  /* Windows keeps the Super key and Alt+Tab for itself, so every shortcut also works with Alt or Ctrl.
+     Letters go by their place on the keyboard: they work in any language. AltGr (Ctrl+Alt) types characters. */
   key(e) {
-    const sup = e.metaKey || (e.altKey && !e.ctrlKey && e.key.length === 1 && /[0-9dw]/i.test(e.key));
-    if ((e.ctrlKey && e.code === 'Space') || (e.metaKey && e.key.toLowerCase() === 'd')) { e.preventDefault(); if (!this.may('launcher')) return; this.launch.classList.contains('show') ? this.hideLauncher() : this.showLauncher(); return; }
-    if (e.altKey && e.key === 'Tab') { e.preventDefault(); if (this.may('cycle')) this.cycle(e.shiftKey ? -1 : 1); return; }
-    if (e.metaKey && /^[1-5]$/.test(e.key)) { e.preventDefault(); if (this.may('ws')) this.goWs(+e.key - 1); return; }
-    if (e.metaKey && e.key === 'Enter') { e.preventDefault(); if (this.may('term')) this.launcherItems.find((i) => i.name === 'Terminal')?.run(this); return; }
-    if (e.metaKey && e.key.toLowerCase() === 'w') { e.preventDefault(); if (this.focus && this.may('close')) this.close(this.focus); return; }
+    if (document.querySelector('.kbrief:not(.out), .story:not(.bye)')) return; // a scene has the keyboard
+    const alt = e.altKey && !e.ctrlKey && !e.getModifierState?.('AltGraph'), mod = (alt && !e.shiftKey) || (e.metaKey && !e.ctrlKey), latin = /^[a-z]$/i.test(e.key);
+    const is = (c) => (latin ? e.key.toLowerCase() === c : e.code === 'Key' + c.toUpperCase()), n = /^(?:Digit|Numpad)([1-5])$/.exec(e.code)?.[1];
+    const run = (action, fn, again) => { e.preventDefault(); e.stopPropagation(); if ((!e.repeat || again) && this.may(action)) fn(); };
+    if ((e.ctrlKey && !e.altKey && e.code === 'Space') || (mod && is('d'))) return run('launcher', () => (this.launch.classList.contains('show') ? this.hideLauncher() : this.showLauncher()));
+    if ((e.ctrlKey || alt) && e.key === 'Tab') return run('cycle', () => this.cycle(e.shiftKey ? -1 : 1), true);
+    if (mod && n) return run('ws', () => { this.hideLauncher(); this.goWs(+n - 1); });
+    if (mod && e.key === 'Enter') return run('term', () => { this.hideLauncher(); this.launcherItems.find((i) => i.name === 'Terminal')?.run(this); });
+    if (mod && is('w')) return run('close', () => { if (this.launch.classList.contains('show')) this.hideLauncher(); else if (this.focus) this.close(this.focus); });
   }
 }

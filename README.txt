@@ -11,8 +11,8 @@ HOW TO RUN
   (64-bit Windows 10/11.)
 
 WHAT'S INSIDE
-  - An Arch-Linux-style tiling desktop: top bar, workspaces (Super+1..5), app launcher
-    (Super+D or Ctrl+Space), a real terminal with 90+ working commands and tab-completion.
+  - An Arch-Linux-style tiling desktop: top bar, workspaces (Alt+1..5), app launcher
+    (Ctrl+Space or Alt+D), a real terminal with 90+ working commands and tab-completion.
   - 32 guided, step-by-step missions that check your work live:
       Foundations        the shell, logs, permissions, services, encryption
       Networking Basics  addresses, ports, subnets, DNS, routing, repairs
