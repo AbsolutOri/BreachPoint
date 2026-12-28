@@ -7,7 +7,7 @@ import { DifficultyPicker } from './difficulty.js';
 /* The mission picker (shown in a window). done = Set of completed mission ids. */
 export function BrowserApp(done, onPick, onCampaign) {
   const node = h('div', { class: 'browser' },
-    h('div', { class: 'browser-top' }, DifficultyPicker(), onCampaign && h('button', { class: 'camp-link', onclick: onCampaign }, h('img', { src: 'brand.png', alt: '' }), h('span', {}, h('b', {}, 'The Ninth Night'), h('span', {}, 'Story campaign in eight chapters')))));
+    h('div', { class: 'browser-top' }, DifficultyPicker(), onCampaign && h('button', { class: 'camp-link', onclick: onCampaign }, h('img', { src: 'brand.webp', alt: '' }), h('span', {}, h('b', {}, 'The Ninth Night'), h('span', {}, 'Story campaign in eight chapters')))));
   const dots = (lv) => h('span', { class: 'd' }, ...Array.from({ length: 5 }, (_, i) => h('i', { class: i < lv ? 'on' : '' })));
   TRACKS.forEach((track) => {
     const ms = MISSIONS.filter((m) => m.track === track); if (!ms.length) return;

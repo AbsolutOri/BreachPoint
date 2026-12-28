@@ -18,7 +18,7 @@ export class WM {
     this.clock = h('div', { class: 'clock' }, fmtClock());
     this.trayEls = h('div', { class: 'right' });
     this.wsBtns = h('div', { class: 'ws' });
-    this.bar.append(h('button', { class: 'logo', title: 'Open the launcher (Ctrl+Space)', onclick: () => { if (this.may('launcher')) this.showLauncher(); } }, h('img', { class: 'brandimg', src: 'brand.png', alt: '' }), 'Breachpoint'), this.wsBtns, this.title, this.trayEls);
+    this.bar.append(h('button', { class: 'logo', title: 'Open the launcher (Ctrl+Space)', onclick: () => { if (this.may('launcher')) this.showLauncher(); } }, h('img', { class: 'brandimg', src: 'brand.webp', alt: '' }), 'Breachpoint'), this.wsBtns, this.title, this.trayEls);
     this.themes = new ThemePicker(() => this.focus?.app.focus?.());
     this.desk.append(this.themes.root); this.setTray([]);
     this.renderWs();
@@ -32,7 +32,7 @@ export class WM {
     const rows = [];
     for (let i = 0; i < 90; i++) { let line = '', n = 0; while (line.length < 260 && n < 18) { line += tools[(i * 7 + n * 13) % tools.length] + '  ' + (520 + ((i * 29 + n * 101) % 480)) + ')  '; n++; } rows.push(line); }
     const scene = h('div', { class: 'scene' }); onTheme((id) => { scene.innerHTML = sceneFor(id); });
-    this.wall.append(scene, h('div', { class: 'moon' }), h('div', { class: 'names', text: rows.join('\n') }), h('img', { class: 'emblem', src: 'brand.png', alt: '' }));
+    this.wall.append(scene, h('div', { class: 'moon' }), h('div', { class: 'names', text: rows.join('\n') }), h('img', { class: 'emblem', src: 'brand.webp', alt: '' }));
   }
   renderWs() {
     this.wsBtns.innerHTML = '';
@@ -79,7 +79,7 @@ export class WM {
     ws.forEach((win, i) => { win.el.style.gridRow = side && !i ? 'span 2' : ''; });
     this.renderWs();
   }
-  emptyHint() { return h('div', { class: 'empty' }, h('img', { class: 'brandimg lg', src: 'brand.png', alt: '' }), h('div', {}, 'Empty workspace'), h('div', { class: 'tiny muted' }, 'Press ', h('kbd', {}, 'Super'), ' + ', h('kbd', {}, 'D'), ' or ', h('kbd', {}, 'Ctrl'), '+', h('kbd', {}, 'Space'), ' to open an app')); }
+  emptyHint() { return h('div', { class: 'empty' }, h('img', { class: 'brandimg lg', src: 'brand.webp', alt: '' }), h('div', {}, 'Empty workspace'), h('div', { class: 'tiny muted' }, 'Press ', h('kbd', {}, 'Super'), ' + ', h('kbd', {}, 'D'), ' or ', h('kbd', {}, 'Ctrl'), '+', h('kbd', {}, 'Space'), ' to open an app')); }
   setFocus(win) {
     this.focus = win; this.title.textContent = win ? `${win.app.title}${win.app.sub ? ' — ' + win.app.sub : ''}` : '';
     for (const w of this.wss[this.cur]) w.el.classList.toggle('focus', w === win);

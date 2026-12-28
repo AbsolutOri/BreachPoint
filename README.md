@@ -61,7 +61,7 @@ npm run dist         # electron-builder --win  ->  dist/Breachpoint-<version>-po
 The renderer is bundled with esbuild:
 
 ```bash
-npx esbuild src/ui/app.js --bundle --format=iife --outfile=static/bundle.js
+npm run bundle
 ```
 
 ## Tests

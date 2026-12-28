@@ -14,6 +14,6 @@ export function insignia(tier, size = 40) {
     <path d="M32 2L59 11V34C59 48 47 58 32 64C17 58 5 48 5 34V11Z" fill="url(#${id}p)" stroke="${steel}" stroke-width="${1.4 + group * 0.5}"/>
     <path d="M32 6L55 13.8V34C55 45.6 45 54.4 32 59.8C19 54.4 9 45.6 9 34V13.8Z" fill="none" stroke="var(--arch)" stroke-opacity="${0.35 + group * 0.2}" stroke-width=".9"/>${body}</svg>`;
   const el = h('span', { class: 'insignia', style: { width: size + 'px', height: Math.round(size * 1.03) + 'px' }, html: svg });
-  if (tier >= 9) el.append(h('img', { src: 'brand.png', alt: '' }));
+  if (tier >= 9) el.append(h('img', { src: 'brand.webp', alt: '' }));
   return el;
 }

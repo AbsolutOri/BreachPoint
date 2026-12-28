@@ -98,7 +98,7 @@ export function CampaignApp(camp) {
   const draw = () => {
     const c = camp.c, at = c?.chapter ?? 0, over = !!c?.ending; node.innerHTML = '';
     const main = h('button', { class: 'st-go', onclick: () => camp.begin() }, !c ? 'Start the story' : at >= CHAPTERS.length ? 'Name the intruder' : at === 0 && !c.done.length ? 'Start chapter one' : `Continue with chapter ${NUM[at].toLowerCase()}`);
-    node.append(h('div', { class: 'camp-hero' }, h('img', { src: 'brand.png', alt: '' }), h('div', {}, h('h1', {}, TITLE),
+    node.append(h('div', { class: 'camp-hero' }, h('img', { src: 'brand.webp', alt: '' }), h('div', {}, h('h1', {}, TITLE),
       h('p', {}, over ? `Case closed: ${ENDINGS[c.ending].title.toLowerCase()}. Replay a chapter below to decide differently.` : 'A story inside TAyriBox. Someone comes to the same company every night at 02:17. Tonight would be the ninth time. Eight chapters, one case, and what you do in one stays done in the next.'),
       h('div', { class: 'st-act' }, !over && main, DifficultyPicker()))));
     const facts = c || { facts: { archives: {} }, choices: {}, evidence: [], start: Date.now(), done: [] };

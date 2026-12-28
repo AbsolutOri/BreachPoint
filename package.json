@@ -6,7 +6,8 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "electron .",
-    "dist": "electron-builder --win"
+    "bundle": "esbuild src/ui/app.js --bundle --minify --format=iife --outfile=static/bundle.js",
+    "dist": "npm run bundle && electron-builder --win"
   },
   "keywords": [],
   "author": "ApparentlyDumb",
