@@ -141,7 +141,7 @@ export class WM {
   /* Windows keeps the Super key and Alt+Tab for itself, so every shortcut also works with Alt or Ctrl.
      Letters go by their place on the keyboard: they work in any language. AltGr (Ctrl+Alt) types characters. */
   key(e) {
-    if (document.querySelector('.kbrief:not(.out), .story:not(.bye)')) return; // a scene has the keyboard
+    if (document.querySelector('.kbrief:not(.out), .story:not(.bye), .bintro:not(.out), .bend:not(.out), .bpause')) return; // a scene has the keyboard
     const alt = e.altKey && !e.ctrlKey && !e.getModifierState?.('AltGraph'), mod = (alt && !e.shiftKey) || (e.metaKey && !e.ctrlKey), latin = /^[a-z]$/i.test(e.key);
     const is = (c) => (latin ? e.key.toLowerCase() === c : e.code === 'Key' + c.toUpperCase()), n = /^(?:Digit|Numpad)([1-5])$/.exec(e.code)?.[1];
     const run = (action, fn, again) => { e.preventDefault(); e.stopPropagation(); if ((!e.repeat || again) && this.may(action)) fn(); };
