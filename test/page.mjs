@@ -6,7 +6,15 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 
 const ROOT = fileURLToPath(new URL('../static/', import.meta.url));
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.woff2': 'font/woff2', '.png': 'image/png', '.webp': 'image/webp' };
+const MIME = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.wasm': 'application/wasm',
+  '.woff2': 'font/woff2',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+};
 
 export async function serve() {
   const srv = http.createServer((req, res) => {
@@ -31,15 +39,56 @@ export function launch(gl = false) {
 
 /* gl: WebGL drawn by the processor */
 export async function openApp({ width = 1360, height = 860, store = {}, dir, tour = false, gl = false } = {}) {
-  const srv = await serve(), browser = await launch(gl);
-  const page = await browser.newPage({ viewport: { width, height } }); page.setDefaultTimeout(8000); const errs = [];
-  page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); }); page.on('pageerror', (e) => errs.push(e.message));
-  await page.addInitScript((s) => { if (!localStorage.getItem('t-init')) { localStorage.setItem('t-init', '1'); for (const [k, v] of Object.entries(s)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } }, { ...(tour ? {} : { 'bp-tour': 'done' }), ...store });
-  await page.goto(`http://localhost:${srv.address().port}/index.html`); if (!tour) { await page.waitForFunction(() => document.querySelector('.browser .card') && !document.querySelector('#boot'), null, { timeout: 15000 }); await page.waitForTimeout(400); }
+  const srv = await serve(),
+    browser = await launch(gl);
+  const page = await browser.newPage({ viewport: { width, height } });
+  page.setDefaultTimeout(8000);
+  const errs = [];
+  page.on('console', (m) => {
+    if (m.type() === 'error') errs.push(m.text());
+  });
+  page.on('pageerror', (e) => errs.push(e.message));
+  await page.addInitScript(
+    (s) => {
+      if (!localStorage.getItem('t-init')) {
+        localStorage.setItem('t-init', '1');
+        for (const [k, v] of Object.entries(s)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
+      }
+    },
+    { ...(tour ? {} : { 'bp-tour': 'done' }), ...store },
+  );
+  await page.goto(`http://localhost:${srv.address().port}/index.html`);
+  if (!tour) {
+    await page.waitForFunction(
+      () => document.querySelector('.browser .card') && !document.querySelector('#boot'),
+      null,
+      { timeout: 15000 },
+    );
+    await page.waitForTimeout(400);
+  }
   if (dir) fs.mkdirSync(dir, { recursive: true });
-  const must = (ok, t) => { console.log(ok ? 'ok    ' : 'FAILED', t); if (!ok) errs.push(t); };
-  return { page, errs, must, shot: async (n) => { if (dir) await page.screenshot({ path: `${dir}/${n}.png` }); },
-    type: async (l) => { await page.evaluate(() => __ch.session.terms[0].focus()); await page.keyboard.type(l); await page.keyboard.press('Enter'); },
+  const must = (ok, t) => {
+    console.log(ok ? 'ok    ' : 'FAILED', t);
+    if (!ok) errs.push(t);
+  };
+  return {
+    page,
+    errs,
+    must,
+    shot: async (n) => {
+      if (dir) await page.screenshot({ path: `${dir}/${n}.png` });
+    },
+    type: async (l) => {
+      await page.evaluate(() => __ch.session.terms[0].focus());
+      await page.keyboard.type(l);
+      await page.keyboard.press('Enter');
+    },
     text: () => page.evaluate(() => __ch.session.terms[0].out.innerText),
-    done: async () => { console.log(errs.length ? '\nERRORS:\n' + errs.join('\n') : '\nAll good, no page errors.'); await browser.close(); srv.close(); process.exit(errs.length ? 1 : 0); } };
+    done: async () => {
+      console.log(errs.length ? '\nERRORS:\n' + errs.join('\n') : '\nAll good, no page errors.');
+      await browser.close();
+      srv.close();
+      process.exit(errs.length ? 1 : 0);
+    },
+  };
 }

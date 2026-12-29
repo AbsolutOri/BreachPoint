@@ -5,15 +5,23 @@ import { explain } from './explain.js';
 
 /* Lookup and text matching for the glossary. No DOM in here, so tests can use it. */
 export { CATEGORIES };
-export const ENTRIES = [...COMMAND_ENTRIES, ...TERMS].sort((a, b) => a.title.replace(/^\W+/, '').localeCompare(b.title.replace(/^\W+/, ''), 'en', { sensitivity: 'base' }));
+export const ENTRIES = [...COMMAND_ENTRIES, ...TERMS].sort((a, b) =>
+  a.title.replace(/^\W+/, '').localeCompare(b.title.replace(/^\W+/, ''), 'en', { sensitivity: 'base' }),
+);
 export const byId = new Map(ENTRIES.map((e) => [e.id, e]));
 for (const e of ENTRIES) Object.assign(e, { how: '', use: [], watch: '' }, LESSONS[e.id]);
 
 /* A command line, piece by piece. Command names get the first sentence of their entry. */
-const inShort = (name) => byId.get('cmd:' + name)?.text.replace(/^[A-Z]\w+(?: \w+){0,2}\. /, '').split(/(?<=[.?])\s/)[0].replace(/\.$/, '') || '';
+const inShort = (name) =>
+  byId
+    .get('cmd:' + name)
+    ?.text.replace(/^[A-Z]\w+(?: \w+){0,2}\. /, '')
+    .split(/(?<=[.?])\s/)[0]
+    .replace(/\.$/, '') || '';
 export const breakdown = (line) => explain(line, inShort);
 
-const exact = new Map(), loose = new Map();
+const exact = new Map(),
+  loose = new Map();
 for (const e of ENTRIES) for (const n of e.names) (e.command || /[A-Z]/.test(n) ? exact : loose).set(n, e);
 const lookup = (s) => exact.get(s) || loose.get(s.toLowerCase());
 
@@ -33,17 +41,23 @@ export function findTerms(text, { code = false, seen = new Set() } = {}) {
   const out = [];
   FIND.lastIndex = 0;
   for (let m; (m = FIND.exec(text));) {
-    const start = m.index, end = start + m[0].length;
+    const start = m.index,
+      end = start + m[0].length;
     let e = lookup(m[0]);
-    if (e?.command && COMMON_WORDS.has(m[0]) && !usedAsCommand(text, start, end, code)) e = loose.get(m[0].toLowerCase());
+    if (e?.command && COMMON_WORDS.has(m[0]) && !usedAsCommand(text, start, end, code))
+      e = loose.get(m[0].toLowerCase());
     if (!e || seen.has(e.id)) continue;
-    seen.add(e.id); out.push({ start, end, entry: e });
+    seen.add(e.id);
+    out.push({ start, end, entry: e });
   }
   return out;
 }
 
 /* Entry for one word or phrase, such as a word picked in the terminal. */
-export const define = (s) => { const q = s.trim(); return lookup(q) || lookup(q.toLowerCase()) || lookup(q.toUpperCase()) || null; };
+export const define = (s) => {
+  const q = s.trim();
+  return lookup(q) || lookup(q.toLowerCase()) || lookup(q.toUpperCase()) || null;
+};
 
 /* Search for the glossary window: best matches first. */
 export function search(q, cat = '') {
@@ -57,5 +71,9 @@ export function search(q, cat = '') {
     if (n.some((x) => x.includes(s))) return 2;
     return s.length > 2 && `${e.text} ${e.why || ''} ${e.how}`.toLowerCase().includes(s) ? 3 : 9;
   };
-  return pool.map((e) => [score(e), e]).filter(([n]) => n < 9).sort((a, b) => a[0] - b[0]).map(([, e]) => e);
+  return pool
+    .map((e) => [score(e), e])
+    .filter(([n]) => n < 9)
+    .sort((a, b) => a[0] - b[0])
+    .map(([, e]) => e);
 }

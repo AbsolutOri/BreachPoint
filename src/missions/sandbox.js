@@ -1,4 +1,15 @@
-import { newWorld, attacker, soc, shopHost, detectors, customers, opsUser, opsSudo, strong, mkFlag } from '../engine/kit.js';
+import {
+  newWorld,
+  attacker,
+  soc,
+  shopHost,
+  detectors,
+  customers,
+  opsUser,
+  opsSudo,
+  strong,
+  mkFlag,
+} from '../engine/kit.js';
 import { pick, rand } from '../engine/util.js';
 
 /* TAyriBox free-play: a full network you can poke at with no fixed steps.
@@ -10,29 +21,77 @@ export function buildSandbox() {
   const F = (k) => (flags[k] = mkFlag());
 
   const shop = shopHost(w, {
-    name: 'web01', ips: ['10.10.10.20'], dns: ['shop.tayri.lab'],
+    name: 'web01',
+    ips: ['10.10.10.20'],
+    dns: ['shop.tayri.lab'],
     users: { deploy: { pass: 'dragon2025', groups: ['sudo'], gecos: 'Deploy' } },
     sudoers: ['deploy ALL=(ALL) NOPASSWD: /usr/bin/find'],
-    site: { users: [{ name: 'admin', pass: 'autumn2025', role: 'admin' }, { name: 'nora', pass: 'sunshine1', role: 'customer' }], secret: `web admin area: ${F('web-admin')}`, backup: `internal: the deploy ssh password is dragon2025\n${F('web-backup')}\n`, invoiceFlag: F('web-invoice') },
+    site: {
+      users: [
+        { name: 'admin', pass: 'autumn2025', role: 'admin' },
+        { name: 'nora', pass: 'sunshine1', role: 'customer' },
+      ],
+      secret: `web admin area: ${F('web-admin')}`,
+      backup: `internal: the deploy ssh password is dragon2025\n${F('web-backup')}\n`,
+      invoiceFlag: F('web-invoice'),
+    },
     conf: {},
-    files: { '/home/deploy/user.txt': { c: `${F('web-user')}\n`, owner: 'deploy' }, '/root/root.txt': { c: `${F('web-root')}\n`, owner: 'root', mode: 0o600 } },
+    files: {
+      '/home/deploy/user.txt': { c: `${F('web-user')}\n`, owner: 'deploy' },
+      '/root/root.txt': { c: `${F('web-root')}\n`, owner: 'root', mode: 0o600 },
+    },
   });
 
-  const files = w.addHost({ name: 'files01', ips: ['10.10.10.30'], dns: ['files.tayri.lab'], role: 'File server',
+  const files = w.addHost({
+    name: 'files01',
+    ips: ['10.10.10.30'],
+    dns: ['files.tayri.lab'],
+    role: 'File server',
     users: { mira: { pass: pick(['password1', 'qwerty123', 'welcome2025']), groups: ['sudo'] } },
     services: [{ name: 'ssh' }],
     sudoers: ['mira ALL=(ALL) NOPASSWD: ALL'],
-    files: { '/srv/share/passwords.old': { c: `old accounts\nadmin:autumn2025\nbackup-svc:${pick(['monkey123', 'letmein2024'])}\n`, mode: 0o644, owner: 'mira' }, '/home/mira/notes.txt': { c: `${F('files-user')}\nTODO: stop leaving passwords.old world-readable in /srv/share\n`, owner: 'mira' }, '/root/root.txt': { c: `${F('files-root')}\n`, owner: 'root', mode: 0o600 } } });
+    files: {
+      '/srv/share/passwords.old': {
+        c: `old accounts\nadmin:autumn2025\nbackup-svc:${pick(['monkey123', 'letmein2024'])}\n`,
+        mode: 0o644,
+        owner: 'mira',
+      },
+      '/home/mira/notes.txt': {
+        c: `${F('files-user')}\nTODO: stop leaving passwords.old world-readable in /srv/share\n`,
+        owner: 'mira',
+      },
+      '/root/root.txt': { c: `${F('files-root')}\n`, owner: 'root', mode: 0o600 },
+    },
+  });
 
-  const db = w.addHost({ name: 'db01', ips: ['10.10.10.40'], role: 'Database', services: [{ name: 'ssh' }, { name: 'mysql', port: 3306, product: 'MySQL', version: '8.0.35', bind: '0.0.0.0' }], users: { dba: { pass: strong() } },
-    files: { '/root/flag.txt': { c: `${F('db-root')}\n`, owner: 'root', mode: 0o600 } } });
+  const db = w.addHost({
+    name: 'db01',
+    ips: ['10.10.10.40'],
+    role: 'Database',
+    services: [{ name: 'ssh' }, { name: 'mysql', port: 3306, product: 'MySQL', version: '8.0.35', bind: '0.0.0.0' }],
+    users: { dba: { pass: strong() } },
+    files: { '/root/flag.txt': { c: `${F('db-root')}\n`, owner: 'root', mode: 0o600 } },
+  });
 
   /* zone + whois flavor so dig/whois do something */
-  w.zone = { 'tayri.lab': [['NS', 'ns1.tayri.lab'], ['MX', 'mail.tayri.lab'], ['TXT', 'tayri-verify=do-not-scan-outside-lab']], 'shop.tayri.lab': [['A', '10.10.10.20']], 'files.tayri.lab': [['A', '10.10.10.30']], 'secret.tayri.lab': [['A', '10.10.10.40']] };
+  w.zone = {
+    'tayri.lab': [
+      ['NS', 'ns1.tayri.lab'],
+      ['MX', 'mail.tayri.lab'],
+      ['TXT', 'tayri-verify=do-not-scan-outside-lab'],
+    ],
+    'shop.tayri.lab': [['A', '10.10.10.20']],
+    'files.tayri.lab': [['A', '10.10.10.30']],
+    'secret.tayri.lab': [['A', '10.10.10.40']],
+  };
   w.axfr = true;
-  w.whois = { 'tayri.lab': 'Domain: tayri.lab\nRegistrant: Tayri Gear (simulated)\nName Server: ns1.tayri.lab\nNote: this is a self-contained training domain' };
+  w.whois = {
+    'tayri.lab':
+      'Domain: tayri.lab\nRegistrant: Tayri Gear (simulated)\nName Server: ns1.tayri.lab\nNote: this is a self-contained training domain',
+  };
 
-  detectors(w); customers(w);
+  detectors(w);
+  customers(w);
   const allFlags = Object.values(flags);
   w.scoreTargets = [
     { host: 'web01', name: 'Web: admin area (SQL injection)', flag: flags['web-admin'] },

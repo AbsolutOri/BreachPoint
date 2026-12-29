@@ -3,8 +3,32 @@
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const ENGINE = ['smoke', 'build', 'play', 'missions', 'variants', 'misuse', 'campaign', 'bosses', 'live', 'progress', 'glossary', 'coach'];
-const UI = [['story-ui', '', 'early'], ['story-ui', '', 'late'], 'ui', 'ui-missions', 'boss-ui', 'glossary-ui', 'progress-ui', 'forensics-ui', 'card-ui', 'sound'];
+const ENGINE = [
+  'smoke',
+  'build',
+  'play',
+  'missions',
+  'variants',
+  'misuse',
+  'campaign',
+  'bosses',
+  'live',
+  'progress',
+  'glossary',
+  'coach',
+];
+const UI = [
+  ['story-ui', '', 'early'],
+  ['story-ui', '', 'late'],
+  'ui',
+  'ui-missions',
+  'boss-ui',
+  'glossary-ui',
+  'progress-ui',
+  'forensics-ui',
+  'card-ui',
+  'sound',
+];
 const TIMED = ['tour', 'motion', 'perf']; // these measure time, so they run alone at the end
 const LIMIT = 5 * 60 * 1000;
 
@@ -17,7 +41,14 @@ function run(test) {
     let out = '';
     child.stdout.on('data', (d) => (out += d));
     child.stderr.on('data', (d) => (out += d));
-    child.on('close', (code) => resolve({ name: [name, ...args].filter(Boolean).join(' '), ok: code === 0, out, secs: (Date.now() - started) / 1000 }));
+    child.on('close', (code) =>
+      resolve({
+        name: [name, ...args].filter(Boolean).join(' '),
+        ok: code === 0,
+        out,
+        secs: (Date.now() - started) / 1000,
+      }),
+    );
   });
 }
 

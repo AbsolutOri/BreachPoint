@@ -1,5 +1,6 @@
 import { rand } from '../engine/util.js';
-export const flagFor = (slug) => `FLAG{${slug}-${Array.from({ length: 6 }, () => '0123456789abcdef'[rand(0, 15)]).join('')}}`;
+export const flagFor = (slug) =>
+  `FLAG{${slug}-${Array.from({ length: 6 }, () => '0123456789abcdef'[rand(0, 15)]).join('')}}`;
 /* a file the learner owns */
 export const mine = (c, o = {}) => ({ c, owner: 'learner', ...o });
 /* a file only root can read */

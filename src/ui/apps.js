@@ -13,208 +13,658 @@ import { calm, flow, move, seen, T } from './motion.js';
 export function TermApp(session, entry, wm) {
   const t = new Terminal(session, entry, { onEdit: (ctx) => wm.open(EditorApp(session, ctx, wm)) });
   session.terms.push(t);
-  return { icon: ICON.term, title: 'Terminal', sub: `${entry.user}@${entry.host}`, node: t.root, focus: () => t.focus(), shown: () => t.follow(), term: t, dispose: () => { const i = session.terms.indexOf(t); if (i >= 0) session.terms.splice(i, 1); t.dispose(); } };
+  return {
+    icon: ICON.term,
+    title: 'Terminal',
+    sub: `${entry.user}@${entry.host}`,
+    node: t.root,
+    focus: () => t.focus(),
+    shown: () => t.follow(),
+    term: t,
+    dispose: () => {
+      const i = session.terms.indexOf(t);
+      if (i >= 0) session.terms.splice(i, 1);
+      t.dispose();
+    },
+  };
 }
 
 export function EditorApp(session, ctx, wm) {
-  const { host, path, user, fs } = ctx; const canWrite = fs.canCreate(user, path);
+  const { host, path, user, fs } = ctx;
+  const canWrite = fs.canCreate(user, path);
   const ta = h('textarea', { spellcheck: 'false' }, fs.read(path) || '');
   if (!canWrite) ta.readOnly = true;
   /* the keys of nano, and the ones Windows editors use */
-  let kept = ta.value, warned = false;
-  const save = (close) => { if (!canWrite) return; fs.put(path, ta.value, fs.get(path) ? {} : { owner: user.name }); kept = ta.value; session.w.emit('fs', { host: host.name, path }); wm.toast('Saved ' + esc(path), 'good'); if (close) win.close(); };
+  let kept = ta.value,
+    warned = false;
+  const save = (close) => {
+    if (!canWrite) return;
+    fs.put(path, ta.value, fs.get(path) ? {} : { owner: user.name });
+    kept = ta.value;
+    session.w.emit('fs', { host: host.name, path });
+    wm.toast('Saved ' + esc(path), 'good');
+    if (close) win.close();
+  };
   ta.addEventListener('keydown', (e) => {
-    if (!e.ctrlKey || e.altKey) return; const k = e.code;
-    if (k === 'KeyS' || k === 'KeyO') { e.preventDefault(); save(false); } else if (k === 'KeyX' && ta.selectionStart === ta.selectionEnd) { e.preventDefault(); win.close(); }
+    if (!e.ctrlKey || e.altKey) return;
+    const k = e.code;
+    if (k === 'KeyS' || k === 'KeyO') {
+      e.preventDefault();
+      save(false);
+    } else if (k === 'KeyX' && ta.selectionStart === ta.selectionEnd) {
+      e.preventDefault();
+      win.close();
+    }
   });
-  const node = h('div', { class: 'editor' },
-    h('div', { class: 'eh' }, ICON_span(ICON.edit), h('span', {}, path), h('span', { class: 'muted' }, canWrite ? `${host.name} — editing` : `${host.name} — read only`)),
+  const node = h(
+    'div',
+    { class: 'editor' },
+    h(
+      'div',
+      { class: 'eh' },
+      ICON_span(ICON.edit),
+      h('span', {}, path),
+      h('span', { class: 'muted' }, canWrite ? `${host.name} — editing` : `${host.name} — read only`),
+    ),
     ta,
-    h('div', { class: 'ef' },
+    h(
+      'div',
+      { class: 'ef' },
       h('button', { class: 'cancel', onclick: () => win.close() }, 'Close'),
-      canWrite && h('button', { class: 'save', onclick: () => save(true) }, 'Save and close'), canWrite && h('span', { class: 'muted' }, 'Ctrl+S saves, Ctrl+X closes')),
+      canWrite && h('button', { class: 'save', onclick: () => save(true) }, 'Save and close'),
+      canWrite && h('span', { class: 'muted' }, 'Ctrl+S saves, Ctrl+X closes'),
+    ),
   );
-  const app = { icon: ICON.edit, title: 'Editor', sub: path.split('/').pop(), node, focus: () => ta.focus(),
+  const app = {
+    icon: ICON.edit,
+    title: 'Editor',
+    sub: path.split('/').pop(),
+    node,
+    focus: () => ta.focus(),
     /* asked before the window closes: the first try with unsaved text only warns */
-    mayClose: () => { if (ta.value === kept || warned === ta.value) return true; warned = ta.value; wm.toast('This file has changes that are not saved. Close again to throw them away.', 'warn'); return false; } };
-  const win = { close: () => wm.closeApp(app) }; app._win = win; app.bindWin = (w) => (win.close = () => wm.close(w));
+    mayClose: () => {
+      if (ta.value === kept || warned === ta.value) return true;
+      warned = ta.value;
+      wm.toast('This file has changes that are not saved. Close again to throw them away.', 'warn');
+      return false;
+    },
+  };
+  const win = { close: () => wm.closeApp(app) };
+  app._win = win;
+  app.bindWin = (w) => (win.close = () => wm.close(w));
   return app;
 }
 const ICON_span = (i) => h('span', { class: 'ic', html: i });
 
 /* a question step: answer here, or with `answer ...` in the terminal */
 function askRow(session) {
-  const input = h('input', { spellcheck: 'false', autocomplete: 'off', placeholder: 'your answer', 'aria-label': 'Your answer' }); const say = h('span', { class: 'say', role: 'status' });
-  const go = () => { const v = input.value.trim(); if (!v) return; const e = session.w.emit('answer', { v, reply: null }); if (!e.reply) return; say.textContent = e.reply.msg; say.className = 'say ' + (e.reply.ok ? 'ok' : 'no'); };
-  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+  const input = h('input', {
+    spellcheck: 'false',
+    autocomplete: 'off',
+    placeholder: 'your answer',
+    'aria-label': 'Your answer',
+  });
+  const say = h('span', { class: 'say', role: 'status' });
+  const go = () => {
+    const v = input.value.trim();
+    if (!v) return;
+    const e = session.w.emit('answer', { v, reply: null });
+    if (!e.reply) return;
+    say.textContent = e.reply.msg;
+    say.className = 'say ' + (e.reply.ok ? 'ok' : 'no');
+  };
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') go();
+  });
   return h('div', { class: 'ask' }, input, h('button', { onclick: go }, 'Answer'), say);
 }
 
 export function LessonApp(session, wm) {
-  const m = session.mission; const say = h('div', { class: 'radio-last', hidden: true });
-  const head = h('div', {}), stepsEl = h('ul', { class: 'steps' });
-  const progFill = h('i'); const badge = h('div', { class: 'win-badge' }, ICON_span(ICON.check), m.track === 'Campaign' ? 'Chapter complete' : 'Mission complete!');
-  let rows = [], doneCount = -1, was = [];
+  const m = session.mission;
+  const say = h('div', { class: 'radio-last', hidden: true });
+  const head = h('div', {}),
+    stepsEl = h('ul', { class: 'steps' });
+  const progFill = h('i');
+  const badge = h(
+    'div',
+    { class: 'win-badge' },
+    ICON_span(ICON.check),
+    m.track === 'Campaign' ? 'Chapter complete' : 'Mission complete!',
+  );
+  let rows = [],
+    doneCount = -1,
+    was = [];
   /* the same steps, drawn with as much guidance as the level allows */
   const draw = () => {
-    const level = session.level; stepsEl.className = 'steps lv-' + level; stepsEl.innerHTML = ''; head.innerHTML = '';
-    if (level === 'expert') { head.append(h('div', { class: 'goal' }, h('b', {}, 'Your goal'), h('div', { html: md(goalOf(m)) })), h('div', { class: 'locked tiny' })); }
-    else head.append(h('div', { html: md(m.brief) }));
+    const level = session.level;
+    stepsEl.className = 'steps lv-' + level;
+    stepsEl.innerHTML = '';
+    head.innerHTML = '';
+    if (level === 'expert') {
+      head.append(
+        h('div', { class: 'goal' }, h('b', {}, 'Your goal'), h('div', { html: md(goalOf(m)) })),
+        h('div', { class: 'locked tiny' }),
+      );
+    } else head.append(h('div', { html: md(m.brief) }));
     rows = m.steps.map((st, i) => {
-      const box = h('div', { class: 'box' }, String(i + 1)), txt = h('div', { class: 'txt' }, h('div', { class: 'do', html: md(st.do) }), level !== 'expert' && st.ask && askRow(session));
+      const box = h('div', { class: 'box' }, String(i + 1)),
+        txt = h(
+          'div',
+          { class: 'txt' },
+          h('div', { class: 'do', html: md(st.do) }),
+          level !== 'expert' && st.ask && askRow(session),
+        );
       if (level !== 'expert' && st.hint) {
-        const hint = h('div', { class: 'hint', html: md(st.hint) }), open = level === 'beginner';
-        if (open) { hint.classList.add('show'); for (const k of commandsIn(st.hint, MAN)) hint.append(h('div', { class: 'cmd-note' }, h('code', {}, k), ' ' + MAN[k].d)); }
-        else txt.append(h('button', { class: 'hintbtn', onclick: () => hint.classList.toggle('show') }, 'Show hint'));
-        addHintLinks(hint, st.hint, { missionId: m.id, step: i }); txt.append(hint);
+        const hint = h('div', { class: 'hint', html: md(st.hint) }),
+          open = level === 'beginner';
+        if (open) {
+          hint.classList.add('show');
+          for (const k of commandsIn(st.hint, MAN))
+            hint.append(h('div', { class: 'cmd-note' }, h('code', {}, k), ' ' + MAN[k].d));
+        } else txt.append(h('button', { class: 'hintbtn', onclick: () => hint.classList.toggle('show') }, 'Show hint'));
+        addHintLinks(hint, st.hint, { missionId: m.id, step: i });
+        txt.append(hint);
       }
-      const row = h('li', { class: 'step', 'data-i': i }, box, txt); stepsEl.append(row); return { row, box };
+      const row = h('li', { class: 'step', 'data-i': i }, box, txt);
+      stepsEl.append(row);
+      return { row, box };
     });
     if (level !== 'expert') [head.firstChild, ...stepsEl.querySelectorAll('.do, .hint')].forEach((b) => linkTerms(b));
     stepsEl.append(h('li', { class: 'later tiny muted' }));
   };
-  const picker = DifficultyPicker({ compact: true, get: () => session.level, set: (id) => { session.setLevel(id); draw(); refresh(); } });
-  const node = h('div', { class: 'lesson' },
-    h('div', { class: 'lesson-h' }, h('div', { class: 'track' }, m.track === 'Campaign' ? `Chapter ${m.number} · ${m.place}` : `${m.track} · Level ${m.level}`), h('h2', {}, m.title), picker),
+  const picker = DifficultyPicker({
+    compact: true,
+    get: () => session.level,
+    set: (id) => {
+      session.setLevel(id);
+      draw();
+      refresh();
+    },
+  });
+  const node = h(
+    'div',
+    { class: 'lesson' },
+    h(
+      'div',
+      { class: 'lesson-h' },
+      h(
+        'div',
+        { class: 'track' },
+        m.track === 'Campaign' ? `Chapter ${m.number} · ${m.place}` : `${m.track} · Level ${m.level}`,
+      ),
+      h('h2', {}, m.title),
+      picker,
+    ),
     h('div', { class: 'lesson-body' }, say, head, stepsEl),
     h('div', { class: 'lesson-foot' }, h('div', { class: 'bar-prog' }, progFill), badge),
   );
   /* the next step comes into view by itself, but only as far as needed */
   const toNext = (row) => {
-    const box = stepsEl.parentNode; if (!row || row.hidden || !seen(box)) return;
-    const r = row.getBoundingClientRect(), b = box.getBoundingClientRect(), by = r.bottom > b.bottom - 14 ? Math.min(r.bottom - b.bottom + 14, r.top - b.top - 14) : 0;
+    const box = stepsEl.parentNode;
+    if (!row || row.hidden || !seen(box)) return;
+    const r = row.getBoundingClientRect(),
+      b = box.getBoundingClientRect(),
+      by = r.bottom > b.bottom - 14 ? Math.min(r.bottom - b.bottom + 14, r.top - b.top - 14) : 0;
     if (by > 0) box.scrollBy({ top: by, behavior: calm() ? 'auto' : 'smooth' });
   };
   const refresh = () => {
-    const ok = rows.map((_, i) => session.stepDone(i)), done = ok.filter(Boolean).length, firstOpen = ok.indexOf(false), expert = session.level === 'expert';
+    const ok = rows.map((_, i) => session.stepDone(i)),
+      done = ok.filter(Boolean).length,
+      firstOpen = ok.indexOf(false),
+      expert = session.level === 'expert';
     rows.forEach((s, i) => {
-      if (s.ok !== ok[i]) { s.row.classList.toggle('done', ok[i]); s.row.classList.toggle('just', ok[i] && s.ok === false); if (ok[i]) s.box.innerHTML = ICON.check; else s.box.textContent = String(i + 1); s.ok = ok[i]; }
+      if (s.ok !== ok[i]) {
+        s.row.classList.toggle('done', ok[i]);
+        s.row.classList.toggle('just', ok[i] && s.ok === false);
+        if (ok[i]) s.box.innerHTML = ICON.check;
+        else s.box.textContent = String(i + 1);
+        s.ok = ok[i];
+      }
       s.row.classList.toggle('active', !expert && i === firstOpen);
       s.row.hidden = !ok[i] && (expert || (session.level === 'beginner' && i !== firstOpen));
     });
     const later = session.level === 'beginner' ? rows.filter((s) => s.row.hidden).length : 0;
-    const more = later === 1 ? 'One more step after this.' : `${later} more steps after this.`; stepsEl.lastChild.hidden = !later; if (stepsEl.lastChild.textContent !== more) stepsEl.lastChild.textContent = more;
+    const more = later === 1 ? 'One more step after this.' : `${later} more steps after this.`;
+    stepsEl.lastChild.hidden = !later;
+    if (stepsEl.lastChild.textContent !== more) stepsEl.lastChild.textContent = more;
     const state = progressOf(m, session.level, (i) => ok[i]);
-    if (expert) { const need = new Set([...mustOf(m), m.steps.length - 1]).size; head.querySelector('.locked').textContent = state.won ? '' : state.flagOnly ? 'You have the flag, but the job is not finished. Read the goal again.' : `What you achieve shows up here. ${need - state.left.length} of ${need} done.`; }
+    if (expert) {
+      const need = new Set([...mustOf(m), m.steps.length - 1]).size;
+      head.querySelector('.locked').textContent = state.won
+        ? ''
+        : state.flagOnly
+          ? 'You have the flag, but the job is not finished. Read the goal again.'
+          : `What you achieve shows up here. ${need - state.left.length} of ${need} done.`;
+    }
     progFill.style.setProperty('--p', (expert ? (state.won ? 1 : done / (rows.length + 1)) : done / rows.length) * 100);
-    if (done > doneCount) { if (doneCount >= 0) toNext(rows[firstOpen]?.row); if (doneCount >= 0 && !state.won && m.track !== 'Campaign') wm.toast(expert ? 'That counted ✓' : `${ok.map((x, i) => (x && !was[i] ? i + 1 : 0)).filter(Boolean).map((n) => `Step ${n}`).join(' and ')} done ✓`, 'good'); doneCount = done; }
+    if (done > doneCount) {
+      if (doneCount >= 0) toNext(rows[firstOpen]?.row);
+      if (doneCount >= 0 && !state.won && m.track !== 'Campaign')
+        wm.toast(
+          expert
+            ? 'That counted ✓'
+            : `${ok
+                .map((x, i) => (x && !was[i] ? i + 1 : 0))
+                .filter(Boolean)
+                .map((n) => `Step ${n}`)
+                .join(' and ')} done ✓`,
+          'good',
+        );
+      doneCount = done;
+    }
     was = ok;
-    if (badge.classList.contains('show') !== state.won) badge.classList.toggle('show', state.won); if (state.won && !session._won) session.win();
+    if (badge.classList.contains('show') !== state.won) badge.classList.toggle('show', state.won);
+    if (state.won && !session._won) session.win();
   };
-  session.onSay = (text) => { say.hidden = false; say.textContent = text; };
-  draw(); const off = session.w.on(() => refresh()); session.onCheck = refresh; refresh();
-  return { icon: m.track === 'Defense' ? ICON.shield : m.track === 'Attack' ? ICON.target : ICON.book, title: 'Lesson', sub: m.title, node, focus: refresh, dispose: () => off() };
+  session.onSay = (text) => {
+    say.hidden = false;
+    say.textContent = text;
+  };
+  draw();
+  const off = session.w.on(() => refresh());
+  session.onCheck = refresh;
+  refresh();
+  return {
+    icon: m.track === 'Defense' ? ICON.shield : m.track === 'Attack' ? ICON.target : ICON.book,
+    title: 'Lesson',
+    sub: m.title,
+    node,
+    focus: refresh,
+    dispose: () => off(),
+  };
 }
 
 export function LogApp(session, wm) {
   const w = session.w;
   const input = h('input', { placeholder: 'e.g.  type:ssh_fail | count by ip > 5 in 60s', spellcheck: 'false' });
-  const result = h('div', { class: 'result' }); const summary = h('div', { class: 'summary', style: { display: 'none' } });
-  const chips = ['type:ssh_fail | count by ip > 5 in 60s', 'source:auth "Failed password"', 'type:ssh_ok', 'type:privesc', 'type:useradd', 'source:web status:404', '"union select"'];
-  let last = '', fresh = [], due = false;
-  const said = (t) => { summary.style.display = 'block'; summary.textContent = t; };
-  const recent = () => said(`${w.events.length} matching events (showing recent)`), end = () => { result.scrollTop = result.scrollHeight; };
+  const result = h('div', { class: 'result' });
+  const summary = h('div', { class: 'summary', style: { display: 'none' } });
+  const chips = [
+    'type:ssh_fail | count by ip > 5 in 60s',
+    'source:auth "Failed password"',
+    'type:ssh_ok',
+    'type:privesc',
+    'type:useradd',
+    'source:web status:404',
+    '"union select"',
+  ];
+  let last = '',
+    fresh = [],
+    due = false;
+  const said = (t) => {
+    summary.style.display = 'block';
+    summary.textContent = t;
+  };
+  const recent = () => said(`${w.events.length} matching events (showing recent)`),
+    end = () => {
+      result.scrollTop = result.scrollHeight;
+    };
   /* what the player asked for */
   const render = (q) => {
-    last = q; fresh = []; result.innerHTML = '';
-    let r; try { r = runQuery(q || '', w.events); } catch (e) { said(e.message); return; }
+    last = q;
+    fresh = [];
+    result.innerHTML = '';
+    let r;
+    try {
+      r = runQuery(q || '', w.events);
+    } catch (e) {
+      said(e.message);
+      return;
+    }
     if (r.groups) {
-      summary.style.display = 'block'; summary.innerHTML = `${r.hits.length} events match. ${r.alerts.length ? `<span class="an-yellow">⚠ ${r.alerts.length} group(s) cross the threshold.</span>` : 'No group crosses the threshold.'}`;
-      r.groups.slice(0, 30).forEach(([k, n]) => { const hot = r.alerts.some((a) => a.key === k); result.append(h('div', { class: 'grp' }, h('span', { class: hot ? 'an-yellow' : '' }, k || '(all)'), h('b', {}, String(n)))); });
+      summary.style.display = 'block';
+      summary.innerHTML = `${r.hits.length} events match. ${r.alerts.length ? `<span class="an-yellow">⚠ ${r.alerts.length} group(s) cross the threshold.</span>` : 'No group crosses the threshold.'}`;
+      r.groups.slice(0, 30).forEach(([k, n]) => {
+        const hot = r.alerts.some((a) => a.key === k);
+        result.append(
+          h('div', { class: 'grp' }, h('span', { class: hot ? 'an-yellow' : '' }, k || '(all)'), h('b', {}, String(n))),
+        );
+      });
     } else {
-      if (q) said(`${r.hits.length} matching events`); else recent();
+      if (q) said(`${r.hits.length} matching events`);
+      else recent();
       result.append(...(q ? r.hits.slice(-400) : w.events.slice(-250)).map(logLine));
     }
-    session.onLogQuery?.(q, r); end();
+    session.onLogQuery?.(q, r);
+    end();
   };
   /* the live tail: only the new lines are added, once per frame, and it stays put while you read further up */
   const tail = () => {
-    due = false; const add = fresh.slice(-250); fresh = []; if (last || !add.length) return;
-    const on = seen(result), low = on && result.scrollHeight - result.scrollTop - result.clientHeight < 40;
-    result.append(...add.map(logLine)); if (!on || low) while (result.childElementCount > 250) result.firstChild.remove(); recent(); if (low) end();
+    due = false;
+    const add = fresh.slice(-250);
+    fresh = [];
+    if (last || !add.length) return;
+    const on = seen(result),
+      low = on && result.scrollHeight - result.scrollTop - result.clientHeight < 40;
+    result.append(...add.map(logLine));
+    if (!on || low) while (result.childElementCount > 250) result.firstChild.remove();
+    recent();
+    if (low) end();
   };
   const go = () => render(input.value.trim());
-  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
-  const node = h('div', { class: 'logv' },
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') go();
+  });
+  const node = h(
+    'div',
+    { class: 'logv' },
     h('div', { class: 'q' }, input, h('button', { onclick: go }, 'Search')),
-    h('div', { class: 'chips' }, ...chips.map((c) => h('button', { onclick: () => { input.value = c; go(); } }, c))),
-    summary, result);
-  const off = w.on((e) => { if (e.type !== 'log' || last) return; fresh.push(e.ev); if (!due) { due = true; requestAnimationFrame(tail); } });
+    h(
+      'div',
+      { class: 'chips' },
+      ...chips.map((c) =>
+        h(
+          'button',
+          {
+            onclick: () => {
+              input.value = c;
+              go();
+            },
+          },
+          c,
+        ),
+      ),
+    ),
+    summary,
+    result,
+  );
+  const off = w.on((e) => {
+    if (e.type !== 'log' || last) return;
+    fresh.push(e.ev);
+    if (!due) {
+      due = true;
+      requestAnimationFrame(tail);
+    }
+  });
   render('');
-  return { icon: ICON.log, title: 'Log Search', sub: 'SOC', node, focus: () => input.focus(), shown: end, dispose: () => off() };
+  return {
+    icon: ICON.log,
+    title: 'Log Search',
+    sub: 'SOC',
+    node,
+    focus: () => input.focus(),
+    shown: end,
+    dispose: () => off(),
+  };
 }
 function logLine(e) {
-  const t = new Date(e.t); const hh = `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}:${String(t.getSeconds()).padStart(2, '0')}`;
-  return h('div', { class: 'le hit', html: `<span class="t">${hh}</span><span class="s">${esc(e.source)}</span><span>${esc(e.host)} ${esc(e.msg)}</span>` });
+  const t = new Date(e.t);
+  const hh = `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}:${String(t.getSeconds()).padStart(2, '0')}`;
+  return h('div', {
+    class: 'le hit',
+    html: `<span class="t">${hh}</span><span class="s">${esc(e.source)}</span><span>${esc(e.host)} ${esc(e.msg)}</span>`,
+  });
 }
 
 export function AlertApp(session, wm) {
-  const w = session.w; const list = h('div', {});
+  const w = session.w;
+  const list = h('div', {});
   const node = h('div', { class: 'alerts' }, list);
   const empty = h('div', { class: 'pad muted tiny' }, 'No alerts yet. Detection rules are watching the live logs.');
   list.append(empty);
-  const add = (a) => { empty.remove(); const n = (h('div', { class: 'alert ' + a.sev }, h('div', { class: 'top' }, h('span', { class: 'pill ' + a.sev }, a.sev.toUpperCase()), h('span', { class: 'nm' }, a.rule), a.ip && h('span', { class: 'ip' }, a.ip)), linkTerms(h('div', { class: 'tip' }, a.tip || '')))); return n; };
+  const add = (a) => {
+    empty.remove();
+    const n = h(
+      'div',
+      { class: 'alert ' + a.sev },
+      h(
+        'div',
+        { class: 'top' },
+        h('span', { class: 'pill ' + a.sev }, a.sev.toUpperCase()),
+        h('span', { class: 'nm' }, a.rule),
+        a.ip && h('span', { class: 'ip' }, a.ip),
+      ),
+      linkTerms(h('div', { class: 'tip' }, a.tip || '')),
+    );
+    return n;
+  };
   w.alerts.forEach((a) => list.prepend(add(a)));
-  const off = w.on((e) => { if (e.type === 'alert') { const n = add(e.alert); flow(list, () => list.prepend(n)); if (seen(n)) move(n, [{ transform: 'translateX(18px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { ms: T.move }); wm.toast(`⚠ ${e.alert.rule}${e.alert.ip ? ' — ' + e.alert.ip : ''}`, 'warn'); } });
+  const off = w.on((e) => {
+    if (e.type === 'alert') {
+      const n = add(e.alert);
+      flow(list, () => list.prepend(n));
+      if (seen(n))
+        move(
+          n,
+          [
+            { transform: 'translateX(18px)', opacity: 0 },
+            { transform: 'none', opacity: 1 },
+          ],
+          { ms: T.move },
+        );
+      wm.toast(`⚠ ${e.alert.rule}${e.alert.ip ? ' — ' + e.alert.ip : ''}`, 'warn');
+    }
+  });
   return { icon: ICON.bell, title: 'Alerts', sub: 'live', node, dispose: () => off() };
 }
 
 export function MapApp(session, wm) {
-  const w = session.w, NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'links');
-  const node = h('div', { class: 'map' }, svg); let pos = {}, wires = [], nodes = new Map(), lines = new Map(), drawn = '';
+  const w = session.w,
+    NS = 'http://www.w3.org/2000/svg',
+    svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('class', 'links');
+  const node = h('div', { class: 'map' }, svg);
+  let pos = {},
+    wires = [],
+    nodes = new Map(),
+    lines = new Map(),
+    drawn = '';
   /* where everything is */
   const plan = (hosts, W, H) => {
-    const you = hosts.filter((x) => x.kind === 'you'), servers = hosts.filter((x) => x.kind !== 'you');
-    pos = {}; wires = []; const cx = W / 2, low = H < 260; node.classList.toggle('low', low);
-    you.forEach((hh, i) => pos[hh.name] = [W * 0.5 + (i - (you.length - 1) / 2) * 150, H - (low ? 40 : 64)]);
-    servers.forEach((hh, i) => { const a = Math.PI * (0.18 + 0.64 * (servers.length === 1 ? 0.5 : i / (servers.length - 1))); pos[hh.name] = [cx + Math.cos(a - Math.PI) * Math.min(W, 560) * 0.37, low ? 36 : 70 + (i % 2) * 36]; });
-    if (w.routed) { /* routers in the middle, each network's machines side by side above them */
-      const row = (L, y, dy) => L.forEach((q, i) => (pos[q.name] = [W * (i + 1) / (L.length + 1), y + (i % 2) * dy])); const seg = (q) => q.nics[0].seg;
-      row(servers.filter((q) => !q.forward || !q.role.includes('Router')).sort((p, q) => seg(p) < seg(q) ? -1 : 1), low ? 32 : 60, low ? 0 : 34); row(servers.filter((q) => q.forward && q.role.includes('Router')), H * 0.52, 0);
+    const you = hosts.filter((x) => x.kind === 'you'),
+      servers = hosts.filter((x) => x.kind !== 'you');
+    pos = {};
+    wires = [];
+    const cx = W / 2,
+      low = H < 260;
+    node.classList.toggle('low', low);
+    you.forEach((hh, i) => (pos[hh.name] = [W * 0.5 + (i - (you.length - 1) / 2) * 150, H - (low ? 40 : 64)]));
+    servers.forEach((hh, i) => {
+      const a = Math.PI * (0.18 + 0.64 * (servers.length === 1 ? 0.5 : i / (servers.length - 1)));
+      pos[hh.name] = [cx + Math.cos(a - Math.PI) * Math.min(W, 560) * 0.37, low ? 36 : 70 + (i % 2) * 36];
+    });
+    if (w.routed) {
+      /* routers in the middle, each network's machines side by side above them */
+      const row = (L, y, dy) => L.forEach((q, i) => (pos[q.name] = [(W * (i + 1)) / (L.length + 1), y + (i % 2) * dy]));
+      const seg = (q) => q.nics[0].seg;
+      row(
+        servers.filter((q) => !q.forward || !q.role.includes('Router')).sort((p, q) => (seg(p) < seg(q) ? -1 : 1)),
+        low ? 32 : 60,
+        low ? 0 : 34,
+      );
+      row(
+        servers.filter((q) => q.forward && q.role.includes('Router')),
+        H * 0.52,
+        0,
+      );
     }
     const wire = (y, hh) => wires.push([y.name, hh.name, hh.isolated]);
     /* routed worlds: draw the real cables, machine to router. Otherwise: who you can reach. */
-    if (w.routed) hosts.forEach((a, i) => hosts.slice(i + 1).forEach((b) => { const up = (q) => q.nics.filter((n) => n.up).map((n) => n.seg); if ((a.forward || b.forward || hosts.length === 2) && up(a).some((s) => up(b).includes(s))) wire(a, b); }));
+    if (w.routed)
+      hosts.forEach((a, i) =>
+        hosts.slice(i + 1).forEach((b) => {
+          const up = (q) => q.nics.filter((n) => n.up).map((n) => n.seg);
+          if ((a.forward || b.forward || hosts.length === 2) && up(a).some((s) => up(b).includes(s))) wire(a, b);
+        }),
+      );
     else for (const hh of servers) for (const y of you) if (y.ips.some((i) => w.routable(i, hh.ips[0]))) wire(y, hh);
   };
   /* Machines and cables stay the same elements, so a change of state is a change you can see happen. */
   const render = () => {
-    const hosts = Object.values(w.hosts), W = node.clientWidth || 520, H = node.clientHeight || 360; plan(hosts, W, H);
-    const cls = (hh) => 'node' + (hh.kind === 'you' ? ' you' : '') + (hh.down ? ' down' : '') + (hh.isolated ? ' iso' : '') + (hh.sessions.some((sx) => /203\.0\.113|198\.51/.test(sx.src)) || hh._owned ? ' owned' : '');
-    const now = JSON.stringify([pos, wires, hosts.map((hh) => [hh.name, cls(hh), hh.ips[0]])]); if (now === drawn) return; const first = !drawn; drawn = now;
-    const keep = new Set(wires.map(([a, b]) => a + ' ' + b)); for (const [k, l] of lines) if (!keep.has(k)) { l.remove(); lines.delete(k); }
+    const hosts = Object.values(w.hosts),
+      W = node.clientWidth || 520,
+      H = node.clientHeight || 360;
+    plan(hosts, W, H);
+    const cls = (hh) =>
+      'node' +
+      (hh.kind === 'you' ? ' you' : '') +
+      (hh.down ? ' down' : '') +
+      (hh.isolated ? ' iso' : '') +
+      (hh.sessions.some((sx) => /203\.0\.113|198\.51/.test(sx.src)) || hh._owned ? ' owned' : '');
+    const now = JSON.stringify([pos, wires, hosts.map((hh) => [hh.name, cls(hh), hh.ips[0]])]);
+    if (now === drawn) return;
+    const first = !drawn;
+    drawn = now;
+    const keep = new Set(wires.map(([a, b]) => a + ' ' + b));
+    for (const [k, l] of lines)
+      if (!keep.has(k)) {
+        l.remove();
+        lines.delete(k);
+      }
     for (const [a, b, iso] of wires) {
-      let l = lines.get(a + ' ' + b); const isNew = !l; if (isNew) { l = document.createElementNS(NS, 'line'); lines.set(a + ' ' + b, l); svg.append(l); }
-      [['x1', pos[a][0]], ['y1', pos[a][1]], ['x2', pos[b][0]], ['y2', pos[b][1]], ['class', iso ? 'ln iso' : 'ln']].forEach(([k, v]) => l.setAttribute(k, v));
+      let l = lines.get(a + ' ' + b);
+      const isNew = !l;
+      if (isNew) {
+        l = document.createElementNS(NS, 'line');
+        lines.set(a + ' ' + b, l);
+        svg.append(l);
+      }
+      [
+        ['x1', pos[a][0]],
+        ['y1', pos[a][1]],
+        ['x2', pos[b][0]],
+        ['y2', pos[b][1]],
+        ['class', iso ? 'ln iso' : 'ln'],
+      ].forEach(([k, v]) => l.setAttribute(k, v));
       if (isNew && !first && seen(node)) move(l, [{ opacity: 0 }, { opacity: 1 }], { ms: 400 });
     }
-    for (const [k, n] of nodes) if (!w.hosts[k]) { n.root.remove(); nodes.delete(k); }
+    for (const [k, n] of nodes)
+      if (!w.hosts[k]) {
+        n.root.remove();
+        nodes.delete(k);
+      }
     for (const hh of hosts) {
-      let n = nodes.get(hh.name); if (!n) { const box = h('div', { class: 'box', html: roleIcon(hh) }), ip = h('div', { class: 'ip' }); n = { root: h('div', {}, box, h('div', { class: 'lab' }, hh.name), ip), ip }; nodes.set(hh.name, n); node.append(n.root); }
-      const c = cls(hh), [x, y] = pos[hh.name] || [W / 2, H / 2], fell = c.includes('owned') && !n.root.classList.contains('owned') && !first; n.root.className = c; n.root.style.left = x + 'px'; n.root.style.top = y + 'px'; n.ip.textContent = hh.ips[0] || 'link down';
-      if (fell && seen(node)) move(n.root.firstChild, [{ transform: 'scale(1.22)' }, { transform: 'none' }], { ms: 420 });
+      let n = nodes.get(hh.name);
+      if (!n) {
+        const box = h('div', { class: 'box', html: roleIcon(hh) }),
+          ip = h('div', { class: 'ip' });
+        n = { root: h('div', {}, box, h('div', { class: 'lab' }, hh.name), ip), ip };
+        nodes.set(hh.name, n);
+        node.append(n.root);
+      }
+      const c = cls(hh),
+        [x, y] = pos[hh.name] || [W / 2, H / 2],
+        fell = c.includes('owned') && !n.root.classList.contains('owned') && !first;
+      n.root.className = c;
+      n.root.style.left = x + 'px';
+      n.root.style.top = y + 'px';
+      n.ip.textContent = hh.ips[0] || 'link down';
+      if (fell && seen(node))
+        move(n.root.firstChild, [{ transform: 'scale(1.22)' }, { transform: 'none' }], { ms: 420 });
     }
   };
   /* traffic: a dot travels along the cables between two machines. A few at a time are enough to see who talks to whom. */
-  let dots = 0, lastDot = 0;
+  let dots = 0,
+    lastDot = 0;
   const traffic = (p) => {
-    const t = performance.now(); if (!p || dots >= 5 || t - lastDot < 90 || calm() || !seen(node)) return;
-    const at = (ip) => Object.values(w.hosts).find((x) => x.ips.includes(ip))?.name, a = at(p.src), b = at(p.dst); if (!a || !b || a === b || !pos[a] || !pos[b]) return;
-    const near = (n) => wires.filter((x) => !x[2] && x.includes(n)).map((x) => (x[0] === n ? x[1] : x[0])); let way = near(a).includes(b) ? [a, b] : null; if (!way) { const mid = near(a).find((m) => near(m).includes(b)); if (mid) way = [a, mid, b]; } if (!way) return;
-    lastDot = t; dots++; const d = h('i', { class: 'pkt' }); node.append(d); const go = move(d, way.map((n) => ({ transform: `translate(${pos[n][0]}px,${pos[n][1]}px)` })), { ms: 420 * (way.length - 1), ease: 'ease-in-out', hold: true }); const end = () => { dots--; d.remove(); }; if (go) go.finished.then(end, end); else end();
+    const t = performance.now();
+    if (!p || dots >= 5 || t - lastDot < 90 || calm() || !seen(node)) return;
+    const at = (ip) => Object.values(w.hosts).find((x) => x.ips.includes(ip))?.name,
+      a = at(p.src),
+      b = at(p.dst);
+    if (!a || !b || a === b || !pos[a] || !pos[b]) return;
+    const near = (n) => wires.filter((x) => !x[2] && x.includes(n)).map((x) => (x[0] === n ? x[1] : x[0]));
+    let way = near(a).includes(b) ? [a, b] : null;
+    if (!way) {
+      const mid = near(a).find((m) => near(m).includes(b));
+      if (mid) way = [a, mid, b];
+    }
+    if (!way) return;
+    lastDot = t;
+    dots++;
+    const d = h('i', { class: 'pkt' });
+    node.append(d);
+    const go = move(
+      d,
+      way.map((n) => ({ transform: `translate(${pos[n][0]}px,${pos[n][1]}px)` })),
+      { ms: 420 * (way.length - 1), ease: 'ease-in-out', hold: true },
+    );
+    const end = () => {
+      dots--;
+      d.remove();
+    };
+    if (go) go.finished.then(end, end);
+    else end();
   };
-  let due = false; const soon = () => { if (due) return; due = true; requestAnimationFrame(() => { due = false; render(); }); };
-  const off = w.on((e) => { if (e.type === 'pkt') traffic(w.packets.at(-1)); else if (['hosts', 'fw', 'isolate', 'login', 'priv', 'svc', 'net'].includes(e.type)) soon(); });
-  render(); const fit = new ResizeObserver(() => { if (node.clientWidth) render(); }); fit.observe(node);
-  return { icon: ICON.map, title: 'Network Map', sub: 'lab', node, focus: render, shown: render, dispose: () => { off(); fit.disconnect(); } };
+  let due = false;
+  const soon = () => {
+    if (due) return;
+    due = true;
+    requestAnimationFrame(() => {
+      due = false;
+      render();
+    });
+  };
+  const off = w.on((e) => {
+    if (e.type === 'pkt') traffic(w.packets.at(-1));
+    else if (['hosts', 'fw', 'isolate', 'login', 'priv', 'svc', 'net'].includes(e.type)) soon();
+  });
+  render();
+  const fit = new ResizeObserver(() => {
+    if (node.clientWidth) render();
+  });
+  fit.observe(node);
+  return {
+    icon: ICON.map,
+    title: 'Network Map',
+    sub: 'lab',
+    node,
+    focus: render,
+    shown: render,
+    dispose: () => {
+      off();
+      fit.disconnect();
+    },
+  };
 }
 
 export function ScoreApp(session, wm) {
   const node = h('div', { class: 'score' });
   let had = new Set(session.flagsFound);
-  const render = () => { node.innerHTML = ''; const got = session.flagsFound, was = had; had = new Set(got); node.append(h('div', { class: 'pad tiny muted' }, `${got.size} of ${session.targets.length} flags found. Use  submit FLAG{...}  in the terminal.`)); session.targets.forEach((t) => { const has = got.has(t.flag); node.append(h('div', { class: 'row score ' + (has ? (was.has(t.flag) ? 'got' : 'got just') : '') }, ICON_span(ICON.flag), h('div', {}, linkTerms(h('div', { class: 'fl' }, t.name)), has ? h('div', { class: 'tiny', style: { color: 'var(--green)', fontFamily: 'var(--mono)' } }, t.flag) : null), h('span', { class: 'st' }, has ? 'captured' : 'hidden'))); }); };
-  const off = session.w.on((e) => { if (e.type === 'flag') render(); }); render();
-  return { icon: ICON.flag, title: 'Flags', sub: `${session.flagsFound.size}/${session.targets.length}`, node, focus: render, dispose: () => off() };
+  const render = () => {
+    node.innerHTML = '';
+    const got = session.flagsFound,
+      was = had;
+    had = new Set(got);
+    node.append(
+      h(
+        'div',
+        { class: 'pad tiny muted' },
+        `${got.size} of ${session.targets.length} flags found. Use  submit FLAG{...}  in the terminal.`,
+      ),
+    );
+    session.targets.forEach((t) => {
+      const has = got.has(t.flag);
+      node.append(
+        h(
+          'div',
+          { class: 'row score ' + (has ? (was.has(t.flag) ? 'got' : 'got just') : '') },
+          ICON_span(ICON.flag),
+          h(
+            'div',
+            {},
+            linkTerms(h('div', { class: 'fl' }, t.name)),
+            has
+              ? h('div', { class: 'tiny', style: { color: 'var(--green)', fontFamily: 'var(--mono)' } }, t.flag)
+              : null,
+          ),
+          h('span', { class: 'st' }, has ? 'captured' : 'hidden'),
+        ),
+      );
+    });
+  };
+  const off = session.w.on((e) => {
+    if (e.type === 'flag') render();
+  });
+  render();
+  return {
+    icon: ICON.flag,
+    title: 'Flags',
+    sub: `${session.flagsFound.size}/${session.targets.length}`,
+    node,
+    focus: render,
+    dispose: () => off(),
+  };
 }
 
 export function HelpApp() {

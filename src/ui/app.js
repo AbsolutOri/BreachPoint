@@ -1,4 +1,3 @@
-
 import { setSQL } from '../engine/web.js';
 import { h, el } from './dom.js';
 import { ICON } from './icons.js';
@@ -24,13 +23,25 @@ import { bossById } from '../bosses/index.js';
 import { coachOn, setCoach } from './term.js';
 import { calm, leave, T } from './motion.js';
 
-let done = []; try { done = [].concat(JSON.parse(localStorage.getItem('ch-done') || '[]')); } catch { /* a damaged save must not stop the app */ }
+let done = [];
+try {
+  done = [].concat(JSON.parse(localStorage.getItem('ch-done') || '[]'));
+} catch {
+  /* a damaged save must not stop the app */
+}
 const DONE = new Set(done);
 const saveDone = () => localStorage.setItem('ch-done', JSON.stringify([...DONE]));
 
 const progression = new Progression({ storage: localStorage, missions: MISSIONS, tracks: TRACKS, done: DONE });
 /* the campaign and difficulty levels report through window events */
-window.addEventListener('bp-complete', ({ detail: d }) => { if (d?.kind === 'boss') return; if (d?.kind === 'chapter') progression.chapter(d.id, d.level); else { const m = byId(d?.id); if (m) progression.mission(m, d.level); } });
+window.addEventListener('bp-complete', ({ detail: d }) => {
+  if (d?.kind === 'boss') return;
+  if (d?.kind === 'chapter') progression.chapter(d.id, d.level);
+  else {
+    const m = byId(d?.id);
+    if (m) progression.mission(m, d.level);
+  }
+});
 window.addEventListener('bp-campaign-end', () => progression.campaign());
 
 let wm, session, redteam, liveTray, campaign;
@@ -38,28 +49,63 @@ let wm, session, redteam, liveTray, campaign;
 function clearAll() {
   wm.watch(true); // a new desk: windows close and open, no workspace slides
   wm.wss.flat().forEach((w) => w.app.dispose?.());
-  if (redteam) { redteam.stop(); redteam = null; }
-  if (session) { session.dispose(); session = null; }
-  liveTray = null; wm.setTray([]); wm.toasts.replaceChildren(); wm.launch.classList.remove('show');
-  wm.wss = Array.from({ length: 5 }, () => []); wm.cur = 0; wm.focus = null; wm.layout();
+  if (redteam) {
+    redteam.stop();
+    redteam = null;
+  }
+  if (session) {
+    session.dispose();
+    session = null;
+  }
+  liveTray = null;
+  wm.setTray([]);
+  wm.toasts.replaceChildren();
+  wm.launch.classList.remove('show');
+  wm.wss = Array.from({ length: 5 }, () => []);
+  wm.cur = 0;
+  wm.focus = null;
+  wm.layout();
 }
 
 /* tools that read the running lab need one */
 const needLab = (ok, open, why = 'Start a mission or TAyriBox free-play first.') => (ok ? open() : wm.toast(why));
 
-function newTerm(ws = wm.cur) { if (!session) return; return wm.open(TermApp(session, session.entry, wm), { ws, tag: 'term' }); }
+function newTerm(ws = wm.cur) {
+  if (!session) return;
+  return wm.open(TermApp(session, session.entry, wm), { ws, tag: 'term' });
+}
 
 /* ---------- modes ---------- */
 function openMissions() {
-  const app = BrowserApp(DONE, (m) => startMission(m), () => campaign.open(), fightBoss);
-  wm.open(app, { tag: 'missions' }); return app;
+  const app = BrowserApp(
+    DONE,
+    (m) => startMission(m),
+    () => campaign.open(),
+    fightBoss,
+  );
+  wm.open(app, { tag: 'missions' });
+  return app;
 }
-function openBosses() { wm.open(BossesApp(DONE, fightBoss), { tag: 'bosses' }); }
+function openBosses() {
+  wm.open(BossesApp(DONE, fightBoss), { tag: 'bosses' });
+}
 function fightBoss(boss) {
   return startBoss(boss, {
-    wm, clearAll, setSession: (s) => { session = s; },
-    openMissions: (id) => { const app = openMissions(); if (id) app.node.querySelector(`[data-boss="${id}"]`)?.scrollIntoView({ block: 'center' }); },
-    onWin: (b, level, r) => { window.dispatchEvent(new CustomEvent('bp-complete', { detail: { kind: 'boss', id: b.id, level, first: r.first } })); return progression.boss(b, level, r); },
+    wm,
+    clearAll,
+    setSession: (s) => {
+      session = s;
+    },
+    openMissions: (id) => {
+      const app = openMissions();
+      if (id) app.node.querySelector(`[data-boss="${id}"]`)?.scrollIntoView({ block: 'center' });
+    },
+    onWin: (b, level, r) => {
+      window.dispatchEvent(
+        new CustomEvent('bp-complete', { detail: { kind: 'boss', id: b.id, level, first: r.first } }),
+      );
+      return progression.boss(b, level, r);
+    },
   });
 }
 /* run: the campaign passes { onStart, onWin } to wrap a chapter around the same screen */
@@ -69,56 +115,112 @@ function startMission(m, run = {}) {
   const r = m.build(w);
   session = new Session({ w, mission: m, entry: r.entry, kind: 'mission' });
   session.onWin = () => {
-    const level = session.easiest, first = recordLevel(m.id, level);
-    if (!run.onWin) { DONE.add(m.id); saveDone(); sound.play('complete'); missionBand(m.title); }
-    window.dispatchEvent(new CustomEvent('bp-complete', { detail: { kind: run.onWin ? 'chapter' : 'mission', id: m.id, level, first } }));
+    const level = session.easiest,
+      first = recordLevel(m.id, level);
+    if (!run.onWin) {
+      DONE.add(m.id);
+      saveDone();
+      sound.play('complete');
+      missionBand(m.title);
+    }
+    window.dispatchEvent(
+      new CustomEvent('bp-complete', { detail: { kind: run.onWin ? 'chapter' : 'mission', id: m.id, level, first } }),
+    );
     run.onWin?.(level);
   };
   // layout: lesson + terminal side by side on ws1
   wm.open(LessonApp(session, wm), { ws: 0, tag: m.track.toLowerCase() });
   const term = newTerm(0);
   // defense/hunt missions get the SOC tools on ws2
-  if (r.siem || m.siem || m.track === 'Defense') { wm.open(LogApp(session, wm), { ws: 1, tag: 'logs' }); wm.open(AlertApp(session, wm), { ws: 1, tag: 'alerts' }); }
+  if (r.siem || m.siem || m.track === 'Defense') {
+    wm.open(LogApp(session, wm), { ws: 1, tag: 'logs' });
+    wm.open(AlertApp(session, wm), { ws: 1, tag: 'alerts' });
+  }
   if (m.track !== 'Forensics') wm.open(MapApp(session, wm), { ws: 2, tag: 'map' }); // evidence is studied on one machine
   // missions can react to what the learner searches for in Log Search
-  if (m.onLogQuery) session.onLogQuery = (q, res) => { m.onLogQuery(q, res, session.progress); session.onCheck?.(); session.w.emit('query'); };
-  if (m.verify) session._verifyTimer = setInterval(() => { m.verify(w); session.onCheck?.(); }, 1200);
-  const oldDispose = session.dispose.bind(session); session.dispose = () => { clearInterval(session._verifyTimer); oldDispose(); };
+  if (m.onLogQuery)
+    session.onLogQuery = (q, res) => {
+      m.onLogQuery(q, res, session.progress);
+      session.onCheck?.();
+      session.w.emit('query');
+    };
+  if (m.verify)
+    session._verifyTimer = setInterval(() => {
+      m.verify(w);
+      session.onCheck?.();
+    }, 1200);
+  const oldDispose = session.dispose.bind(session);
+  session.dispose = () => {
+    clearInterval(session._verifyTimer);
+    oldDispose();
+  };
   wm.goWs(0);
-  if (r.autorun && term) { const s = session; setTimeout(() => { if (session === s) term.app.term.runCanned(r.autorun, r.autoAnswers); }, 350); }
-  if (run.onStart) run.onStart(session, r); else wm.toast(`Started: <b>${m.title}</b>`, '');
+  if (r.autorun && term) {
+    const s = session;
+    setTimeout(() => {
+      if (session === s) term.app.term.runCanned(r.autorun, r.autoAnswers);
+    }, 350);
+  }
+  if (run.onStart) run.onStart(session, r);
+  else wm.toast(`Started: <b>${m.title}</b>`, '');
 }
 function startSandbox() {
   clearAll();
   const sb = buildSandbox();
   session = new Session({ w: sb.w, entry: sb.entry, targets: sb.targets, flags: sb.flags, kind: 'sandbox' });
-  session.onFlag = (v, ok) => { if (ok) countFlag(v); if (ok) wm.toast(`<b>Flag captured</b> — ${session.flagsFound.size}/${session.targets.length}`, 'good', 'flag'); if (session.flagsFound.size === session.targets.length) wm.toast('<b>All flags captured — TAyriBox cleared!</b>', 'good', 'complete'); };
+  session.onFlag = (v, ok) => {
+    if (ok) countFlag(v);
+    if (ok) wm.toast(`<b>Flag captured</b> — ${session.flagsFound.size}/${session.targets.length}`, 'good', 'flag');
+    if (session.flagsFound.size === session.targets.length)
+      wm.toast('<b>All flags captured — TAyriBox cleared!</b>', 'good', 'complete');
+  };
   const term = newTerm(0);
-  wm.open(MapApp(session, wm), { ws: 0, tag: 'map' }); wm.setFocus(term); // the keys go to the terminal, so it has the frame
+  wm.open(MapApp(session, wm), { ws: 0, tag: 'map' });
+  wm.setFocus(term); // the keys go to the terminal, so it has the frame
   wm.open(ScoreApp(session, wm), { ws: 1, tag: 'flags' });
   wm.open(HelpApp(), { ws: 1 });
   wm.goWs(0);
   wm.toast('<b>TAyriBox free-play</b> — 4 machines, 8 flags. Start with: nmap -sn 10.10.10.0/24', '');
 }
 function countFlag(v) {
-  const t = session.targets.find((x) => x.flag === v); if (!t || (session._counted ??= new Set()).has(v)) return;
-  session._counted.add(v); progression.flag(t.name); if (session._counted.size === session.targets.length) progression.sweep();
+  const t = session.targets.find((x) => x.flag === v);
+  if (!t || (session._counted ??= new Set()).has(v)) return;
+  session._counted.add(v);
+  progression.flag(t.name);
+  if (session._counted.size === session.targets.length) progression.sweep();
 }
 function startDaily() {
   clearAll();
-  const puzzle = dailyFor(progression.today), w = newWorld({ speed: 1 }), entry = puzzle.build(w);
+  const puzzle = dailyFor(progression.today),
+    w = newWorld({ speed: 1 }),
+    entry = puzzle.build(w);
   session = new Session({ w, entry, flags: puzzle.accepted, kind: 'daily' });
   wm.open(DailyApp(session, progression, puzzle), { ws: 0, tag: 'daily' });
   newTerm(0);
 }
 function openProfile() {
-  for (const [i, ws] of wm.wss.entries()) { const w = ws.find((x) => x.tag === 'rank'); if (w) { wm.goWs(i); wm.setFocus(w); return; } }
+  for (const [i, ws] of wm.wss.entries()) {
+    const w = ws.find((x) => x.tag === 'rank');
+    if (w) {
+      wm.goWs(i);
+      wm.setFocus(w);
+      return;
+    }
+  }
   wm.open(ProfileApp(progression, { openCard }), { tag: 'rank' });
 }
 /* the rank card, or the certificate of one category */
 function openCard(track = '') {
   if (!wm.may('run:Rank card')) return;
-  for (const [i, ws] of wm.wss.entries()) { const w = ws.find((x) => x.tag === 'card'); if (w) { wm.goWs(i); wm.setFocus(w); w.app.choose(track); return; } }
+  for (const [i, ws] of wm.wss.entries()) {
+    const w = ws.find((x) => x.tag === 'card');
+    if (w) {
+      wm.goWs(i);
+      wm.setFocus(w);
+      w.app.choose(track);
+      return;
+    }
+  }
   wm.open(CardApp(progression, TRACKS, { wm, show: track }), { tag: 'card' });
 }
 function startLive() {
@@ -129,7 +231,10 @@ function startLive() {
   redteam = new RedTeam(L.w, L.web, {
     pace: 1,
     onNarrate: ({ sev, text }) => wm.toast(text, sev === 'high' ? 'bad' : sev === 'med' ? 'warn' : ''),
-    onEnd: ({ win, reason }) => { scoreState.ended = true; endLive(win, reason); },
+    onEnd: ({ win, reason }) => {
+      scoreState.ended = true;
+      endLive(win, reason);
+    },
   });
   wm.open(AlertApp(session, wm), { ws: 0, tag: 'alerts' });
   wm.open(LogApp(session, wm), { ws: 0, tag: 'logs' });
@@ -137,34 +242,76 @@ function startLive() {
   wm.open(MapApp(session, wm), { ws: 1, tag: 'map' });
   // tray: live status + pause + stop
   liveTray = h('div', { class: 'tray live' }, h('span', { class: 'dot' }), h('b', {}, 'RED TEAM LIVE'));
-  const pauseBtn = h('button', { class: 'tray', onclick: () => { L.w.paused = !L.w.paused; pauseBtn.innerHTML = L.w.paused ? '▶ Resume' : '⏸ Pause'; } }, '⏸ Pause');
+  const pauseBtn = h(
+    'button',
+    {
+      class: 'tray',
+      onclick: () => {
+        L.w.paused = !L.w.paused;
+        pauseBtn.innerHTML = L.w.paused ? '▶ Resume' : '⏸ Pause';
+      },
+    },
+    '⏸ Pause',
+  );
   wm.setTray([liveTray, pauseBtn]);
   wm.goWs(0);
   redteam.start();
-  wm.toast('<b>Live defense started.</b> You are the analyst on the SOC. Open a terminal and stop them. Try: ssh ops@web01', 'warn');
+  wm.toast(
+    '<b>Live defense started.</b> You are the analyst on the SOC. Open a terminal and stop them. Try: ssh ops@web01',
+    'warn',
+  );
   session._live = L;
 }
 function endLive(win, reason) {
   progression.live({ win, clean: !redteam?.narrated.login });
-  wm.setTray([h('div', { class: 'tray' }, h('b', { style: { color: win ? 'var(--green)' : 'var(--red)' } }, win ? '✓ DEFENDED' : '✗ BREACHED')), h('button', { class: 'tray', onclick: () => startLive() }, 'Play again')]);
-  wm.toast(`<b>${win ? 'You held the line!' : 'They got in.'}</b> ${reason}`, win ? 'good' : 'bad', win ? 'win' : 'lose');
+  wm.setTray([
+    h(
+      'div',
+      { class: 'tray' },
+      h('b', { style: { color: win ? 'var(--green)' : 'var(--red)' } }, win ? '✓ DEFENDED' : '✗ BREACHED'),
+    ),
+    h('button', { class: 'tray', onclick: () => startLive() }, 'Play again'),
+  ]);
+  wm.toast(
+    `<b>${win ? 'You held the line!' : 'They got in.'}</b> ${reason}`,
+    win ? 'good' : 'bad',
+    win ? 'win' : 'lose',
+  );
 }
 
 /* One glossary window at a time: reuse it wherever it is open. */
 function openGlossary(id, ctx) {
   if (!wm.may('run:Glossary')) return false;
   const ws = wm.wss.findIndex((l) => l.some((x) => x.app.glossary));
-  if (ws < 0) { wm.open(GlossaryApp(id, ctx), { tag: 'glossary' }); return true; }
+  if (ws < 0) {
+    wm.open(GlossaryApp(id, ctx), { tag: 'glossary' });
+    return true;
+  }
   const win = wm.wss[ws].find((x) => x.app.glossary);
-  if (ctx && ws !== wm.cur) { wm.watch(); wm.wss[ws].splice(wm.wss[ws].indexOf(win), 1); wm.wss[wm.cur].push(win); wm.layout(); } // from a hint: next to the lesson, not on another workspace
+  if (ctx && ws !== wm.cur) {
+    wm.watch();
+    wm.wss[ws].splice(wm.wss[ws].indexOf(win), 1);
+    wm.wss[wm.cur].push(win);
+    wm.layout();
+  } // from a hint: next to the lesson, not on another workspace
   else wm.goWs(ws);
-  if (id) win.app.show(id, { ctx }); wm.setFocus(win); return true;
+  if (id) win.app.show(id, { ctx });
+  wm.setFocus(win);
+  return true;
 }
 
 /* ---------- launcher items ---------- */
 function registerLauncher() {
   const L = [
-    { name: 'Terminal', icon: ICON.term, desc: 'Alt+Enter', run: () => { if (!session) startSandbox(); newTerm(); }, },
+    {
+      name: 'Terminal',
+      icon: ICON.term,
+      desc: 'Alt+Enter',
+      run: () => {
+        if (!session) startSandbox();
+        newTerm();
+      },
+    },
     { name: 'Missions', icon: ICON.book, desc: 'guided lessons', run: () => openMissions() },
     { name: 'Story campaign', icon: ICON.play, desc: 'The Ninth Night', run: () => campaign.open() },
     { name: 'Boss fights', icon: ICON.swords, desc: 'one opponent per category', run: () => openBosses() },
@@ -173,13 +320,60 @@ function registerLauncher() {
     { name: 'Daily challenge', icon: PICON.day, desc: 'new every day', run: () => startDaily() },
     { name: 'Rank and achievements', icon: PICON.rank, desc: 'your progress', run: () => openProfile() },
     { name: 'Rank card', icon: ICON.shield, desc: 'save and share', run: () => openCard() },
-    { name: 'Log Search', icon: ICON.log, desc: 'SOC', run: () => needLab(session, () => wm.open(LogApp(session, wm), { tag: 'logs' })) },
-    { name: 'Alerts', icon: ICON.bell, desc: 'detections', run: () => needLab(session, () => wm.open(AlertApp(session, wm), { tag: 'alerts' })) },
-    { name: 'Network Map', icon: ICON.map, desc: 'topology', run: () => needLab(session, () => wm.open(MapApp(session, wm), { tag: 'map' })) },
-    { name: 'Flags', icon: ICON.flag, desc: 'scoreboard', run: () => needLab(session?.targets.length, () => wm.open(ScoreApp(session, wm), { tag: 'flags' }), session ? 'There are no flags to find in this one.' : undefined) },
+    {
+      name: 'Log Search',
+      icon: ICON.log,
+      desc: 'SOC',
+      run: () => needLab(session, () => wm.open(LogApp(session, wm), { tag: 'logs' })),
+    },
+    {
+      name: 'Alerts',
+      icon: ICON.bell,
+      desc: 'detections',
+      run: () => needLab(session, () => wm.open(AlertApp(session, wm), { tag: 'alerts' })),
+    },
+    {
+      name: 'Network Map',
+      icon: ICON.map,
+      desc: 'topology',
+      run: () => needLab(session, () => wm.open(MapApp(session, wm), { tag: 'map' })),
+    },
+    {
+      name: 'Flags',
+      icon: ICON.flag,
+      desc: 'scoreboard',
+      run: () =>
+        needLab(
+          session?.targets.length,
+          () => wm.open(ScoreApp(session, wm), { tag: 'flags' }),
+          session ? 'There are no flags to find in this one.' : undefined,
+        ),
+    },
     { name: 'Color theme', icon: ICON.palette, desc: 'change the look', run: () => wm.themes.show() },
-    { name: 'Drawing', icon: ICON.map, hide: () => !DRAWING, get desc() { return drawNext === DRAWING ? `${WITH[DRAWING]} · switch` : `${WITH[drawNext]} from the next start`; }, run: switchDrawing },
-    { name: 'Mistake coach', icon: ICON.help, get desc() { return coachOn() ? 'on · turn it off' : 'off · turn it on'; }, run: () => { setCoach(!coachOn()); wm.toast(coachOn() ? 'The Arch Knight points out what went wrong with a command. He stays quiet on Expert.' : 'The mistake coach is off.'); } },
+    {
+      name: 'Drawing',
+      icon: ICON.map,
+      hide: () => !DRAWING,
+      get desc() {
+        return drawNext === DRAWING ? `${WITH[DRAWING]} · switch` : `${WITH[drawNext]} from the next start`;
+      },
+      run: switchDrawing,
+    },
+    {
+      name: 'Mistake coach',
+      icon: ICON.help,
+      get desc() {
+        return coachOn() ? 'on · turn it off' : 'off · turn it on';
+      },
+      run: () => {
+        setCoach(!coachOn());
+        wm.toast(
+          coachOn()
+            ? 'The Arch Knight points out what went wrong with a command. He stays quiet on Expert.'
+            : 'The mistake coach is off.',
+        );
+      },
+    },
     { name: 'Guided tour', icon: ICON.shield, desc: 'with the Arch Knight', run: () => runTour() },
     { name: 'Glossary', icon: ICON.glossary, desc: 'F1 · terms explained', run: () => openGlossary() },
     { name: 'Help', icon: ICON.help, desc: 'how to use this', run: () => wm.open(HelpApp()) },
@@ -188,33 +382,95 @@ function registerLauncher() {
 }
 
 /* ---------- guided tour ---------- */
-function home() { startSandbox(); openMissions(); wm.open(HelpApp(), { ws: wm.cur }); wm.goWs(0); }
+function home() {
+  startSandbox();
+  openMissions();
+  wm.open(HelpApp(), { ws: wm.cur });
+  wm.goWs(0);
+}
 function runTour() {
-  return startTour({ wm, session: () => session, home, lab: startSandbox, missions: openMissions, mission: (id) => startMission(byId(id)) });
+  return startTour({
+    wm,
+    session: () => session,
+    home,
+    lab: startSandbox,
+    missions: openMissions,
+    mission: (id) => startMission(byId(id)),
+  });
 }
 
 /* ---------- boot ---------- */
-const BOOT = ['[ OK ] Reached target TAyriBox base system', '[ OK ] Started simulated network 10.10.10.0/24', '[ OK ] Started lab web + database services', '[ OK ] Loaded detection rules', '[ OK ] Mounted self-contained sandbox (no real network access)', '[ OK ] Started tiling desktop'];
+const BOOT = [
+  '[ OK ] Reached target TAyriBox base system',
+  '[ OK ] Started simulated network 10.10.10.0/24',
+  '[ OK ] Started lab web + database services',
+  '[ OK ] Loaded detection rules',
+  '[ OK ] Mounted self-contained sandbox (no real network access)',
+  '[ OK ] Started tiling desktop',
+];
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 /* Any key or click skips it. The crest then takes its place in the bar while the desktop opens behind it. */
 async function boot() {
-  const b = el('#boot'), log = el('#boot .log'); let skip; const skipped = new Promise((r) => { skip = r; }); let over = false; const stop = () => { over = true; skip(); };
+  const b = el('#boot'),
+    log = el('#boot .log');
+  let skip;
+  const skipped = new Promise((r) => {
+    skip = r;
+  });
+  let over = false;
+  const stop = () => {
+    over = true;
+    skip();
+  };
   for (const t of ['keydown', 'pointerdown']) addEventListener(t, stop, true);
-  for (const l of BOOT) { log.append(h('div', { html: l.replace('[ OK ]', '<span class="ok">[ OK ]</span>') })); if (!over) await Promise.race([pause(120), skipped]); }
+  for (const l of BOOT) {
+    log.append(h('div', { html: l.replace('[ OK ]', '<span class="ok">[ OK ]</span>') }));
+    if (!over) await Promise.race([pause(120), skipped]);
+  }
   if (!over) await Promise.race([pause(260), skipped]);
   for (const t of ['keydown', 'pointerdown']) removeEventListener(t, stop, true);
-  b.classList.add('out'); const logo = el('#boot .logo'), to = el('#bar .brandimg'), a = logo.getBoundingClientRect(), z = to.getBoundingClientRect();
-  if (a.width && !calm()) { document.body.append(logo); Object.assign(logo.style, { position: 'fixed', left: a.x + 'px', top: a.y + 'px', width: a.width + 'px', zIndex: 91, transformOrigin: '0 0', pointerEvents: 'none' }); to.style.opacity = 0;
-    leave(logo, [{ transform: 'none' }, { transform: `translate(${z.x - a.x}px,${z.y - a.y}px) scale(${z.width / a.width})` }], () => { to.style.opacity = ''; logo.remove(); }, { ms: T.scene, ease: 'cubic-bezier(.5,0,.15,1)' }); }
+  b.classList.add('out');
+  const logo = el('#boot .logo'),
+    to = el('#bar .brandimg'),
+    a = logo.getBoundingClientRect(),
+    z = to.getBoundingClientRect();
+  if (a.width && !calm()) {
+    document.body.append(logo);
+    Object.assign(logo.style, {
+      position: 'fixed',
+      left: a.x + 'px',
+      top: a.y + 'px',
+      width: a.width + 'px',
+      zIndex: 91,
+      transformOrigin: '0 0',
+      pointerEvents: 'none',
+    });
+    to.style.opacity = 0;
+    leave(
+      logo,
+      [{ transform: 'none' }, { transform: `translate(${z.x - a.x}px,${z.y - a.y}px) scale(${z.width / a.width})` }],
+      () => {
+        to.style.opacity = '';
+        logo.remove();
+      },
+      { ms: T.scene, ease: 'cubic-bezier(.5,0,.15,1)' },
+    );
+  }
   leave(b, [{ opacity: 1 }, { opacity: 0 }], () => b.remove(), { ms: 340, ease: 'ease-out' });
 }
 
 /* what draws the app: the desktop shell says it in the address and keeps the choice, see src/main.cjs */
-const START = new URLSearchParams(location.search), DRAWING = START.get('drawing'), WITH = { graphics: 'with the graphics card', software: 'with the processor' };
+const START = new URLSearchParams(location.search),
+  DRAWING = START.get('drawing'),
+  WITH = { graphics: 'with the graphics card', software: 'with the processor' };
 let drawNext = DRAWING;
 function switchDrawing() {
-  drawNext = drawNext === 'graphics' ? 'software' : 'graphics'; window.open('breachpoint:' + drawNext);
-  wm.toast(`From the next start, Breachpoint draws <b>${WITH[drawNext]}</b>.${drawNext === 'graphics' ? ' If the window stays black, close it and open it again. After the second time, the processor takes over.' : ''}`, '');
+  drawNext = drawNext === 'graphics' ? 'software' : 'graphics';
+  window.open('breachpoint:' + drawNext);
+  wm.toast(
+    `From the next start, Breachpoint draws <b>${WITH[drawNext]}</b>.${drawNext === 'graphics' ? ' If the window stays black, close it and open it again. After the second time, the processor takes over.' : ''}`,
+    '',
+  );
 }
 
 async function main() {
@@ -224,16 +480,69 @@ async function main() {
   campaign = new Campaign({ wm, startMission, clearAll, startSandbox });
   registerLauncher();
   initGlossary({ open: openGlossary });
-  wm.addBarButton(h('button', { title: 'Look up a term or command (F1)', onclick: () => openGlossary() }, h('span', { html: ICON.glossary }), 'Glossary'));
+  wm.addBarButton(
+    h(
+      'button',
+      { title: 'Look up a term or command (F1)', onclick: () => openGlossary() },
+      h('span', { html: ICON.glossary }),
+      'Glossary',
+    ),
+  );
   sound.mountSound(wm);
   mountProgress(wm, progression, { openProfile, openDaily: startDaily, openCard });
-  if (START.has('tell')) setTimeout(() => wm.push(h('div', { class: 'toast' }, 'Breachpoint now draws ', h('b', {}, 'with the processor'), ', because the last starts with the graphics card did not go well. Your save is as it was. To switch back, choose Drawing in the launcher.'), 14000), 5000);
+  if (START.has('tell'))
+    setTimeout(
+      () =>
+        wm.push(
+          h(
+            'div',
+            { class: 'toast' },
+            'Breachpoint now draws ',
+            h('b', {}, 'with the processor'),
+            ', because the last starts with the graphics card did not go well. Your save is as it was. To switch back, choose Drawing in the launcher.',
+          ),
+          14000,
+        ),
+      5000,
+    );
   // the first start opens with the Arch Knight; later ones land on the mission browser and help
   const first = !tourSeen();
-  if (first) { startSandbox(); await boot(); runTour(); return; }
+  if (first) {
+    startSandbox();
+    await boot();
+    runTour();
+    return;
+  }
   await boot();
   home();
 }
-window.addEventListener('unhandledrejection', (e) => { if (e.reason && e.reason.name === 'AbortError') e.preventDefault(); });
+window.addEventListener('unhandledrejection', (e) => {
+  if (e.reason && e.reason.name === 'AbortError') e.preventDefault();
+});
 window.addEventListener('DOMContentLoaded', main);
-window.__ch = { openCard, sound, startDaily, openProfile, progression, get campaign() { return campaign; }, runTour, startMission, startSandbox, startLive, fightBoss: (id) => fightBoss(bossById(id)), byId, openGlossary, get session() { return session; }, get wm() { return wm; }, get redteam() { return redteam; } };
+window.__ch = {
+  openCard,
+  sound,
+  startDaily,
+  openProfile,
+  progression,
+  get campaign() {
+    return campaign;
+  },
+  runTour,
+  startMission,
+  startSandbox,
+  startLive,
+  fightBoss: (id) => fightBoss(bossById(id)),
+  byId,
+  openGlossary,
+  get session() {
+    return session;
+  },
+  get wm() {
+    return wm;
+  },
+  get redteam() {
+    return redteam;
+  },
+};
