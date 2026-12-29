@@ -11,7 +11,7 @@ offline: the machines are fake and live in memory, so nothing you type leaves th
 It's still an alpha (0.4.1). I've run it on a real Windows PC. If something
 breaks for you, open an issue.
 
-[Download it for Windows](https://github.com/AbsolutOri/BreachPoint/raw/download/Breachpoint-Alpha-0.4.1.exe) (64-bit, about 100 MB, no install)
+[Download it for Windows](https://github.com/AbsolutOri/BreachPoint/releases/tag/v0.4.1) (64-bit, about 100 MB, no install)
 
 ## What's inside?
 
