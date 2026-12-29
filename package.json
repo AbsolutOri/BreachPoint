@@ -8,7 +8,8 @@
     "test": "node test/run.mjs",
     "test:ui": "npm run bundle && node test/run.mjs ui",
     "bundle": "esbuild src/ui/app.js --bundle --minify --format=iife --outfile=static/bundle.js",
-    "dist": "npm run bundle && electron-builder --win"
+    "dist": "npm run bundle && electron-builder --win",
+    "format": "prettier --write src test static"
   },
   "keywords": [
     "cybersecurity",
@@ -33,6 +34,7 @@
     "electron-builder": "^26.18.0",
     "esbuild": "^0.28.2",
     "playwright-core": "^1.66.1",
+    "prettier": "3.10.3",
     "resedit": "^3.1.1",
     "sql.js": "^1.17.0"
   },
