@@ -119,8 +119,39 @@ function askRow(session) {
   return h('div', { class: 'ask' }, input, h('button', { onclick: go }, 'Answer'), say);
 }
 
-/* next: gives { label, name, button, go } for the row under a finished mission. Chapters have none. */
-export function LessonApp(session, wm, next) {
+/* The first click asks, the second one within three seconds does it. */
+function restartButton(wm, again) {
+  let timer = 0;
+  const calm = () => {
+    clearTimeout(timer);
+    timer = 0;
+    b.textContent = 'Restart';
+    b.classList.remove('sure');
+  };
+  const b = h(
+    'button',
+    {
+      class: 'again',
+      title: 'Set this lab up again from the first step. Finished missions and XP stay.',
+      onclick: () => {
+        if (!wm.may('run:Restart')) return;
+        if (timer) {
+          calm();
+          return again();
+        }
+        b.textContent = 'Click again to restart';
+        b.classList.add('sure');
+        timer = setTimeout(calm, 3000);
+      },
+    },
+    'Restart',
+  );
+  return b;
+}
+
+/* again: sets the same lab up from the start. next: gives { label, name, button, go } for the row under a finished
+   mission, chapters have none. */
+export function LessonApp(session, wm, { again, next }) {
   const m = session.mission;
   const say = h('div', { class: 'radio-last', hidden: true });
   const head = h('div', {}),
@@ -202,7 +233,7 @@ export function LessonApp(session, wm, next) {
         m.track === 'Campaign' ? `Chapter ${m.number} · ${m.place}` : `${m.track} · Level ${m.level}`,
       ),
       h('h2', {}, m.title),
-      picker,
+      h('div', { class: 'lesson-tools' }, picker, restartButton(wm, again)),
     ),
     h('div', { class: 'lesson-body' }, say, head, stepsEl),
     h('div', { class: 'lesson-foot' }, h('div', { class: 'bar-prog' }, progFill), badge, nextRow),
@@ -714,6 +745,8 @@ export function HelpApp() {
   <p>Click any word with a <span class="gl-sample">dotted line</span> under it for a plain explanation. Under every hint are links to the <strong>Glossary</strong>, which takes the command in the hint apart and shows how it works. It has every term and command in one place, with a search box.</p>
   <h3>In the terminal</h3>
   <p>Type <code>help</code> to list every command on the machine, and <code>man nmap</code> (or any command) for how to use it with examples. Start with the <strong>Foundations</strong> missions if the terminal is new to you.</p>
+  <h3>Starting over</h3>
+  <p>If you break something in the lab, click <strong>Restart</strong> at the top of the lesson, twice. The machines come back as new, and your XP and finished missions stay.</p>
   <h3>After a mission</h3>
   <p>Press <strong>Next mission</strong> at the bottom of the lesson to go on. Until then the lab stays open, so look around as long as you like.</p>
   <h3>Flags</h3>

@@ -840,6 +840,28 @@ input:focus-visible {
   margin: 3px 0 0;
   font-weight: 600;
 }
+.lesson-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+}
+.again {
+  padding: 4px 10px;
+  border: 1px solid var(--line2);
+  border-radius: 5px;
+  color: var(--dim);
+  font-size: 12px;
+}
+.again:hover {
+  color: var(--ink);
+  border-color: var(--dim);
+}
+.again.sure {
+  color: var(--red);
+  border-color: var(--red);
+}
 .lesson-body {
   padding: 13px 15px;
   overflow: auto;

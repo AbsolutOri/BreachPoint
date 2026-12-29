@@ -137,7 +137,7 @@ function fightBoss(boss) {
     },
   });
 }
-/* run: the campaign passes { onStart, onWin } to wrap a chapter around the same screen */
+/* run: the campaign passes { onStart, onWin, again } to wrap a chapter around the same screen */
 function startMission(m, run = {}) {
   clearAll();
   const w = newWorld({ speed: 1 });
@@ -157,7 +157,11 @@ function startMission(m, run = {}) {
     run.onWin?.(level);
   };
   // layout: lesson + terminal side by side on ws1
-  wm.open(LessonApp(session, wm, run.onWin ? null : () => nextFrom(m)), { ws: 0, tag: m.track.toLowerCase() });
+  const lesson = LessonApp(session, wm, {
+    again: run.again || (() => startMission(m, { word: 'Restarted' })),
+    next: run.onWin ? null : () => nextFrom(m),
+  });
+  wm.open(lesson, { ws: 0, tag: m.track.toLowerCase() });
   const term = newTerm(0);
   // defense/hunt missions get the SOC tools on ws2
   if (r.siem || m.siem || m.track === 'Defense') {
@@ -190,7 +194,7 @@ function startMission(m, run = {}) {
     }, 350);
   }
   if (run.onStart) run.onStart(session, r);
-  else wm.toast(`Started: <b>${m.title}</b>`, '');
+  else wm.toast(`${run.word || 'Started'}: <b>${m.title}</b>`, '');
 }
 function startSandbox() {
   clearAll();

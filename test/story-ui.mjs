@@ -65,6 +65,19 @@ if (PART !== 'late') {
   await shot('scene-intro');
   await talk();
   await shot('chapter-1');
+  /* Restart sets up the same chapter again, without its opening scene */
+  await type('rm ~/case/scope.txt');
+  await page.evaluate(() => (window.__old = window.__ch.session));
+  await page.click('.again');
+  await page.click('.again');
+  await page.waitForTimeout(500);
+  must(
+    await page.evaluate(
+      () => window.__ch.session !== window.__old && window.__old.w.dead && !window.__ch.campaign.busy,
+    ),
+    'the chapter did not restart',
+  );
+  must(!(await page.locator('.kbrief').count()), 'the opening scene came back');
   for (const l of [
     'cat ~/case/scope.txt',
     'nmap -sn -T5 10.10.10.0/24',

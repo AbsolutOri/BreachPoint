@@ -115,6 +115,28 @@ await start('def-ransom');
 await page.evaluate(() => __ch.wm.goWs(1));
 await page.waitForTimeout(500);
 await shot('soc');
+/* restart: a broken lab comes back whole, and only the second click does it */
+await start('term-1');
+await type('rm welcome.txt');
+await page.waitForTimeout(300);
+await page.evaluate(() => (__ch.old = __ch.session));
+await page.click('.again');
+must(
+  (await page.innerText('.again')) === 'Click again to restart' &&
+    (await page.evaluate(() => __ch.session === __ch.old)),
+  'the first click on Restart only asks',
+);
+await shot('restart');
+await page.waitForTimeout(3200);
+must((await page.innerText('.again')) === 'Restart', 'and it forgets after three seconds');
+await page.click('.again');
+await page.click('.again');
+await page.waitForTimeout(500);
+must(await page.evaluate(() => __ch.session !== __ch.old && __ch.old.w.dead), 'the second click starts a new lab');
+await page.keyboard.type('ls');
+await page.keyboard.press('Enter');
+must(await wait(/welcome\.txt/), 'the deleted file is back, and the terminal has the keys');
+
 /* the way on: next mission, boss, next category, nothing left */
 const win = async (id, also = []) => {
   await page.evaluate(

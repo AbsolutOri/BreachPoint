@@ -78,13 +78,24 @@ export class Campaign {
         lines: ch.intro,
         next: ch.live ? 'Start the clock' : 'Begin',
       });
-      this.api.startMission(ch, {
-        onStart: (s, r) => this.wire(ch, s, r),
-        onWin: (level) => this.finish(i, ch, level),
-      });
+      this.start(i, ch);
     } finally {
       this.busy = false;
     }
+  }
+  start(i, ch) {
+    this.api.startMission(ch, {
+      onStart: (s, r) => this.wire(ch, s, r),
+      onWin: (level) => this.finish(i, ch, level),
+      again: () => this.again(i),
+    });
+  }
+  /* the same chapter once more, without its opening scene */
+  again(i) {
+    if (this.busy || !rewind(this.c, i)) return;
+    this.save();
+    this.start(i, this.chapter(i));
+    this.api.wm.toast(`Restarted: <b>Chapter ${i + 1}</b>`, '');
   }
   /* radio lines, evidence and the ninth night, all driven by the running lab */
   wire(ch, s, r) {
