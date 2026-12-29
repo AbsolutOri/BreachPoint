@@ -1,12 +1,5 @@
-/* Player progress: XP, ranks, achievements and the daily streak.
-
-   Every award has a key and counts once, so nothing can be farmed by repeating it.
-   Awarding the same key again with a higher value adds only the difference, which is
-   how a harder replay can be worth more. Other features award XP like this:
-
-     progression.award('story:chapter-1', 250, 'Chapter 1 complete')
-
-   No DOM in here: the UI listens through on(). */
+/* XP, ranks, achievements and the daily streak. Each award key counts once, so repeating a mission can't farm XP.
+   A higher value for the same key adds only the difference. */
 export const SAVE_KEY = 'bp-progress';
 
 export const RANKS = [

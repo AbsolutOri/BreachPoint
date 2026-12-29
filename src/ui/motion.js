@@ -1,13 +1,5 @@
-/* One motion style for the whole app.
-
-   - Things move the way they went: a window grows out of its place, a workspace slides from its side.
-   - The page is in its final state at once. Motion is only drawn on top of it, so typing and
-     clicking never wait, and a second action during the first one takes over from where things are.
-   - What people do all day is short (120 to 220 ms). Only rare moments, such as a new rank, take longer.
-   - Only transform, opacity and clip-path move, so the graphics card can do it at any refresh rate.
-   - With "reduce motion" on in the system, nothing travels.
-
-   The same durations and curves are CSS variables at the top of static/app.css. */
+/* The shared motion style. The page is in its final state at once and motion is only drawn on top, so input never waits.
+   Only transform, opacity and clip-path move. The durations and curves are also at the top of static/app.css. */
 export const T = { quick: 120, leave: 150, enter: 200, move: 230, scene: 480 };
 export const EASE = { out: 'cubic-bezier(.2,.8,.2,1)', move: 'cubic-bezier(.25,.9,.25,1)', leave: 'cubic-bezier(.4,0,1,1)' };
 

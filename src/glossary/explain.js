@@ -1,8 +1,7 @@
 /* Takes a command line apart and says what each piece does. No DOM in here.
    explain("nmap -sn 10.10.10.0/24") -> [{ part, means }] */
 
-/* one command = { o: options and keywords, a: what the other words are }.
-   An option written as [text] also takes the next word. Text can be a function of that word. */
+/* { o: options and keywords, a: the other words }. An option written as [text] also takes the next word. */
 const isNum = (s) => /^\d+$/.test(s);
 const file = (s) => (/^[A-Z-]+$/.test(s) ? `put your own value here instead of ${s}` : /\*/.test(s) ? 'every file whose name fits; the * stands for any text' : 'the file to use');
 const machine = (s) => (/\/\d+$/.test(s) ? `the range of addresses to check: all of ${s}` : 'the machine to talk to, by name or address');

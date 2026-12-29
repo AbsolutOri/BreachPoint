@@ -2,10 +2,7 @@ import { INTRUDER, OLD, HOUR, archivePass, dayOf, has } from './case.js';
 import { buildNetwork, IMPLANT, MIRA_KEY, STAGE } from './network.js';
 import { deployShut, implantGone, keyShut } from './night.js';
 
-/* THE NINTH NIGHT. Eight chapters, one network, one case file.
-   A chapter is a mission (same steps, hints and checks, so difficulty works the same way)
-   plus story: scenes before and after, radio lines when a step is done, evidence to find,
-   and sometimes a decision that changes a later chapter. */
+/* The Ninth Night, in eight chapters. A chapter is a mission plus scenes, radio lines, evidence and sometimes a decision. */
 export const TITLE = 'The Ninth Night';
 
 export const EVIDENCE = {

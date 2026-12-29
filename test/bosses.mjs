@@ -1,6 +1,5 @@
-/* Plays every boss fight with real shell commands, on every level. For each boss it checks that a
-   competent player wins, that doing nothing loses, that the opponent reacts, and that the coach has
-   nothing to say about the right commands.   node test/bosses.mjs [boss] [-v] */
+/* Plays every boss on every level: a good player wins, doing nothing loses, and the coach stays quiet.
+   node test/bosses.mjs [boss] [-v] */
 import './sql.mjs';
 import { coach } from '../src/engine/coach.js';
 const { newWorld } = await import('../src/engine/kit.js');

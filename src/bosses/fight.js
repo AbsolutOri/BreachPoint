@@ -1,14 +1,5 @@
-/* A boss fight: one opponent, one clock, something to lose.
-   This file is the referee and knows no single boss. A boss is an object:
-
-   { id, track, name, line, limit, floor, unit, brief, goal, win, lose, build(w, f), tick(f, dt), on(f, e), phases }
-
-   build      sets up the lab, returns { entry, units }. Units are what is at stake.
-   tick       the opponent's turn, once a second. on() hears every event in the lab.
-   phases     [{ do, how, done(f), start?(f), land? }] in order. Finishing one lands a blow; the last one wins.
-   floor      the fight is lost when only this many units are left.
-
-   The lab stays honest: phases look at the state of the machines, so any command that gets there counts. */
+/* The referee for every boss fight. A boss file gives { build, tick, on, phases }, and phases check the
+   state of the machines, so any command that gets there counts. */
 import { COMMANDS } from '../engine/commands.js';
 
 export const PACE = { beginner: { time: 1.7, speed: 0.6 }, standard: { time: 1, speed: 1 }, expert: { time: 0.8, speed: 1.25 } };

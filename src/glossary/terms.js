@@ -1,8 +1,5 @@
-/* The words a learner meets, in plain language.
-   t(id, category, title, text, { names, why, see })
-   The teaching part of each entry is in lessons.js.
-   names: spellings to link in mission text. Defaults to the title.
-   Spellings with a capital letter match exactly, the rest ignore case. */
+/* t(id, category, title, text, { names, why, see }). The lessons are in lessons.js.
+   names: spellings to link in mission text. Ones with a capital letter match exactly. */
 export const CATEGORIES = ['Commands', 'Basics', 'Networking', 'Web', 'Attack', 'Defense', 'Forensics', 'Crypto'];
 export const TERMS = [];
 const t = (id, cat, title, text, x = {}) => TERMS.push({ id, cat, title, text, names: x.names || [title], why: x.why, see: x.see || [] });

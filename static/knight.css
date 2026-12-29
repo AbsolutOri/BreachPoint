@@ -1,6 +1,4 @@
-/* The Arch Knight, his full-screen briefings and the guided tour.
-   The knight and the dark around him stay black and white in every theme;
-   the plate he speaks from uses the theme palette. */
+/* The Arch Knight, briefings and tour. The knight stays black and white in every theme, his plate follows the theme. */
 .knight{position:relative;pointer-events:none}
 .knight-art{position:absolute;display:block}
 .knight-aura{position:absolute;inset:-14% -10%;background:radial-gradient(closest-side,rgba(150,152,160,.20),rgba(90,92,100,.09) 45%,transparent);animation:kaura 7s ease-in-out infinite}

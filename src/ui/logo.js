@@ -1,6 +1,4 @@
-// Breachpoint mark: the clean Arch peak (flat crimson) with a dark, realistic
-// katana standing through it. No neon, no glow. Shared by the bar, boot
-// screen, backdrop emblem and the app icon.
+// The Arch peak with a katana through it. No neon or glow.
 export const LOGO = `<svg viewBox="0 0 128 164" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="arGr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e42442"/><stop offset="1" stop-color="#a5112a"/></linearGradient>

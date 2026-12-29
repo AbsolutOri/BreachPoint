@@ -1,7 +1,4 @@
-/* Difficulty changes how much guidance a mission gives. It never changes the lab itself.
-     beginner  one step at a time, each with its how-to open and its commands explained
-     standard  every step listed, hints open on request
-     expert    only the goal: no step text and no hints */
+/* Difficulty only changes the guidance, never the lab: beginner sees one step at a time, standard all steps, expert only the goal. */
 export const LEVELS = [
   { id: 'beginner', name: 'Beginner', line: 'One step at a time, with the how-to already open.' },
   { id: 'standard', name: 'Standard', line: 'All steps listed. Open a hint when you want one.' },
@@ -26,8 +23,7 @@ export function recordLevel(id, level) {
   return first;
 }
 
-/* What an expert is told instead of the steps. `must` lists the step indexes that
-   have to be true at the end, for missions where the flag alone does not prove the work. */
+/* Goals for experts. `must` lists steps that have to be true at the end, where the flag alone proves too little. */
 export const GOALS = {
   'term-1': { goal: 'A flag is hidden somewhere in your home folder. Find it and submit it.' },
   'term-2': { goal: 'Work out which address hit the web server hardest in `~/access.log`, then find the flag and submit it.' },
@@ -70,9 +66,7 @@ export const GOALS = {
 export function goalOf(m) { const g = m.goal || GOALS[m.id]?.goal || m.brief.split('\n\n')[0]; return typeof g === 'function' ? g(m) : g; }
 export function mustOf(m) { return m.must || GOALS[m.id]?.must || []; }
 
-/* finished = every step for beginner and standard. An expert may take any route,
-   so only the last step and the `must` steps count. Question steps are guidance too,
-   so an expert does not have to answer them. */
+/* Experts may take any route, so for them only the last step and the `must` steps count. */
 export function progressOf(m, level, done) {
   if (level !== 'expert') { const left = m.steps.map((_, i) => i).filter((i) => !done(i)); return { won: !left.length, left }; }
   const need = [...new Set([...mustOf(m), m.steps.length - 1])];

@@ -1,9 +1,7 @@
 import { newWorld, soc, shopHost, detectors, customers, opsUser, opsSudo } from '../engine/kit.js';
 import { rand } from '../engine/util.js';
 
-/* Live red-vs-blue: a scripted attacker advances through a kill chain in real time
-   while the learner defends. Each stage checks whether the defender has blocked the
-   path; a well-defended host makes the attack stall and eventually fail. */
+/* Live red-vs-blue: a scripted attacker works through a kill chain, and each stage checks whether the defender blocked it. */
 export function buildLive({ speed = 1 } = {}) {
   const w = newWorld({ speed });
   const con = soc(w);

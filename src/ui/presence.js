@@ -1,6 +1,4 @@
-/* What an opponent looks like: one quiet, dark drawing per boss that reacts to the fight.
-   Nothing here is a picture file. Colors come from the theme, or from `dark` on full-screen scenes.
-
+/* One drawing per boss that reacts to the fight.
    state: { fury 0..1, hurt 0..1 (the player was hit), struck 0..1 (the boss was hit), hp 0..1, dead } */
 import { calm as still, onFrames } from './motion.js';
 const TAU = Math.PI * 2;

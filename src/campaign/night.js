@@ -19,8 +19,7 @@ export const shopUp = (web) => web.svc.nginx.active && !web.isolated && web.fwAl
 
 export const PREP = { beginner: 300, standard: 210, expert: 120 };
 
-/* The ninth night. The intruder tries every way in that is still open, takes several
-   moves to finish each one, and gives up on a way once it stays shut. */
+/* The last chapter: the intruder tries every way in that is still open and gives up on one once it stays shut. */
 export class NinthNight {
   constructor(w, net, c, { level = 'standard', say = () => {}, onTick = () => {}, onEnd = () => {} } = {}) {
     Object.assign(this, { w, web: net.web, files: net.files, c, say, onTick, onEnd });

@@ -2,10 +2,8 @@ import { h } from './dom.js';
 import { play } from './sound.js';
 import { calm } from './motion.js';
 
-/* The Arch Knight, animated from the brand artwork itself (static/knight.webp).
-   The picture is laid over a mesh and the mesh is bent around the shoulders, so
-   the wings, blades and head move while every pixel stays the original art.
-   Usage:  const k = new Knight({ width: 420 }); parent.append(k.node); k.enter(); k.pose({ look: 1 }); k.dispose(); */
+/* Animates the original artwork (static/knight.webp) by bending a mesh, so every pixel stays as drawn.
+   const k = new Knight({ width: 420 }); parent.append(k.node); k.enter(); k.pose({ look: 1 }); k.dispose(); */
 
 const W = 760, H = 737, COLS = 24, ROWS = 23, CX = 383;
 const SHOULDER = [[262, 238], [504, 238]];
@@ -42,8 +40,7 @@ function buildMesh(img) {
   return (mesh = { verts, cells });
 }
 
-/* The same mesh drawn by the graphics card, which is fast enough for every refresh of a 120 Hz or faster
-   screen. Without one, make() returns null and the knight draws himself at 30 frames a second. */
+/* Draws the mesh with WebGL to keep up with fast screens. Without WebGL, make() returns null and the knight runs at 30 fps. */
 class MeshGL {
   static make(img, { verts, cells }) {
     try {

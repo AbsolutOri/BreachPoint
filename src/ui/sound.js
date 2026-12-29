@@ -1,8 +1,7 @@
 import { h } from './dom.js';
 import { ICON } from './icons.js';
 
-/* Every sound in the app is made here, live, with oscillators and filtered noise.
-   There are no audio files. Usage anywhere in the UI:  play('step')
+/* All sounds are generated here, there are no audio files. Use play('step') anywhere in the UI.
    Settings live in localStorage "bp-sound": { vol, mute, keys, amb }. */
 
 /* ---------- the instruments: works on a live or an offline audio context ---------- */

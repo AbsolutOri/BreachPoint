@@ -3,12 +3,7 @@
 @font-face{font-family:'Plex Sans';src:url(fonts/sans-400.woff2) format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'Plex Sans';src:url(fonts/sans-600.woff2) format('woff2');font-weight:600;font-display:swap}
 /* ===== themes =====
-   Every color in the app comes from these variables, so one data-theme attribute
-   on <html> restyles everything live. New UI should only use variables:
-   --arch / --arch-ink   accent fill / accent text      --on-arch   text on an accent fill
-   --glow                accent as "r,g,b" for rgba()   --strong    brightest text
-   --green --yellow --red --cyan --sev-*                 meaning colors, never decoration
-   Names, descriptions and backdrops live in src/ui/theme.js. */
+   New UI should only use these variables, so data-theme can restyle it. Names and backdrops are in src/ui/theme.js. */
 :root{
   /* motion: the same values as T and EASE in src/ui/motion.js */
   --quick:.12s;--enter:.2s;--move:.23s;--scene:.48s;--ease:cubic-bezier(.2,.8,.2,1);--glide:cubic-bezier(.25,.9,.25,1);

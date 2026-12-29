@@ -1,7 +1,4 @@
-/* The rank card and the category certificates: pictures the player can save and share.
-   Everything is drawn here, on this machine, from the player's own save. Nothing is sent anywhere.
-   The Arch Knight is the original artwork, untouched. The background is dark in every theme, and only
-   the accent follows it. */
+/* Rank card and certificates, drawn on a canvas. The background stays dark in every theme, only the accent follows it. */
 import { h } from './dom.js';
 import { ICON } from './icons.js';
 import { insigniaSvg } from './insignia.js';

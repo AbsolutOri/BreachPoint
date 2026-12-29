@@ -64,8 +64,7 @@ export function bpf(text, resolve = (x) => x) {
 }
 
 /* ================= capture files =================
-   A capture is an ordinary file, so cp, scp, strings and sha256sum work on it.
-   The parsed packets are looked up by content. */
+   Captures are ordinary files, so cp and sha256sum work on them. Parsed packets are looked up by content. */
 export function packPcap(w, pkts) {
   const P = pkts.map((p, i) => ({ ...p, no: i + 1 }));
   const text = `\u00d4\u00c3\u00b2\u00a1\x02\x04${md5(JSON.stringify(P)).slice(0, 12)}\x00` + P.map((p) => `\x00\x01${p.src}\x00${p.dst}\x00${p.data || p.qname || ''}\x00`).join('');

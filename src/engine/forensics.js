@@ -2,8 +2,7 @@ import { pad, lpad } from './util.js';
 import { basename } from './fs.js';
 import { SEC, BLK, partitions, openFs, touchFs, splice, exifOf, unzip, carve, describe, readMemory } from './disk.js';
 
-/* Commands for evidence: disks, deleted files, photos and memory. Installed into the command table by commands.js.
-   They read the bytes of the image and nothing else (see disk.js). */
+/* Forensics commands. They only read the bytes of the image (see disk.js). */
 export const FORENSIC_BIN = ['mmls', 'fsstat', 'fls', 'icat', 'istat', 'blkls', 'mactime', 'foremost', 'exiftool', 'vol'];
 
 const DAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], p2 = (n) => String(n).padStart(2, '0');

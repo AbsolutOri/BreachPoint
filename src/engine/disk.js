@@ -1,13 +1,5 @@
-/* Disk images. An image is one long string, one character per byte, and it is the only truth:
-   there is no table on the side. Copy it, hash it, cut a piece out or overwrite a block, and every
-   tool sees exactly that. The layout follows ext2 where a learner can notice it:
-
-   sector 0        partition table (MBR), unless the image is a single file system
-   block 1         superblock        block 2/3   maps of used blocks and used inodes
-   block 4-19      inode table       block 20+   folders and file contents
-
-   A deleted file keeps its name in the folder and its blocks on the disk. What it loses is
-   the claim to them, so the next file may write over it. */
+/* A disk image is one string, one character per byte, laid out like ext2. There is no table on the side, so every
+   tool sees the same bytes. A deleted file keeps its name and blocks until something else is written over them. */
 export const SEC = 512, BLK = 1024, START = 2048;
 const INODES = 128, TABLE = 4, DATA = 20, ISZ = 128, ROOT = 2, FIRST = 11;
 
@@ -20,8 +12,7 @@ const str = (b) => { let s = ''; for (let i = 0; i < b.length; i += 8192) s += S
 export const noise = (n) => { const b = new Uint8Array(n); for (let i = 0; i < n; i++) b[i] = 128 + Math.floor(Math.random() * 120); return str(b); };
 
 /* ================= building ================= */
-/* files: [{ path, c, uid, mode, t: { m, a, c, b }, del, lost, dir }]   times in ms
-     del    deleted at this time       lost   deleted, and the inode no longer knows its blocks
+/* files: [{ path, c, uid, mode, t: { m, a, c, b }, del, lost, dir }], times in ms. lost: deleted, and its inode forgot the blocks.
    opts: { label, bare: no partition table, blocks, t } */
 export function buildDisk(files, { label = 'DATA', bare = false, blocks = 1024, t = Date.now(), serial = 0 } = {}) {
   const base = bare ? 0 : START * SEC, b = new Uint8Array(base + blocks * BLK), w16 = (o, v) => { b[o] = v & 255; b[o + 1] = (v >> 8) & 255; }, w32 = (o, v) => { v = Math.floor(v); w16(o, v % 65536); w16(o + 2, Math.floor(v / 65536)); }, puts = (o, s) => { for (let i = 0; i < s.length; i++) b[o + i] = s.charCodeAt(i); };
@@ -85,7 +76,7 @@ export function describe(s) {
 
 /* ================= memory images ================= */
 /* procs: [{ pid, ppid, name, cmd, t, mem }], net: [{ pid, proto, local, peer, state }]
-   The table is stored with the top bit set, so that "strings" finds what programs kept in memory and not our bookkeeping. */
+   Stored with the top bit set, so "strings" shows what programs kept in memory and not this table. */
 const flip = (s) => Array.from(s, (c) => String.fromCharCode(c.charCodeAt(0) ^ 128)).join('');
 export function buildMemory(m) { const { procs, net = [], os } = m, body = procs.map((p) => noise(300) + '\0' + (p.cmd || '') + '\0' + (p.mem || '') + '\0'); return `EMiL${flip(JSON.stringify({ os, net, procs: procs.map(({ mem, ...p }, i) => ({ ...p, at: body.slice(0, i).join('').length, len: body[i].length })) }))}\0\0\0\0${body.join('')}${noise(4000)}`; }
 export function readMemory(s) { if (!s.startsWith('EMiL')) return null; const e = s.indexOf('\0\0\0\0'); try { const m = JSON.parse(flip(s.slice(4, e))); return { ...m, dump: (p) => s.slice(e + 4 + p.at, e + 4 + p.at + p.len) }; } catch { return null; } }

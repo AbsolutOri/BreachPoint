@@ -1,5 +1,4 @@
-/* Boss fights: cards, title card, fight window, pause and end. The window follows the theme;
-   the full-screen moments are black and white with one dark red, like the briefings. */
+/* Boss fights. The window follows the theme, the full-screen moments stay black and white with one dark red. */
 .presence{display:block;width:100%;height:100%}
 
 /* cards: the last thing in every category */

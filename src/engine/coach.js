@@ -2,12 +2,8 @@ import { COMMANDS, sudoRules } from './commands.js';
 import { MAN } from './man.js';
 import { norm, dirname, basename } from './fs.js';
 
-/* The mistake coach: one short line about what went wrong with the command that was just typed.
-   coach(ev, w) takes the shell's 'cmd' event and returns { key, text } or null.
-   Rules it keeps:
-   - it speaks about the command, never about the mission
-   - it may name only what the learner could list right now; hidden files are never mentioned
-   - when the failure is itself the finding (a refused or silent port), it stays quiet */
+/* One short line about what went wrong with the last command: coach(ev, w) returns { key, text } or null.
+   It never names hidden files, and stays quiet when the failure is the finding (a refused or silent port). */
 
 /* edits between two words; swapping two neighbours counts as one */
 export function distance(a, b) {

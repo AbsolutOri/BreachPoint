@@ -1,6 +1,4 @@
-/* The daily challenge: one short puzzle per calendar day, made offline from the date.
-   The kinds take turns in a shuffled order, so none comes back until all have been used,
-   and names, addresses and answers are drawn fresh from the date each time. */
+/* One short puzzle per day, made from the date. The kinds take turns in a shuffled order, so none repeats too soon. */
 import { attacker, soc, WORDS, DIRS } from '../engine/kit.js';
 import { PageSite } from '../engine/web.js';
 import { md5, sha1, sha256, b64e } from '../engine/util.js';

@@ -62,9 +62,7 @@ export class WM {
     if (app.bindWin) app.bindWin(win);
     return win;
   }
-  /* ---------- motion ----------
-     Call before anything changes. The first call remembers where the windows are; when the running code
-     is finished and the new layout stands, animate() draws the way from there to here. */
+  /* Call before anything changes: it remembers where the windows are, so animate() can move them from there. */
   watch(fresh = false) {
     if (this.was) { this.was.fresh ||= fresh; return; }
     this.was = { cur: this.cur, at: new Map(), fresh }; queueMicrotask(() => { const w = this.was; this.was = null; this.animate(w); });

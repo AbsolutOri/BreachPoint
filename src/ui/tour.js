@@ -4,18 +4,8 @@ import { Knight, typeLine, briefing } from './knight.js';
 import { Progress } from '../missions/state.js';
 import { TRACKS } from '../missions/missions.js';
 
-/* The guided tour. The Arch Knight walks a new player through the desktop, and the
-   player does each thing for real: the step waits until it has happened.
-
-   A step: { say, target, task?, done?, show?, before?, allow?, side? }
-   - target()  element (or elements) to light up; everything else is dimmed and blocked
-   - task      what the player has to do; without one the step has a Continue button
-   - done()    true once the task is done
-   - show()    does the task for the player ("Show me")
-   - after()   tidies up when the step is over
-   - before()  puts the desktop in the state the step needs; also re-run if that state is lost
-   - ready()   false when that state is lost
-   - allow     window manager actions the player may use during the step */
+/* The guided tour. A step: { say, target, task?, done?, show?, before?, after?, ready?, allow?, side? }
+   before() sets up the desktop and runs again when ready() is false. show() does the task for the player. */
 const KEY = 'bp-tour';
 export const tourSeen = () => !!localStorage.getItem(KEY);
 const kbd = (...k) => k.map((x) => `<kbd>${x}</kbd>`).join(' + ');

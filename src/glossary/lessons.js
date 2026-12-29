@@ -1,6 +1,4 @@
-/* The teaching part of each glossary entry.
-   how: how it works. use: [command, what it gives you], safe to type in the lab.
-   watch: the mistake beginners make. Keep the words plain and the facts right. */
+/* The lesson in each glossary entry. how: how it works, use: [command, what it gives you], watch: the usual beginner mistake. */
 const L = {};
 const l = (id, how, use = [], watch = '') => { L[id] = { how, use, watch }; };
 export default L;

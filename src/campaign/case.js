@@ -1,9 +1,7 @@
 import { md5, pick, rand } from '../engine/util.js';
 import { newWorld, WORDS } from '../engine/kit.js';
 
-/* The case file: everything that carries from one chapter to the next.
-   Facts are rolled once when a campaign starts, so a password cracked in chapter 2
-   is still the right one in chapter 7. */
+/* The case file carries facts between chapters. They are rolled once per campaign, so a password from chapter 2 still works in 7. */
 const KEY = 'bp-campaign';
 const store = () => globalThis.localStorage;
 export const INTRUDER = '203.0.113.66';

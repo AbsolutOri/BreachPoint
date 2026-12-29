@@ -1,5 +1,5 @@
-/* Boss fights in a real browser window: the cards, the way in, a win typed by hand, a loss, pause,
-   records after a restart, and old saves.   node test/boss-ui.mjs [screenshot folder] [theme] */
+/* Boss fights in the browser: cards, a win, a loss, pause and saved records.
+   node test/boss-ui.mjs [screenshot folder] [theme] */
 import { openApp } from './page.mjs';
 const theme = process.argv[3] || 'crimson';
 /* an old save from before boss fights existed */

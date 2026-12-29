@@ -1,6 +1,4 @@
-/* Plays the newer missions step by step, typing what the hints say. For each step it checks that
-   the step is still open before its commands run and done right after, that wrong answers are
-   refused, and that the flag submitted at the end really appeared on screen. */
+/* Plays the newer missions step by step from their hints. Wrong answers must be refused, and flags must really appear on screen. */
 import initSqlJs from '../node_modules/sql.js/dist/sql-wasm.js';
 import fs from 'node:fs';
 import { setSQL } from '../src/engine/web.js';

@@ -2,9 +2,7 @@ import { byId, findTerms } from './match.js';
 import { COMMAND_ENTRIES } from './commands.js';
 import { hintCommands } from './explain.js';
 
-/* Where each hint leads: one line per mission, one group per step, most useful entry
-   first. "$x" is the command x. Missions that are not listed get their links from the
-   words in the hint itself. */
+/* Glossary links per hint: one line per mission, one group per step, "$x" is a command. Unlisted missions use the words of the hint. */
 const MAP = {
   'term-1': '$pwd $ls path, $cat, $cd path $cat, hidden-file $ls home-folder, flag $submit',
   'term-2': '$wc log, $grep http-status, $awk $sort $uniq pipe, $cat flag',

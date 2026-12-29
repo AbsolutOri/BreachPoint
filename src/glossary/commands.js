@@ -1,8 +1,6 @@
 import { MAN } from '../engine/man.js';
 
-/* Plain explanations for every command in the simulated shell.
-   Usage and examples come from the man pages, so they are written once; commands
-   without a man page carry their own. `same` marks another name for a command. */
+/* Plain explanations for every shell command. Usage and examples come from man.js. `same` marks another name for a command. */
 const c = (what, x = {}) => ({ what, ...x });
 export const CMD = {
   /* files */
