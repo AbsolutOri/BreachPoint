@@ -3,8 +3,8 @@ const path = require('path');
 const fs = require('fs');
 /* The graphics card draws the app, so motion follows the refresh rate of the screen. Some drivers fail: the
    window stays black, or the app closes. So a start with the graphics card counts as good only after the
-   player has really used the window. If the last start never got that far, or the driver crashed twice, this
-   version draws with the processor from then on. The launcher can switch back. --disable-gpu does it by hand.
+   player has really used the window. If two starts in a row never got that far, or the driver crashed twice, this
+   version draws with the processor from then on. One such start is not enough: a player may just have had a quick look. The launcher can switch back. --disable-gpu does it by hand.
    The notes are small files next to the save, and hold the app version. The save itself is never touched. */
 const note = (name) => path.join(app.getPath('userData'), name);
 const SLOW = note('software-drawing'), GOOD = note('graphics-good'), TRY = note('graphics-try');
@@ -15,7 +15,7 @@ const slowFromNowOn = (more = '') => { write(SLOW, more); forget(GOOD, TRY); };
 let drawing = 'graphics', tell = false, crashes = 0;
 function chooseDrawing() {
   if (app.commandLine.hasSwitch('disable-gpu')) { drawing = 'software'; app.disableHardwareAcceleration(); return; }
-  if (!read(SLOW) && !read(GOOD)) { if (read(TRY)) slowFromNowOn(); else write(TRY); }
+  if (!read(SLOW) && !read(GOOD)) { const tries = read(TRY); if (+tries >= 2) slowFromNowOn(); else write(TRY, tries ? '2' : '1'); }
   const slow = read(SLOW); if (!slow) return;
   drawing = 'software'; app.disableHardwareAcceleration();
   if (slow !== 'told') { tell = true; write(SLOW, 'told'); }

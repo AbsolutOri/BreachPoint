@@ -214,7 +214,7 @@ const START = new URLSearchParams(location.search), DRAWING = START.get('drawing
 let drawNext = DRAWING;
 function switchDrawing() {
   drawNext = drawNext === 'graphics' ? 'software' : 'graphics'; window.open('breachpoint:' + drawNext);
-  wm.toast(`From the next start, Breachpoint draws <b>${WITH[drawNext]}</b>.${drawNext === 'graphics' ? ' If the window stays black, close it and open it again.' : ''}`, '');
+  wm.toast(`From the next start, Breachpoint draws <b>${WITH[drawNext]}</b>.${drawNext === 'graphics' ? ' If the window stays black, close it and open it again. After the second time, the processor takes over.' : ''}`, '');
 }
 
 async function main() {
@@ -227,7 +227,7 @@ async function main() {
   wm.addBarButton(h('button', { title: 'Look up a term or command (F1)', onclick: () => openGlossary() }, h('span', { html: ICON.glossary }), 'Glossary'));
   sound.mountSound(wm);
   mountProgress(wm, progression, { openProfile, openDaily: startDaily, openCard });
-  if (START.has('tell')) setTimeout(() => wm.push(h('div', { class: 'toast' }, 'Breachpoint now draws ', h('b', {}, 'with the processor'), ', because the last start with the graphics card did not go well. Your save is as it was. To switch back, choose Drawing in the launcher.'), 14000), 5000);
+  if (START.has('tell')) setTimeout(() => wm.push(h('div', { class: 'toast' }, 'Breachpoint now draws ', h('b', {}, 'with the processor'), ', because the last starts with the graphics card did not go well. Your save is as it was. To switch back, choose Drawing in the launcher.'), 14000), 5000);
   // the first start opens with the Arch Knight; later ones land on the mission browser and help
   const first = !tourSeen();
   if (first) { startSandbox(); await boot(); runTour(); return; }
