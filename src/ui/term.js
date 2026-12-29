@@ -134,12 +134,17 @@ export class Terminal {
   }
   /* one line from the Arch Knight under a failed command. The same line is not said twice in a row. */
   advise(ev) {
-    if (this.session.level === 'expert' || !coachOn()) return;
+    if (this.closed || this.session.level === 'expert' || !coachOn()) return;
     let tip = null; try { tip = coach(ev, this.w); } catch (e) { console.warn(e); } if (!tip) return;
     const now = Date.now(), last = this.session._tip; if (last?.key === tip.key && now - last.t < 45000) return; this.session._tip = { key: tip.key, t: now };
     const p = h('span', {}); tip.text.split('`').forEach((s, i) => p.append(i % 2 ? h('code', {}, s) : s));
     this.out.append(h('div', { class: 'coach', role: 'note' }, h('img', { src: 'brand.webp', alt: 'Arch Knight:' }), p)); this.block = null; this.follow(); play('coach');
   }
   runCanned(line, answers) { if (answers) this.autoAnswers.push(...answers); this.input.value = ''; return this.submit(line); }
-  dispose() { this.fit.disconnect(); }
+  /* closing the window ends what runs in it and logs out of other machines, as on a real system */
+  dispose() {
+    this.fit.disconnect(); this.closed = true; this.queue.length = 0;
+    const p = this.pendingPrompt; this.pendingPrompt = null; p?.res(null); this.abort?.abort();
+    for (const f of this.sh.frames.splice(1)) if (f.pid) for (const k of ['procs', 'conns', 'sessions']) f.h[k] = f.h[k].filter((q) => q.pid !== f.pid);
+  }
 }

@@ -42,6 +42,11 @@ await still('win', () => { __ch.session.win(); }, 100, 220, 600);
 await still('theme', () => { document.querySelector('.swatch[data-theme="archblue"]').dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1, clientX: 1200, clientY: 200 })); }, 200);
 must(await js(() => document.documentElement.dataset.theme) === 'archblue', 'the theme changed');
 
+/* the desk stays where it is, also when something takes the focus in the middle of a slide */
+must(await js(async () => { const d = document.querySelector('#desk'), wm = __ch.wm; __ch.startSandbox(); let off = 0; for (let i = 0; i < 24; i++) { wm.goWs(i % 2); await new Promise((r) => setTimeout(r, 8 * (i % 9))); const f = [...wm.pages[wm.cur].querySelectorAll('input,button')]; f[(i * 7) % f.length]?.focus(); off = Math.max(off, d.scrollLeft, d.scrollTop); } d.scrollLeft = 50; return Math.max(off, d.scrollLeft); }) === 0, 'the desk never moves out of place');
+/* closing a terminal ends what runs in it */
+must(await js(async () => { __ch.startSandbox(); const wm = __ch.wm, t = __ch.session.terms[0], n = () => __ch.session.w.packets.filter((p) => p.proto === 'ICMP').length, wait = (ms) => new Promise((r) => setTimeout(r, ms)); if (wm.focus.app.term !== t) return false; t.submit('ping 10.10.10.20'); await wait(1500); const ran = n(); wm.close(wm.focus); await wait(600); const at = n(); await wait(1500); return ran > 0 && n() === at; }), 'free-play starts in the terminal, and closing it stops its ping');
+
 /* reduce motion */
 await page.emulateMedia({ reducedMotion: 'reduce' });
 must(await js(async () => { __ch.startMission(__ch.byId('term-1')); __ch.wm.goWs(1); __ch.wm.goWs(0); __ch.wm.showLauncher(); __ch.wm.toast('hello'); __ch.wm.moveWs(__ch.wm.focus); __ch.wm.close(__ch.wm.focus); __ch.session.win(); await new Promise((r) => setTimeout(r, 60)); return document.getAnimations().filter((a) => a.playState === 'running').length; }) === 0, 'with reduce motion nothing moves');

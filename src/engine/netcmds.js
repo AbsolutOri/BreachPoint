@@ -115,7 +115,7 @@ export function installNet({ def, opt, E }) {
     finally { if (f.w) x.write(f.w, packPcap(x.w, got)); x.err(`${n} packet${n === 1 ? '' : 's'} captured\n`); }
   });
   def('tshark', (x) => {
-    const f = { e: [], z: [] }; for (let i = 0; i < x.args.length; i++) { const a = x.args[i]; if (a === '-e' || a === '-z') f[a[1]].push(x.args[++i]); else if (['-r', '-Y', '-T', '-c'].includes(a)) f[a[1]] = x.args[++i]; else if (a === '-q' || a === '-n') f[a[1]] = true; else throw E(`tshark: option not available here: ${a}`); }
+    const f = { e: [], z: [] }; for (let i = 0; i < x.args.length; i++) { const a = x.args[i]; if (['-e', '-z', '-r', '-Y', '-T', '-c'].includes(a) && x.args[i + 1] == null) throw E(`tshark: option requires an argument -- '${a[1]}'`); if (a === '-e' || a === '-z') f[a[1]].push(x.args[++i]); else if (['-r', '-Y', '-T', '-c'].includes(a)) f[a[1]] = x.args[++i]; else if (a === '-q' || a === '-n') f[a[1]] = true; else throw E(`tshark: option not available here: ${a}`); }
     if (!f.r) throw E('usage: tshark -r FILE [-Y "filter"] [-T fields -e FIELD ...] [-q -z conv,ip]\nThis tshark reads capture files. For live traffic use tcpdump.'); const all = load(x, f.r); let P = all; if (f.Y) { const k = tryf(() => displayFilter(f.Y)); P = tryf(() => all.filter((p) => k(p, all))); } if (f.c) P = P.slice(0, +f.c);
     for (const z of f.z) {
       const m = z.match(/^follow,tcp,ascii,(\d+)$/);

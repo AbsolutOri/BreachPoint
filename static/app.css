@@ -80,7 +80,7 @@ body{font-family:var(--sans);background:var(--bg);color:var(--ink);font-size:14p
 #root{display:flex;flex-direction:column;height:100vh}
 button{font-family:inherit;font-size:inherit;color:inherit;background:none;border:0;cursor:pointer}
 button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px solid var(--arch-ink);outline-offset:1px}
-::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:var(--line2);border-radius:5px}::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:var(--line2);border-radius:5px}::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
 .mono{font-family:var(--mono)}
 
 /* ===== top bar (i3-style) ===== */
@@ -105,7 +105,8 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px so
 .clock{color:var(--ink);font-family:var(--mono);padding:0 8px}
 
 /* ===== desktop / tiling ===== */
-#desk{position:relative;flex:1;overflow:hidden;background:var(--desk)}
+/* clip, not hidden: a hidden box still scrolls when a sliding window takes the focus, and the whole desk stayed 60px off */
+#desk{position:relative;flex:1;min-height:0;overflow:clip;background:var(--desk)}
 /* BlackArch-style backdrop: scattered tool names + a big faint emblem, behind the tiles */
 /* a little wider than the desk: it shifts behind the windows when the workspace changes */
 #wall{position:absolute;inset:0 -36px;overflow:hidden;z-index:0;pointer-events:none;contain:strict;will-change:transform;transform:translateX(calc(24px - var(--ws,0)*12px));transition:transform .42s var(--glide)}

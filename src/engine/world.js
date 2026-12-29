@@ -106,6 +106,7 @@ export class World {
     const ip = this.resolve(u.hostname, srcH);
     if (!ip) return { status: 0, err: `Could not resolve host: ${u.hostname}` };
     const port = +u.port || (u.protocol === 'https:' ? 443 : 80);
+    let page; try { page = decodeURIComponent(u.pathname); } catch { page = u.pathname; } // a stray % is sent as it is
     const r = this.reach(from, ip, port);
     const lsn = this.listeners.get(`${ip}:${port}`);
     if (lsn?.http) { const q = u.pathname + u.search; lsn.http({ method, path: q, from: r.src, headers, body }); this.emit('exfil', { url, path: q }); return { status: 200, headers: {}, body: 'ok' }; }
@@ -115,7 +116,7 @@ export class World {
     const sport = this.knock(from, ip, port).sport || rand(40000, 60000);
     if (!r.svc.site) return { status: 0, err: `Received non-HTTP response from ${u.hostname}:${port}` };
     const form = Object.fromEntries(new URLSearchParams(body));
-    const req = { method, url: u, path: decodeURIComponent(u.pathname), q: Object.fromEntries(u.searchParams), form, headers, cookies, ip: r.src, tls: u.protocol === 'https:' };
+    const req = { method, url: u, path: page, q: Object.fromEntries(u.searchParams), form, headers, cookies, ip: r.src, tls: u.protocol === 'https:' };
     if (!req.tls) {
       const head = `${method} ${u.pathname + u.search} HTTP/1.1\r\nHost: ${u.host}\r\n` + Object.entries(headers).map(([k, v]) => `${k}: ${v}\r\n`).join('') + (Object.keys(cookies).length ? `Cookie: ${Object.entries(cookies).map((x) => x.join('=')).join('; ')}\r\n` : '') + '\r\n' + body;
       this.pkt({ src: r.src, dst: ip, proto: 'HTTP', flags: 'P.', sport, dport: port, info: `${method} ${u.pathname + u.search} HTTP/1.1`, data: head });

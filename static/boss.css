@@ -12,7 +12,7 @@
 .bc-m{flex:0 0 auto;text-align:right;font-size:12.5px;color:var(--ink)}
 .bc-best{color:var(--green)}
 .bosses .bs-lead{max-width:66ch;color:var(--dim);line-height:1.6;margin-bottom:8px}
-.bs-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(430px,1fr));gap:12px}.bs-list .bcard{margin:0;min-height:128px}
+.bs-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(430px,100%),1fr));gap:12px}.bs-list .bcard{margin:0;min-height:128px}
 
 /* the way in */
 .bintro,.bend{position:fixed;inset:0;z-index:96;background:#030304;color:#ececf0;display:grid;place-items:center;overflow:auto;animation:kin .5s;transition:opacity .42s}

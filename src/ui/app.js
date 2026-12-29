@@ -93,8 +93,8 @@ function startSandbox() {
   const sb = buildSandbox();
   session = new Session({ w: sb.w, entry: sb.entry, targets: sb.targets, flags: sb.flags, kind: 'sandbox' });
   session.onFlag = (v, ok) => { if (ok) countFlag(v); if (ok) wm.toast(`<b>Flag captured</b> — ${session.flagsFound.size}/${session.targets.length}`, 'good', 'flag'); if (session.flagsFound.size === session.targets.length) wm.toast('<b>All flags captured — TAyriBox cleared!</b>', 'good', 'complete'); };
-  newTerm(0);
-  wm.open(MapApp(session, wm), { ws: 0, tag: 'map' });
+  const term = newTerm(0);
+  wm.open(MapApp(session, wm), { ws: 0, tag: 'map' }); wm.setFocus(term); // the keys go to the terminal, so it has the frame
   wm.open(ScoreApp(session, wm), { ws: 1, tag: 'flags' });
   wm.open(HelpApp(), { ws: 1 });
   wm.goWs(0);

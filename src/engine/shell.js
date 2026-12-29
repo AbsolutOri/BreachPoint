@@ -161,6 +161,7 @@ export class Shell {
       if (!node) { x.err(name.includes('/') ? `bash: ${name}: No such file or directory\n` : `bash: ${name}: command not found\n`); return 127; }
       if (node.type === 'd') { x.err(`bash: ${name}: Is a directory\n`); return 126; }
       if (!h.fs.can(u, p, 'x')) { x.err(`bash: ${name}: Permission denied\n`); return 126; }
+      if (!(node.mode & 0o111)) { x.err(`bash: ${name}: Permission denied\n`); return 126; } // root needs the x as well
       const bin = node.content.match(/^\x7fELF (\S+)/);
       if (!bin) return this.script(node.content, args, x, u);
       def = COMMANDS[bin[1]] || null;
@@ -179,9 +180,14 @@ export class Shell {
       input: (files) => files.length ? files.map((p) => ctx.read(p)).join('') : x.stdin ?? '',
     };
     try { return (await def.run(ctx)) || 0; }
-    catch (e) { if (e instanceof ShErr) { x.err(e.message + '\n'); return e.code; } throw e; }
+    catch (e) {
+      if (e instanceof ShErr) { x.err(e.message + '\n'); return e.code; } if (e?.name === 'AbortError') throw e;
+      console.error(e); x.err(`${cmdName}: these arguments do not fit together. See: man ${cmdName}\n`); return 2;
+    }
   }
   async script(text, args, x, u) {
+    /* a disk, a photo or a memory image is not a script. Reading a million bytes as commands would freeze the window. */
+    if (/\0/.test(text.slice(0, 4096)) || text.length > 200000) { x.err('bash: cannot execute binary file: Exec format error\n'); return 126; }
     const save = this.f.u; let code = 0;
     this.frames.push({ ...this.f, u, env: { ...this.f.env, ...Object.fromEntries(args.map((a, i) => [i + 1, a])) } });
     const depth = this.frames.length;
