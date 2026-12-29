@@ -8,7 +8,7 @@ Breachpoint is my desktop app for learning cybersecurity by actually doing it. Y
 network called TAyriBox, and you attack it, defend it, and see what happens. It's a closed simulation that runs
 offline: the machines are fake and live in memory, so nothing you type leaves the app.
 
-It's still an alpha (0.4.1). I've run it on a real Windows PC, and the automated tests run on Linux. If something
+It's still an alpha (0.4.1). I've run it on a real Windows PC. If something
 breaks for you, open an issue.
 
 [Download it for Windows](https://github.com/AbsolutOri/BreachPoint/raw/download/Breachpoint-Alpha-0.4.1.exe) (64-bit, about 100 MB, no install)
@@ -30,6 +30,17 @@ breaks for you, open an issue.
 - The Arch Knight, who shows you around the first time you open it. You can skip him.
 - A glossary: click an underlined word or press `F1`.
 - XP, ranks, a new puzzle every day, and a rank card you can save as a picture.
+
+<table>
+  <tr>
+    <td><img src="docs/screenshots/desktop.webp" alt="The desktop with a terminal, a network map and the mission list" /></td>
+    <td><img src="docs/screenshots/mission.webp" alt="A mission about breaking a login with SQL injection" /></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/live-defense.webp" alt="Live defense, with alerts and a log search" /></td>
+    <td><img src="docs/screenshots/boss-fight.webp" alt="The boss fight against Ash" /></td>
+  </tr>
+</table>
 
 The shop you attack runs on a real SQL database in memory, so SQL injection works the way it does on a real site.
 

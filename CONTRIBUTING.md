@@ -19,7 +19,7 @@ npm test          # the engine, missions, campaign and bosses, about 10 seconds
 npm run test:ui   # the real screens in a headless browser, a few minutes
 ```
 
-Both fail if any test fails. The UI tests use Edge on Windows and Chrome elsewhere. To use another Chromium, set
+Both fail if any test fails. GitHub runs `npm test` on Linux and Windows after every push. The UI tests use Edge on Windows and Chrome elsewhere. To use another Chromium, set
 `CHROME_PATH` to its executable. You can also run one file, for example `node test/bosses.mjs moth`.
 
 `npm test` runs these:
@@ -69,4 +69,6 @@ src/ui/         everything on screen, bundled into static/bundle.js
 src/main.cjs    the Electron main process
 static/         the page, styles, fonts and the built bundle
 test/           the tests
+docs/           screenshots for the README
+build/          icons, and the README.txt that goes with the EXE
 ```

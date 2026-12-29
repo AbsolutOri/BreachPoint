@@ -26,6 +26,7 @@
     "type": "git",
     "url": "git+https://github.com/AbsolutOri/BreachPoint.git"
   },
+  "bugs": "https://github.com/AbsolutOri/BreachPoint/issues",
   "devDependencies": {
     "@fontsource/ibm-plex-sans": "^6.0.0",
     "@fontsource/jetbrains-mono": "^6.0.0",

@@ -1,8 +1,5 @@
 node_modules/
 dist/
 *.exe
-*.7z
-.wine/
-test/dbg.mjs
 *.log
 .DS_Store
