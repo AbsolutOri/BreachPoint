@@ -288,6 +288,18 @@ export const SOUNDS = {
       s.tone(f, 1.6 - i * 0.15, { at: 0.1 + i * 0.12, g: 0.055, a: 0.03, type: 'triangle', lp: 1500, wet: 0.8 }),
     );
   },
+  /* a radar sweep that finds something: the turn, the ping, and its echo coming back from far away */
+  recon: (s) => {
+    s.tone(58, 0.7, { g: 0.24, a: 0.004, to: 36, wet: 0.3 });
+    s.noise(0.3, { g: 0.06, a: 0.26, f: 260, to: 2600, q: 3, wet: 0.4 });
+    const ping = (at, g, lp) => {
+      s.tone(1174.7, 1.1, { at, g, a: 0.003, to: 1150, lp, wet: 0.9 });
+      s.tone(587.3, 0.8, { at, g: g * 0.6, a: 0.004, lp, wet: 0.6 });
+    };
+    ping(0.36, 0.085, 2600);
+    ping(1.12, 0.03, 1300);
+    s.tone(146.8, 1.5, { at: 0.36, g: 0.06, a: 0.05, type: 'triangle', lp: 600, wet: 0.7 });
+  },
   rank: (s) => {
     SOUNDS.slam(s, 0.9);
     s.noise(0.9, { at: 0.05, g: 0.035, a: 0.2, f: 3800, to: 1800, q: 5, wet: 0.7 });

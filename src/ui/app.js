@@ -19,7 +19,9 @@ import { missionBand, mountProgress, ProfileApp, PICON } from './progress.js';
 import { DailyApp } from './daily.js';
 import * as sound from './sound.js';
 import { BossesApp, startBoss } from './boss.js';
-import { bossById } from '../bosses/index.js';
+import { BOSSES, bossById } from '../bosses/index.js';
+import { records } from '../bosses/fight.js';
+import { nextUp } from '../missions/next.js';
 import { coachOn, setCoach } from './term.js';
 import { calm, leave, T } from './motion.js';
 
@@ -89,6 +91,32 @@ function openMissions() {
 function openBosses() {
   wm.open(BossesApp(DONE, fightBoss), { tag: 'bosses' });
 }
+/* the way on from a mission or a boss, as the lesson and the end of a fight show it */
+function nextFrom(from) {
+  const n = nextUp(from, DONE, records());
+  if (!n)
+    return {
+      last: true,
+      label: 'Nothing left',
+      name: 'Every mission and boss is done',
+      button: 'All missions',
+      go: openMissions,
+    };
+  if (n.boss)
+    return {
+      label: `${n.boss.track}, the final fight`,
+      name: n.boss.name,
+      button: 'Boss fight',
+      go: () => fightBoss(n.boss),
+    };
+  const { track, title } = n.mission;
+  return {
+    label: track === from.track ? 'Up next' : `Next category: ${track}`,
+    name: title,
+    button: 'Next mission',
+    go: () => startMission(n.mission),
+  };
+}
 function fightBoss(boss) {
   return startBoss(boss, {
     wm,
@@ -100,6 +128,7 @@ function fightBoss(boss) {
       const app = openMissions();
       if (id) app.node.querySelector(`[data-boss="${id}"]`)?.scrollIntoView({ block: 'center' });
     },
+    next: () => nextFrom({ track: boss.track }),
     onWin: (b, level, r) => {
       window.dispatchEvent(
         new CustomEvent('bp-complete', { detail: { kind: 'boss', id: b.id, level, first: r.first } }),
@@ -120,7 +149,6 @@ function startMission(m, run = {}) {
     if (!run.onWin) {
       DONE.add(m.id);
       saveDone();
-      sound.play('complete');
       missionBand(m.title);
     }
     window.dispatchEvent(
@@ -129,7 +157,7 @@ function startMission(m, run = {}) {
     run.onWin?.(level);
   };
   // layout: lesson + terminal side by side on ws1
-  wm.open(LessonApp(session, wm), { ws: 0, tag: m.track.toLowerCase() });
+  wm.open(LessonApp(session, wm, run.onWin ? null : () => nextFrom(m)), { ws: 0, tag: m.track.toLowerCase() });
   const term = newTerm(0);
   // defense/hunt missions get the SOC tools on ws2
   if (r.siem || m.siem || m.track === 'Defense') {
@@ -535,6 +563,9 @@ window.__ch = {
   startLive,
   fightBoss: (id) => fightBoss(bossById(id)),
   byId,
+  missions: MISSIONS,
+  bosses: BOSSES,
+  finished: DONE,
   openGlossary,
   get session() {
     return session;

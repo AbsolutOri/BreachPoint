@@ -289,7 +289,7 @@ const stake = (f) =>
       : (f.units.length - f.standing().length) / (f.units.length - f.boss.floor);
 
 /* ---------- the end ---------- */
-function endCard({ fight, first, best, gained, lines }) {
+function endCard({ fight, first, best, gained, lines, next }) {
   const { boss, level, result: r } = fight,
     look = new Presence(boss.id, { dark: true }).mood(r.win ? 0 : 0.8, r.win ? 0.25 : 1);
   return new Promise((resolve) => {
@@ -308,18 +308,15 @@ function endCard({ fight, first, best, gained, lines }) {
     };
     const main = h(
         'button',
-        { class: 'kbtn main', onclick: () => pick(r.win ? 'list' : 'again') },
-        r.win ? 'Continue' : 'Fight again',
+        { class: 'kbtn main', onclick: () => pick(r.win ? 'next' : 'again') },
+        r.win ? next.button : 'Fight again',
       ),
       btns = [
         h('button', { class: 'kbtn', onclick: () => pick('stay') }, 'Stay in the lab'),
-        h(
-          'button',
-          { class: 'kbtn', onclick: () => pick(r.win ? 'again' : 'list') },
-          r.win ? 'Fight again' : 'Back to the missions',
-        ),
+        r.win && h('button', { class: 'kbtn', onclick: () => pick('again') }, 'Fight again'),
+        !(r.win && next.last) && h('button', { class: 'kbtn', onclick: () => pick('list') }, 'Back to the missions'),
         main,
-      ];
+      ].filter(Boolean);
     const root = h(
       'div',
       {
@@ -354,6 +351,7 @@ function endCard({ fight, first, best, gained, lines }) {
                 ? 'Your best run against it so far.'
                 : 'Your best run still stands.',
         ),
+        r.win && h('p', { class: 'be-next' }, `${next.label}: `, h('b', {}, next.name)),
         h('div', { class: 'kb-btns' }, ...btns),
       ),
     );
@@ -364,7 +362,7 @@ function endCard({ fight, first, best, gained, lines }) {
       if (e.key === 'Tab') {
         e.preventDefault();
         const i = btns.indexOf(document.activeElement);
-        btns[(i + (e.shiftKey ? 2 : 1)) % 3].focus();
+        btns[(i + (e.shiftKey ? btns.length - 1 : 1)) % btns.length].focus();
       }
     };
     addEventListener('keydown', keys, true);
@@ -377,7 +375,7 @@ function endCard({ fight, first, best, gained, lines }) {
 }
 
 /* ---------- running it ---------- */
-/* api: { wm, clearAll, setSession, onWin(boss, level, result) -> xp, openMissions } */
+/* api: { wm, clearAll, setSession, onWin(boss, level, result) -> xp, openMissions, next() -> what comes after a win } */
 export async function startBoss(boss, api) {
   const { wm, clearAll } = api;
   clearAll();
@@ -544,7 +542,9 @@ export async function startBoss(boss, api) {
     el('#root').classList.remove('b-won', 'b-lost');
     if (w.dead) return;
     radio.stop();
-    const next = await endCard({
+    const next = api.next();
+    const choice = await endCard({
+      next,
       fight,
       first,
       best,
@@ -552,8 +552,9 @@ export async function startBoss(boss, api) {
       lines: r.win ? boss.win : boss.lose[r.why] || boss.lose.time,
     });
     if (w.dead) return;
-    if (next === 'again') return startBoss(boss, api);
-    if (next === 'list') {
+    if (choice === 'again') return startBoss(boss, api);
+    if (choice === 'next' && !next.last) return next.go();
+    if (choice === 'next' || choice === 'list') {
       clearAll();
       return api.openMissions(boss.id);
     }

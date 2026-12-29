@@ -8,6 +8,7 @@ const ENGINE = [
   'build',
   'play',
   'missions',
+  'next',
   'variants',
   'misuse',
   'campaign',

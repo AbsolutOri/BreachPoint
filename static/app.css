@@ -987,6 +987,7 @@ input:focus-visible {
   text-decoration: underline;
 }
 .lesson-foot {
+  flex-wrap: wrap;
   padding: 11px 15px;
   border-top: 1px solid var(--line);
   background: var(--panel2);
@@ -1019,6 +1020,33 @@ input:focus-visible {
 .win-badge.show {
   display: flex;
   animation: rise 0.42s 0.15s var(--ease) backwards;
+}
+
+.next-up {
+  flex: 0 0 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 2px;
+  animation: rise 0.42s 0.3s var(--ease) backwards;
+}
+.next-up[hidden] {
+  display: none;
+}
+.next-up div {
+  flex: 1;
+  min-width: 0;
+}
+.next-up small,
+.next-up b {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.next-up small {
+  color: var(--dim);
+  font-size: 12px;
 }
 
 /* ===== generic lists / panels ===== */

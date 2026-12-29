@@ -115,6 +115,63 @@ await start('def-ransom');
 await page.evaluate(() => __ch.wm.goWs(1));
 await page.waitForTimeout(500);
 await shot('soc');
+/* the way on: next mission, boss, next category, nothing left */
+const win = async (id, also = []) => {
+  await page.evaluate(
+    ([i, more]) => {
+      __ch.startMission(__ch.byId(i));
+      for (const m of more) __ch.finished.add(m);
+    },
+    [id, also],
+  );
+  await page.waitForTimeout(300);
+  must(await page.$eval('.next-up', (e) => e.hidden), `${id}: no way on before the end`);
+  await page.evaluate(() => {
+    __ch.session.mission.steps.forEach((s) => (s.check = () => true));
+    __ch.session.w.emit('x');
+  });
+  await page.waitForTimeout(900);
+  return page.innerText('.next-up');
+};
+const ids = await page.evaluate(() => __ch.missions.map((m) => [m.id, m.track]));
+const inTrack = (t) => ids.filter((x) => x[1] === t).map((x) => x[0]);
+const base = inTrack('Foundations');
+await page.evaluate(() => (__ch.sound.played.length = 0));
+must(/Up next[\s\S]*Next mission/.test(await win(base[0])), 'a finished mission offers the next one');
+const heard = await page.evaluate(() => [...__ch.sound.played]);
+must(heard.includes('recon') && !heard.includes('complete'), 'the radar ping comes with "Mission complete"');
+await shot('next-mission');
+await page.waitForTimeout(3000);
+must((await page.evaluate(() => __ch.session.mission.id)) === base[0], 'it never goes on by itself');
+await shot('next-mission-later');
+await page.click('.next-up button');
+await page.waitForTimeout(400);
+must((await page.evaluate(() => __ch.session.mission.id)) === base[1], 'the button starts it');
+must(/final fight[\s\S]*Moth[\s\S]*Boss fight/.test(await win(base.at(-1), base)), 'then comes the boss');
+await page.click('.next-up button');
+await page.waitForSelector('.kbrief');
+await page.click('.kbrief .kbtn:has-text("Skip")');
+await page.waitForSelector('.kbrief', { state: 'detached' });
+await page.evaluate(() => {
+  const all = Object.fromEntries(
+    __ch.bosses.map((b) => [b.id, { wins: 1, level: 'standard', secs: 9, grade: 'Clean' }]),
+  );
+  localStorage.setItem('bp-bosses', JSON.stringify(all));
+});
+must(/Next category: Networking Basics/.test(await win(base[2], base)), 'then the next category');
+must(
+  /Nothing left[\s\S]*All missions/.test(
+    await win(
+      base[3],
+      ids.map((x) => x[0]),
+    ),
+  ),
+  'and at the end the list',
+);
+await page.waitForTimeout(3000);
+await shot('nothing-left');
+await page.click('.next-up button');
+await page.waitForSelector('.browser .card');
 console.log(errs.length ? '\nERRORS:\n' + errs.join('\n') : '\nAll good, no page errors.');
 await browser.close();
 srv.close();

@@ -266,6 +266,7 @@ export function missionBand(title) {
     leave(o, [{ opacity: 1 }, { opacity: 0 }], () => o.remove(), { ms: 260 });
   };
   document.body.append(o);
+  play('recon');
   setTimeout(() => addEventListener('keydown', end, true), 600);
   setTimeout(end, 2400);
   move(

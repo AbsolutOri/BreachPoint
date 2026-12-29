@@ -95,7 +95,13 @@ const got = await js(() => ({
   rec: JSON.parse(localStorage.getItem('bp-bosses')).moth,
 }));
 must(got.xp >= xp0 + 300 && got.has && got.rec.wins === 1, 'XP, the achievement and the record are saved');
-await page.click('.bend .main');
+must(
+  /Up next/.test(await page.innerText('.be-next')) && (await page.innerText('.bend .main')) === 'Next mission',
+  'a win offers the next mission',
+);
+for (let i = 0; i < 4; i++) await page.keyboard.press('Tab');
+must(await js(() => document.activeElement.matches('.bend .main')), 'Tab goes round all four buttons');
+await page.click('.bend .kbtn:has-text("Back to the missions")');
 await page.waitForSelector('.bend', { state: 'detached' });
 must((await page.innerText('.bcard[data-boss="moth"]')).includes('Beaten in'), 'the card shows the best run');
 await page.waitForTimeout(400);

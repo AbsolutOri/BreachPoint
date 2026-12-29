@@ -119,7 +119,8 @@ function askRow(session) {
   return h('div', { class: 'ask' }, input, h('button', { onclick: go }, 'Answer'), say);
 }
 
-export function LessonApp(session, wm) {
+/* next: gives { label, name, button, go } for the row under a finished mission. Chapters have none. */
+export function LessonApp(session, wm, next) {
   const m = session.mission;
   const say = h('div', { class: 'radio-last', hidden: true });
   const head = h('div', {}),
@@ -131,6 +132,14 @@ export function LessonApp(session, wm) {
     ICON_span(ICON.check),
     m.track === 'Campaign' ? 'Chapter complete' : 'Mission complete!',
   );
+  const nextRow = h('div', { class: 'next-up', hidden: true });
+  const offerNext = () => {
+    const n = next();
+    nextRow.replaceChildren(
+      h('div', {}, h('small', {}, n.label), h('b', {}, n.name)),
+      h('button', { class: 'kbtn main', onclick: () => wm.may('run:Next mission') && n.go() }, n.button),
+    );
+  };
   let rows = [],
     doneCount = -1,
     was = [];
@@ -196,7 +205,7 @@ export function LessonApp(session, wm) {
       picker,
     ),
     h('div', { class: 'lesson-body' }, say, head, stepsEl),
-    h('div', { class: 'lesson-foot' }, h('div', { class: 'bar-prog' }, progFill), badge),
+    h('div', { class: 'lesson-foot' }, h('div', { class: 'bar-prog' }, progFill), badge, nextRow),
   );
   /* the next step comes into view by itself, but only as far as needed */
   const toNext = (row) => {
@@ -255,6 +264,10 @@ export function LessonApp(session, wm) {
     was = ok;
     if (badge.classList.contains('show') !== state.won) badge.classList.toggle('show', state.won);
     if (state.won && !session._won) session.win();
+    if (next && nextRow.hidden === state.won) {
+      if (state.won) offerNext(); // after win(), so this mission counts as done
+      nextRow.hidden = !state.won;
+    }
   };
   session.onSay = (text) => {
     say.hidden = false;
@@ -701,6 +714,8 @@ export function HelpApp() {
   <p>Click any word with a <span class="gl-sample">dotted line</span> under it for a plain explanation. Under every hint are links to the <strong>Glossary</strong>, which takes the command in the hint apart and shows how it works. It has every term and command in one place, with a search box.</p>
   <h3>In the terminal</h3>
   <p>Type <code>help</code> to list every command on the machine, and <code>man nmap</code> (or any command) for how to use it with examples. Start with the <strong>Foundations</strong> missions if the terminal is new to you.</p>
+  <h3>After a mission</h3>
+  <p>Press <strong>Next mission</strong> at the bottom of the lesson to go on. Until then the lab stays open, so look around as long as you like.</p>
   <h3>Flags</h3>
   <p>Challenges hide a <code>FLAG{...}</code>. When you find one, hand it in with <code>submit FLAG{...}</code>.</p>`;
   node.querySelectorAll('p').forEach((p) => linkTerms(p));
