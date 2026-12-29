@@ -1,13 +1,10 @@
 /* Drives XP, ranks and the daily challenge in a real browser window. Usage: node test/progress-ui.mjs [screenshot folder] */
-import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import assert from 'node:assert/strict';
-import { chromium } from 'playwright-core';
+import fs from 'node:fs'; import assert from 'node:assert/strict';
+import { serve, launch } from './page.mjs';
 const OUT = process.argv[2]; if (OUT) fs.mkdirSync(OUT, { recursive: true });
-const ROOT = new URL('../static/', import.meta.url).pathname;
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.woff2': 'font/woff2', '.png': 'image/png' };
-const srv = http.createServer((q, s) => { let f = path.join(ROOT, q.url.split('?')[0]); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, d) => { s.writeHead(e ? 404 : 200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); s.end(e ? 'nf' : d); }); });
-await new Promise((r) => srv.listen(0, r));
-const exe = fs.readdirSync('/opt/pw-browsers').find((d) => d.startsWith('chromium-'));
-const browser = await chromium.launch({ executablePath: `/opt/pw-browsers/${exe}/chrome-linux64/chrome`, args: ['--no-sandbox', '--disable-gpu'] });
+const srv = await serve();
+
+const browser = await launch();
 const page = await browser.newPage({ viewport: { width: 1360, height: 860 } }); const errs = [];
 page.on('pageerror', (e) => errs.push(e.message)); page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
 const shot = (n) => OUT && page.screenshot({ path: `${OUT}/${n}.png` });

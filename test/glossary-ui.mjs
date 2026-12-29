@@ -1,12 +1,10 @@
 /* Glossary in the running app, in headless Chromium. Usage: node test/glossary-ui.mjs [screenshot folder] */
-import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
-import { chromium } from 'playwright-core';
-const ROOT = new URL('../static/', import.meta.url).pathname, OUT = process.argv[2];
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.woff2': 'font/woff2', '.png': 'image/png' };
-const srv = http.createServer((q, s) => { let f = path.join(ROOT, q.url.split('?')[0]); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, d) => { s.writeHead(e ? 404 : 200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); s.end(d); }); });
-await new Promise((r) => srv.listen(0, r));
-const exe = fs.readdirSync('/opt/pw-browsers').find((d) => d.startsWith('chromium-'));
-const browser = await chromium.launch({ executablePath: `/opt/pw-browsers/${exe}/chrome-linux64/chrome`, args: ['--no-sandbox', '--disable-gpu'] });
+import fs from 'node:fs';
+import { serve, launch } from './page.mjs';
+const OUT = process.argv[2];
+const srv = await serve();
+
+const browser = await launch();
 const page = await browser.newPage({ viewport: { width: 1360, height: 860 } });
 let bad = 0; const check = (ok, msg) => { console.log(ok ? 'ok  ' : 'FAIL', msg); if (!ok) bad++; };
 page.on('pageerror', (e) => check(false, 'page error: ' + e.message));

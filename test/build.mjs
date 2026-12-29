@@ -16,3 +16,4 @@ const { buildSandbox } = await import('../src/missions/sandbox.js');
 const sb = buildSandbox(); console.log(`sandbox: ${sb.targets.length} targets, ${sb.flags.length} flags, hosts: ${Object.keys(sb.w.hosts).join(',')}`); sb.w.dispose();
 const { buildLive, RedTeam } = await import('../src/missions/live.js');
 const L = buildLive({ speed: 0.001 }); const rt = new RedTeam(L.w, L.web, {}); console.log('live hosts:', Object.keys(L.w.hosts).join(',')); L.w.dispose(); void rt;
+process.exit(ok === MISSIONS.length ? 0 : 1);

@@ -1,14 +1,12 @@
 /* Walks the campaign screens in a real browser. Screenshots go to the folder given as the first argument.
    The second argument picks a half (early or late), so both can run at the same time. */
-import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
-import { chromium } from 'playwright-core';
+import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
+import { serve, launch } from './page.mjs';
 const PART = process.argv[3] || 'all';
-const OUT = process.argv[2] || '/tmp/story-shots'; fs.mkdirSync(OUT, { recursive: true });
-const ROOT = new URL('../static/', import.meta.url).pathname, MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.png': 'image/png', '.woff2': 'font/woff2' };
-const srv = http.createServer((q, r) => fs.readFile(path.join(ROOT, q.url === '/' ? 'index.html' : q.url.split('?')[0]), (e, d) => { r.writeHead(e ? 404 : 200, { 'Content-Type': MIME[path.extname(q.url)] || 'text/html' }); r.end(d || ''); }));
-await new Promise((r) => srv.listen(0, r));
-const exe = fs.readdirSync('/opt/pw-browsers').find((d) => d.startsWith('chromium-'));
-const b = await chromium.launch({ executablePath: `/opt/pw-browsers/${exe}/chrome-linux64/chrome`, args: ['--no-sandbox', '--disable-gpu'] });
+const OUT = process.argv[2] || path.join(os.tmpdir(), 'breachpoint-story'); fs.mkdirSync(OUT, { recursive: true });
+const srv = await serve();
+
+const b = await launch();
 const page = await b.newPage({ viewport: { width: 1360, height: 860 } }); const errs = [];
 page.on('console', (m) => m.type() === 'error' && !/favicon|404/.test(m.text()) && errs.push(m.text())); page.on('pageerror', (e) => errs.push(e.message));
 await page.addInitScript(() => { localStorage.setItem('bp-tour', 'done'); localStorage.setItem('bp-tour-done', '1'); });

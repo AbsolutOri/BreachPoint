@@ -1,12 +1,37 @@
-/* opens the built app in a headless browser, past the tour, for the UI tests. gl: with WebGL drawn by the processor */
-import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
+/* Shared by the UI tests: a small web server for static/, a headless browser, and the app opened past the tour. */
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
-const ROOT = new URL('../static/', import.meta.url).pathname;
+
+const ROOT = fileURLToPath(new URL('../static/', import.meta.url));
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.woff2': 'font/woff2', '.png': 'image/png', '.webp': 'image/webp' };
+
+export async function serve() {
+  const srv = http.createServer((req, res) => {
+    let file = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
+    if (/[\\/]$/.test(file)) file += 'index.html';
+    fs.readFile(file, (err, data) => {
+      res.writeHead(err ? 404 : 200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' });
+      res.end(data || '');
+    });
+  });
+  await new Promise((done) => srv.listen(0, done));
+  return srv;
+}
+
+/* Uses Edge on Windows and Chrome elsewhere. Set CHROME_PATH to use another Chromium. */
+export function launch(gl = false) {
+  const exe = process.env.CHROME_PATH;
+  const which = exe ? { executablePath: exe } : { channel: process.platform === 'win32' ? 'msedge' : 'chrome' };
+  const gpu = gl ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : ['--disable-gpu'];
+  return chromium.launch({ ...which, args: ['--no-sandbox', '--force-color-profile=srgb', ...gpu] });
+}
+
+/* gl: WebGL drawn by the processor */
 export async function openApp({ width = 1360, height = 860, store = {}, dir, tour = false, gl = false } = {}) {
-  const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); r.end(d || ''); }); }); await new Promise((r) => srv.listen(0, r));
-  const exe = fs.readdirSync('/opt/pw-browsers').find((d) => d.startsWith('chromium-'));
-  const browser = await chromium.launch({ executablePath: `/opt/pw-browsers/${exe}/chrome-linux64/chrome`, args: ['--no-sandbox', '--force-color-profile=srgb', ...(gl ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : ['--disable-gpu'])] });
+  const srv = await serve(), browser = await launch(gl);
   const page = await browser.newPage({ viewport: { width, height } }); page.setDefaultTimeout(8000); const errs = [];
   page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); }); page.on('pageerror', (e) => errs.push(e.message));
   await page.addInitScript((s) => { if (!localStorage.getItem('t-init')) { localStorage.setItem('t-init', '1'); for (const [k, v] of Object.entries(s)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } }, { ...(tour ? {} : { 'bp-tour': 'done' }), ...store });

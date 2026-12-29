@@ -1,17 +1,30 @@
 {
   "name": "breachpoint",
   "version": "0.4.1",
-  "description": "Breachpoint — learn cybersecurity by doing it (attack & defense) in a safe simulated lab (TAyriBox). Electron desktop app.",
+  "description": "Learn cybersecurity by attacking and defending a simulated network.",
   "main": "src/main.cjs",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
     "start": "electron .",
+    "test": "node test/run.mjs",
+    "test:ui": "npm run bundle && node test/run.mjs ui",
     "bundle": "esbuild src/ui/app.js --bundle --minify --format=iife --outfile=static/bundle.js",
     "dist": "npm run bundle && electron-builder --win"
   },
-  "keywords": [],
+  "keywords": [
+    "cybersecurity",
+    "security-training",
+    "ctf",
+    "learning",
+    "simulation",
+    "terminal",
+    "electron"
+  ],
   "author": "ApparentlyDumb",
-  "license": "ISC",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AbsolutOri/BreachPoint.git"
+  },
   "devDependencies": {
     "@fontsource/ibm-plex-sans": "^6.0.0",
     "@fontsource/jetbrains-mono": "^6.0.0",

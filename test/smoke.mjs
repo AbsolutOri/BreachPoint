@@ -36,6 +36,9 @@ await t('redirect and read', 'echo "secret note" > /tmp/n.txt && cat /tmp/n.txt'
 await t('awk passwd', "awk -F: '{print $1}' /etc/passwd | grep root", /root/);
 await t('ufw needs root', 'ufw status', /root|sudo/i);
 await t('sudo ufw status', 'sudo ufw status', /Status:/);
+// the learner's own machine has no SSH server, so log in to the shop first
+await run('ssh deploy@shop.tayri.lab');
+await t('sshd_config before the edit', 'grep ^PermitRootLogin /etc/ssh/sshd_config', /PermitRootLogin yes/);
 await t('sed edit sshd', `sudo sed -i 's/^PermitRootLogin yes/PermitRootLogin no/' /etc/ssh/sshd_config && grep PermitRootLogin /etc/ssh/sshd_config`, /PermitRootLogin no/);
 
 const pass = tests.filter((x) => x[0]).length;

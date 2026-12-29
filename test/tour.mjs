@@ -1,16 +1,13 @@
 /* Plays the guided tour in a headless browser, the way a new player would.
    node test/tour.mjs [folder for screenshots] [--show] [--size=1024x680] [--theme=graphite]   (--show presses "Show me" instead of doing each task) */
-import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
-import { chromium } from 'playwright-core';
+import fs from 'node:fs';
+import { serve, launch } from './page.mjs';
 const args = process.argv.slice(2), dir = args.find((a) => !a.startsWith('--')), useShow = args.includes('--show');
 const [width, height] = (args.find((a) => a.startsWith('--size='))?.slice(7) || '1360x860').split('x').map(Number);
 const theme = args.find((a) => a.startsWith('--theme='))?.slice(8) || 'daylight';
-const ROOT = new URL('../static/', import.meta.url).pathname;
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.woff2': 'font/woff2', '.png': 'image/png', '.webp': 'image/webp' };
-const srv = http.createServer((req, res) => { let f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, d) => { if (e) { res.writeHead(404); res.end('nf'); } else { res.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); res.end(d); } }); });
-await new Promise((r) => srv.listen(0, r)); const url = `http://localhost:${srv.address().port}/index.html`;
-const exe = fs.readdirSync('/opt/pw-browsers').find((d) => d.startsWith('chromium-'));
-const browser = await chromium.launch({ executablePath: `/opt/pw-browsers/${exe}/chrome-linux64/chrome`, args: ['--no-sandbox', '--disable-gpu', '--force-color-profile=srgb'] });
+const srv = await serve();
+const url = `http://localhost:${srv.address().port}/index.html`;
+const browser = await launch();
 const page = await browser.newPage({ viewport: { width, height } });
 const errs = []; page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); }); page.on('pageerror', (e) => errs.push(e.message));
 if (dir) fs.mkdirSync(dir, { recursive: true });

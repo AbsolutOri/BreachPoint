@@ -1,7 +1,7 @@
 /* The rank card and the certificates: drawn, saved as a file, and fair about what they claim.
    node test/card-ui.mjs [folder] [theme] */
-import fs from 'node:fs'; import { openApp } from './page.mjs';
-const { MISSIONS } = await import('../src/missions/missions.js'); const dir = process.argv[2] || '/tmp/cards', theme = process.argv[3] || 'crimson';
+import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { openApp } from './page.mjs';
+const { MISSIONS } = await import('../src/missions/missions.js'); const dir = process.argv[2] || path.join(os.tmpdir(), 'breachpoint-cards'), theme = process.argv[3] || 'crimson';
 const ids = MISSIONS.filter((m) => ['Forensics', 'Attack', 'Foundations'].includes(m.track)).map((m) => m.id).concat(['net-address', 'net-ports', 'def-harden']);
 const { page, must, shot, done } = await openApp({ dir, store: { 'bp-theme': theme, 'ch-done': ids, 'bp-bosses': { ash: { wins: 1, level: 'standard', secs: 200, kept: 9, of: 10, grade: 'Clean' } }, 'bp-progress': { v: 1, awards: { 'boss:ash': 250, 'boss:moth': 250 }, days: { '2026-12-26': { secs: 80, tries: 1 } }, stats: {}, got: { 'track-forensics': Date.UTC(2026, 11, 28) } } } });
 const js = (f, a) => page.evaluate(f, a), save = async (n) => { const [d] = await Promise.all([page.waitForEvent('download'), page.click('.page.on .cd-save')]); await d.saveAs(`${dir}/${n}.png`); const b = fs.readFileSync(`${dir}/${n}.png`); return { name: d.suggestedFilename(), w: b.readUInt32BE(16), h: b.readUInt32BE(20), png: b.toString('latin1', 1, 4) === 'PNG' }; };

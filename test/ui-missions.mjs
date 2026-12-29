@@ -1,11 +1,10 @@
 /* Drives the mission screens in a headless browser with real key presses.
    node test/ui-missions.mjs [folder for screenshots] [theme] */
-import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
-import { chromium } from 'playwright-core';
-const [dir, theme = 'crimson'] = process.argv.slice(2); const ROOT = new URL('../static/', import.meta.url).pathname;
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.woff2': 'font/woff2', '.png': 'image/png', '.webp': 'image/webp' };
-const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); r.end(d || ''); }); }); await new Promise((r) => srv.listen(0, r));
-const exe = fs.readdirSync('/opt/pw-browsers').find((d) => d.startsWith('chromium-')); const browser = await chromium.launch({ executablePath: `/opt/pw-browsers/${exe}/chrome-linux64/chrome`, args: ['--no-sandbox', '--disable-gpu', '--force-color-profile=srgb'] });
+import fs from 'node:fs';
+import { serve, launch } from './page.mjs';
+const [dir, theme = 'crimson'] = process.argv.slice(2);
+const srv = await serve();
+const browser = await launch();
 const page = await browser.newPage({ viewport: { width: 1360, height: 860 } }); page.setDefaultTimeout(8000); const errs = []; page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); }); page.on('pageerror', (e) => errs.push(e.message));
 if (dir) fs.mkdirSync(dir, { recursive: true }); const shot = async (n) => { if (dir) await page.screenshot({ path: `${dir}/${n}.png` }); };
 const must = (ok, t) => { console.log(ok ? 'ok    ' : 'FAILED', t); if (!ok) errs.push(t); };
