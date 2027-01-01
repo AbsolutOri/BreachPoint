@@ -4,9 +4,10 @@ import { WHISPER } from './whisper.js';
 import { WARDEN } from './warden.js';
 import { TENANT } from './tenant.js';
 import { ROT } from './rot.js';
+import { ECHO } from './echo.js';
 import { ASH } from './ash.js';
 
 /* one for every mission category, in the order of TRACKS */
-export const BOSSES = [MOTH, BLACKOUT, WHISPER, WARDEN, TENANT, ROT, ASH];
+export const BOSSES = [MOTH, BLACKOUT, WHISPER, WARDEN, TENANT, ROT, ECHO, ASH];
 export const bossOf = (track) => BOSSES.find((b) => b.track === track);
 export const bossById = (id) => BOSSES.find((b) => b.id === id);

@@ -171,6 +171,8 @@ export function LessonApp(session, wm, { again, next }) {
       h('button', { class: 'kbtn main', onclick: () => wm.may('run:Next mission') && n.go() }, n.button),
     );
   };
+  /* purple team missions: which side of the attack you are on */
+  const sides = h('div', { class: 'sides' }, h('span', {}, 'Attack'), h('span', {}, 'Defend'));
   let rows = [],
     doneCount = -1,
     was = [];
@@ -211,6 +213,7 @@ export function LessonApp(session, wm, { again, next }) {
     });
     if (level !== 'expert') [head.firstChild, ...stepsEl.querySelectorAll('.do, .hint')].forEach((b) => linkTerms(b));
     stepsEl.append(h('li', { class: 'later tiny muted' }));
+    if (session.w.purple) head.append(sides);
   };
   const picker = DifficultyPicker({
     compact: true,
@@ -263,6 +266,7 @@ export function LessonApp(session, wm, { again, next }) {
       s.row.classList.toggle('active', !expert && i === firstOpen);
       s.row.hidden = !ok[i] && (expert || (session.level === 'beginner' && i !== firstOpen));
     });
+    [...sides.children].forEach((n, i) => n.classList.toggle('on', (session.w.purple?.side === 'blue') === !!i));
     const later = session.level === 'beginner' ? rows.filter((s) => s.row.hidden).length : 0;
     const more = later === 1 ? 'One more step after this.' : `${later} more steps after this.`;
     stepsEl.lastChild.hidden = !later;
@@ -309,7 +313,7 @@ export function LessonApp(session, wm, { again, next }) {
   session.onCheck = refresh;
   refresh();
   return {
-    icon: m.track === 'Defense' ? ICON.shield : m.track === 'Attack' ? ICON.target : ICON.book,
+    icon: m.track === 'Defense' ? ICON.shield : ['Attack', 'Purple Team'].includes(m.track) ? ICON.target : ICON.book,
     title: 'Lesson',
     sub: m.title,
     node,
@@ -544,6 +548,7 @@ export function MapApp(session, wm) {
       (hh.kind === 'you' ? ' you' : '') +
       (hh.down ? ' down' : '') +
       (hh.isolated ? ' iso' : '') +
+      (hh.kind === 'foe' ? ' owned' : '') +
       (hh.sessions.some((sx) => /203\.0\.113|198\.51/.test(sx.src)) || hh._owned ? ' owned' : '');
     const now = JSON.stringify([pos, wires, hosts.map((hh) => [hh.name, cls(hh), hh.ips[0]])]);
     if (now === drawn) return;

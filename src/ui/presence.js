@@ -192,6 +192,35 @@ const FORMS = {
     for (let k = 0; k < 4; k++)
       grow(W * (0.5 + (k - 1.5) * 0.09), H / 2, k < 2 ? Math.PI + (k - 0.5) * 0.8 : (k - 2.5) * 0.8, L, 1, k * 101 + 5);
   },
+  /* rings from two places: what you send out, and the same thing coming back a moment later */
+  echo(c, W, H, t, s, ink, hot) {
+    const d = W * (0.1 + 0.03 * Math.sin(t * 0.3)),
+      R = Math.min(W * 0.34, H * 0.95),
+      n = 7;
+    for (const side of [-1, 1])
+      for (let k = 0; k < n; k++) {
+        const late = side > 0 ? 0.13 * (1 - s.fury * 0.7) : 0,
+          u = (((t * (0.09 + 0.05 * s.fury) - late + k / n) % 1) + 1) % 1,
+          r = R * u * (1 + 0.25 * s.struck),
+          a = (1 - u) * (0.15 + 0.6 * Math.min(1, u * 5)),
+          gaps = side > 0 ? 1 - s.hp : 0;
+        for (let q = 0; q < 24; q++) {
+          if (seeded(q + k * 31) < gaps * 0.85) continue;
+          const from = (q / 24) * TAU;
+          c.beginPath();
+          c.arc(W / 2 + side * d, H / 2, Math.max(0.5, r), from, from + TAU / 24 + 0.01);
+          c.lineWidth = 1 + 1.6 * (1 - u);
+          c.strokeStyle = side > 0 && s.fury > 0.15 ? hot(a) : ink(a * (side > 0 ? 0.6 : 1));
+          c.stroke();
+        }
+      }
+    for (const side of [-1, 1]) {
+      c.fillStyle = side > 0 ? hot(0.35 + 0.6 * s.fury) : ink(0.9);
+      c.beginPath();
+      c.arc(W / 2 + side * d, H / 2, 2.6 + 1.2 * Math.abs(Math.sin(t * 2 - (side > 0 ? 0.8 : 0))), 0, TAU);
+      c.fill();
+    }
+  },
   /* a sheet of paper that burns from the edge, and what rises from it */
   ash(c, W, H, t, s, ink, hot) {
     const w = Math.min(W * 0.5, H * 2.6),

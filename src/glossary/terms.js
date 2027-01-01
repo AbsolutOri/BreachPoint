@@ -1133,6 +1133,20 @@ t('dns-tunnel', 'Attack', 'DNS tunnel', 'Smuggling data out of a network inside 
 });
 
 /* ================= DEFENSE ================= */
+t(
+  'purple-team',
+  'Defense',
+  'Purple team',
+  'Red and blue team working together on the same attack: one side carries it out, the other learns to see it and stop it, and then they try again.',
+  { names: ['purple team', 'purple teaming'], see: ['red-team', 'blue-team', 'cmd:replay'] },
+);
+t(
+  'revocation',
+  'Defense',
+  'Revocation',
+  'Declaring a key, password or session invalid, so that nobody can use it any more, whoever has a copy.',
+  { names: ['revocation', 'revoke', 'revoked'], see: ['ssh-key', 'cookie', 'credentials'] },
+);
 t('blue-team', 'Defense', 'Blue team', 'The people who defend: they watch, harden and respond.', {
   names: ['blue team'],
   see: ['red-team', 'soc'],

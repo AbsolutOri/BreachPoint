@@ -67,6 +67,14 @@ const MAP = {
     'process-tree $vol memory-image, fileless encoding $base64 $iconv, process-tree $vol pid, memory-image $vol socket, memory-image $vol, $strings memory-image',
   'for-timeline':
     'timeline $fls $mactime, timeline web-shell $grep, web-shell $icat log, timestomping timeline $istat, deleted-file $icat $fls, evidence $nano $labcheck, $labcheck',
+  'pt-key':
+    '$gobuster wordlist $curl, ssh-key $curl $chmod, ssh-key $ssh, $defend purple-team, $grep log http-status, $rm $replay, revocation ssh-key $sed, $labcheck purple-team',
+  'pt-session':
+    'escaping html $curl, $python3 http, xss cookie $curl, cookie $curl, $defend purple-team, log http $grep, escaping xss $sed, revocation cookie $rm, $labcheck purple-team',
+  'pt-jump':
+    'credentials $ssh, $ls $cat, lateral-movement ssh-key $ssh, $defend purple-team, log lateral-movement $grep, segmentation least-privilege $ufw, $replay purple-team, revocation $passwd, $labcheck purple-team',
+  'pt-backdoor':
+    'command-injection sudoers $curl, ssh-key $tee command-injection, root $ssh, backdoor persistence $useradd, backdoor $ssh $sudo, $defend purple-team, log sudoers $grep, sudoers $sed $systemctl, persistence backdoor $userdel, $labcheck purple-team',
   'nd-arp':
     'mitm $traceroute hop, arp-spoofing mac-address $ip, arp-spoofing $tcpdump, mac-address arp, arp $ip, $traceroute mitm, $labcheck arp-spoofing',
 };

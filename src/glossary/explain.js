@@ -242,7 +242,7 @@ const SPEC = {
   groups: { a: 'the user to look up' },
   sudo: { o: { '-l': 'list what you may run with sudo, instead of running something' } },
   su: { o: { '-': 'start in their home folder, as if they had just logged in' }, a: 'the user to become' },
-  passwd: { a: 'whose password to change' },
+  passwd: { o: { '-l': 'lock it, so that no password fits' }, a: 'whose password to change' },
   usermod: {
     o: { '-L': 'lock the password', '-U': 'unlock the password', '-s': ['the shell this user gets'] },
     a: 'the account to change',

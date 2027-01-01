@@ -24,6 +24,7 @@ import {
 import { MAN } from './man.js';
 import { installNet } from './netcmds.js';
 import { cidr } from './net.js';
+import { installPurple } from './purple.js';
 import { installForensics, FORENSIC_BIN, isBinary } from './forensics.js';
 import { describe } from './disk.js';
 
@@ -1591,6 +1592,7 @@ def('fail2ban-client', (x) => {
 /* ================= network ================= */
 installNet({ def, opt, E });
 installForensics({ def, opt, E });
+installPurple({ def, E });
 def('whois', (x) => {
   const r = x.w.whois?.[x.args[0]];
   if (!r) throw E(`No match for "${x.args[0] || ''}".`);

@@ -79,7 +79,9 @@ export class ShopSite {
     return `<!doctype html><title>${esc(title)}</title><style>${CSS}</style><header><b>Tayri Gear</b><a href="/">Shop</a><a href="/reviews">Reviews</a><a href="/search">Search</a>${s ? `<a href="/invoice?id=${this.db.exec('SELECT id FROM invoices WHERE owner=?', [s.name])[0]?.values[0][0] ?? 1041}">My invoice</a>${s.role === 'admin' ? '<a href="/admin">Admin</a>' : ''}<a href="/logout">Log out ${esc(s.name)}</a>` : '<a href="/login">Log in</a>'}</header><main>${body}</main>`;
   }
   async handle(q, h) {
-    const s = this.sess[q.cookies.session],
+    /* with sessDir, sessions are files on the server, as PHP keeps them: without its file a session is over */
+    const sid = q.cookies.session,
+      s = !this.o.sessDir || h.fs.get(`${this.o.sessDir}/sess_${sid}`) ? this.sess[sid] : undefined,
       P = (t, b, x = {}) => ({ body: this.page(t, b, s), ...x }),
       go = (to, hd = {}) => ({ status: 302, headers: { Location: to, ...hd }, body: '' });
     const tidy = (x) => esc(x);
@@ -142,6 +144,8 @@ export class ShopSite {
         const [, name, role] = r.rows[0],
           sid = md5(String(Math.random()));
         this.sess[sid] = { name, role };
+        if (this.o.sessDir)
+          h.fs.put(`${this.o.sessDir}/sess_${sid}`, `user|${name};role|${role};\n`, { owner: 'www-data', mode: 0o600 });
         h.w.emit('weblogin', { user: name, role, sqli: /['"]/.test(user), ip: q.ip });
         return go(role === 'admin' ? '/admin' : '/', { 'Set-Cookie': `session=${sid}` });
       }

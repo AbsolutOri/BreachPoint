@@ -384,6 +384,40 @@ l(
   'It checks the result, not the road. There is often more than one right way to fix something.',
 );
 l(
+  'cmd:python3',
+  'With -m http.server it turns the current folder into a small website, and prints one line for every request that arrives. An attacker uses it to hand out files, or to read what a stolen page sends home: it is all in the address of the request.',
+  [['python3 -m http.server 8000', 'listen for web requests on port 8000']],
+  'It keeps running and holds the terminal. Work on in a second one, and stop it with Ctrl+C.',
+);
+l(
+  'cmd:passwd',
+  'It asks for the new password twice and stores only its hash, in /etc/shadow. Everybody may change their own. Root may change any, without knowing the old one.',
+  [
+    ['passwd', 'change your own password'],
+    ['sudo passwd deploy', 'give another account a new one'],
+    ['sudo passwd -l deploy', 'lock an account, so that no password fits'],
+  ],
+  'Nothing appears while you type. That is on purpose.',
+);
+l(
+  'cmd:useradd',
+  'It adds a line to /etc/passwd and makes a home folder. The new account has no password yet, so nobody can log in to it before passwd sets one.',
+  [['sudo useradd nora', 'create an account']],
+  'Defenders read /etc/passwd as well. An account nobody can explain is one of the first things they look for.',
+);
+l(
+  'cmd:defend',
+  'It ends the sessions you opened as the attacker and opens a shell on the defense console. What you changed on the other machines stays as it is. Then your attack is played once from a foreign address, so that it stands in the logs for you to find.',
+  [['defend', 'change sides once you have the prize']],
+  'The command exit takes you back to the machine of the attacker, in case you want to try something by hand.',
+);
+l(
+  'cmd:replay',
+  'While you attacked, your commands and the passwords you typed were written down. replay types them again, each time from a new address. It keeps what you had already stolen, and if a trick now shows a new password or session, it uses the new one.',
+  [['replay', 'does my attack still work?']],
+  'If it is stopped at the first command, that does not mean everything is repaired. labcheck also looks at the weaknesses behind it.',
+);
+l(
   'cmd:ufw',
   'It keeps an ordered list of rules. For each new connection it reads them from top to bottom, and the first rule that fits decides. If none fits, the default applies. "ufw route" rules are for traffic that passes through the machine to somewhere else.',
   [
@@ -1607,6 +1641,21 @@ l(
 );
 
 /* ================= DEFENSE ================= */
+l(
+  'purple-team',
+  'You repeat one attack until the defense holds. Attack, look at what the logs and alerts showed, repair, and run exactly the same attack again. That answers two questions no checklist can: would we have seen it, and does the repair really stop it?',
+  [['replay', 'run the same attack again after a repair']],
+  'Blocking the address of the attacker stops one machine, not the attack. It works again from the next address.',
+);
+l(
+  'revocation',
+  'Deleting a leaked secret from the place where it leaked changes nothing for the person who already copied it. What has to change is the side that accepts it: take the key off the list, set a new password, or end the session.',
+  [
+    ["sudo sed -i '/laptop/d' /home/deploy/.ssh/authorized_keys", 'this key opens nothing any more'],
+    ['sudo passwd deploy', 'the old password is worthless'],
+  ],
+  'Changing a password often leaves open sessions alive. End those as well.',
+);
 l(
   'blue-team',
   'Before an attack it hardens systems and sets up logging. During one it detects, blocks and cleans up. Afterwards it learns from what happened. In live defense mode that is you.',

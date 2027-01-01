@@ -130,6 +130,19 @@ export const GOALS = {
   'privesc-cron': {
     goal: 'You are **deploy** on the web server (password `dragon2025`), without sudo. Something on this machine runs as root every few seconds. Use it to become root and submit the flag.',
   },
+  'pt-key': {
+    goal: 'The website at `shop.tayri.lab` still has an old folder that should be gone. Use what is in it to read `customers.csv` in the home folder of **deploy**. Then type `defend`, and stop your own attack on **web01** (`ssh ops@web01`). The key of the nightly build has to keep working. `replay` plays your attack back, and `labcheck` gives you the flag.',
+  },
+  'pt-session': {
+    goal: 'The administrator of `shop.tayri.lab` reads new reviews every few seconds, and the shop prints them as they were written. Get the customer export on `/admin` without a password. Your address is `10.10.14.5`. Then type `defend`, and stop your own attack on **web01** (`ssh ops@web01`). Sessions are kept in `/var/lib/php/sessions`. `replay` plays your attack back, and `labcheck` gives you the flag.',
+  },
+  'pt-jump': {
+    goal: 'The leaked login **deploy** with **dragon2025** still works on `shop.tayri.lab`. Use it to read the payroll in `/srv/payroll` on a machine behind it. Then type `defend`. On **files01**, SSH may only come from your console, `10.10.20.5`, and port 873 must stay open for web01, `10.10.20.20`. The leaked password must be worthless. `replay` plays your attack back, and `labcheck` gives you the flag.',
+  },
+  'pt-backdoor': {
+    goal: 'Become root on `shop.tayri.lab` through the ping tool at `/admin/ping`, read `/root/vault/cards.csv`, and leave at least two ways back in. Use one of them to read the file again. Then type `defend`, close the hole on **web01** (`ssh ops@web01`) and remove every trace of yourself. The key of the office stays. `replay` plays your attack back, and `labcheck` gives you the flag.',
+    must: [4],
+  },
   'for-image': {
     goal: 'A USB stick is plugged in, and `~/case/label.txt` describes it. Without changing one byte of it, make an identical copy in your home folder, open only the copy, read-only, and submit the flag from the handover note. `labcheck` shows what would not hold up in court.',
     must: [1, 2, 5],

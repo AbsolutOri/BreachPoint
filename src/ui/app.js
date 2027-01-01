@@ -188,6 +188,12 @@ function startMission(m, run = {}) {
   });
   wm.open(lesson, { ws: 0, tag: m.track.toLowerCase() });
   const term = newTerm(0);
+  if (m.track === 'Purple Team') {
+    const s = session;
+    w.on((e) => {
+      if (e.type === 'defend') s.entry = { host: 'soc', user: 'analyst' }; // new terminals open on this side now
+    });
+  }
   // defense/hunt missions get the SOC tools on ws2
   if (r.siem || m.siem || m.track === 'Defense') {
     wm.open(LogApp(session, wm), { ws: 1, tag: 'logs' });

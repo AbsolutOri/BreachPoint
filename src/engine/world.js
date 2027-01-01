@@ -78,7 +78,7 @@ export class World {
     this.timers.add(id);
   }
   async sleep(ms, signal) {
-    let left = ms * this.speed;
+    let left = signal?.hurry ? 1 : ms * this.speed; // hurry: an attack that is played back
     do {
       const step = Math.min(left, 200);
       await new Promise((r) => setTimeout(r, step));

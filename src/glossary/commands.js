@@ -397,6 +397,14 @@ export const CMD = {
     'Checks your work in missions where you fix something, and gives you the flag when everything is right. This command belongs to Breachpoint.',
     { see: ['cmd:submit', 'hardening'] },
   ),
+  defend: c(
+    'Changes sides in a purple team mission. You leave the machine of the attacker and sit down at the defense console of the same network. This command belongs to Breachpoint.',
+    { see: ['purple-team', 'cmd:replay'] },
+  ),
+  replay: c(
+    'Plays your own attack back against the network you now defend, from a new address. It shows what each of your commands still gets. This command belongs to Breachpoint.',
+    { see: ['purple-team', 'cmd:defend', 'cmd:labcheck'] },
+  ),
   newip: c(
     'Gives you a different lab address after a defender blocks you. It belongs to Breachpoint, and shows why blocking one address is rarely enough.',
     { see: ['ip-address', 'firewall'] },
@@ -535,7 +543,7 @@ export const CMD = {
 /* Names that are also everyday English words. In running text they only become
    links where they are clearly used as a command (see match.js). */
 export const COMMON_WORDS = new Set(
-  'find cut sort who last file type which for while if function help man history clear exit logout host hostname date top kill id head tail less more touch service free strings true false export env uptime isolate submit edit stat groups diff ip w ss su answer arp mtr sh dash cat python bash ping echo'.split(
+  'find cut sort who last file type which for while if function help man history clear exit logout host hostname date top kill id head tail less more touch service free strings true false export env uptime isolate submit edit stat groups diff ip w ss su answer arp mtr sh dash cat python bash ping echo defend replay'.split(
     ' ',
   ),
 );

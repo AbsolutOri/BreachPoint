@@ -43,7 +43,7 @@ await js(() => {
 });
 await page.waitForSelector('.cd-pic');
 await page.waitForTimeout(700);
-must((await page.locator('.cd-list button:disabled').count()) === 4, 'unfinished categories have no certificate');
+must((await page.locator('.cd-list button:disabled').count()) === 5, 'unfinished categories have no certificate');
 await page.fill('.cd-name input', '');
 let f = await save('rank-noname');
 must(f.name === 'breachpoint-rank.png' && f.png, 'a card without a name works');

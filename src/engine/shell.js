@@ -139,6 +139,7 @@ export class Shell {
   constructor(world, host, user, o = {}) {
     this.w = world;
     this.quiet = o.quiet;
+    this.onTyped = o.onTyped; // for a shell nobody sits at: gets each command instead of the world's events
     this.frames = [];
     this.hist = [];
     this.last = 0;
@@ -271,9 +272,25 @@ export class Shell {
       out: (s) => {
         s = String(s);
         if (cap.length < 60000) cap += s;
+        if (rec) rec.out = cap;
         io.out(s);
       },
     };
+    /* what is typed, with the answers to questions such as a password. It is filled in while the command runs. */
+    const rec =
+      top && line.trim()
+        ? { line: line.trim(), host: at.h.name, user: at.u.name, sh: this, typed: [], out: '', code: null, now: null }
+        : null;
+    if (rec) {
+      if (io.prompt)
+        o.prompt = async (...a) => {
+          const v = await io.prompt(...a);
+          rec.typed.push(v);
+          return v;
+        };
+      if (this.onTyped) this.onTyped(rec);
+      else this.w.emit('typed', { cmd: rec });
+    }
     try {
       if (!this.checkAlive(o.out)) return this.last;
       if (/^\s*(for|while|until|if|case|function)\s/.test(line))
@@ -298,16 +315,20 @@ export class Shell {
         this.last = 1;
       }
     }
-    if (top && line.trim())
-      this.w.emit('cmd', {
-        line: line.trim(),
-        host: at.h.name,
-        user: at.u.name,
-        out: strip(cap),
-        code: this.last,
-        cwd: this.f.cwd,
-        now: { host: this.f.h.name, user: this.f.u.name },
-      });
+    if (rec) {
+      rec.code = this.last;
+      rec.now = { host: this.f.h.name, user: this.f.u.name };
+      if (!this.onTyped)
+        this.w.emit('cmd', {
+          line: rec.line,
+          host: rec.host,
+          user: rec.user,
+          out: strip(cap),
+          code: this.last,
+          cwd: this.f.cwd,
+          now: rec.now,
+        });
+    }
     return this.last;
   }
   async pipe(cmds, i, stdin, io) {

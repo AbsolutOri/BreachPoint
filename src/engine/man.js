@@ -269,6 +269,8 @@ export const MAN = {
   submit: m('Attack', 'hand in a flag you found', 'submit FLAG{...}', ['submit FLAG{example}']),
   answer: m('Help', 'answer a question in a mission step', 'answer YOUR ANSWER', ['answer 10.10.10.20']),
   labcheck: m('Help', 'check your work in a fix-it mission', 'labcheck', ['labcheck']),
+  defend: m('Help', 'change from the attacker to the defender', 'defend', ['defend']),
+  replay: m('Help', 'play your own attack back against your defense', 'replay', ['replay']),
   newip: m('Attack', 'move to another lab address after a block', 'newip', ['newip']),
   ufw: m(
     'Defense',

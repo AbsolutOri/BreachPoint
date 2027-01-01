@@ -31,6 +31,7 @@ Both fail if any test fails. GitHub runs `npm test` on Linux and Windows after e
 | `play.mjs`     | the first nine missions, start to finish            |
 | `missions.mjs` | the other missions, step by step                    |
 | `variants.mjs` | other correct ways to solve a step                  |
+| `purple.mjs`   | purple team missions played in unusual ways         |
 | `misuse.mjs`   | commands typed wrong                                |
 | `campaign.mjs` | the campaign, down every decision                   |
 | `bosses.mjs`   | winning and losing every boss fight, on every level |
@@ -49,6 +50,7 @@ Both fail if any test fails. GitHub runs `npm test` on Linux and Windows after e
 | `story-ui.mjs`     | campaign and difficulty screens             |
 | `boss-ui.mjs`      | boss fight screens                          |
 | `forensics-ui.mjs` | forensics screens                           |
+| `purple-ui.mjs`    | a purple team mission, both halves          |
 | `glossary-ui.mjs`  | the glossary                                |
 | `progress-ui.mjs`  | ranks and the daily challenge               |
 | `card-ui.mjs`      | the rank card and certificates              |
