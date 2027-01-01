@@ -25,7 +25,8 @@ breaks for you, open an issue.
   changes what happens later.
 - Live defense, where an attacker works through the network in real time and you have to stop them before they get
   the customer data.
-- Free play, with eight hidden flags to find and nobody telling you what to do.
+- Free play, with eight hidden flags to find and nobody telling you what to do. When you know that lab, ask for a
+  random network: it has a different way in every time, and a short code to play it again or send to a friend.
 - Three difficulty levels. Beginner explains every command, Expert only gives you the goal.
 - The Arch Knight, who shows you around the first time you open it. You can skip him.
 - A glossary: click an underlined word or press `F1`.

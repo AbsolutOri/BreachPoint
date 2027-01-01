@@ -38,6 +38,10 @@ export function buildSandbox() {
     conf: {},
     files: {
       '/home/deploy/user.txt': { c: `${F('web-user')}\n`, owner: 'deploy' },
+      '/home/deploy/todo.txt': {
+        c: 'Ask mira to change the password on files.tayri.lab. The one in use now is in every wordlist.\n',
+        owner: 'deploy',
+      },
       '/root/root.txt': { c: `${F('web-root')}\n`, owner: 'root', mode: 0o600 },
     },
   });
@@ -47,7 +51,7 @@ export function buildSandbox() {
     ips: ['10.10.10.30'],
     dns: ['files.tayri.lab'],
     role: 'File server',
-    users: { mira: { pass: pick(['password1', 'qwerty123', 'welcome2025']), groups: ['sudo'] } },
+    users: { mira: { pass: pick(['password1', 'dragon123', 'welcome2025']), groups: ['sudo'] } },
     services: [{ name: 'ssh' }],
     sudoers: ['mira ALL=(ALL) NOPASSWD: ALL'],
     files: {
@@ -61,6 +65,16 @@ export function buildSandbox() {
         owner: 'mira',
       },
       '/root/root.txt': { c: `${F('files-root')}\n`, owner: 'root', mode: 0o600 },
+      '/root/restore.txt': {
+        c: 'To restore the database, log in to it with:\n  ssh -i /root/.ssh/db_key dba@db01\n',
+        owner: 'root',
+        mode: 0o600,
+      },
+      '/root/.ssh/db_key': {
+        c: '-----BEGIN OPENSSH PRIVATE KEY-----\nKEY-files01-restore\n-----END OPENSSH PRIVATE KEY-----\n',
+        owner: 'root',
+        mode: 0o600,
+      },
     },
   });
 
@@ -69,7 +83,8 @@ export function buildSandbox() {
     ips: ['10.10.10.40'],
     role: 'Database',
     services: [{ name: 'ssh' }, { name: 'mysql', port: 3306, product: 'MySQL', version: '8.0.35', bind: '0.0.0.0' }],
-    users: { dba: { pass: strong() } },
+    users: { dba: { pass: strong(), keys: ['KEY-files01-restore root@files01'], groups: ['sudo'] } },
+    sudoers: ['dba ALL=(ALL) NOPASSWD: ALL'],
     files: { '/root/flag.txt': { c: `${F('db-root')}\n`, owner: 'root', mode: 0o600 } },
   });
 

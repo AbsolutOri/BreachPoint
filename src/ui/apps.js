@@ -3,7 +3,8 @@ import { ICON, roleIcon } from './icons.js';
 import { Terminal } from './term.js';
 import { runQuery } from '../engine/siem.js';
 import { MAN } from '../engine/man.js';
-import { progressOf, goalOf, mustOf, commandsIn } from '../missions/difficulty.js';
+import { progressOf, goalOf, mustOf, commandsIn, getLevel } from '../missions/difficulty.js';
+import { readCode, SIZES } from '../missions/random.js';
 import { DifficultyPicker } from './difficulty.js';
 import { addHintLinks, linkTerms } from './glossary.js';
 import { calm, flow, move, seen, T } from './motion.js';
@@ -536,10 +537,12 @@ export function MapApp(session, wm) {
         }),
       );
     else for (const hh of servers) for (const y of you) if (y.ips.some((i) => w.routable(i, hh.ips[0]))) wire(y, hh);
+    /* random networks: the cables further in */
+    for (const [a, b] of w.cables || []) if (pos[a] && pos[b]) wire(w.hosts[a], w.hosts[b]);
   };
   /* Machines and cables stay the same elements, so a change of state is a change you can see happen. */
   const render = () => {
-    const hosts = Object.values(w.hosts),
+    const hosts = Object.values(w.hosts).filter((hh) => !w.unseen?.has(hh.name)),
       W = node.clientWidth || 520,
       H = node.clientHeight || 360;
     plan(hosts, W, H);
@@ -578,7 +581,7 @@ export function MapApp(session, wm) {
       if (isNew && !first && seen(node)) move(l, [{ opacity: 0 }, { opacity: 1 }], { ms: 400 });
     }
     for (const [k, n] of nodes)
-      if (!w.hosts[k]) {
+      if (!pos[k]) {
         n.root.remove();
         nodes.delete(k);
       }
@@ -667,11 +670,81 @@ export function MapApp(session, wm) {
   };
 }
 
+/* new networks, and the code of this one to play it again or give to a friend */
+function netBar(session) {
+  const code = session.random?.code,
+    say = h('span', { class: 'tiny no', role: 'status' });
+  const field = h('input', {
+    class: 'mono',
+    placeholder: 'K7QF-3',
+    'aria-label': 'Network code',
+    maxlength: 8,
+    spellcheck: 'false',
+    oninput: () => (say.textContent = ''),
+    onkeydown: (e) => e.key === 'Enter' && go(),
+  });
+  const go = () => {
+    const c = readCode(field.value);
+    if (c) session.openNet(c);
+    else say.textContent = 'A code looks like K7QF-3.';
+  };
+  return h(
+    'div',
+    { class: 'netbar' },
+    code
+      ? h(
+          'div',
+          {},
+          h('span', {}, 'Random network ', h('b', { class: 'mono' }, code)),
+          h('button', { onclick: () => session.openNet(code) }, 'Start over'),
+        )
+      : null,
+    h(
+      'div',
+      {},
+      h('span', {}, code ? 'New network' : 'Random network'),
+      ...SIZES.map((n) => h('button', { onclick: () => session.openNet(n) }, `${n} machines`)),
+    ),
+    h('div', {}, h('span', {}, 'Play a code'), field, h('button', { onclick: go }, 'Open'), say),
+  );
+}
+/* what gets you to the first flag you do not have yet */
+function wayTo(stage) {
+  const typed = stage.steps.flatMap((s) => [s, ...(s.a || []).map((a) => ({ answer: a }))]);
+  return h(
+    'div',
+    { class: 'netway' },
+    h('div', { html: md(stage.say) }),
+    ...typed
+      .map((s, i) => {
+        const own = s.desk && !typed[i - 1]?.desk ? h('div', { class: 'tiny muted' }, 'In a second terminal:') : null;
+        const back = !s.desk && typed[i - 1]?.desk ? h('div', { class: 'tiny muted' }, 'Back in the first one:') : null;
+        return [
+          own || back,
+          s.answer
+            ? h('div', { class: 'tiny muted' }, 'password: ', h('code', {}, s.answer))
+            : h('code', { class: 'line' }, s.c, s.again ? h('span', { class: 'muted' }, '   (repeat)') : null),
+        ];
+      })
+      .flat(),
+    stage.steps.some((s) => s.c.includes('COOKIE'))
+      ? h('div', { class: 'tiny muted' }, 'COOKIE is the long value after session= in the answer to your login.')
+      : null,
+  );
+}
+
 export function ScoreApp(session, wm) {
-  const node = h('div', { class: 'score' });
-  let had = new Set(session.flagsFound);
+  const node = h('div', { class: 'score' }),
+    bar = session.openNet ? netBar(session) : null;
+  let had = new Set(session.flagsFound),
+    shown = null, // the flag whose way is open
+    drawn = '';
+  const state = () => `${session.flagsFound.size} ${getLevel()}`;
   const render = () => {
-    node.innerHTML = '';
+    drawn = state();
+    node.replaceChildren();
+    const next =
+      session.random && getLevel() !== 'expert' && session.random.stages.find((s) => !session.flagsFound.has(s.flag));
     const got = session.flagsFound,
       was = had;
     had = new Set(got);
@@ -680,6 +753,7 @@ export function ScoreApp(session, wm) {
         'div',
         { class: 'pad tiny muted' },
         `${got.size} of ${session.targets.length} flags found. Use  submit FLAG{...}  in the terminal.`,
+        session.random && !got.size ? ` Start with  nmap -sn ${session.random.range}` : '',
       ),
     );
     session.targets.forEach((t) => {
@@ -697,10 +771,26 @@ export function ScoreApp(session, wm) {
               ? h('div', { class: 'tiny', style: { color: 'var(--green)', fontFamily: 'var(--mono)' } }, t.flag)
               : null,
           ),
+          next?.flag === t.flag
+            ? h(
+                'button',
+                {
+                  class: 'how',
+                  'aria-expanded': String(shown === t.flag),
+                  onclick: () => {
+                    shown = shown === t.flag ? null : t.flag;
+                    render();
+                  },
+                },
+                shown === t.flag ? 'Hide' : 'Show me how',
+              )
+            : null,
           h('span', { class: 'st' }, has ? 'captured' : 'hidden'),
         ),
       );
+      if (next?.flag === t.flag && shown === t.flag) node.append(wayTo(next));
     });
+    if (bar) node.append(bar);
   };
   const off = session.w.on((e) => {
     if (e.type === 'flag') render();
@@ -711,7 +801,8 @@ export function ScoreApp(session, wm) {
     title: 'Flags',
     sub: `${session.flagsFound.size}/${session.targets.length}`,
     node,
-    focus: render,
+    /* a click focuses the window first: redrawing then would take the button from under the mouse */
+    focus: () => state() === drawn || render(),
     dispose: () => off(),
   };
 }
@@ -759,6 +850,8 @@ export function HelpApp() {
   <p>Press <strong>Next mission</strong> at the bottom of the lesson to go on. Until then the lab stays open, so look around as long as you like.</p>
   <h3>Your save</h3>
   <p>Progress and settings stay on this computer. Open the launcher and choose <strong>Save backup</strong> to keep them in a file, or to bring them to another computer.</p>
+  <h3>Random networks</h3>
+  <p>Choose <strong>TAyriBox random network</strong> in the launcher for a network nobody has seen, with its own way in. The <strong>Flags</strong> window on workspace 2 has its code: type the same code later, or give it to a friend, and the same network comes back. If you are stuck there, press <strong>Show me how</strong>.</p>
   <h3>Flags</h3>
   <p>Challenges hide a <code>FLAG{...}</code>. When you find one, hand it in with <code>submit FLAG{...}</code>.</p>`;
   node.querySelectorAll('p').forEach((p) => linkTerms(p));

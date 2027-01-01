@@ -24,42 +24,44 @@ Both fail if any test fails. GitHub runs `npm test` on Linux and Windows after e
 
 `npm test` runs these:
 
-| File           | What it checks                                      |
-| -------------- | --------------------------------------------------- |
-| `smoke.mjs`    | the simulated shell and network                     |
-| `build.mjs`    | every mission builds                                |
-| `play.mjs`     | the first nine missions, start to finish            |
-| `missions.mjs` | the other missions, step by step                    |
-| `variants.mjs` | other correct ways to solve a step                  |
-| `purple.mjs`   | purple team missions played in unusual ways         |
-| `misuse.mjs`   | commands typed wrong                                |
-| `campaign.mjs` | the campaign, down every decision                   |
-| `bosses.mjs`   | winning and losing every boss fight, on every level |
-| `live.mjs`     | how live defense can end                            |
-| `progress.mjs` | XP, old saves and a year of daily challenges        |
-| `next.mjs`     | where the next mission button leads                 |
-| `backup.mjs`   | save backups, damaged files and a full disk         |
-| `glossary.mjs` | every command has an entry, and no links are dead   |
-| `coach.mjs`    | the hints you get after a wrong command             |
+| File           | What it checks                                        |
+| -------------- | ----------------------------------------------------- |
+| `smoke.mjs`    | the simulated shell and network                       |
+| `build.mjs`    | every mission builds                                  |
+| `play.mjs`     | the first nine missions, start to finish              |
+| `missions.mjs` | the other missions, step by step                      |
+| `variants.mjs` | other correct ways to solve a step                    |
+| `purple.mjs`   | purple team missions played in unusual ways           |
+| `random.mjs`   | random networks, from the first scan to the last flag |
+| `misuse.mjs`   | commands typed wrong                                  |
+| `campaign.mjs` | the campaign, down every decision                     |
+| `bosses.mjs`   | winning and losing every boss fight, on every level   |
+| `live.mjs`     | how live defense can end                              |
+| `progress.mjs` | XP, old saves and a year of daily challenges          |
+| `next.mjs`     | where the next mission button leads                   |
+| `backup.mjs`   | save backups, damaged files and a full disk           |
+| `glossary.mjs` | every command has an entry, and no links are dead     |
+| `coach.mjs`    | the hints you get after a wrong command               |
 
 `npm run test:ui` runs these:
 
-| File               | What it checks                              |
-| ------------------ | ------------------------------------------- |
-| `ui.mjs`           | a walk through the whole app                |
-| `tour.mjs`         | the guided tour                             |
-| `ui-missions.mjs`  | mission screens                             |
-| `story-ui.mjs`     | campaign and difficulty screens             |
-| `boss-ui.mjs`      | boss fight screens                          |
-| `forensics-ui.mjs` | forensics screens                           |
-| `purple-ui.mjs`    | a purple team mission, both halves          |
-| `glossary-ui.mjs`  | the glossary                                |
-| `progress-ui.mjs`  | ranks and the daily challenge               |
-| `card-ui.mjs`      | the rank card and certificates              |
-| `comfort-ui.mjs`   | continue, search, text size, save backup    |
-| `sound.mjs`        | sound levels, mute and the mistake coach    |
-| `motion.mjs`       | typing and clicking during animations       |
-| `perf.mjs`         | time limits, so a slow PC can fail this one |
+| File               | What it checks                                |
+| ------------------ | --------------------------------------------- |
+| `ui.mjs`           | a walk through the whole app                  |
+| `tour.mjs`         | the guided tour                               |
+| `ui-missions.mjs`  | mission screens                               |
+| `story-ui.mjs`     | campaign and difficulty screens               |
+| `boss-ui.mjs`      | boss fight screens                            |
+| `forensics-ui.mjs` | forensics screens                             |
+| `purple-ui.mjs`    | a purple team mission, both halves            |
+| `random-ui.mjs`    | random networks: the flags window and the map |
+| `glossary-ui.mjs`  | the glossary                                  |
+| `progress-ui.mjs`  | ranks and the daily challenge                 |
+| `card-ui.mjs`      | the rank card and certificates                |
+| `comfort-ui.mjs`   | continue, search, text size, save backup      |
+| `sound.mjs`        | sound levels, mute and the mistake coach      |
+| `motion.mjs`       | typing and clicking during animations         |
+| `perf.mjs`         | time limits, so a slow PC can fail this one   |
 
 ## Layout
 

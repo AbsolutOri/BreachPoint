@@ -36,6 +36,9 @@ export const XP = {
   flag: 30,
   liveFirst: 200,
   liveDaily: 40,
+  net: 20, // every new network
+  netFirst: 150, // on top of it, the first time and then once a day
+  netDaily: 40,
   daily: (streak) => 75 + 10 * Math.min(Math.max(streak - 1, 0), 7),
 };
 
@@ -126,6 +129,15 @@ export function achievementsFor(missions, tracks) {
       150,
       (c) => c.stat('sweeps'),
       1,
+    ),
+    count(
+      'net-5',
+      'flag',
+      'Never the same twice',
+      'Clear 5 different random networks.',
+      100,
+      (c) => c.stat('networks'),
+      5,
     ),
     count('live-win', 'shield', 'Held the line', 'Win a live defense.', 50, (c) => c.stat('liveWins'), 1),
     count(
@@ -321,6 +333,19 @@ export class Progression {
   sweep() {
     this.bump('sweeps');
     return this.award('sweep', 0);
+  }
+  /* a flag in a random network: the XP comes when the whole network is cleared */
+  netFlag() {
+    this.bump('flags');
+    return this.award('net:flag', 0);
+  }
+  network(code) {
+    if (this.s.awards['net:' + code]) return 0;
+    this.bump('networks');
+    this.award('net:' + code, XP.net, 'Random network');
+    return this.s.awards['net:first']
+      ? this.award('net:' + this.today, XP.netDaily, 'Random network')
+      : this.award('net:first', XP.netFirst, 'Random network');
   }
   live({ win, clean }) {
     if (!win) return 0;

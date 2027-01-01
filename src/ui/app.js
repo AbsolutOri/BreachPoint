@@ -6,10 +6,11 @@ import { Session, newWorld } from './session.js';
 import { TermApp, LessonApp, LogApp, AlertApp, MapApp, ScoreApp, HelpApp, ICON_span } from './apps.js';
 import { BrowserApp } from './browser.js';
 import { Campaign } from './campaign.js';
-import { recordLevel } from '../missions/difficulty.js';
+import { getLevel, rank, recordLevel } from '../missions/difficulty.js';
 import { MISSIONS, TRACKS, byId } from '../missions/missions.js';
 import { GlossaryApp, initGlossary } from './glossary.js';
 import { buildSandbox } from '../missions/sandbox.js';
+import { buildRandom, newCode, planOf, SIZES } from '../missions/random.js';
 import { buildLive, RedTeam } from '../missions/live.js';
 import { startTour, tourSeen } from './tour.js';
 import { Progression } from '../progress/xp.js';
@@ -228,10 +229,13 @@ function startMission(m, run = {}) {
   if (run.onStart) run.onStart(session, r);
   else wm.toast(`${run.word || 'Started'}: <b>${m.title}</b>`, '');
 }
-function startSandbox() {
+/* the permanent lab, or the random network behind a code */
+function startSandbox(code) {
   clearAll();
-  const sb = buildSandbox();
+  const sb = code ? buildRandom(code) : buildSandbox();
   session = new Session({ w: sb.w, entry: sb.entry, targets: sb.targets, flags: sb.flags, kind: 'sandbox' });
+  session.random = code ? sb : null;
+  session.openNet = openNet;
   session.onFlag = (v, ok) => {
     if (ok) countFlag(v);
     if (ok) wm.toast(`<b>Flag captured</b> — ${session.flagsFound.size}/${session.targets.length}`, 'good', 'flag');
@@ -244,14 +248,34 @@ function startSandbox() {
   wm.open(ScoreApp(session, wm), { ws: 1, tag: 'flags' });
   wm.open(HelpApp(), { ws: 1 });
   wm.goWs(0);
-  wm.toast('<b>TAyriBox free-play</b> — 4 machines, 8 flags. Start with: nmap -sn 10.10.10.0/24', '');
+  wm.toast(
+    code
+      ? `<b>Random network ${code}</b><br>${sb.plan.size} machines, ${sb.targets.length} flags. Start with: nmap -sn ${sb.range}`
+      : '<b>TAyriBox free-play</b> — 4 machines, 8 flags. Start with: nmap -sn 10.10.10.0/24',
+    '',
+  );
+}
+/* A code, or a number of machines for a network nobody has seen. Without either, the size follows the difficulty. */
+const RECENT = [];
+function openNet(what = SIZES[rank(getLevel())]) {
+  if (!wm.may('run:TAyriBox random network')) return;
+  const code = typeof what === 'number' ? newCode(what, RECENT) : what;
+  RECENT.push(planOf(code).entry);
+  if (RECENT.length > 4) RECENT.shift();
+  startSandbox(code);
 }
 function countFlag(v) {
   const t = session.targets.find((x) => x.flag === v);
   if (!t || (session._counted ??= new Set()).has(v)) return;
   session._counted.add(v);
+  const all = session._counted.size === session.targets.length;
+  if (session.random) {
+    progression.netFlag();
+    if (all) progression.network(session.random.code);
+    return;
+  }
   progression.flag(t.name);
-  if (session._counted.size === session.targets.length) progression.sweep();
+  if (all) progression.sweep();
 }
 function startDaily() {
   clearAll();
@@ -393,6 +417,12 @@ function registerLauncher() {
     { name: 'Story campaign', icon: ICON.play, desc: 'The Ninth Night', run: () => campaign.open() },
     { name: 'Boss fights', icon: ICON.swords, desc: 'one opponent per category', run: () => openBosses() },
     { name: 'TAyriBox free-play', icon: ICON.target, desc: 'attack the lab network', run: () => startSandbox() },
+    {
+      name: 'TAyriBox random network',
+      icon: ICON.target,
+      desc: 'a new one every time',
+      run: () => openNet(),
+    },
     { name: 'Live defense (red vs blue)', icon: ICON.swords, desc: 'realtime', run: () => startLive() },
     { name: 'Daily challenge', icon: PICON.day, desc: 'new every day', run: () => startDaily() },
     { name: 'Rank and achievements', icon: PICON.rank, desc: 'your progress', run: () => openProfile() },
@@ -472,7 +502,7 @@ function runTour() {
     wm,
     session: () => session,
     home,
-    lab: startSandbox,
+    lab: () => startSandbox(),
     missions: openMissions,
     mission: (id) => startMission(byId(id)),
   });
@@ -611,6 +641,7 @@ window.__ch = {
   runTour,
   startMission,
   startSandbox,
+  openNet,
   startLive,
   fightBoss: (id) => fightBoss(bossById(id)),
   byId,
