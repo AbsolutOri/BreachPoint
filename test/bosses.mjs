@@ -335,6 +335,29 @@ const WIN = {
     await g.run('sudo find . -maxdepth 0 -exec /bin/bash \\;');
     await g.run('cat /root/core-3.txt');
   },
+  async siren(g) {
+    await g.run('cat contacts.txt');
+    await g.run('grep -E "^From|href" inbox/*.eml');
+    const nums = (fake) =>
+      g.w.inbox.list
+        .filter((m) => m.fake === fake)
+        .map((m) => m.n)
+        .join(' ');
+    await g.run(`report ${nums(true)}`);
+    await g.run(`keep ${nums(false)}`);
+    await g.run('grep Originating inbox/8.eml');
+    const from = g.grab(/\[([\d.]+)\]/);
+    await g.run('ssh ops@mail01');
+    await g.run('sudo grep Login /var/log/mail.log');
+    const who = g.grab(new RegExp(`user=<(\\w+)>, [^\\n]*rip=${from},`));
+    await g.run(`sudo passwd -l ${who}`);
+    await g.run(`sudo pkill -u ${who}`);
+    await g.run('sudo tail -5 /var/log/mail.log');
+    await g.run(`echo "${g.grab(/client=\[(203[\d.]+)\]/)} REJECT" | sudo tee -a /etc/postfix/client_access.cidr`);
+    await g.run('sudo systemctl reload postfix');
+    await g.run("sudo sed -i 's/RejectFailures false/RejectFailures true/' /etc/opendmarc.conf");
+    await g.run('sudo systemctl restart opendmarc');
+  },
   async ash(g) {
     await g.run('lsblk');
     await g.run('sudo blockdev --setro /dev/sdb');

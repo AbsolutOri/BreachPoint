@@ -18,6 +18,12 @@ const until = (line, re) => ({ line, until: re });
 const pw = (line, ...a) => ({ line, answers: a });
 const bg = (line) => ({ line, bg: true });
 const FLAG = 'FLAG';
+/* the numbers of the fake or the genuine messages */
+const sorted = (o, fake) =>
+  o.box
+    .filter((m) => m.fake === fake)
+    .map((m) => m.n)
+    .join(' ');
 /* what the output of this step must contain by now */
 const says = (re) => ({ says: re });
 /* per step: commands. A function gets all output so far of this step (and .all = whole mission). */
@@ -345,6 +351,89 @@ const PLAY = {
     ],
     ['labcheck', FLAG],
   ],
+  'ph-inbox': [
+    [
+      'cat contacts.txt',
+      'grep "^From" inbox/*.eml',
+      (o) => 'answer swiftcrate.example',
+      find(/Swiftcrate <service@([^>]+)>/),
+    ],
+    ['grep href inbox/*.eml', find(/href="https:\/\/(intranet\.tayri\.lab\.[^/]+)\//)],
+    ['inbox', 'inbox 3', (o) => `report ${sorted(o, true)}`, (o) => `keep ${sorted(o, false)}`],
+    ['labcheck', FLAG],
+  ],
+  'ph-trace': [
+    ['grep "^Reply-To" inbox/1.eml', find(/<([^>]+)>/)],
+    ['cat servers.txt', 'head -20 inbox/1.eml', find(/by (relay\S+) with/)],
+    ['grep "^Received" inbox/1.eml', find(/unknown \[([\d.]+)\]/)],
+    [(o, m) => `whois ${m._ip}`, find(/abuse-mailbox: (\S+)/)],
+    [(o, m) => `grep "\\[${m._ip}\\]" inbox/*.eml`, (o) => 'answer ' + (o.match(/inbox\/\d+\.eml:/g).length - 1)],
+    [
+      'ssh ops@mx1',
+      (o, m) => `echo "${m._ip} REJECT" | sudo tee -a /etc/postfix/client_access.cidr`,
+      'sudo systemctl reload postfix',
+    ],
+    ['labcheck', FLAG],
+  ],
+  'ph-auth': [
+    ['dig northpeak.example TXT', find(/ip4:([\d.]+) /)],
+    ['dig _spf.postfleet.example TXT', find(/ip4:(\S+) /)],
+    ['grep "^Received" inbox/*.eml', find(/(\d)\.eml:[^\n]*unknown/)],
+    ['grep -A3 "^Authentication" inbox/4.eml', find(/mailfrom=([\w.-]+)/)],
+    [
+      'cat senders.txt',
+      'ssh ops@ns1',
+      "sudo sed -i 's/v=spf1 +all/v=spf1 mx include:_spf.postfleet.example -all/' /etc/bind/db.tayri.lab",
+      'sudo systemctl reload named',
+    ],
+    [
+      "sudo sed -i 's/p=none/p=reject/' /etc/bind/db.tayri.lab",
+      'sudo systemctl reload named',
+      'dig _dmarc.tayri.lab TXT',
+      says(/p=reject/),
+    ],
+    ['labcheck', FLAG],
+  ],
+  'ph-link': [
+    ['grep href inbox/1.eml', (o) => `echo "${o.match(/u=([^"]+)"/)[1]}" | base64 -d`, find(/(\w+\.\w+@tayri\.lab)/)],
+    ['curl -I http://go.linkhop.example/r', find(/Location: https:\/\/([^/]+)/)],
+    [
+      (o, m) => `curl https://${m._login}/portal`,
+      says(/being built/),
+      (o, m) => `curl -A "Mozilla/5.0" https://${m._login}/portal`,
+    ],
+    [(o, m) => `curl -s -A "Mozilla/5.0" https://${m._login}/portal | grep action`, find(/http:\/\/([\d.]+)/)],
+    ['grep POST proxy.log', find(/\S+ \S+ (\w+) POST http:\/\/\d/)],
+    [(o, m) => `curl -s -A "Mozilla/5.0" https://${m._login}/portal | grep batch`, FLAG],
+  ],
+  'ph-invoice': [
+    ['grep -A3 "^Authentication" inbox/5.eml', find(/dmarc=(\w+)/)],
+    ['grep Originating inbox/*.eml', find(/5\.eml:[^\n]*\[([\d.]+)\]/), (o, m) => `whois ${m._ip}`, says(/RENTED/)],
+    ['grep TB inbox/*.eml', find(/5\.eml:.*(TB[\d-]+\d)/)],
+    ['cat contacts.csv', find(/Mona Quill,(\S+?),/)],
+    [(o, m) => `grep ${m._acct} payments.csv`, (o, m) => `sed -i '/${m._acct}/s/approved/hold/' payments.csv`],
+    ['labcheck', FLAG],
+  ],
+  'ph-wave': [
+    ['grep "^Received" inbox/1.eml', find(/\[([\d.]+)\]/)],
+    [
+      'ssh ops@mail01',
+      (o, m) => `echo "${m._ip} REJECT" | sudo tee -a /etc/postfix/client_access.cidr`,
+      'sudo systemctl reload postfix',
+      until('sudo tail -5 /var/log/mail.log', /NOQUEUE: reject/),
+    ],
+    [
+      (o, m) => `sudo grep -rl ${m._link}/signin /var/mail`,
+      (o, m) => `sudo rm $(sudo grep -rl ${m._link}/signin /var/mail)`,
+    ],
+    ['sudo grep Login /var/log/mail.log', (o, m) => find(new RegExp(`user=<(\\w+)>, [^\\n]*rip=${m._ip},`))(o)],
+    [
+      (o, m) => pw(`sudo passwd ${m._who}`, 'Copper-otter-512', 'Copper-otter-512'),
+      (o, m) => `sudo pkill -u ${m._who}`,
+    ],
+    [(o, m) => `sudo cat /home/${m._who}/.forward`, (o, m) => `sudo rm /home/${m._who}/.forward`],
+    ['labcheck', FLAG],
+  ],
   'pt-key': [
     ['gobuster dir -u http://shop.tayri.lab -w /usr/share/wordlists/dirs.txt', 'curl http://shop.tayri.lab/old'],
     ['curl -s -o deploy.key http://shop.tayri.lab/old/deploy.key', 'chmod 600 deploy.key'],
@@ -493,6 +582,7 @@ async function play(m) {
       if (typeof cmd === 'function') {
         const s = new String(o);
         s.all = all;
+        s.box = w.inbox?.list;
         s.match = (re) => o.match(re);
         cmd = cmd(Object.assign(s, {}), m);
       }

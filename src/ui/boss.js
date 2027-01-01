@@ -6,6 +6,7 @@ import { briefing } from './knight.js';
 import { Radio } from './story.js';
 import { Presence } from './presence.js';
 import { DifficultyPicker } from './difficulty.js';
+import { MailApp } from './mail.js';
 import { addHintLinks, linkTerms } from './glossary.js';
 import { play, tension } from './sound.js';
 import { levelName } from '../missions/difficulty.js';
@@ -504,6 +505,7 @@ export async function startBoss(boss, api) {
     wm.open(LogApp(session, wm), { ws: 1, tag: 'logs' });
     wm.open(AlertApp(session, wm), { ws: 1, tag: 'alerts' });
   }
+  if (w.inbox) wm.open(MailApp(session, wm), { ws: 1, tag: 'mail' });
   if (Object.keys(w.hosts).length > 1) wm.open(MapApp(session, wm), { ws: 2, tag: 'map' });
   wm.goWs(0);
 

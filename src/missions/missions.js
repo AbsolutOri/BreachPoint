@@ -21,6 +21,7 @@ import { DEFENSE } from './packs/defense.js';
 import { NETBASICS } from './packs/netbasics.js';
 import { TRAFFIC } from './packs/traffic.js';
 import { NETDEFENSE } from './packs/netdefense.js';
+import { PHISHING } from './packs/phishing.js';
 import { PURPLE } from './packs/purple.js';
 import { FORENSICS } from './packs/forensics.js';
 
@@ -631,7 +632,17 @@ Log in to fix it with: **ssh ops@shop.tayri.lab** (password **TayriOps-2026**).`
   ],
 });
 
-[...FOUNDATIONS, ...ATTACK, ...DEFENSE, ...NETBASICS, ...TRAFFIC, ...NETDEFENSE, ...PURPLE, ...FORENSICS].forEach(add);
+[
+  ...FOUNDATIONS,
+  ...ATTACK,
+  ...DEFENSE,
+  ...NETBASICS,
+  ...TRAFFIC,
+  ...NETDEFENSE,
+  ...PHISHING,
+  ...PURPLE,
+  ...FORENSICS,
+].forEach(add);
 MISSIONS.sort((a, b) => a.level - b.level); // easiest first inside every category
 /* question steps are done once they are answered */
 MISSIONS.forEach((m) =>
@@ -672,6 +683,7 @@ export const TRACKS = [
   'Attack',
   'Defense',
   'Network Defense',
+  'Phishing',
   'Purple Team',
   'Forensics',
 ];

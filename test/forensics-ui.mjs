@@ -18,7 +18,7 @@ await js(() =>
 await page.waitForTimeout(400);
 await shot('1-cards');
 must(
-  (await js(() => __ch.MISSIONS?.length ?? document.querySelectorAll('.browser .card').length)) === 41,
+  (await js(() => __ch.MISSIONS?.length ?? document.querySelectorAll('.browser .card').length)) === 47,
   'all missions are listed',
 );
 await js(() => __ch.startMission(__ch.byId('for-image')));

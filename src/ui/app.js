@@ -20,6 +20,7 @@ import { missionBand, mountProgress, ProfileApp, PICON } from './progress.js';
 import { DailyApp } from './daily.js';
 import * as sound from './sound.js';
 import { BackupApp } from './backup.js';
+import { MailApp } from './mail.js';
 import { BossesApp, startBoss } from './boss.js';
 import { BOSSES, bossById } from '../bosses/index.js';
 import { records } from '../bosses/fight.js';
@@ -201,6 +202,7 @@ function startMission(m, run = {}) {
     wm.open(LogApp(session, wm), { ws: 1, tag: 'logs' });
     wm.open(AlertApp(session, wm), { ws: 1, tag: 'alerts' });
   }
+  if (w.inbox) wm.open(MailApp(session, wm), { ws: 1, tag: 'mail' });
   if (m.track !== 'Forensics') wm.open(MapApp(session, wm), { ws: 2, tag: 'map' }); // evidence is studied on one machine
   // missions can react to what the learner searches for in Log Search
   if (m.onLogQuery)

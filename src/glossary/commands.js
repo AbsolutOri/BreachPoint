@@ -405,6 +405,22 @@ export const CMD = {
     'Plays your own attack back against the network you now defend, from a new address. It shows what each of your commands still gets. This command belongs to Breachpoint.',
     { see: ['purple-team', 'cmd:defend', 'cmd:labcheck'] },
   ),
+  inbox: c(
+    'Lists the messages of a phishing mission, the way a mail program shows them: with the name of the sender and not the address. With a number it opens one. This command belongs to Breachpoint.',
+    { see: ['phishing', 'email-header', 'cmd:report', 'cmd:keep'] },
+  ),
+  report: c(
+    'Marks a message as phishing. This command belongs to Breachpoint, and real mail programs have a button for it.',
+    {
+      see: ['phishing', 'cmd:keep', 'cmd:inbox'],
+    },
+  ),
+  keep: c(
+    'Marks a message as genuine, so that it goes back to the person who forwarded it. This command belongs to Breachpoint.',
+    {
+      see: ['cmd:report', 'cmd:inbox'],
+    },
+  ),
   newip: c(
     'Gives you a different lab address after a defender blocks you. It belongs to Breachpoint, and shows why blocking one address is rarely enough.',
     { see: ['ip-address', 'firewall'] },
@@ -543,7 +559,7 @@ export const CMD = {
 /* Names that are also everyday English words. In running text they only become
    links where they are clearly used as a command (see match.js). */
 export const COMMON_WORDS = new Set(
-  'find cut sort who last file type which for while if function help man history clear exit logout host hostname date top kill id head tail less more touch service free strings true false export env uptime isolate submit edit stat groups diff ip w ss su answer arp mtr sh dash cat python bash ping echo defend replay'.split(
+  'find cut sort who last file type which for while if function help man history clear exit logout host hostname date top kill id head tail less more touch service free strings true false export env uptime isolate submit edit stat groups diff ip w ss su answer arp mtr sh dash cat python bash ping echo defend replay inbox report keep'.split(
     ' ',
   ),
 );

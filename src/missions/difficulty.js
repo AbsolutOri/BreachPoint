@@ -130,6 +130,26 @@ export const GOALS = {
   'privesc-cron': {
     goal: 'You are **deploy** on the web server (password `dragon2025`), without sudo. Something on this machine runs as root every few seconds. Use it to become root and submit the flag.',
   },
+  'ph-inbox': {
+    goal: 'Nine forwarded messages are in `~/inbox`. Some are phishing and some are genuine. Decide about every one with `report NUMBER` or `keep NUMBER`, without a single mistake. The partners of the company are in `~/contacts.txt`. `labcheck` gives you the flag.',
+  },
+  'ph-trace': {
+    goal: 'Message 1 in `~/inbox` pretends to come from Rhea. Find the address it really came in from, and block it on **mx1** (`ssh ops@mx1`) in `/etc/postfix/client_access.cidr`. Everybody else must still get through. Our real servers are in `~/servers.txt`. `labcheck` gives you the flag.',
+  },
+  'ph-auth': {
+    goal: 'Anybody can send mail as `tayri.lab`. On **ns1** (`ssh ops@ns1`), repair the records in `/etc/bind/db.tayri.lab`: only the senders in `~/senders.txt` may pass SPF, all others must fail, and DMARC has to ask for it to be enforced. `labcheck` gives you the flag.',
+  },
+  'ph-link': {
+    goal: 'Follow the link in `~/inbox/1.eml` without giving away who received it. The page at the end shows its real face only to browsers. Submit the flag from the comment in it, and name the colleague in `~/proxy.log` who sent a password there.',
+    must: [4],
+  },
+  'ph-invoice': {
+    goal: 'The last message in `~/inbox` asks for a payment to a new account. It passes every check and is still a fraud. Name the phone number you would call to check it, and set every payment to that account in `~/payments.csv` to **hold**. Change nothing else. `labcheck` gives you the flag.',
+    must: [3],
+  },
+  'ph-wave': {
+    goal: 'A phishing wave is landing in the mailboxes on **mail01** (`ssh ops@mail01`) right now, and one mailbox is already in the hands of the attacker. Stop the wave, remove every copy from `/var/mail` and nothing else, and throw the attacker out for good. `labcheck` shows what is still open and gives you the flag.',
+  },
   'pt-key': {
     goal: 'The website at `shop.tayri.lab` still has an old folder that should be gone. Use what is in it to read `customers.csv` in the home folder of **deploy**. Then type `defend`, and stop your own attack on **web01** (`ssh ops@web01`). The key of the nightly build has to keep working. `replay` plays your attack back, and `labcheck` gives you the flag.',
   },

@@ -67,6 +67,17 @@ const MAP = {
     'process-tree $vol memory-image, fileless encoding $base64 $iconv, process-tree $vol pid, memory-image $vol socket, memory-image $vol, $strings memory-image',
   'for-timeline':
     'timeline $fls $mactime, timeline web-shell $grep, web-shell $icat log, timestomping timeline $istat, deleted-file $icat $fls, evidence $nano $labcheck, $labcheck',
+  'ph-inbox':
+    'lookalike-domain domain $grep, url lookalike-domain $grep, phishing social-engineering $inbox $report, $labcheck phishing',
+  'ph-trace':
+    'email-header $grep, received-line mail-server $head, received-line ip-address $grep, $whois, received-line $grep, mail-server $tee $systemctl, $labcheck received-line',
+  'ph-auth':
+    'spf $dig dns-record, spf $dig cidr, spf received-line $ipcalc, dmarc spf $grep, spf $sed $systemctl, dmarc $sed $dig, $labcheck dmarc',
+  'ph-link': 'url encoding $base64, redirect $curl, user-agent $curl, html $curl, http proxy $grep, $curl html',
+  'ph-invoice':
+    'dmarc dkim $grep, email-header $whois $grep, bec $grep, bec social-engineering, $sed bec, $labcheck bec',
+  'ph-wave':
+    'received-line $grep, mail-server containment $tee, $grep $rm phishing, log credentials $grep, revocation $passwd $pkill, forwarding-rule persistence $rm, $labcheck incident-response',
   'pt-key':
     '$gobuster wordlist $curl, ssh-key $curl $chmod, ssh-key $ssh, $defend purple-team, $grep log http-status, $rm $replay, revocation ssh-key $sed, $labcheck purple-team',
   'pt-session':

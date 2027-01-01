@@ -418,6 +418,40 @@ l(
   'If it is stopped at the first command, that does not mean everything is repaired. labcheck also looks at the weaknesses behind it.',
 );
 l(
+  'cmd:head',
+  'It prints the beginning of a file and stops, which is enough to see what a long file is about. In an email the beginning is the headers.',
+  [
+    ['head access.log', 'the first ten lines'],
+    ['head -20 inbox/1.eml', 'the first twenty'],
+  ],
+  'For the newest lines of a log you want the other end. That is tail.',
+);
+l(
+  'cmd:whois',
+  'Every domain and every block of addresses is registered to somebody, and the registers can be asked by anyone. For an address you learn which company runs it and where to send a complaint.',
+  [
+    ['whois tayri.lab', 'who registered this name?'],
+    ['whois 203.0.113.40', 'who runs this address?'],
+  ],
+  'It names the provider, not the person. The provider knows its customer, and only tells the police.',
+);
+l(
+  'cmd:inbox',
+  'It reads the files in ~/inbox and shows them as a mail program would. That is exactly the view a phishing message is made for. To see what is hidden behind it, open the same file with cat.',
+  [
+    ['inbox', 'all messages'],
+    ['inbox 3', 'read message 3'],
+    ['cat inbox/3.eml', 'the same message with its headers and links'],
+  ],
+  'A name you know in this list proves nothing. Look at the address.',
+);
+l(
+  'cmd:report',
+  'It writes down your decision. You can change it at any time with keep.',
+  [['report 3 5', 'messages 3 and 5 are fake']],
+  'Reporting everything is a mistake too. Somebody is waiting for the real ones.',
+);
+l(
   'cmd:ufw',
   'It keeps an ordered list of rules. For each new connection it reads them from top to bottom, and the first rule that fits decides. If none fits, the default applies. "ufw route" rules are for traffic that passes through the machine to somewhere else.',
   [
@@ -1228,6 +1262,49 @@ l(
   [['curl "http://shop.tayri.lab/products?category=bags"', 'change the last part and see what happens']],
 );
 l(
+  'redirect',
+  'The server answers with a status such as 302 and a Location header, and the browser goes there. Logins and short links use this every day. Phishing uses it to hide the last page behind a harmless first one.',
+  [
+    ['curl -I http://go.linkhop.example/r', 'where would it send me?'],
+    ['curl -s -L http://go.linkhop.example/r', 'follow it to the end'],
+  ],
+  'Go one step at a time when you do not trust the link.',
+);
+l(
+  'user-agent',
+  'It is a line of text in the request, and the site can use it to send a small screen another page. Phishing pages use it to show something harmless to the tools of defenders. That is why you ask twice, once as yourself and once as a browser.',
+  [['curl -A "Mozilla/5.0" https://shop.example/', 'ask as a browser would']],
+  'It proves nothing about who is asking. Never use it to let somebody in.',
+);
+l(
+  'mail-server',
+  'Mail for a domain goes to the server in its MX record. That server decides whether to take a message, stamps it with a Received line, and puts it in the mailbox or passes it on. Its log has a line for every message and every login.',
+  [
+    ['dig tayri.lab MX', 'which server takes the mail?'],
+    ['sudo tail -5 /var/log/mail.log', 'what came in last?'],
+    ['sudo systemctl reload postfix', 'read the rules again'],
+  ],
+  'Changing a rule file does nothing until the server has read it again.',
+);
+l(
+  'email-header',
+  'A message is one text file: headers, an empty line, then the content. From, Reply-To and Subject are written by the sender and can say anything. Received and Authentication-Results are added by the servers on the way.',
+  [
+    ['head -20 inbox/1.eml', 'the headers of one message'],
+    ['grep "^Reply-To" inbox/1.eml', 'where would my answer go?'],
+  ],
+  'The name next to the address is free text as well. Mail programs on phones often show only that.',
+);
+l(
+  'received-line',
+  'Each server puts its line on top, so the oldest is at the bottom. "from" is what the sender called itself. In the brackets is the address the server really talked to. "by" is the server that wrote the line. Start at the top and go down as long as you know the server after "by".',
+  [
+    ['grep "^Received" inbox/1.eml', 'the route in short'],
+    ['head -20 inbox/1.eml', 'the route in full'],
+  ],
+  'Below the first line you cannot trust, everything may be invented, however real it looks.',
+);
+l(
   'parameter',
   'After the ? come pairs of name=value, joined by &. Form data has the same shape but travels in the body of the request. The user controls all of it, including fields the page never shows.',
   [
@@ -1603,6 +1680,33 @@ l(
   'If you are unsure, do not use the link. Open the site the way you always do.',
 );
 l(
+  'bec',
+  'Nothing in the message is technically wrong, because it comes from the real account. The attacker has read the conversation, knows names, amounts and dates, and waits for an invoice. What gives it away is the request: a new account, in a hurry, and often a new phone number along with it.',
+  [
+    ['grep Originating inbox/*.eml', 'was it written from the same place as the others?'],
+    ['grep ACCOUNT payments.csv', 'which payments go to the new account?'],
+  ],
+  'Call the number you had before. The number in the message belongs to whoever wrote the message.',
+);
+l(
+  'lookalike-domain',
+  'Registering a domain takes minutes, and everybody can pick a free one. Some swap a letter, some add a word, and some put the real name in front: in tayri.lab.login.example the owner is login.example. The padlock in the browser does not help, because the fake gets a certificate for its own name.',
+  [
+    ['grep "^From" inbox/*.eml', 'which domain is behind each name?'],
+    ['grep href inbox/*.eml', 'where do the links really lead?'],
+  ],
+  'Read from right to left, and stop after the ending and the name in front of it. That is the owner.',
+);
+l(
+  'forwarding-rule',
+  'On Linux mail servers a file called .forward in the home folder lists where new mail goes. Other systems keep such rules in the mailbox settings. The rule keeps working after the password is changed, and the owner sees nothing unusual.',
+  [
+    ['sudo cat /home/marek/.forward', 'where does new mail go?'],
+    ['sudo rm /home/marek/.forward', 'back to normal'],
+  ],
+  'Ask before you delete. A rule that points to a colleague is probably a holiday.',
+);
+l(
   'social-engineering',
   'It uses normal human habits: helping, obeying the boss, fearing trouble. The answer is a fixed procedure, such as calling back on a known number, that also applies to the boss.',
 );
@@ -1655,6 +1759,27 @@ l(
     ['sudo passwd deploy', 'the old password is worthless'],
   ],
   'Changing a password often leaves open sessions alive. End those as well.',
+);
+l(
+  'spf',
+  'The receiving server takes the domain from the Return-Path, looks up its TXT record and compares the address of the sender. Terms are read from left to right: ip4 names addresses, mx means the mail servers of the domain, include brings in the list of another company. The end decides about everybody else: -all refuses them, ~all is unsure, and +all lets the whole world in.',
+  [
+    ['dig tayri.lab TXT', 'who may send for this domain?'],
+    ['dig _spf.postfleet.example TXT', 'the list behind an include'],
+  ],
+  'SPF checks the Return-Path, which people never see. The From line can still say something else. DMARC closes that gap.',
+);
+l(
+  'dkim',
+  'The server signs the text and some headers with a private key, and the public key is in DNS. If the signature fits, the message was sent by a server of that domain and was not changed. It says nothing about the intentions of the person who wrote it.',
+  [['grep -A3 "^Authentication" inbox/5.eml', 'what did the checks say?']],
+  'A stolen mailbox sends perfectly signed mail.',
+);
+l(
+  'dmarc',
+  'The record is at _dmarc in front of the domain. It asks for two things: SPF or DKIM has to pass, and the domain that passed has to fit the one in the From line. p= says what happens otherwise. none only watches, quarantine puts the message aside, and reject refuses it.',
+  [['dig _dmarc.tayri.lab TXT', 'what should others do with fakes?']],
+  'It begins to protect you at quarantine or reject. Many companies stay at none and believe they are done.',
 );
 l(
   'blue-team',

@@ -743,6 +743,41 @@ t(
   { names: ['URL', 'URLs', 'web address'], see: ['parameter', 'http'] },
 );
 t(
+  'redirect',
+  'Web',
+  'Redirect',
+  'An answer that says "go to this other address instead". Browsers follow it at once, without asking.',
+  { names: ['redirect', 'redirects'], see: ['url', 'http-status', 'http-header'] },
+);
+t(
+  'user-agent',
+  'Web',
+  'User agent',
+  'The name a browser or program gives itself in every web request. Anyone can send any name.',
+  { names: ['user agent', 'User-Agent'], see: ['http-header', 'cmd:curl'] },
+);
+t(
+  'mail-server',
+  'Web',
+  'Mail server',
+  'A machine that takes in mail, passes it on and keeps mailboxes. Postfix is a common program for it. The MX record of a domain names the server.',
+  { names: ['mail server', 'mail servers', 'postfix'], see: ['dns-record', 'received-line', 'spf'] },
+);
+t(
+  'email-header',
+  'Web',
+  'Email headers',
+  'The lines above the text of a message: who it claims to be from, where answers go, and the way it took. Mail programs hide most of them.',
+  { names: ['email header', 'email headers', 'Reply-To'], see: ['received-line', 'phishing', 'spoofing'] },
+);
+t(
+  'received-line',
+  'Web',
+  'Received line',
+  'The stamp every mail server puts on top of a message: who handed it over, from which address, and when.',
+  { names: ['Received line', 'Received lines'], see: ['email-header', 'mail-server', 'ip-address'] },
+);
+t(
   'parameter',
   'Web',
   'Parameter',
@@ -1086,6 +1121,30 @@ t(
   { names: ['phishing', 'spear phishing'], see: ['social-engineering', 'mfa'] },
 );
 t(
+  'bec',
+  'Attack',
+  'Business email compromise',
+  'Fraud with a real mailbox. The attacker takes over the account of a boss or supplier, reads along, and then asks for a payment to another bank account.',
+  {
+    names: ['business email compromise', 'invoice fraud'],
+    see: ['phishing', 'social-engineering', 'forwarding-rule'],
+  },
+);
+t(
+  'lookalike-domain',
+  'Attack',
+  'Lookalike domain',
+  'A domain that somebody registered because it can be mistaken for another one, such as tayri-login.example for tayri.lab.',
+  { names: ['lookalike domain', 'lookalike domains', 'lookalike'], see: ['domain', 'phishing', 'url'] },
+);
+t(
+  'forwarding-rule',
+  'Attack',
+  'Forwarding rule',
+  'A setting that sends a copy of every new message somewhere else. Useful on holiday, and a favorite hiding place for somebody who wants to keep reading.',
+  { names: ['forwarding rule', 'forwarding rules'], see: ['persistence', 'bec', 'exfiltration'] },
+);
+t(
   'social-engineering',
   'Attack',
   'Social engineering',
@@ -1146,6 +1205,27 @@ t(
   'Revocation',
   'Declaring a key, password or session invalid, so that nobody can use it any more, whoever has a copy.',
   { names: ['revocation', 'revoke', 'revoked'], see: ['ssh-key', 'cookie', 'credentials'] },
+);
+t(
+  'spf',
+  'Defense',
+  'SPF',
+  'A DNS record in which the owner of a domain lists the machines that may send mail for it. Short for Sender Policy Framework.',
+  { names: ['SPF'], see: ['dkim', 'dmarc', 'dns-record', 'spoofing'] },
+);
+t(
+  'dkim',
+  'Defense',
+  'DKIM',
+  'A signature that the sending mail server adds to a message. It shows which domain sent it and that nobody changed it on the way.',
+  { names: ['DKIM'], see: ['spf', 'dmarc', 'signature'] },
+);
+t(
+  'dmarc',
+  'Defense',
+  'DMARC',
+  'A DNS record that says what to do with mail whose From line does not fit SPF or DKIM: nothing, put it aside, or refuse it.',
+  { names: ['DMARC'], see: ['spf', 'dkim', 'spoofing'] },
 );
 t('blue-team', 'Defense', 'Blue team', 'The people who defend: they watch, harden and respond.', {
   names: ['blue team'],

@@ -271,6 +271,9 @@ export const MAN = {
   labcheck: m('Help', 'check your work in a fix-it mission', 'labcheck', ['labcheck']),
   defend: m('Help', 'change from the attacker to the defender', 'defend', ['defend']),
   replay: m('Help', 'play your own attack back against your defense', 'replay', ['replay']),
+  inbox: m('Help', 'list the messages of a phishing mission, or open one', 'inbox [number]', ['inbox', 'inbox 3']),
+  report: m('Help', 'report a message as phishing', 'report number...', ['report 3', 'report 3 5']),
+  keep: m('Help', 'keep a message as genuine', 'keep number...', ['keep 4', 'keep 4 6']),
   newip: m('Attack', 'move to another lab address after a block', 'newip', ['newip']),
   ufw: m(
     'Defense',

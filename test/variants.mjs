@@ -122,6 +122,30 @@ const T = [
   ['for-deleted', 5, ['foremost -o all case/laptop.dd']],
   ['for-deleted', 5, ['blkls -o 2048 case/laptop.dd > free.bin', 'foremost -i free.bin -o found']],
   ['for-photo', 2, ['mkdir a', "sh -c 'true'; find case/shared -name '*.jpg' -exec unzip -d a {} \\;"]],
+  [
+    'ph-link',
+    3,
+    ["curl -s -H 'User-Agent: Firefox/140.0' $(curl -s -I http://go.linkhop.example/r | grep -o 'https:.*')"],
+  ],
+  ['ph-link', 3, ['curl -L -A "Mozilla/5.0 (X11)" http://go.linkhop.example/r']],
+  [
+    'ph-auth',
+    5,
+    [
+      'ssh ops@ns1',
+      "sudo sed -i 's/+all/a:mx1.tayri.lab include:_spf.postfleet.example -all/' /etc/bind/db.tayri.lab",
+      'sudo systemctl restart named',
+    ],
+  ],
+  [
+    'ph-auth',
+    6,
+    [
+      'ssh ops@ns1',
+      "sudo sed -i 's/p=none/p=quarantine/' /etc/bind/db.tayri.lab",
+      'sudo systemctl reload named.service',
+    ],
+  ],
   ['for-timeline', 1, ['fls -o 2048 -r -m / case/web01.dd | mactime > t.txt']],
 ];
 let bad = 0;

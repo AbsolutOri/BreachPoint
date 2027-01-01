@@ -18,7 +18,7 @@ const js = (f, a) => page.evaluate(f, a),
       for (let i = 0; i < n && !f.over; i++) f.step(1);
     }, n);
 const xp0 = await js(() => __ch.progression.xp);
-must((await page.locator('.browser .bcard').count()) === 8, 'every category ends in a boss card');
+must((await page.locator('.browser .bcard').count()) === 9, 'every category ends in a boss card');
 must(xp0 >= 200, 'an old save keeps its XP');
 await js(() => document.querySelectorAll('.bcard')[1].scrollIntoView({ block: 'end' }));
 await shot('1-list');
@@ -187,5 +187,5 @@ await page.reload();
 await page.waitForFunction(() => document.querySelector('.browser .bcard') && !document.querySelector('#boot'), null, {
   timeout: 15000,
 });
-must((await page.locator('.bcard').count()) === 8, 'a damaged record is ignored');
+must((await page.locator('.bcard').count()) === 9, 'a damaged record is ignored');
 await done();

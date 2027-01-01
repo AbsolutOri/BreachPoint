@@ -84,6 +84,8 @@ const sedProg = (s) => {
   let m = s.match(/^s\/(\^?)(.*)\/(.*)\/(g?)$/);
   if (m)
     return `the edit: find "${m[2]}"${m[1] ? ' at the start of a line (that is what ^ means)' : ''} and replace it with "${m[3]}"`;
+  m = s.match(/^\/(.*)\/s\/(.*)\/(.*)\/$/);
+  if (m) return `the edit: only on lines that contain "${m[1]}", find "${m[2]}" and replace it with "${m[3]}"`;
   m = s.match(/^\/(.*)\/d$/);
   return m ? `the edit: delete every line that contains "${m[1]}"` : 'the edit to make';
 };
@@ -139,7 +141,12 @@ const SPEC = {
   rmdir: { a: 'the empty folder to delete' },
   rm: {
     o: { '-r': 'the folder and everything inside it' },
-    a: (s) => (/\*/.test(s) ? 'what to delete; the * stands for any text, so check with ls first' : 'what to delete'),
+    a: (s) =>
+      s.startsWith('$(')
+        ? 'run the command inside $( ) first, and delete every file it names'
+        : /\*/.test(s)
+          ? 'what to delete; the * stands for any text, so check with ls first'
+          : 'what to delete',
   },
   cp: {
     a: (s, i) =>
@@ -178,13 +185,17 @@ const SPEC = {
       '-r': 'search every file in the folder',
       '-E': 'extended patterns, where | means "or"',
       '-o': 'print only the piece that matches, not the whole line',
+      '-l': 'print only the names of the files that match',
+      '-A3': 'and the three lines after each match',
     },
     a: (s, i) =>
       i
         ? 'where to look'
-        : /\[0-9\.\]\*/.test(s)
-          ? 'the pattern: the word "from" and the address after it. [0-9.]* means any run of digits and dots'
-          : `the text to look for: ${s.trim()}`,
+        : /^\\\[.*\\\]$/.test(s)
+          ? 'the address to look for, with its square brackets. The \\ in front of a bracket says that it means just that character'
+          : /\[0-9\.\]\*/.test(s)
+            ? 'the pattern: the word "from" and the address after it. [0-9.]* means any run of digits and dots'
+            : `the text to look for: ${s.trim()}`,
   },
   egrep: { a: (s, i) => (i ? 'where to look' : 'the pattern to look for; | means "or"') },
   awk: {
@@ -324,7 +335,7 @@ const SPEC = {
   },
   nslookup: { a: 'the name to look up' },
   host: { a: 'the name to look up' },
-  whois: { a: 'the domain to look up' },
+  whois: { a: 'the domain or address to look up' },
   curl: {
     o: {
       '-i': 'show the headers of the answer too',
@@ -334,6 +345,8 @@ const SPEC = {
       '-b': ['send this cookie along, so the site knows who you are'],
       '-H': ['add this header'],
       '-L': 'follow redirects',
+      '-I': 'ask only for the headers, not for the page',
+      '-A': ['the name your program gives itself. With this one the site takes you for a browser'],
       '-o': ['save the page in this file'],
     },
     a: url,
@@ -419,6 +432,9 @@ const SPEC = {
   },
   hashid: { a: 'the hash to identify' },
   submit: { a: 'the flag you found' },
+  inbox: { a: 'the number of the message to open' },
+  report: { a: 'the number of the fake message' },
+  keep: { a: 'the number of the genuine message' },
   answer: { a: 'your answer' },
   ufw: {
     o: {
@@ -576,7 +592,7 @@ const WORDS = { do: 'the part to repeat starts here', done: 'the part to repeat 
 /* split into words and operators; quotes stay visible but do not split */
 function words(line) {
   const out = [];
-  const re = /\s*(?:(\d?>>?\s*\/dev\/null)|(\|\||&&|>>|[|;>])|((?:"[^"]*"|'[^']*'|\\.|[^\s"'\\|;>])+))/gy;
+  const re = /\s*(?:(\d?>>?\s*\/dev\/null)|(\|\||&&|>>|[|;>])|((?:\$\([^()]*\)|"[^"]*"|'[^']*'|\\.|[^\s"'\\|;>])+))/gy;
   for (let m; (m = re.exec(line));) {
     if (m[0] === '') break;
     out.push(

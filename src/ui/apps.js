@@ -314,7 +314,11 @@ export function LessonApp(session, wm, { again, next }) {
   session.onCheck = refresh;
   refresh();
   return {
-    icon: m.track === 'Defense' ? ICON.shield : ['Attack', 'Purple Team'].includes(m.track) ? ICON.target : ICON.book,
+    icon: ['Defense', 'Phishing'].includes(m.track)
+      ? ICON.shield
+      : ['Attack', 'Purple Team'].includes(m.track)
+        ? ICON.target
+        : ICON.book,
     title: 'Lesson',
     sub: m.title,
     node,

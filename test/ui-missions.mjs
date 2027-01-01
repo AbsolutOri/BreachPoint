@@ -53,7 +53,7 @@ const cards = await page.evaluate(() => {
     b && { cards: b.querySelectorAll('.card').length, heads: [...b.querySelectorAll('h3')].map((h) => h.textContent) }
   );
 });
-must(cards?.cards === 41, `the picker shows 41 missions in: ${cards?.heads.join(', ')}`);
+must(cards?.cards === 47, `the picker shows 47 missions in: ${cards?.heads.join(', ')}`);
 await shot('picker');
 
 await start('creds-1');

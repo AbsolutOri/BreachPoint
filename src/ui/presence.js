@@ -192,6 +192,42 @@ const FORMS = {
     for (let k = 0; k < 4; k++)
       grow(W * (0.5 + (k - 1.5) * 0.09), H / 2, k < 2 ? Math.PI + (k - 0.5) * 0.8 : (k - 2.5) * 0.8, L, 1, k * 101 + 5);
   },
+  /* a voice: waves that run together into one line, and small lights that drift towards it */
+  siren(c, W, H, t, s, ink, hot) {
+    const mid = H / 2,
+      tall = H * (0.16 + 0.2 * s.fury + 0.12 * s.struck);
+    for (let k = 0; k < 9; k++) {
+      const off = (k - 4) / 4,
+        loud = k === 4 ? 1 : 0.5 - Math.abs(off) * 0.3;
+      if (k !== 4 && seeded(k + 3) > s.hp + 0.1) continue;
+      c.beginPath();
+      for (let x = 0; x <= W; x += 3) {
+        const u = x / W,
+          near = Math.sin(u * Math.PI) ** 2,
+          y =
+            mid +
+            near *
+              tall *
+              (Math.sin(u * 13 - t * (1.5 + s.fury) + off * 1.7) * 0.7 + Math.sin(u * 29 + t * 1.1 + off * 3) * 0.3) *
+              (1 - Math.abs(off) * 0.35) +
+            off * H * 0.3 * (1 - near);
+        x ? c.lineTo(x, y) : c.moveTo(x, y);
+      }
+      c.lineWidth = k === 4 ? 1.8 : 1;
+      c.strokeStyle = k === 4 && s.fury > 0.3 ? hot(0.95) : ink(loud);
+      c.stroke();
+    }
+    for (let i = 0; i < 26; i++) {
+      const u = (((t * (0.03 + 0.04 * seeded(i)) * (1 + s.fury) + seeded(i + 5)) % 1) + 1) % 1,
+        side = i % 2 ? 1 : -1,
+        x = W / 2 + side * W * 0.5 * (1 - u),
+        y = mid + (seeded(i + 9) - 0.5) * H * 0.9 * (1 - u);
+      c.fillStyle = (u > 0.8 ? hot : ink)(0.75 * Math.sin(u * Math.PI));
+      c.beginPath();
+      c.arc(x, y, 1.5, 0, TAU);
+      c.fill();
+    }
+  },
   /* rings from two places: what you send out, and the same thing coming back a moment later */
   echo(c, W, H, t, s, ink, hot) {
     const d = W * (0.1 + 0.03 * Math.sin(t * 0.3)),
