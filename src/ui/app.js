@@ -84,6 +84,7 @@ function openMissions() {
     (m) => startMission(m),
     () => campaign.open(),
     fightBoss,
+    goOn(),
   );
   wm.open(app, { tag: 'missions' });
   return app;
@@ -117,7 +118,30 @@ function nextFrom(from) {
     go: () => startMission(n.mission),
   };
 }
+/* What was played last: "story", "boss:<id>" or a mission id. The lab itself is not saved, only where you were. */
+const LAST = 'bp-last';
+function goOn() {
+  const last = localStorage.getItem(LAST) || '',
+    running = (session?.mission && !session._won) || session?.kind === 'boss';
+  if (running) return null; // it would throw away the lab on the screen
+  if (last === 'story' && !campaign.c?.ending)
+    return {
+      label: 'Continue the story',
+      name: `The Ninth Night, chapter ${Math.min(8, (campaign.c?.chapter ?? 0) + 1)}`,
+      button: 'Continue',
+      go: () => campaign.begin(),
+    };
+  const boss = last.startsWith('boss:') && bossById(last.slice(5)),
+    m = byId(last);
+  if (boss && !records()[boss.id])
+    return { label: 'Continue with the boss fight', name: boss.name, button: 'Continue', go: () => fightBoss(boss) };
+  if (m && !DONE.has(m.id))
+    return { label: `Where you left off, ${m.track}`, name: m.title, button: 'Continue', go: () => startMission(m) };
+  const n = nextFrom(m || { track: boss?.track || TRACKS[0] });
+  return n.last ? null : { ...n, button: DONE.size ? 'Continue' : 'Start' };
+}
 function fightBoss(boss) {
+  localStorage.setItem(LAST, 'boss:' + boss.id);
   return startBoss(boss, {
     wm,
     clearAll,
@@ -139,6 +163,7 @@ function fightBoss(boss) {
 }
 /* run: the campaign passes { onStart, onWin, again } to wrap a chapter around the same screen */
 function startMission(m, run = {}) {
+  localStorage.setItem(LAST, run.onWin ? 'story' : m.id);
   clearAll();
   const w = newWorld({ speed: 1 });
   const r = m.build(w);
@@ -344,6 +369,15 @@ function registerLauncher() {
         newTerm();
       },
     },
+    {
+      name: 'Continue',
+      icon: ICON.play,
+      hide: () => !goOn(),
+      get desc() {
+        return goOn()?.name || '';
+      },
+      run: () => goOn()?.go(),
+    },
     { name: 'Missions', icon: ICON.book, desc: 'guided lessons', run: () => openMissions() },
     { name: 'Story campaign', icon: ICON.play, desc: 'The Ninth Night', run: () => campaign.open() },
     { name: 'Boss fights', icon: ICON.swords, desc: 'one opponent per category', run: () => openBosses() },
@@ -381,6 +415,7 @@ function registerLauncher() {
           session ? 'There are no flags to find in this one.' : undefined,
         ),
     },
+    { name: 'Text size', icon: ICON.palette, desc: 'Ctrl+plus, Ctrl+minus', run: () => wm.themes.show() },
     { name: 'Color theme', icon: ICON.palette, desc: 'change the look', run: () => wm.themes.show() },
     {
       name: 'Drawing',

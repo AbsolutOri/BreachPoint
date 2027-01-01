@@ -1,3 +1,4 @@
+import { stepText } from './textsize.js';
 import { h, el, fmtClock } from './dom.js';
 import { ICON } from './icons.js';
 import { ICON_span } from './apps.js';
@@ -71,6 +72,19 @@ export class WM {
     setInterval(() => (this.clock.textContent = fmtClock()), 15000);
     this.buildLauncher();
     window.addEventListener('keydown', (e) => this.key(e), true);
+    window.addEventListener(
+      'wheel',
+      (e) => {
+        if (!e.ctrlKey) return;
+        e.preventDefault();
+        /* a touchpad sends many small turns, so they add up to one step */
+        this.turned = (this.turned || 0) + e.deltaY;
+        if (Math.abs(this.turned) < 60) return;
+        if (this.may('text')) stepText(this.turned < 0 ? 1 : -1);
+        this.turned = 0;
+      },
+      { passive: false },
+    );
     this.launch.addEventListener('mousedown', (e) => {
       if (e.target === this.launch) this.hideLauncher();
     });
@@ -644,6 +658,8 @@ export class WM {
         this.hideLauncher();
         this.launcherItems.find((i) => i.name === 'Terminal')?.run(this);
       });
+    const size = { '+': 1, '=': 1, '-': -1, 0: 0 }[e.key];
+    if (e.ctrlKey && !e.altKey && size !== undefined) return run('text', () => stepText(size), true);
     if (mod && is('w'))
       return run('close', () => {
         if (this.launch.classList.contains('show')) this.hideLauncher();

@@ -245,7 +245,7 @@ export function LessonApp(session, wm, { again, next }) {
     const r = row.getBoundingClientRect(),
       b = box.getBoundingClientRect(),
       by = r.bottom > b.bottom - 14 ? Math.min(r.bottom - b.bottom + 14, r.top - b.top - 14) : 0;
-    if (by > 0) box.scrollBy({ top: by, behavior: calm() ? 'auto' : 'smooth' });
+    if (by > 0) box.scrollBy({ top: by / (box.currentCSSZoom || 1), behavior: calm() ? 'auto' : 'smooth' });
   };
   const refresh = () => {
     const ok = rows.map((_, i) => session.stepDone(i)),
@@ -730,11 +730,12 @@ export function HelpApp() {
   <tr><td>Ctrl+V / right click</td><td>Paste. Several lines run one after the other</td></tr>
   <tr><td>Ctrl+U / Ctrl+W</td><td>Clear the line / the last word</td></tr>
   <tr><td>F1</td><td>Open the glossary</td></tr>
+  <tr><td>Ctrl+plus / Ctrl+minus</td><td>Bigger or smaller text. Ctrl+0 is the normal size</td></tr>
   <tr><td>Ctrl+M</td><td>Sound on or off</td></tr>
   <tr><td>Ctrl+click (in terminal)</td><td>Explain the word you click</td></tr>
   </table>
-  <h3>Colors</h3>
-  <p>Click <strong>Theme</strong> at the right end of the top bar to change the colors of the whole app. Your choice is remembered.</p>
+  <h3>Colors and text size</h3>
+  <p>Click <strong>Theme</strong> at the right end of the top bar to change the colors of the whole app, or to make the text in the windows bigger or smaller. Your choice is remembered.</p>
   <h3>Sound</h3>
   <p>Click <strong>Sound</strong> in the top bar for the volume. Key clicks and the background hum have their own switches.</p>
   <h3>When a command fails</h3>
@@ -745,6 +746,8 @@ export function HelpApp() {
   <p>Click any word with a <span class="gl-sample">dotted line</span> under it for a plain explanation. Under every hint are links to the <strong>Glossary</strong>, which takes the command in the hint apart and shows how it works. It has every term and command in one place, with a search box.</p>
   <h3>In the terminal</h3>
   <p>Type <code>help</code> to list every command on the machine, and <code>man nmap</code> (or any command) for how to use it with examples. Start with the <strong>Foundations</strong> missions if the terminal is new to you.</p>
+  <h3>Going on where you were</h3>
+  <p>The button at the top of <strong>Missions</strong> takes you back to the last mission you played. If you finished it, it has the next one. A mission always starts from its first step.</p>
   <h3>Starting over</h3>
   <p>If you break something in the lab, click <strong>Restart</strong> at the top of the lesson, twice. The machines come back as new, and your XP and finished missions stay.</p>
   <h3>After a mission</h3>

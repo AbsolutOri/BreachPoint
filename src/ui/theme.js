@@ -2,6 +2,7 @@ import { h } from './dom.js';
 import { ICON } from './icons.js';
 import { DESKTOP } from '../engine/util.js';
 import { calm, T } from './motion.js';
+import { TextSizeRow } from './textsize.js';
 
 /* Color themes. The colors themselves are the [data-theme] blocks in static/app.css.
    To add one: a block there, an entry here, and (optionally) a backdrop scene. */
@@ -246,7 +247,7 @@ export class ThemePicker {
       'button',
       {
         id: 'theme-btn',
-        title: 'Change color theme',
+        title: 'Change the colors and the text size',
         'aria-haspopup': 'dialog',
         'aria-expanded': 'false',
         onclick: () => this.toggle(),
@@ -278,7 +279,8 @@ export class ThemePicker {
     );
     this.box = h(
       'div',
-      { class: 'box', role: 'dialog', 'aria-label': 'Color theme' },
+      { class: 'box', role: 'dialog', 'aria-label': 'Color theme and text size' },
+      TextSizeRow(),
       h('h2', {}, 'Color theme'),
       h('p', { class: 'lead' }, 'Click one to try it. Your choice is saved.'),
       h('div', { class: 'grid', role: 'radiogroup', 'aria-label': 'Color theme' }, this.cards),

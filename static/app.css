@@ -1052,6 +1052,25 @@ input:focus-visible {
   margin-top: 2px;
   animation: rise 0.42s 0.3s var(--ease) backwards;
 }
+.go-on {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-bottom: 16px;
+  padding: 11px 14px;
+  border: 1px solid var(--arch);
+  border-radius: 8px;
+  background: var(--panel2);
+  text-align: left;
+}
+.go-on:hover {
+  border-color: var(--arch-ink);
+}
+.go-on > span:first-child {
+  flex: 1;
+  min-width: 0;
+}
 .next-up[hidden] {
   display: none;
 }
@@ -1060,13 +1079,16 @@ input:focus-visible {
   min-width: 0;
 }
 .next-up small,
-.next-up b {
+.next-up b,
+.go-on small,
+.go-on b {
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.next-up small {
+.next-up small,
+.go-on small {
   color: var(--dim);
   font-size: 12px;
 }
@@ -1774,6 +1796,13 @@ input:focus-visible {
   color: var(--strong);
 }
 
+/* the text size setting, src/ui/textsize.js */
+.wb,
+.toast,
+.gl-card .gl-body {
+  zoom: var(--text, 1);
+}
+
 /* boot + help */
 #boot {
   position: absolute;
@@ -1916,6 +1945,24 @@ input:focus-visible {
 #themes h2 {
   font-size: 15px;
   font-weight: 600;
+}
+.textsize {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.textsize h2 {
+  flex: 1;
+}
+.textsize .kbtn {
+  width: 38px;
+  padding: 5px 0;
+}
+.textsize output {
+  width: 46px;
+  text-align: center;
+  font-size: 13px;
 }
 #themes .lead {
   color: var(--dim);

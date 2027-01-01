@@ -6,12 +6,19 @@ import { bossOf } from '../bosses/index.js';
 import { bossCard } from './boss.js';
 import { DifficultyPicker } from './difficulty.js';
 
-/* The mission picker (shown in a window). done = Set of completed mission ids. */
-export function BrowserApp(done, onPick, onCampaign, onFight) {
+/* The mission picker (shown in a window). done = Set of completed mission ids, goOn = the way back to the last one. */
+export function BrowserApp(done, onPick, onCampaign, onFight, goOn) {
   const looks = [];
   const node = h(
     'div',
     { class: 'browser' },
+    goOn &&
+      h(
+        'button',
+        { class: 'go-on', onclick: goOn.go },
+        h('span', {}, h('small', {}, goOn.label), h('b', {}, goOn.name)),
+        h('span', { class: 'kbtn main' }, goOn.button),
+      ),
     h(
       'div',
       { class: 'browser-top' },
