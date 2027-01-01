@@ -619,7 +619,9 @@ export class WM {
       latin = /^[a-z]$/i.test(e.key);
     const is = (c) => (latin ? e.key.toLowerCase() === c : e.code === 'Key' + c.toUpperCase()),
       n = /^(?:Digit|Numpad)([1-5])$/.exec(e.code)?.[1];
+    const photo = document.body.classList.contains('photo'); // there only the workspace may change
     const run = (action, fn, again) => {
+      if (photo && action !== 'ws') return;
       e.preventDefault();
       e.stopPropagation();
       if ((!e.repeat || again) && this.may(action)) fn();

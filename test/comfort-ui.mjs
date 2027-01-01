@@ -64,6 +64,16 @@ await page.fill('.msearch', 'zzz <b>');
 must((await page.innerText('.no-hit')).includes('zzz <b>'), 'no hit says so');
 await page.press('.msearch', 'Escape');
 must((await hits()).length === all && !(await page.isVisible('.no-hit')), 'Escape clears it');
+await page.setViewportSize({ width: 1360, height: 600 });
+await page.fill('.msearch', 'suspicious inbox');
+must(
+  await js(() => {
+    const at = (s) => document.querySelector(s).getBoundingClientRect();
+    return at('.browser .card:not([hidden]) h4').bottom < at('.win:has(.browser) .wb').bottom;
+  }),
+  'in a low window the list scrolls to the hits',
+);
+await page.setViewportSize({ width: 1360, height: 860 });
 await page.fill('.msearch', 'find your way');
 await page.press('.msearch', 'Enter');
 await page.waitForTimeout(400);

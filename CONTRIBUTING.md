@@ -22,6 +22,9 @@ npm run test:ui   # the real screens in a headless browser, a few minutes
 Both fail if any test fails. GitHub runs `npm test` on Linux and Windows after every push. The UI tests use Edge on Windows and Chrome elsewhere. To use another Chromium, set
 `CHROME_PATH` to its executable. You can also run one file, for example `node test/bosses.mjs moth`.
 
+`node test/exe.mjs <Breachpoint.exe> [older.exe]` plays the finished app: a save from the older version, a backup and its restore, photo mode and a restart. GitHub builds the Windows app and runs
+this when `src/main.cjs` or `package.json` changes, and keeps the EXE for a week.
+
 `npm test` runs these:
 
 | File           | What it checks                                        |

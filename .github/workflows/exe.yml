@@ -1,0 +1,39 @@
+name: Windows app
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [package.json, src/main.cjs, test/exe.mjs, .github/workflows/exe.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  exe:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run bundle
+      - run: npx electron-builder --win portable --x64 --publish never
+      - name: Get the last release
+        shell: bash
+        run: curl -fsSL -o old.exe https://github.com/AbsolutOri/BreachPoint/raw/download/Breachpoint-Alpha-0.4.1.exe
+      - name: Play the app
+        shell: bash
+        run: SHOT=window.png node test/exe.mjs dist/*-portable.exe old.exe
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Breachpoint
+          path: |
+            dist/*-portable.exe
+            window.png
+          compression-level: 0
+          retention-days: 7

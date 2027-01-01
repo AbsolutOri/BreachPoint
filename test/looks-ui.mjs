@@ -131,6 +131,9 @@ const shown = () =>
 must((await shown()) === 1, 'one window alone');
 await page.keyboard.press('ArrowRight');
 must((await shown()) === 0, 'and the wallpaper alone');
+const open = await js(() => __ch.wm.wss.flat().length);
+for (const k of ['Alt+w', 'Alt+Enter', 'Alt+l']) await page.keyboard.press(k);
+must((await js(() => __ch.wm.wss.flat().length)) === open && !(await lockUp()), 'no window opens or closes unseen');
 await page.keyboard.press('Escape');
 must((await page.isVisible('#bar')) && (await shown()) > 1, 'Escape brings the desk back');
 

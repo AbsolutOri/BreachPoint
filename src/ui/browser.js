@@ -66,7 +66,10 @@ export function BrowserApp(done, onPick, onCampaign, onFight, goOn) {
     placeholder: 'Search missions, topics or commands',
     'aria-label': 'Search missions',
     spellcheck: 'false',
-    oninput: filter,
+    oninput: () => {
+      filter();
+      if (search.value.trim()) search.scrollIntoView({ block: 'start' }); // in a low window the hits are further down
+    },
     onkeydown: (e) => {
       if (e.key === 'Escape' && search.value) {
         search.value = '';

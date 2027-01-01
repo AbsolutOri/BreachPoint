@@ -1,6 +1,6 @@
 {
   "name": "breachpoint",
-  "version": "0.4.1",
+  "version": "0.5.0-preview",
   "description": "Learn cybersecurity by attacking and defending a simulated network.",
   "main": "src/main.cjs",
   "scripts": {
