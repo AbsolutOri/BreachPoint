@@ -64,6 +64,7 @@ Both fail if any test fails. GitHub runs `npm test` on Linux and Windows after e
 | `sound.mjs`        | sound levels, mute and the mistake coach      |
 | `motion.mjs`       | typing and clicking during animations         |
 | `perf.mjs`         | time limits, so a slow PC can fail this one   |
+| `looks-ui.mjs`     | wallpapers, terminal styles, lock, photo      |
 
 ## Layout
 

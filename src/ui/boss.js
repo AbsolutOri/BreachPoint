@@ -527,6 +527,7 @@ export async function startBoss(boss, api) {
     const r = fight.result;
     app.paint();
     tension(0);
+    wm.scenery.settle(r.win);
     pauseBtn.remove();
     app.look.mood(r.win ? 0 : 1, r.win ? 0 : 1);
     play(r.win ? 'win' : 'lose');

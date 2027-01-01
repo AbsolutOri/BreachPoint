@@ -4,6 +4,7 @@ import { insignia } from './insignia.js';
 import { dailyChip } from './daily.js';
 import { play } from './sound.js';
 import { count, leave, move } from './motion.js';
+import { rewardsOf } from './looks.js';
 import { RANKS, keyOfNum, dayNum } from '../progress/xp.js';
 
 const svg = (p) =>
@@ -94,6 +95,13 @@ export function ProfileApp(prog, { openCard } = {}) {
             insignia(x.tier, 38),
             h('span', {}, x.name),
             h('small', {}, n0(x.at)),
+            h(
+              'small',
+              { class: 'rw' },
+              rewardsOf(x.tier)
+                .map((w) => w.full)
+                .join(', '),
+            ),
           ),
         ),
       ),
@@ -214,13 +222,17 @@ export function mountProgress(wm, prog, { openProfile, openDaily, openCard }) {
     );
 }
 /* wait until the boot screen and the guided tour are out of the way */
-function whenFree(wm, fn) {
+export function whenFree(wm, fn) {
   if (!wm.gate && !document.querySelector('#boot, .winband')) fn();
   else setTimeout(() => whenFree(wm, fn), 400);
 }
 function toast(wm, cls, ...kids) {
   wm.push(h('div', { class: 'toast ' + cls }, ...kids), 4200);
 }
+const prize = (tier) => {
+  const won = rewardsOf(tier).map((w) => w.full);
+  return won.length > 0 && h('em', {}, `Unlocked: ${won.join(', ')}`);
+};
 /* Never blocks the mouse or the keyboard: any key clears it, and it leaves by itself. */
 export function promote(rank) {
   document.querySelector('#promote')?.remove();
@@ -231,7 +243,7 @@ export function promote(rank) {
       'div',
       { class: 'band' },
       insignia(rank.tier, 128),
-      h('div', { class: 'tx' }, h('span', {}, 'New rank'), h('strong', {}, rank.name)),
+      h('div', { class: 'tx' }, h('span', {}, 'New rank'), h('strong', {}, rank.name), prize(rank.tier)),
     ),
   );
   const end = () => {

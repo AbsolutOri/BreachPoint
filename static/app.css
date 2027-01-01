@@ -22,6 +22,12 @@
   font-weight: 600;
   font-display: swap;
 }
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url(fonts/mono-signs.woff2) format('woff2');
+  font-display: swap;
+  unicode-range: U+2190-2199, U+2500-25CF, U+276E-2771;
+}
 /* ===== themes =====
    New UI should only use these variables, so data-theme can restyle it. Names and backdrops are in src/ui/theme.js. */
 :root {
@@ -81,6 +87,11 @@
   --grid: rgba(45, 56, 74, 0.14);
   --scrim: rgba(5, 8, 12, 0.55);
   --emblem: 0.14;
+  --sc1: #35101a;
+  --sc2: #240a11;
+  --sc3: #16060b;
+  --sc4: #090305;
+  --sc5: #e0525f;
   --desk:
     radial-gradient(760px 760px at 82% 2%, rgba(255, 40, 60, 0.22), rgba(150, 10, 25, 0.1) 40%, transparent 66%),
     radial-gradient(1400px 900px at 82% 2%, rgba(180, 15, 35, 0.12), transparent 60%),
@@ -187,6 +198,10 @@
   --emblem: 0.2;
   --desk: radial-gradient(1000px 800px at 72% 36%, #34363a, transparent 70%), #1e1f21;
   --sc1: #55575b;
+  --sc2: #303135;
+  --sc3: #27282b;
+  --sc4: #1c1d1f;
+  --sc5: #c9c5b8;
 }
 [data-theme='evergreen'] {
   color-scheme: dark;
@@ -240,6 +255,7 @@
   --sc2: #21362c;
   --sc3: #182821;
   --sc4: #101b16;
+  --sc5: #b9cf9a;
 }
 [data-theme='daylight'] {
   color-scheme: light;

@@ -25,8 +25,11 @@ const AN = {
   34: 'blue',
   35: 'magenta',
   36: 'cyan',
+  41: 'seg-root',
+  45: 'seg-user',
   90: 'dim',
   95: 'accent',
+  100: 'seg-dir',
 };
 export function ansi(s) {
   let out = '',

@@ -2,7 +2,7 @@ import { h } from './dom.js';
 import { ICON } from './icons.js';
 
 /* All sounds are generated here, there are no audio files. Use play('step') anywhere in the UI.
-   Settings live in localStorage "bp-sound": { vol, mute, keys, amb }. */
+   Settings live in localStorage "bp-sound": { vol, mute, keys, amb, hum }. */
 
 /* ---------- the instruments: works on a live or an offline audio context ---------- */
 export class Synth {
@@ -46,6 +46,20 @@ export class Synth {
       const k = Math.floor(n * 0.1);
       for (let i = 0; i < k; i++) d[n - k + i] = d[n - k + i] * (1 - i / k) + d[i] * (i / k);
     } // no click where the loop joins
+    return b;
+  }
+  seeking(sec) {
+    const sr = this.ctx.sampleRate,
+      b = this.ctx.createBuffer(1, sr * sec, sr),
+      d = b.getChannelData(0);
+    for (let at = 2; at < sec - 1.5; at += 2.4 + Math.random() * 3.5)
+      for (let n = 3 + Math.floor(Math.random() * 7), t = at; n--; t += 0.03 + Math.random() * 0.07) {
+        const from = Math.floor(t * sr),
+          f = 900 + Math.random() * 500,
+          loud = 0.25 + Math.random() * 0.4;
+        for (let i = 0; i < 0.014 * sr; i++)
+          d[from + i] += Math.sin((i / sr) * 6.283 * f) * Math.exp((-i / sr) * 420) * loud;
+      }
     return b;
   }
   hall(sec) {
@@ -160,6 +174,35 @@ export class Synth {
       v.connect(this.amb);
       o.start();
     }
+    /* the fans of the racks: two that are almost in tune, so they beat slowly. They spin up under load. */
+    this.fans = c.createGain();
+    this.fans.connect(this.amb);
+    for (const [f, g, pan] of [
+      [233, 0.02, -0.5],
+      [235.3, 0.016, 0.5],
+      [466.8, 0.005, 0.2],
+    ]) {
+      const o = c.createOscillator(),
+        v = c.createGain(),
+        p = c.createStereoPanner();
+      o.type = 'triangle';
+      o.frequency.value = f;
+      v.gain.value = g;
+      p.pan.value = pan;
+      o.connect(v);
+      v.connect(p);
+      p.connect(this.fans);
+      o.start();
+    }
+    /* a disk that seeks now and then, far back in the room */
+    const disk = c.createBufferSource(),
+      dv = c.createGain();
+    disk.buffer = this.seeking(17);
+    disk.loop = true;
+    dv.gain.value = 0.3;
+    disk.connect(dv);
+    dv.connect(this.amb);
+    disk.start();
     const dread = c.createOscillator(),
       dl = c.createBiquadFilter(),
       trem = c.createGain(),
@@ -190,10 +233,11 @@ export class Synth {
     this.amb.gain.setTargetAtTime(level, this.ctx.currentTime, sec / 3);
   }
   /* 0 = calm, 1 = seconds from losing */
-  tension(x) {
+  tension(x, loud = 1) {
     if (!this.dread) return;
     const t = this.ctx.currentTime;
-    this.dread.gain.setTargetAtTime(x ? 0.02 + 0.07 * x : 0, t, 0.9);
+    this.dread.gain.setTargetAtTime(x ? (0.02 + 0.07 * x) * loud : 0, t, 0.9);
+    this.fans.gain.setTargetAtTime(1 + 1.1 * x, t, 1.6);
     this.pulse.frequency.setTargetAtTime(0.7 + 1.5 * x * x, t, 1);
     this.growl.frequency.setTargetAtTime(130 + 190 * x, t, 1);
   }
@@ -362,12 +406,12 @@ export const SOUNDS = {
 };
 
 /* ---------- settings and the live context ---------- */
-const DEF = { vol: 0.6, mute: false, keys: true, amb: true };
+const DEF = { vol: 0.6, mute: false, keys: true, amb: true, hum: 0.5 };
 let set = DEF;
 try {
   const v = JSON.parse(localStorage.getItem('bp-sound') || '{}');
   set = { ...DEF, ...(v && typeof v === 'object' ? v : {}) };
-  if (!(set.vol >= 0 && set.vol <= 1)) set.vol = DEF.vol;
+  for (const k of ['vol', 'hum']) if (!(set[k] >= 0 && set[k] <= 1)) set[k] = DEF[k];
 } catch {
   set = { ...DEF };
 }
@@ -411,9 +455,11 @@ function apply() {
   const t = synth.ctx.currentTime;
   synth.master.gain.setTargetAtTime(set.mute ? 0 : set.vol ** 1.6 * 1.9, t, 0.03);
   synth.keys.gain.value = set.keys ? 3.4 : 0;
-  synth.ambience(set.amb && awake ? HUM : 0, awake ? 2.5 : 0.6);
-  synth.tension(awake ? tense : 0);
+  synth.ambience(set.amb && awake ? HUM * loud() : 0, awake ? 2.5 : 0.6);
+  synth.tension(set.amb && awake ? tense : 0, loud());
 }
+/* the slider of the background sound: the middle is the normal level, the end is twice as loud */
+const loud = () => 2 * set.hum;
 export const settings = () => ({ ...set });
 export function change(p) {
   set = { ...set, ...p };
@@ -443,7 +489,14 @@ export function tension(x) {
   x = Math.max(0, Math.min(1, x));
   if (Math.abs(x - tense) < 0.01 && x) return;
   tense = x;
-  if (synth) synth.tension(awake ? x : 0);
+  if (synth) synth.tension(set.amb && awake ? x : 0, loud());
+  feel.forEach((f) => f(x));
+}
+/* calls f with every change of the tension */
+const feel = new Set();
+export function onTension(f) {
+  feel.add(f);
+  return () => feel.delete(f);
 }
 
 /* ---------- the panel behind the speaker button ---------- */
@@ -458,6 +511,7 @@ export function mountSound(wm) {
     ic = h('span', {});
   btn.append(ic, 'Sound');
   const vol = h('input', { type: 'range', min: '0', max: '100', step: '1', 'aria-label': 'Volume' }),
+    hum = h('input', { type: 'range', min: '0', max: '100', step: '1', 'aria-label': 'Level of the server room' }),
     out = h('span', { class: 'n' });
   const flip = (key, name, about) => {
     const b = h(
@@ -478,14 +532,16 @@ export function mountSound(wm) {
   const rows = [
     flip('mute', 'Mute everything', 'Ctrl+M, from anywhere'),
     flip('keys', 'Key clicks', 'When you type'),
-    flip('amb', 'Background hum', 'Quiet, and off while you are in another window'),
+    flip('amb', 'Server room', 'A low hum that builds while you are under attack'),
   ];
   const root = h(
     'div',
     { id: 'soundbox', role: 'dialog', 'aria-label': 'Sound', hidden: true },
     h('div', { class: 'vol' }, h('b', {}, 'Volume'), vol, out),
     ...rows.map((x) => x.b),
+    h('div', { class: 'vol hum' }, h('span', {}, 'Level'), hum),
   );
+  hum.addEventListener('input', () => change({ hum: +hum.value / 100, amb: true }));
   vol.addEventListener('input', () => change({ vol: +vol.value / 100, mute: false }));
   vol.addEventListener('change', () => play('step'));
   const draw = () => {
@@ -494,6 +550,9 @@ export function mountSound(wm) {
     btn.classList.toggle('off', quiet);
     vol.value = String(Math.round(set.vol * 100));
     vol.style.setProperty('--v', vol.value + '%');
+    hum.value = String(Math.round(set.hum * 100));
+    hum.style.setProperty('--v', hum.value + '%');
+    hum.disabled = !set.amb;
     out.textContent = quiet ? 'off' : vol.value;
     rows.forEach(({ b, key }) => b.setAttribute('aria-checked', String(!!set[key])));
   };

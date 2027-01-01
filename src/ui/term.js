@@ -3,6 +3,8 @@ import { Shell } from '../engine/shell.js';
 import { coach } from '../engine/coach.js';
 import { play } from './sound.js';
 import { seen } from './motion.js';
+import { looks, onLooks } from './looks.js';
+import { promptText } from './prompt.js';
 
 /* the mistake coach can be switched off from the launcher; Expert never has it */
 export const coachOn = () => localStorage.getItem('bp-coach') !== 'off';
@@ -78,7 +80,7 @@ export class Terminal {
     this.fit = new ResizeObserver(() => this.follow());
     this.fit.observe(this.out);
     if (banner) this.write(banner);
-    this.setPrompt();
+    this.unlook = onLooks(() => this.setPrompt());
   }
   focus() {
     this.input.focus();
@@ -139,8 +141,7 @@ export class Terminal {
   }
   setPrompt() {
     if (this.pendingPrompt || this.busy) return;
-    const p = this.sh.ps1;
-    this.promptEl.innerHTML = `<span class="br">[ </span><span class="u">${p.user}</span><span class="at">@</span><span class="h">${p.host}</span><span class="d"> ${p.dir}</span><span class="br"> ]${p.root ? '#' : '$'}&nbsp;</span>`;
+    this.promptEl.innerHTML = ansi(this.rendered());
     this.input.type = 'text';
   }
   async key(e) {
@@ -261,8 +262,7 @@ export class Terminal {
     el.scrollLeft = el.scrollWidth;
   }
   rendered() {
-    const p = this.sh.ps1;
-    return `\x1b[95m[ \x1b[0m\x1b[95m${p.user}\x1b[0m@\x1b[32m${p.host}\x1b[0m\x1b[33m ${p.dir}\x1b[0m\x1b[95m ]${p.root ? '#' : '$'} \x1b[0m`;
+    return promptText(this.sh.ps1, looks().prompt);
   }
   tab() {
     if (this.busy) return;
@@ -348,6 +348,7 @@ export class Terminal {
   /* closing the window ends what runs in it and logs out of other machines, as on a real system */
   dispose() {
     this.fit.disconnect();
+    this.unlook();
     this.closed = true;
     this.queue.length = 0;
     const p = this.pendingPrompt;

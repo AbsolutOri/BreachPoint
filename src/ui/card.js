@@ -3,6 +3,8 @@ import { h } from './dom.js';
 import { ICON } from './icons.js';
 import { insigniaSvg } from './insignia.js';
 import { move } from './motion.js';
+import { FRAMES, isOpen, looks, onLooks, setLook } from './looks.js';
+import { RANKS } from '../progress/xp.js';
 import { play } from './sound.js';
 import { bestLevel } from '../missions/difficulty.js';
 import { bossOf } from '../bosses/index.js';
@@ -134,6 +136,184 @@ function strip(g, prog, tracks, accent, x, y, w) {
   });
 }
 
+/* ---------- frames, a reward of some ranks ---------- */
+const metal = (g, x0, y0, x1, y1) => {
+  const q = g.createLinearGradient(x0, y0, x1, y1);
+  for (const [at, c] of [
+    [0, '#f0f1f3'],
+    [0.2, '#8c9096'],
+    [0.42, '#d4d6da'],
+    [0.62, '#5d6167'],
+    [0.82, '#b3b6bb'],
+    [1, '#6c7076'],
+  ])
+    q.addColorStop(at, c);
+  return q;
+};
+const shape = (g, pts) => {
+  g.beginPath();
+  pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+  g.closePath();
+};
+/* draws one corner four times */
+const corners = (g, W, H, draw) => {
+  for (const [sx, sy] of [
+    [1, 1],
+    [-1, 1],
+    [1, -1],
+    [-1, -1],
+  ]) {
+    g.save();
+    g.translate(sx < 0 ? W : 0, sy < 0 ? H : 0);
+    g.scale(sx, sy);
+    draw(sy < 0);
+    g.restore();
+  }
+};
+const plate = (g, pts, fill) => {
+  shape(g, pts);
+  g.fillStyle = fill;
+  g.fill();
+  g.strokeStyle = 'rgba(0,0,0,.7)';
+  g.lineWidth = 1.5;
+  g.stroke();
+};
+function drawFrame(g, id, W, H, accent) {
+  if (id === 'none') return;
+  const steel = metal(g, 0, 0, W, H),
+    rim = (m, cut, width, style) => {
+      shape(g, [
+        [m + cut, m],
+        [W - m - cut, m],
+        [W - m, m + cut],
+        [W - m, H - m - cut],
+        [W - m - cut, H - m],
+        [m + cut, H - m],
+        [m, H - m - cut],
+        [m, m + cut],
+      ]);
+      g.strokeStyle = style;
+      g.lineWidth = width;
+      g.stroke();
+    };
+  g.save();
+  g.lineJoin = 'miter';
+  if (id === 'steel') {
+    rim(17, 0, 10, '#000');
+    rim(17, 0, 7, steel);
+    rim(29, 0, 1.5, mix(accent, 0.75));
+    corners(g, W, H, () => {
+      plate(
+        g,
+        [
+          [8, 8],
+          [92, 8],
+          [70, 30],
+          [30, 30],
+          [30, 70],
+          [8, 92],
+        ],
+        metal(g, 0, 0, 92, 92),
+      );
+      for (const [x, y] of [
+        [19, 19],
+        [60, 19],
+        [19, 60],
+      ]) {
+        g.beginPath();
+        g.arc(x, y, 3.6, 0, 7);
+        g.fillStyle = '#26282b';
+        g.fill();
+      }
+    });
+  } else if (id === 'blades') {
+    rim(20, 46, 2, steel);
+    rim(28, 46, 1, mix(accent, 0.6));
+    corners(g, W, H, () => {
+      /* two blades that cross in the corner */
+      plate(
+        g,
+        [
+          [16, 30],
+          [30, 16],
+          [290, 15],
+          [44, 38],
+        ],
+        metal(g, 20, 20, 300, 40),
+      );
+      plate(
+        g,
+        [
+          [30, 16],
+          [16, 30],
+          [15, 240],
+          [38, 44],
+        ],
+        metal(g, 20, 20, 40, 250),
+      );
+      plate(
+        g,
+        [
+          [24, 24],
+          [40, 18],
+          [54, 30],
+          [30, 54],
+          [18, 40],
+        ],
+        '#17181b',
+      );
+      g.beginPath();
+      g.arc(34, 34, 5, 0, 7);
+      g.fillStyle = accent;
+      g.fill();
+    });
+  } else if (id === 'wings') {
+    rim(18, 30, 9, '#000');
+    rim(18, 30, 5, steel);
+    rim(28, 30, 1.5, mix(accent, 0.8));
+    corners(g, W, H, () => {
+      /* feathers of steel like those of the Arch Knight, longest at the edge */
+      const many = 5;
+      for (let i = many - 1; i >= 0; i--) {
+        const long = 236 * (1 - i * 0.16),
+          at = 10 + i * 10;
+        plate(
+          g,
+          [
+            [12 + i * 7, at],
+            [long, at - 3 + i * 3],
+            [long * 0.8, at + 7 + i * 3],
+            [26 + i * 7, at + 12],
+          ],
+          metal(g, 0, at, long, at + 20),
+        );
+        plate(
+          g,
+          [
+            [at, 12 + i * 7],
+            [at - 3 + i * 3, long * 0.62],
+            [at + 7 + i * 3, long * 0.5],
+            [at + 12, 26 + i * 7],
+          ],
+          metal(g, at, 0, at + 20, long * 0.62),
+        );
+      }
+      plate(
+        g,
+        [
+          [8, 8],
+          [50, 12],
+          [62, 34],
+          [34, 62],
+          [12, 50],
+        ],
+        metal(g, 0, 0, 62, 62),
+      );
+    });
+  }
+  g.restore();
+}
+
 export async function drawRankCard(c, prog, tracks, name) {
   const W = (c.width = 1600),
     H = (c.height = 900),
@@ -191,6 +371,7 @@ export async function drawRankCard(c, prog, tracks, name) {
     sx += Math.max(a.width, b.width) + 54;
   }
   strip(g, prog, tracks, accent, x, 734, W - x * 2);
+  drawFrame(g, looks().frame, W, H, accent);
   return c;
 }
 
@@ -293,7 +474,11 @@ export function CardApp(prog, tracks, { wm, show = '' } = {}) {
       'aria-label': 'Name on the picture',
     }),
     list = h('div', { class: 'cd-list', role: 'group', 'aria-label': 'Which picture' }),
-    note = h('p', { class: 'cd-note' });
+    note = h('p', { class: 'cd-note' }),
+    frames = FRAMES.map((f) =>
+      h('button', { 'data-frame': f.id, onclick: () => setLook({ frame: f.id }) }, h('b', {}, f.name), h('span', {})),
+    ),
+    border = h('div', { class: 'cd-frames', role: 'group', 'aria-label': 'Frame of the rank card' }, frames);
   input.value = cleanName(store.getItem(NAME) || '');
   const name = () => cleanName(input.value);
   const draw = async (swap) => {
@@ -339,6 +524,15 @@ export function CardApp(prog, tracks, { wm, show = '' } = {}) {
         return b(t, t, d.all ? 'certificate' : `${d.n} of ${d.list.length} missions`, !d.all);
       }),
     );
+    border.hidden = !!what;
+    frames.forEach((b, i) => {
+      const f = FRAMES[i],
+        on = f.id === looks().frame;
+      b.className = on ? 'on' : '';
+      b.disabled = !isOpen(f);
+      b.setAttribute('aria-pressed', String(on));
+      b.lastChild.textContent = isOpen(f) ? '' : `Rank: ${RANKS[f.tier].name}`;
+    });
     note.textContent = what
       ? 'It says which category of the game you finished. It is not a professional certificate.'
       : 'Finish every mission of a category to get its certificate.';
@@ -396,6 +590,7 @@ export function CardApp(prog, tracks, { wm, show = '' } = {}) {
           h('button', { class: 'cd-save', onclick: save }, 'Save image'),
           h('button', { onclick: copy }, 'Copy image'),
         ),
+        border,
         list,
         note,
       ),
@@ -407,10 +602,12 @@ export function CardApp(prog, tracks, { wm, show = '' } = {}) {
         draw();
       }, 0),
     ),
+    unlook = onLooks(() => {
+      menu();
+      draw();
+    }),
     eye = new MutationObserver(() => draw());
   eye.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  menu();
-  draw();
   return {
     icon: ICON.shield,
     title: 'Rank card',
@@ -420,6 +617,7 @@ export function CardApp(prog, tracks, { wm, show = '' } = {}) {
     focus: () => input.focus(),
     dispose: () => {
       off();
+      unlook();
       eye.disconnect();
       seq = -1e9;
     },

@@ -36,6 +36,12 @@ export const ICON = {
     '<path d="M4 9.5v5h3.500L12 18.500v-13L7.500 9.500z"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>',
   ),
   mute: s('<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path d="M16 9.500l5 5M21 9.500l-5 5"/>'),
+  picture: s(
+    '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 5"/><circle cx="15.5" cy="9" r="1.2"/>',
+  ),
+  camera: s(
+    '<path d="M4 8h3.5L9 5.500h6L16.500 8H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.500"/>',
+  ),
   x: s('<path d="M6 6l12 12M18 6 6 18"/>'),
   min: s('<path d="M5 12h14"/>'),
   play: s('<path d="M7 5l12 7-12 7z"/>'),

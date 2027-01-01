@@ -16,7 +16,7 @@ import { startTour, tourSeen } from './tour.js';
 import { Progression } from '../progress/xp.js';
 import { dailyFor } from '../progress/daily.js';
 import { CardApp } from './card.js';
-import { missionBand, mountProgress, ProfileApp, PICON } from './progress.js';
+import { missionBand, mountProgress, whenFree, ProfileApp, PICON } from './progress.js';
 import { DailyApp } from './daily.js';
 import * as sound from './sound.js';
 import { BackupApp } from './backup.js';
@@ -27,6 +27,10 @@ import { records } from '../bosses/fight.js';
 import { nextUp } from '../missions/next.js';
 import { coachOn, setCoach } from './term.js';
 import { calm, leave, T } from './motion.js';
+import { liveMood, missionMood } from './mood.js';
+import { rewardsUpTo, setTier } from './looks.js';
+import { idleFor, lock, mountLock } from './lock.js';
+import { startPhoto, stopPhoto } from './photo.js';
 
 let done = [];
 try {
@@ -49,9 +53,18 @@ window.addEventListener('bp-complete', ({ detail: d }) => {
 });
 window.addEventListener('bp-campaign-end', () => progression.campaign());
 
+/* the rank decides which looks are unlocked */
+const rankLooks = () => setTier(progression.rank.tier);
+rankLooks();
+progression.on(rankLooks);
+
+/* full-screen things that own the keyboard */
+const SCENES = '#boot, .lock, .kbrief:not(.out), .story:not(.bye), .bintro:not(.out), .bend:not(.out), .bpause';
+
 let wm, session, redteam, liveTray, campaign;
 
 function clearAll() {
+  stopPhoto();
   wm.watch(true); // a new desk: windows close and open, no workspace slides
   wm.wss.flat().forEach((w) => w.app.dispose?.());
   if (redteam) {
@@ -171,7 +184,9 @@ function startMission(m, run = {}) {
   const w = newWorld({ speed: 1 });
   const r = m.build(w);
   session = new Session({ w, mission: m, entry: r.entry, kind: 'mission' });
+  missionMood(session);
   session.onWin = () => {
+    wm.scenery.settle(true);
     const level = session.easiest,
       first = recordLevel(m.id, level);
     if (!run.onWin) {
@@ -349,6 +364,7 @@ function startLive() {
   );
   wm.setTray([liveTray, pauseBtn]);
   wm.goWs(0);
+  liveMood(session, redteam);
   redteam.start();
   wm.toast(
     '<b>Live defense started.</b> You are the analyst on the SOC. Open a terminal and stop them. Try: ssh ops@web01',
@@ -357,6 +373,8 @@ function startLive() {
   session._live = L;
 }
 function endLive(win, reason) {
+  sound.tension(0);
+  wm.scenery.settle(win);
   progression.live({ win, clean: !redteam?.narrated.login });
   wm.setTray([
     h(
@@ -392,6 +410,26 @@ function openGlossary(id, ctx) {
   if (id) win.app.show(id, { ctx });
   wm.setFocus(win);
   return true;
+}
+
+/* ---------- lock screen and photo mode ---------- */
+/* nothing on the desk that runs against a clock or that somebody is in the middle of */
+const resting = () =>
+  (!session || session.kind === 'sandbox' || session._won) &&
+  !session?.terms.some((t) => t.busy) &&
+  !wm.gate &&
+  !document.hidden &&
+  !document.querySelector(SCENES);
+const fighting = () => session?.kind === 'boss' || (session?.kind === 'live' && redteam?.alive);
+function lockNow() {
+  if (document.querySelector(SCENES)) return;
+  if (fighting()) wm.toast('Not now. They would not wait for you.', 'warn');
+  else lock();
+}
+function photo() {
+  if (document.querySelector(SCENES)) return;
+  if (session?.kind === 'boss') wm.toast('Not during a boss fight.', 'warn');
+  else startPhoto(wm);
 }
 
 /* ---------- launcher items ---------- */
@@ -459,8 +497,12 @@ function registerLauncher() {
           session ? 'There are no flags to find in this one.' : undefined,
         ),
     },
+    { name: 'Wallpaper', icon: ICON.picture, desc: 'behind the windows', run: () => wm.themes.show('wall') },
+    { name: 'Terminal style', icon: ICON.term, desc: 'font, prompt, cursor', run: () => wm.themes.show('term') },
+    { name: 'Photo mode', icon: ICON.camera, desc: 'a clean picture of the desk', run: photo },
+    { name: 'Lock screen', icon: PICON.lock, desc: 'Alt+L', run: lockNow },
     { name: 'Text size', icon: ICON.palette, desc: 'Ctrl+plus, Ctrl+minus', run: () => wm.themes.show() },
-    { name: 'Color theme', icon: ICON.palette, desc: 'change the look', run: () => wm.themes.show() },
+    { name: 'Color theme', icon: ICON.palette, desc: 'change the look', run: () => wm.themes.show('colors') },
     {
       name: 'Drawing',
       icon: ICON.map,
@@ -584,6 +626,30 @@ function switchDrawing() {
   );
 }
 
+/* somebody who already had a rank when the rewards came hears about them once */
+const TOLD = 'bp-looks-told';
+function tellRewards() {
+  const n = rewardsUpTo(progression.rank.tier);
+  if (localStorage.getItem(TOLD)) return;
+  localStorage.setItem(TOLD, '1');
+  if (!n || !tourSeen()) return;
+  whenFree(wm, () => {
+    const t = h(
+      'button',
+      {
+        class: 'toast look-t',
+        onclick: () => {
+          t.remove();
+          wm.themes.show('wall');
+        },
+      },
+      h('b', {}, `Your rank unlocked ${n === 1 ? 'a new look' : `${n} new looks`}.`),
+      ' Wallpapers and prompts are under Theme',
+    );
+    wm.push(t, 12000);
+  });
+}
+
 async function main() {
   const SQL = await window.initSqlJs({ locateFile: () => 'sql-wasm.wasm' });
   setSQL(SQL);
@@ -601,6 +667,8 @@ async function main() {
   );
   sound.mountSound(wm);
   mountProgress(wm, progression, { openProfile, openDaily: startDaily, openCard });
+  mountLock(wm, progression, resting);
+  tellRewards();
   if (START.has('tell'))
     setTimeout(
       () =>
@@ -632,6 +700,9 @@ window.addEventListener('unhandledrejection', (e) => {
 });
 window.addEventListener('DOMContentLoaded', main);
 window.__ch = {
+  lock,
+  idleFor,
+  photo,
   openCard,
   sound,
   startDaily,

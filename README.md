@@ -31,6 +31,8 @@ breaks for you, open an issue.
 - The Arch Knight, who shows you around the first time you open it. You can skip him.
 - A glossary: click an underlined word or press `F1`.
 - XP, ranks, a new puzzle every day, and a rank card you can save as a picture.
+- Wallpapers that react when you're under attack, four terminal fonts, five prompts and an old monitor look. Some of
+  them unlock with your rank. There's also a lock screen, and a photo mode for clean screenshots.
 
 <table>
   <tr>

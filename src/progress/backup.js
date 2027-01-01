@@ -15,6 +15,7 @@ const SHAPE = {
   'bp-campaign': 'object',
   'bp-levels': 'object',
   'bp-sound': 'object',
+  'bp-looks': 'object',
 };
 
 const keysOf = (storage) =>

@@ -37,6 +37,7 @@ const UI = [
   'card-ui',
   'sound',
   'comfort-ui',
+  'looks-ui',
 ];
 const TIMED = ['tour', 'motion', 'perf']; // these measure time, so they run alone at the end
 const LIMIT = 5 * 60 * 1000;

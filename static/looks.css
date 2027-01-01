@@ -1,0 +1,585 @@
+/* Wallpapers and how they react, terminal styles, lock screen and photo mode. The choices are in src/ui/looks.js. */
+@font-face {
+  font-family: 'Plex Mono';
+  src: url(fonts/plexmono-400.woff2) format('woff2');
+  font-weight: 400;
+}
+@font-face {
+  font-family: 'Plex Mono';
+  src: url(fonts/plexmono-700.woff2) format('woff2');
+  font-weight: 700;
+}
+@font-face {
+  font-family: 'Iosevka';
+  src: url(fonts/iosevka-400.woff2) format('woff2');
+  font-weight: 400;
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: 'Iosevka';
+  src: url(fonts/iosevka-700.woff2) format('woff2');
+  font-weight: 700;
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: 'VT323';
+  src: url(fonts/vt323-400.woff2) format('woff2');
+  size-adjust: 134%;
+}
+
+/* ===== the desk answers ===== */
+:root {
+  --pane: #ffcf9a;
+  --lamp: #a9afba;
+}
+[data-theme='daylight'] {
+  --pane: #fff6dc;
+  --sun: #2b3138;
+  --lamp: #2f6f93;
+}
+#wall .air {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#wall .lit {
+  opacity: 0.55;
+  transition: opacity 1.6s;
+}
+#wall .led {
+  fill: var(--lamp);
+  opacity: 0.8;
+  transition: fill 1.2s;
+}
+.swatch .lit {
+  opacity: 0.6;
+}
+.swatch .led {
+  fill: var(--lamp);
+}
+#wall .corona {
+  transition:
+    transform 2.4s var(--ease),
+    opacity 1.6s;
+  opacity: 0.72;
+}
+#wall .moon,
+#wall .scene,
+#wall .names {
+  transition:
+    opacity 1.6s,
+    filter 1.6s;
+}
+#wall .moon {
+  opacity: 0.8;
+}
+#wall .names b {
+  font-weight: 400;
+  transition: color 0.9s;
+}
+#wall .names b.hot {
+  color: rgba(var(--glow), 0.62);
+  transition-duration: 0.18s;
+}
+[data-theme]:not([data-theme='crimson']) #wall .names {
+  color: rgba(var(--glow), 0.17);
+  text-shadow: none;
+}
+[data-theme='daylight'] #wall .names {
+  color: rgba(40, 60, 80, 0.13);
+}
+/* these pictures have no room for a second knight */
+#desk:is([data-wall='hall'], [data-wall='skyline'], [data-wall='eclipse'], [data-wall='racks']) .emblem {
+  display: none;
+}
+#desk[data-wall='hall'] .empty .brandimg {
+  display: none;
+}
+#desk[data-wall='hall'] .empty {
+  justify-content: flex-end;
+  padding-bottom: 4vh;
+}
+/* an attack: red comes in from the edges, and the picture changes with it */
+#wall .heat,
+#edge {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.4s;
+}
+#wall .heat {
+  background: radial-gradient(
+    115% 105% at 50% 46%,
+    transparent 34%,
+    rgba(140, 8, 22, 0.28) 76%,
+    rgba(170, 12, 28, 0.46)
+  );
+}
+#edge {
+  z-index: 3;
+  box-shadow: inset 0 0 90px rgba(170, 12, 28, 0.3);
+}
+#desk[data-alarm='1'] .heat {
+  opacity: 0.3;
+}
+#desk[data-alarm='2'] .heat {
+  opacity: 0.65;
+}
+#desk[data-alarm='3'] .heat {
+  opacity: 1;
+}
+#desk[data-alarm='2'] #edge {
+  opacity: 0.4;
+}
+#desk[data-alarm='3'] #edge {
+  opacity: 0.85;
+  animation: breathe 2.8s 1.4s ease-in-out infinite;
+}
+@keyframes breathe {
+  50% {
+    opacity: 0.45;
+  }
+}
+#desk[data-alarm='2'] .win:not(.focus),
+#desk[data-alarm='3'] .win:not(.focus) {
+  border-color: color-mix(in srgb, var(--red) 42%, var(--edge));
+}
+#desk[data-alarm='2'] .moon,
+#desk[data-alarm='3'] .moon {
+  opacity: 1;
+  filter: brightness(1.5);
+}
+#desk[data-alarm='1'] .l0,
+#desk[data-alarm='2'] .l0,
+#desk[data-alarm='2'] .l1,
+#desk[data-alarm='3'] .lit {
+  --lamp: #ff3344;
+}
+#desk[data-alarm='1'] .lit.l0,
+#desk[data-alarm='2'] .lit.l0,
+#desk[data-alarm='2'] .lit.l1,
+#desk[data-alarm='3'] .lit {
+  opacity: 0.03;
+}
+#desk[data-alarm='3'] .led {
+  --lamp: #ff3344;
+}
+#desk[data-alarm='2'] .corona {
+  transform: scale(1.1);
+  opacity: 0.9;
+}
+#desk[data-alarm='3'] .corona {
+  transform: scale(1.22);
+  opacity: 1;
+}
+/* over: a wave of light, or a dark moment */
+#wall .sweep {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 190vmax;
+  height: 190vmax;
+  margin: -95vmax;
+  border-radius: 50%;
+  opacity: 0;
+  background: radial-gradient(
+    closest-side,
+    transparent 58%,
+    color-mix(in srgb, var(--strong) 16%, transparent) 84%,
+    color-mix(in srgb, var(--strong) 40%, transparent) 95%,
+    transparent
+  );
+}
+[data-theme='daylight'] #wall .sweep {
+  background: radial-gradient(closest-side, transparent 58%, rgba(255, 255, 255, 0.5) 84%, #fff 95%, transparent);
+}
+#wall.fell .scene,
+#wall.fell .moon,
+#wall.fell .names {
+  opacity: 0.25;
+}
+
+/* ===== the terminal ===== */
+.term {
+  font-family: var(--term-font, 'JetBrains Mono'), 'JetBrains Mono', ui-monospace, Consolas, monospace;
+}
+.term-inrow {
+  align-items: flex-end;
+}
+.an-seg-user,
+.an-seg-root,
+.an-seg-dir {
+  background: var(--arch);
+  color: var(--on-arch);
+}
+.an-seg-root {
+  background: var(--red);
+  color: var(--on-red);
+}
+.an-seg-dir {
+  background: var(--line2);
+  color: var(--ink);
+}
+[data-cursor='block'] .term-in {
+  caret-shape: block;
+}
+[data-cursor='underscore'] .term-in {
+  caret-shape: underscore;
+}
+[data-blink='false'] .term-in {
+  caret-animation: manual;
+}
+[data-glass='true'] .win.shell {
+  background: none;
+}
+[data-glass='true'] .wb > .term {
+  background: color-mix(in srgb, var(--term) 76%, transparent);
+}
+/* the old monitor: lines, a soft glow around the letters, and corners that fall off. Nothing flickers. */
+[data-crt='true'] .term {
+  position: relative;
+  background: radial-gradient(90% 90% at 50% 45%, color-mix(in srgb, var(--term) 91%, var(--ink)), var(--term));
+  text-shadow: 0 0 6px color-mix(in srgb, currentColor 42%, transparent);
+}
+[data-crt='true'] .term::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 115% at 50% 50%, transparent 58%, rgba(0, 0, 0, 0.5)),
+    repeating-linear-gradient(rgba(0, 0, 0, 0) 0, rgba(0, 0, 0, 0.34) 2px, rgba(0, 0, 0, 0) 4px);
+}
+[data-crt='true'] .term .coach {
+  text-shadow: none;
+}
+[data-theme='daylight'][data-crt='true'] .term::after {
+  background:
+    radial-gradient(120% 115% at 50% 50%, transparent 62%, rgba(70, 62, 44, 0.26)),
+    repeating-linear-gradient(rgba(0, 0, 0, 0) 0 2px, rgba(70, 62, 44, 0.09) 2px 3px);
+}
+
+/* ===== the Theme panel ===== */
+.textsize {
+  margin-bottom: 11px;
+}
+.look-tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--line);
+  margin: 0 -16px 15px;
+  padding: 0 12px;
+}
+.look-tabs button {
+  padding: 8px 12px 9px;
+  font-weight: 600;
+  font-size: 13.5px;
+  color: var(--dim);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+.look-tabs button:hover {
+  color: var(--ink);
+}
+.look-tabs button[aria-selected='true'] {
+  color: var(--ink);
+  border-color: var(--arch);
+}
+#themes .grid.walls {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px 11px;
+}
+.walls .swatch .pv {
+  height: 82px;
+}
+.walls .swatch .cap {
+  padding: 7px 9px 9px;
+}
+.swatch .pv {
+  transition: opacity var(--quick);
+}
+.walls .swatch .pv {
+  background: linear-gradient(var(--sc4), var(--sc2));
+}
+.swatch.shut {
+  cursor: default;
+}
+.swatch.shut .pv {
+  filter: grayscale(0.7) brightness(0.62);
+}
+.swatch.shut .cap b {
+  color: var(--dim);
+}
+.look-row {
+  display: grid;
+  grid-template-columns: 78px 1fr;
+  align-items: start;
+  gap: 12px;
+  margin-top: 13px;
+}
+.look-row.last {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  margin-top: 18px;
+}
+.look-row h3 {
+  font-size: 13px;
+  font-weight: 600;
+  padding-top: 7px;
+}
+.look-row.last h3 {
+  padding: 0;
+}
+.look-note {
+  color: var(--dim);
+  font-size: 12.5px;
+  margin-top: 9px;
+}
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.choices button {
+  border: 1px solid var(--line2);
+  border-radius: 6px;
+  background: var(--panel2);
+  padding: 6px 11px;
+  font-size: 13px;
+  text-align: left;
+}
+.choices button:hover:not(.shut) {
+  border-color: var(--dim);
+}
+.choices button small {
+  display: block;
+  font: 11.5px var(--sans);
+  color: var(--dim);
+}
+.choices button small:empty {
+  display: none;
+}
+.choices button[aria-checked='true'],
+.choices button[aria-pressed='true'] {
+  border-color: var(--arch);
+  box-shadow: inset 0 0 0 1px var(--arch);
+}
+.choices .shut {
+  color: var(--dim);
+  cursor: default;
+}
+.term.demo {
+  height: 146px;
+  border: 1px solid var(--line2);
+  border-radius: 7px;
+  overflow: hidden;
+}
+.demo .term-out {
+  overflow: hidden;
+}
+.demo .cursor {
+  display: inline-block;
+  width: 1px;
+  height: 1.15em;
+  vertical-align: text-bottom;
+  background: var(--arch-ink);
+  animation: blink 1.1s steps(1) infinite;
+}
+[data-blink='false'] .demo .cursor {
+  animation: none;
+}
+[data-cursor='block'] .demo .cursor {
+  width: 1ch;
+}
+[data-cursor='underscore'] .demo .cursor {
+  width: 1ch;
+  height: 2px;
+  vertical-align: -2px;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+.flips {
+  margin: 12px -9px -6px;
+}
+#soundbox .vol.hum {
+  grid-template-columns: auto 1fr;
+  border: 0;
+  margin: 0;
+  padding: 2px 9px 8px;
+  font-size: 12.5px;
+  color: var(--dim);
+}
+#soundbox .vol.hum input:disabled {
+  opacity: 0.4;
+}
+
+/* ===== rank rewards ===== */
+.pf-ranks .rw {
+  font-family: var(--sans);
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--dim);
+}
+.pf-ranks .rk {
+  justify-content: flex-start;
+}
+#promote .tx em {
+  display: block;
+  font-style: normal;
+  font-size: 15px;
+  color: #d9dade;
+  margin-top: 9px;
+}
+.cd-frames {
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.cd-frames[hidden] {
+  display: none;
+}
+
+/* ===== lock screen and photo mode: the desk without the bar ===== */
+.locked #bar,
+.photo #bar {
+  margin-top: -30px;
+  visibility: hidden;
+}
+.locked #tiles,
+.locked #toasts,
+.locked #edge,
+.locked .emblem,
+.photo #toasts,
+.photo #edge {
+  visibility: hidden;
+}
+.locked .page,
+.photo[data-photo='wall'] .page {
+  visibility: hidden;
+}
+.lock {
+  position: fixed;
+  inset: 0;
+  z-index: 88;
+  overflow: hidden;
+  cursor: none;
+  color: #f1f2f4;
+  background:
+    linear-gradient(90deg, rgba(4, 4, 6, 0.82), rgba(4, 4, 6, 0.3) 46%, transparent 70%),
+    linear-gradient(transparent 55%, rgba(4, 4, 6, 0.7));
+}
+.lk-knight {
+  position: absolute;
+  right: 3.5vw;
+  bottom: 0;
+  height: min(88vh, 76vw);
+  mask-image: linear-gradient(#000 62%, transparent 97%);
+}
+.lk-text {
+  position: absolute;
+  left: 6.5vw;
+  bottom: 9vh;
+}
+.lk-time {
+  font-size: clamp(88px, 13vw, 190px);
+  font-weight: 600;
+  line-height: 0.9;
+  letter-spacing: -0.035em;
+  margin-left: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.lk-day {
+  font-size: 23px;
+  margin: 20px 0 44px;
+  color: #d3d4d9;
+}
+.lk-rank {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.lk-rank b,
+.lk-rank span {
+  display: block;
+}
+.lk-rank b {
+  font-size: 16px;
+  font-weight: 600;
+}
+.lk-rank div > span {
+  color: #b4b5bb;
+  font-size: 13.5px;
+  margin-top: 2px;
+}
+.lk-hint {
+  position: absolute;
+  right: 28px;
+  bottom: 24px;
+  font-size: 13px;
+  color: #a9aab0;
+}
+.photo {
+  cursor: none;
+}
+.photo #tiles {
+  inset: 34px;
+}
+.photo .page {
+  gap: 16px;
+}
+.photo .term-in {
+  caret-color: transparent;
+}
+.photo[data-photo='one'] .page.on > .win:not(.focus) {
+  visibility: hidden;
+}
+.photo[data-photo='one'] .page.on > .win.focus {
+  position: absolute;
+  grid-area: 1/1/-1/-1 !important;
+  inset: 7% 12%;
+}
+.photo[data-photo='one'] .emblem {
+  visibility: hidden;
+}
+.ph-hint {
+  position: fixed;
+  left: 50%;
+  bottom: 26px;
+  z-index: 89;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 10px 18px;
+  border-radius: 9px;
+  background: rgba(10, 10, 12, 0.94);
+  border: 1px solid #36373c;
+  color: #d3d4d9;
+  font-size: 13px;
+  white-space: nowrap;
+  transition: opacity 0.35s;
+}
+.ph-hint[hidden] {
+  display: none;
+}
+.ph-hint.gone {
+  opacity: 0;
+}
+.ph-hint b {
+  color: #fff;
+  font-weight: 600;
+}
+.ph-hint kbd {
+  font-family: var(--mono);
+  font-size: 12px;
+  border: 1px solid #4a4b51;
+  border-radius: 4px;
+  padding: 1px 6px;
+  margin-right: 7px;
+}

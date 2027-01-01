@@ -3,7 +3,8 @@ import { h, el, fmtClock } from './dom.js';
 import { ICON } from './icons.js';
 import { ICON_span } from './apps.js';
 import { play } from './sound.js';
-import { ThemePicker, sceneFor, onTheme } from './theme.js';
+import { LookPanel } from './lookpanel.js';
+import { Scenery } from './scenery.js';
 import { calm, flow, leave, move, EASE, T } from './motion.js';
 
 /* A small i3/sway-style tiling window manager across 5 workspaces. */
@@ -27,9 +28,8 @@ export class WM {
     this.was = null;
     this.launch = h('div', { id: 'launch' });
     this.toasts = h('div', { id: 'toasts' });
-    this.wall = h('div', { id: 'wall' });
-    this.desk.append(this.wall, this.tiles, this.toasts, this.launch, this.ghosts); // the ghosts come last, so a search of the page finds the real window first
-    this.buildWall();
+    this.scenery = new Scenery(this.desk);
+    this.desk.append(this.scenery.node, this.tiles, this.scenery.edge, this.toasts, this.launch, this.ghosts); // the ghosts come last, so a search of the page finds the real window first
     root.append(this.bar, this.desk);
     this.title = h('div', { class: 'title' });
     this.clock = h('div', { class: 'clock' }, fmtClock());
@@ -65,7 +65,7 @@ export class WM {
       this.title,
       this.trayEls,
     );
-    this.themes = new ThemePicker(() => this.focus?.app.focus?.());
+    this.themes = new LookPanel(() => this.focus?.app.focus?.());
     this.desk.append(this.themes.root);
     this.setTray([]);
     this.renderWs();
@@ -88,32 +88,6 @@ export class WM {
     this.launch.addEventListener('mousedown', (e) => {
       if (e.target === this.launch) this.hideLauncher();
     });
-  }
-  buildWall() {
-    const tools =
-      'nmap masscan rustscan hydra medusa john hashcat sqlmap gobuster ffuf dirb feroxbuster wfuzz nikto wpscan nuclei amass subfinder theharvester recon-ng maltego netcat socat tcpdump wireshark tshark ettercap bettercap responder mitm6 impacket crackmapexec evil-winrm mimikatz bloodhound kerbrute enum4linux smbclient smbmap ldapsearch snmpwalk dnsrecon dnsenum fierce whatweb httpx katana hakrawler arjun dalfox xsstrike commix tplmap jwt-tool hashid hash-identifier cewl crunch cupp aircrack-ng reaver wifite kismet bully hcxdumptool macchanger proxychains tor sshuttle chisel ligolo frp msfconsole msfvenom searchsploit exploitdb empire covenant sliver havoc villain pwncat radare2 ghidra gdb pwndbg ltrace strace binwalk volatility autopsy foremost steghide exiftool openvas nessus nexpose lynis chkrootkit rkhunter clamav yara snort suricata zeek fail2ban ufw iptables nftables wireguard hping3 scapy mitmproxy burpsuite zaproxy sqlninja beef setoolkit gophish king-phisher'.split(
-        ' ',
-      );
-    const rows = [];
-    for (let i = 0; i < 90; i++) {
-      let line = '',
-        n = 0;
-      while (line.length < 260 && n < 18) {
-        line += tools[(i * 7 + n * 13) % tools.length] + '  ' + (520 + ((i * 29 + n * 101) % 480)) + ')  ';
-        n++;
-      }
-      rows.push(line);
-    }
-    const scene = h('div', { class: 'scene' });
-    onTheme((id) => {
-      scene.innerHTML = sceneFor(id);
-    });
-    this.wall.append(
-      scene,
-      h('div', { class: 'moon' }),
-      h('div', { class: 'names', text: rows.join('\n') }),
-      h('img', { class: 'emblem', src: 'brand.webp', alt: '' }),
-    );
   }
   renderWs() {
     let before = null;
@@ -338,7 +312,12 @@ export class WM {
       ),
     );
     const body = h('div', { class: 'wb' }, a.node);
-    const w = h('div', { class: 'win', onmousedown: () => this.setFocus(win) }, titlebar, body);
+    const w = h(
+      'div',
+      { class: win.app.term ? 'win shell' : 'win', onmousedown: () => this.setFocus(win) },
+      titlebar,
+      body,
+    );
     win._sub = a.sub ? titlebar.querySelector('.sub') : null;
     return w;
   }
@@ -631,7 +610,9 @@ export class WM {
   /* Windows keeps the Super key and Alt+Tab for itself, so every shortcut also works with Alt or Ctrl.
      Letters go by their place on the keyboard: they work in any language. AltGr (Ctrl+Alt) types characters. */
   key(e) {
-    if (document.querySelector('.kbrief:not(.out), .story:not(.bye), .bintro:not(.out), .bend:not(.out), .bpause'))
+    if (
+      document.querySelector('.kbrief:not(.out), .story:not(.bye), .bintro:not(.out), .bend:not(.out), .bpause, .lock')
+    )
       return; // a scene has the keyboard
     const alt = e.altKey && !e.ctrlKey && !e.getModifierState?.('AltGraph'),
       mod = (alt && !e.shiftKey) || (e.metaKey && !e.ctrlKey),
@@ -660,6 +641,7 @@ export class WM {
       });
     const size = { '+': 1, '=': 1, '-': -1, 0: 0 }[e.key];
     if (e.ctrlKey && !e.altKey && size !== undefined) return run('text', () => stepText(size), true);
+    if (mod && is('l')) return run('lock', () => this.launcherItems.find((i) => i.name === 'Lock screen')?.run(this));
     if (mod && is('w'))
       return run('close', () => {
         if (this.launch.classList.contains('show')) this.hideLauncher();

@@ -77,6 +77,25 @@ else {
   });
   app.whenReady().then(createWindow);
 }
+/* photo mode: the window as it is now, as a PNG in the Pictures folder */
+async function takePhoto(web) {
+  let name = '';
+  try {
+    const dir = path.join(app.getPath('pictures'), 'Breachpoint'),
+      d = new Date(),
+      two = (n) => String(n).padStart(2, '0'),
+      stamp = `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())} ${two(d.getHours())}.${two(d.getMinutes())}.${two(d.getSeconds())}`;
+    const picture = await web.capturePage();
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, `Breachpoint ${stamp}.png`), picture.toPNG());
+    name = `Pictures\\Breachpoint\\Breachpoint ${stamp}.png`;
+  } catch {
+    /* the page says that it did not work */
+  }
+  web
+    .executeJavaScript(`dispatchEvent(new CustomEvent('bp-photo', { detail: ${JSON.stringify(name)} }))`)
+    .catch(() => {});
+}
 function createWindow() {
   /* On a scaled display (125%, 150%...) the screen can be smaller than the size we would like. */
   const room = screen.getPrimaryDisplay().workAreaSize;
@@ -117,6 +136,7 @@ function createWindow() {
     /* the switch in the launcher: it counts from the next start */
     if (url === 'breachpoint:software') slowFromNowOn('told');
     else if (url === 'breachpoint:graphics') forget(SLOW, GOOD, TRY);
+    else if (url === 'breachpoint:photo') takePhoto(web);
     else if (url.startsWith('http')) shell.openExternal(url);
     return { action: 'deny' };
   });

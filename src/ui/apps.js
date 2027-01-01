@@ -831,13 +831,16 @@ export function HelpApp() {
   <tr><td>Ctrl+U / Ctrl+W</td><td>Clear the line / the last word</td></tr>
   <tr><td>F1</td><td>Open the glossary</td></tr>
   <tr><td>Ctrl+plus / Ctrl+minus</td><td>Bigger or smaller text. Ctrl+0 is the normal size</td></tr>
+  <tr><td>Alt+L</td><td>Lock screen</td></tr>
   <tr><td>Ctrl+M</td><td>Sound on or off</td></tr>
   <tr><td>Ctrl+click (in terminal)</td><td>Explain the word you click</td></tr>
   </table>
-  <h3>Colors and text size</h3>
-  <p>Click <strong>Theme</strong> at the right end of the top bar to change the colors of the whole app, or to make the text in the windows bigger or smaller. Your choice is remembered.</p>
+  <h3>Make it yours</h3>
+  <p>Click <strong>Theme</strong> at the right end of the top bar. There you change the colors, the text size, the wallpaper, and the font, prompt and cursor of the terminal. New ranks unlock more wallpapers, prompts and frames for your rank card.</p>
+  <h3>Pictures</h3>
+  <p>Open the launcher and choose <strong>Photo mode</strong>. It hides the top bar and the messages, so you get a clean picture of your desk.</p>
   <h3>Sound</h3>
-  <p>Click <strong>Sound</strong> in the top bar for the volume. Key clicks and the background hum have their own switches.</p>
+  <p>Click <strong>Sound</strong> in the top bar for the volume. Key clicks and the sound of the server room have their own switches. The room gets louder while you are under attack.</p>
   <h3>When a command fails</h3>
   <p>The Arch Knight says in one line what went wrong with it. He stays quiet on Expert. To turn him off, open the launcher and choose <strong>Mistake coach</strong>.</p>
   <h3>Boss fights</h3>
