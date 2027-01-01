@@ -120,8 +120,10 @@ function createWindow() {
     else if (url.startsWith('http')) shell.openExternal(url);
     return { action: 'deny' };
   });
-  /* a file dropped on the window must not replace the app */
-  web.on('will-navigate', (e) => e.preventDefault());
+  /* a file dropped on the window must not replace the app; starting over after a restored save is fine */
+  web.on('will-navigate', (e) => {
+    if (e.url !== web.getURL()) e.preventDefault();
+  });
   /* right click: copy and paste, as everywhere else on Windows */
   web.on('context-menu', async (_e, p) => {
     const items = [],

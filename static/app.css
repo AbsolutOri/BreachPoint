@@ -1231,6 +1231,70 @@ input:focus-visible {
 .browser h3:first-child {
   margin-top: 0;
 }
+.msearch {
+  width: 100%;
+  padding: 8px 11px;
+  border: 1px solid var(--line2);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  outline: 0;
+}
+.msearch:focus {
+  border-color: var(--arch);
+}
+.browser [hidden] {
+  display: none;
+}
+.no-hit {
+  margin-top: 16px;
+  color: var(--dim);
+}
+/* ===== save backup ===== */
+.backup {
+  padding: 18px;
+  max-width: 560px;
+  line-height: 1.55;
+}
+.backup h3 {
+  font-size: 16px;
+}
+.backup p,
+.bk-btns,
+.bk-ask dl {
+  margin-top: 10px;
+}
+.backup .bk-now,
+.bk-ask dd {
+  color: var(--strong);
+  font-weight: 600;
+}
+.bk-ask dt {
+  color: var(--dim);
+  font-size: 12px;
+}
+.bk-ask dd {
+  margin: 0 0 8px;
+}
+.bk-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.bk-ask:not(:empty),
+.bk-old {
+  margin-top: 18px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line2);
+}
+.bk-old .kbtn {
+  margin-top: 10px;
+}
+.backup .bk-bad {
+  color: var(--red);
+}
 .cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));

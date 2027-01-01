@@ -37,6 +37,8 @@ Both fail if any test fails. GitHub runs `npm test` on Linux and Windows after e
 | `bosses.mjs`   | winning and losing every boss fight, on every level |
 | `live.mjs`     | how live defense can end                            |
 | `progress.mjs` | XP, old saves and a year of daily challenges        |
+| `next.mjs`     | where the next mission button leads                 |
+| `backup.mjs`   | save backups, damaged files and a full disk         |
 | `glossary.mjs` | every command has an entry, and no links are dead   |
 | `coach.mjs`    | the hints you get after a wrong command             |
 
@@ -54,6 +56,7 @@ Both fail if any test fails. GitHub runs `npm test` on Linux and Windows after e
 | `glossary-ui.mjs`  | the glossary                                |
 | `progress-ui.mjs`  | ranks and the daily challenge               |
 | `card-ui.mjs`      | the rank card and certificates              |
+| `comfort-ui.mjs`   | continue, search, text size, save backup    |
 | `sound.mjs`        | sound levels, mute and the mistake coach    |
 | `motion.mjs`       | typing and clicking during animations       |
 | `perf.mjs`         | time limits, so a slow PC can fail this one |

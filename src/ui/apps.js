@@ -757,6 +757,8 @@ export function HelpApp() {
   <p>If you break something in the lab, click <strong>Restart</strong> at the top of the lesson, twice. The machines come back as new, and your XP and finished missions stay.</p>
   <h3>After a mission</h3>
   <p>Press <strong>Next mission</strong> at the bottom of the lesson to go on. Until then the lab stays open, so look around as long as you like.</p>
+  <h3>Your save</h3>
+  <p>Progress and settings stay on this computer. Open the launcher and choose <strong>Save backup</strong> to keep them in a file, or to bring them to another computer.</p>
   <h3>Flags</h3>
   <p>Challenges hide a <code>FLAG{...}</code>. When you find one, hand it in with <code>submit FLAG{...}</code>.</p>`;
   node.querySelectorAll('p').forEach((p) => linkTerms(p));

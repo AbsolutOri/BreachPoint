@@ -16,6 +16,7 @@ const ENGINE = [
   'bosses',
   'live',
   'progress',
+  'backup',
   'glossary',
   'coach',
 ];

@@ -18,6 +18,7 @@ import { CardApp } from './card.js';
 import { missionBand, mountProgress, ProfileApp, PICON } from './progress.js';
 import { DailyApp } from './daily.js';
 import * as sound from './sound.js';
+import { BackupApp } from './backup.js';
 import { BossesApp, startBoss } from './boss.js';
 import { BOSSES, bossById } from '../bosses/index.js';
 import { records } from '../bosses/fight.js';
@@ -272,6 +273,10 @@ function openProfile() {
   }
   wm.open(ProfileApp(progression, { openCard }), { tag: 'rank' });
 }
+function openBackup() {
+  for (const l of wm.wss) l.filter((w) => w.tag === 'save').forEach((w) => wm.close(w));
+  wm.open(BackupApp(), { tag: 'save' });
+}
 /* the rank card, or the certificate of one category */
 function openCard(track = '') {
   if (!wm.may('run:Rank card')) return;
@@ -392,6 +397,7 @@ function registerLauncher() {
     { name: 'Daily challenge', icon: PICON.day, desc: 'new every day', run: () => startDaily() },
     { name: 'Rank and achievements', icon: PICON.rank, desc: 'your progress', run: () => openProfile() },
     { name: 'Rank card', icon: ICON.shield, desc: 'save and share', run: () => openCard() },
+    { name: 'Save backup', icon: ICON.shield, desc: 'progress to a file and back', run: () => openBackup() },
     {
       name: 'Log Search',
       icon: ICON.log,
