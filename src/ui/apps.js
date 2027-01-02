@@ -72,7 +72,7 @@ export function EditorApp(session, ctx, wm) {
     fs.put(path, ta.value, fs.get(path) ? {} : { owner: user.name });
     kept = ta.value;
     session.w.emit('fs', { host: host.name, path });
-    wm.toast('Saved ' + esc(path), 'good');
+    if (!ctx.far) wm.toast('Saved ' + esc(path), 'good'); // else the lab answers whether it worked
     if (close) win.close();
   };
   ta.addEventListener('keydown', (e) => {
@@ -532,7 +532,7 @@ export function AlertApp(session, wm) {
           ],
           { ms: T.move },
         );
-      wm.toast(`⚠ ${e.alert.rule}${e.alert.ip ? ' — ' + e.alert.ip : ''}`, 'warn');
+      wm.toast(`⚠ ${esc(e.alert.rule)}${e.alert.ip ? ' — ' + esc(e.alert.ip) : ''}`, 'warn');
     }
   });
   return { icon: ICON.bell, title: 'Alerts', sub: 'live', node, dispose: () => off() };

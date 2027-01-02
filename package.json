@@ -50,6 +50,8 @@
     },
     "files": [
       "src/main.cjs",
+      "src/net.cjs",
+      "src/preload.cjs",
       "static/**/*",
       "package.json"
     ],

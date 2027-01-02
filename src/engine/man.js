@@ -382,6 +382,7 @@ export const MAN = {
   'fail2ban-client': m('Defense', 'see and manage automatic bans', 'fail2ban-client status sshd', [
     'sudo fail2ban-client status sshd',
   ]),
+  console: m('Defense', 'sit down at a server, for when SSH is shut', 'console HOST', ['console web01']),
   isolate: m('Defense', 'cut a host off from the network', 'isolate HOST [off]', [
     'sudo isolate ws07',
     'sudo isolate ws07 off',

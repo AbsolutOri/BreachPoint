@@ -1,6 +1,7 @@
-const { app, BrowserWindow, Menu, screen, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, Menu, screen, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
+const { createNet } = require('./net.cjs');
 /* Some graphics drivers leave the window black. If two starts in a row never got real use, or the driver crashed
    twice, this version draws with the processor. The launcher can switch back. */
 const note = (name) => path.join(app.getPath('userData'), name);
@@ -96,6 +97,39 @@ async function takePhoto(web) {
     .executeJavaScript(`dispatchEvent(new CustomEvent('bp-photo', { detail: ${JSON.stringify(name)} }))`)
     .catch(() => {});
 }
+/* Multiplayer, see src/net.cjs. While a match is on, a minimized window must keep its full speed: on the host's
+   computer it runs the lab for both players. */
+function connectNet(win) {
+  const web = win.webContents,
+    ours = (e) => e.sender === web && e.senderFrame === web.mainFrame;
+  const wire = createNet((event) => {
+    if (!web.isDestroyed()) web.send('net', event);
+  });
+  const stop = () => {
+    wire.stop();
+    if (!web.isDestroyed()) web.setBackgroundThrottling(true);
+  };
+  const awake = (fn) => {
+    web.setBackgroundThrottling(false);
+    return fn();
+  };
+  const can = {
+    version: () => app.getVersion(),
+    addresses: () => wire.addresses(),
+    host: (address) => awake(() => wire.host(address)),
+    join: (address, port) => awake(() => wire.join(address, port)),
+    close: (id) => wire.close(id),
+    stop,
+  };
+  ipcMain.removeHandler('net');
+  ipcMain.removeAllListeners('net-send');
+  ipcMain.handle('net', (e, what, ...args) => (ours(e) && Object.hasOwn(can, what) ? can[what](...args) : null));
+  ipcMain.on('net-send', (e, id, text) => {
+    if (ours(e)) wire.send(id, text);
+  });
+  web.on('did-start-loading', stop);
+  win.on('closed', () => wire.stop());
+}
 function createWindow() {
   /* On a scaled display (125%, 150%...) the screen can be smaller than the size we would like. */
   const room = screen.getPrimaryDisplay().workAreaSize;
@@ -111,7 +145,13 @@ function createWindow() {
     show: false,
     title: 'Breachpoint — TAyriBox',
     icon: path.join(__dirname, '..', 'static', 'icon.png'),
-    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: false, spellcheck: false },
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.cjs'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: false,
+      spellcheck: false,
+    },
     autoHideMenuBar: true,
   });
   win.once('ready-to-show', () => {
@@ -120,6 +160,7 @@ function createWindow() {
   });
   win.loadFile(path.join(__dirname, '..', 'static', 'index.html'), { query: { drawing, ...(tell && { tell: '1' }) } });
   const web = win.webContents;
+  connectNet(win);
   if (drawing === 'graphics' && !read(GOOD))
     web.once('did-finish-load', () =>
       web

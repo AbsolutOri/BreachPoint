@@ -508,6 +508,10 @@ export const CMD = {
     'Controls fail2ban, a service that reads the logs and blocks an address after too many failed logins.',
     { see: ['fail2ban', 'brute-force', 'firewall'] },
   ),
+  console: c(
+    'Puts you in front of a server, as if you had walked up to its screen and keyboard. It needs no network, so it still works when a firewall rule or an attacker has locked you out. Only the defender in a multiplayer match has it. Real teams do the same with a remote console or a walk to the server room.',
+    { see: ['cmd:isolate', 'cmd:ufw'] },
+  ),
   isolate: c(
     'Cuts a machine off from the network so an attacker or a virus cannot spread from it. The machine stays on, so you can still investigate. This command belongs to Breachpoint; real teams do the same from their security tools.',
     { see: ['containment', 'incident-response'] },
@@ -665,7 +669,7 @@ export const CMD = {
 /* Names that are also everyday English words. In running text they only become
    links where they are clearly used as a command (see match.js). */
 export const COMMON_WORDS = new Set(
-  'find cut sort who last file type which for while if function help man history clear exit logout host hostname date top kill id head tail less more touch service free strings true false export env uptime isolate submit until case break continue return local shift read test set unset source wait sleep seq edit stat groups diff ip w ss su answer arp mtr sh dash cat python bash ping echo defend replay inbox report keep wash rev ent'.split(
+  'find cut sort who last file type which for while if function help man history clear exit logout host hostname date top kill id head tail less more touch service free strings true false export env uptime isolate console submit until case break continue return local shift read test set unset source wait sleep seq edit stat groups diff ip w ss su answer arp mtr sh dash cat python bash ping echo defend replay inbox report keep wash rev ent'.split(
     ' ',
   ),
 );

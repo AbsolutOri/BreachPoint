@@ -540,6 +540,12 @@ l(
   [['sudo fail2ban-client status sshd', 'who is banned?']],
 );
 l(
+  'cmd:console',
+  'Every server has a screen and keyboard of its own, or a small chip that passes them on. They do not go through SSH or the firewall, so a wrong rule cannot shut them. You are root there at once.',
+  [['console web01', 'sit down at web01']],
+  'Locked out after a firewall change? Use the console, undo the rule, and go back to SSH.',
+);
+l(
   'cmd:isolate',
   'It tells the network to stop carrying traffic to and from one machine. The machine stays switched on, so its memory, with traces of the attack, is kept.',
   [

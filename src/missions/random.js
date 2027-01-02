@@ -644,5 +644,15 @@ export function buildRandom(code, { speed = 1 } = {}) {
     const near = w.cables.filter((c) => c[0] === e.host && w.unseen.delete(c[1]));
     if (near.length) w.emit('hosts');
   });
-  return { w, ...START, code, plan, targets, stages, flags: targets.map((t) => t.flag), range: `${outside}.0/24` };
+  return {
+    w,
+    ...START,
+    code,
+    plan,
+    targets,
+    stages,
+    flags: targets.map((t) => t.flag),
+    range: `${outside}.0/24`,
+    staff: hosts.map((h) => ({ host: h.name, user: h.user, ip: h.ip })),
+  };
 }

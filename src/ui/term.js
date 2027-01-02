@@ -22,7 +22,7 @@ export class Terminal {
     this.session = session;
     this.w = session.w;
     this.onEdit = onEdit;
-    this.sh = new Shell(this.w, this.w.hosts[entry.host], entry.user, {});
+    this.sh = session.shell?.(entry) || new Shell(this.w, this.w.hosts[entry.host], entry.user, {});
     this.hist = [];
     this.hi = 0;
     this.busy = false;
@@ -270,9 +270,15 @@ export class Terminal {
     if (this.open) return '> ';
     return promptText(this.sh.ps1, looks().prompt);
   }
-  tab() {
+  async tab() {
     if (this.busy) return;
-    const { word, opts } = this.sh.complete(this.input.value);
+    const asked = this.input.value;
+    let found = this.sh.complete(asked);
+    if (found.then) {
+      found = await found; // a multiplayer match: the lab may be on the other computer
+      if (this.busy || this.input.value !== asked) return;
+    }
+    const { word, opts } = found;
     if (opts.length === 1)
       this.input.value = this.input.value.slice(0, this.input.value.length - word.length) + opts[0];
     else if (opts.length > 1) {
@@ -371,6 +377,7 @@ export class Terminal {
     this.pendingPrompt = null;
     p?.res(null);
     this.abort?.abort();
+    if (this.sh.close) return this.sh.close();
     for (const f of this.sh.frames.splice(1))
       if (f.pid) for (const k of ['procs', 'conns', 'sessions']) f.h[k] = f.h[k].filter((q) => q.pid !== f.pid);
   }

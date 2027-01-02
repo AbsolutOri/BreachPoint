@@ -2136,7 +2136,18 @@ def('isolate', (x) => {
   x.w.emit('isolate', { host: n, on: h.isolated });
   x.out(`${n}: network isolation ${h.isolated ? c.yellow('ON') : c.green('OFF')}\n`);
 });
+/* the screen and keyboard of a server, for when the network way in is shut */
+def('console', (x) => {
+  const h = x.w.hosts[x.args[0]],
+    servers = Object.values(x.w.hosts).filter((s) => s.kind !== 'you');
+  if (!servers.includes(h)) throw E(`usage: console HOST. Hosts: ${servers.map((s) => s.name).join(', ')}`);
+  h.down = false;
+  x.w.log(h, 'auth', 'login[711]: ROOT LOGIN on tty1', { user: 'root', type: 'console', sev: 'low' });
+  x.out(`You are at the screen of ${h.name}. Type exit to go back.\n`);
+  x.sh.push(h, 'root');
+});
 def('newip', async (x) => {
+  if (x.w.newIp) return x.w.newIp(x); // a match has its own rules for this
   if (!x.h.ips.length) throw E('newip: this machine has no address on the lab network');
   x.out('Switching to another lab address...\n');
   await x.sleep(4000);
@@ -2207,5 +2218,6 @@ export const BASE_BIN = Object.keys(COMMANDS).filter(
       'sh',
       'dash',
       'isolate',
+      'console',
     ].includes(k),
 );

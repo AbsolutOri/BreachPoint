@@ -552,6 +552,7 @@ const SPEC = {
     o: { status: 'show how many it has caught' },
     a: 'the jail (set of rules) to look at: the one for SSH',
   },
+  console: { a: 'the server to sit down at' },
   isolate: { a: 'the machine to cut off' },
   base64: { o: { '-d': 'decode: turn it back into readable text' }, a: file },
   md5sum: { a: file },
