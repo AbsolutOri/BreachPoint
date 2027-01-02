@@ -191,6 +191,7 @@ export class Duel {
     this.draw();
   }
   back() {
+    if (!this.held) return; // it was back before anybody noticed
     this.held = false;
     this.match?.hold(false);
     this.toast(`${esc(this.rival)} is back.`, 'good');

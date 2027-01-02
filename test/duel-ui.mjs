@@ -146,11 +146,11 @@ await lin.js(() => __ch.startSandbox());
 assert.equal(await lin.js(() => __ch.session.kind), 'duel');
 
 /* the connection drops and comes back */
-const wire = await lin.js(() => __ch.duel.room.id);
+const wire = await lin.js(() => __ch.duel.room.id),
+  seat = await ada.js(() => __ch.duel.room.guest);
 lin.wire.close(wire);
-await ada.page.waitForFunction(() => __ch.duel.held);
-await lin.page.waitForFunction(() => !__ch.duel.held && __ch.duel.room.id);
-await ada.page.waitForFunction(() => !__ch.duel.held);
+await lin.page.waitForFunction((id) => !__ch.duel.held && __ch.duel.room.id > id, wire);
+await ada.page.waitForFunction((id) => !__ch.duel.held && __ch.duel.room.guest > id, seat);
 await lin.type('echo still here', 'still here');
 
 /* round two */
