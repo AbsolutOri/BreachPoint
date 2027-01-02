@@ -580,8 +580,88 @@ l(
   'It shows a prompt, reads a line, finds the program you named, runs it and waits for the next line. It can also read its lines from a file, and that is all a script is. Started as root, it is a root shell.',
   [
     ['bash scan.sh', 'run a script'],
+    ['bash -n scan.sh', 'look for mistakes without running it'],
+    ['bash -x scan.sh', 'see every command it runs'],
     ['bash -p', 'keep rights borrowed through SUID'],
   ],
+);
+l(
+  'cmd:for',
+  'The word after for is a variable. In each round it holds the next item of the list, and the commands between do and done run once with it. The list can be written out, be a range like {1..20}, a pattern like *.log, or the output of another command in $( ).',
+  [
+    ['for i in 20 30 40; do ping -c 1 10.10.10.$i; done', 'three machines, one line'],
+    ['for h in $(cat hosts.txt); do echo "checking $h"; done', 'the list comes from a file'],
+  ],
+  'Try it with echo in front of the real command first. Then you see what it would do.',
+);
+l(
+  'cmd:while',
+  'Before every round it runs the command behind while. If that works, the round starts. If it fails, the loop is over. With read as the test, it goes through a file line by line, because read fails at the end.',
+  [
+    ['while read -r ip name; do echo "$name has $ip"; done < hosts.txt', 'one round for every line'],
+    ['while ping -c 1 web01; do sleep 5; done', 'as long as it answers'],
+  ],
+  'If the test never fails, the loop never ends. Ctrl+C stops it.',
+);
+l(
+  'cmd:until',
+  'It is while the other way round: it repeats as long as the command fails, and ends as soon as it works. Good for waiting.',
+  [['until ping -c 1 web01; do sleep 2; done', 'wait until a machine is back']],
+  'Put a sleep into it, or it asks hundreds of times a second.',
+);
+l(
+  'cmd:if',
+  'It runs a command and looks at the exit code. 0 means yes, and the part after then runs. Any other number means no, and the part after else runs, if there is one. fi, which is if backwards, ends it.',
+  [
+    ['if grep -q root /etc/passwd; then echo yes; fi', 'any command can be the question'],
+    ['if [ $n -ge 5 ]; then echo many; else echo few; fi', 'compare numbers'],
+  ],
+  'There is a ; or a new line in front of then.',
+);
+l(
+  'cmd:[',
+  'It looks like punctuation and is a command: [ reads its arguments up to the ] and answers with an exit code. Numbers are compared with -eq, -ne, -lt, -le, -gt and -ge, texts with = and !=. -f and -d ask whether a file or folder is there.',
+  [
+    ['[ $n -ge 5 ]', 'is n at least 5?'],
+    ['[ "$name" = admin ]', 'is it this text?'],
+    ['[ -f notes.txt ]', 'is there such a file?'],
+  ],
+  'The spaces inside belong to it. And put quotes around a variable: if it is empty, [ would see nothing at all.',
+);
+l(
+  'cmd:read',
+  'It takes one line, cuts it at the spaces and hands the words to the variables you name. IFS says where to cut, so "IFS=, read" splits a line with commas. At the end of a file it fails, and that ends the loop around it.',
+  [
+    ['while read -r ip name; do echo "$name"; done < hosts.txt', 'two columns'],
+    ['read -p "Target: " ip', 'ask the person at the keyboard'],
+  ],
+  'Put < file behind done. In front of a pipe, as in cat file | while, the loop works on copies, and your counters are back at 0 afterwards.',
+);
+l(
+  'cmd:sleep',
+  'The script stands still for that many seconds and then goes on. Attackers use it to stay below a limit, defenders to look again every few seconds.',
+  [['sleep 2', 'two seconds']],
+);
+l(
+  'cmd:seq',
+  'It prints numbers one below the other, which makes a list for a loop.',
+  [
+    ['seq 20 40', 'from 20 to 40'],
+    ['for i in $(seq 1 5); do echo $i; done', 'as the list of a loop'],
+  ],
+  'With fixed numbers {20..40} does the same. seq also takes variables.',
+);
+l(
+  'cmd:case',
+  'It holds one value next to several patterns, from top to bottom. The first that fits wins, its commands run up to the ;; and the rest is skipped. * means any text, and | means or.',
+  [],
+  'Put *) at the end. It catches everything you did not think of.',
+);
+l(
+  'cmd:function',
+  'After name() { ... } the name works like a command of your own. What you write behind it arrives inside as $1, $2 and so on. return says whether it went well.',
+  [],
+  'It has to stand above the line that uses it.',
 );
 l(
   'cmd:find',
@@ -797,6 +877,64 @@ l(
     ['bash scan.sh', 'run it'],
   ],
   'If root runs a script, only root should be able to change it.',
+);
+l(
+  'loop',
+  'A computer does not get bored, so let it repeat things. "for" goes through a list, "while" goes on as long as something is true. Inside, a variable says which round it is.',
+  [
+    ['for i in {1..5}; do echo $i; done', 'five rounds'],
+    ['while read -r line; do echo "$line"; done < hosts.txt', 'one round for each line'],
+  ],
+  'Ctrl+C stops a loop that got away from you.',
+);
+l(
+  'shell-variable',
+  'name=value puts something in, and $name takes it out. name=$(command) keeps the output of a command, and name=$((name+1)) counts up. Everything is text, also numbers.',
+  [
+    ['n=0', 'start to count'],
+    ['n=$((n+1))', 'one more'],
+    ['today=$(date)', 'keep what a command prints'],
+  ],
+  'No spaces around the = sign. And write "$name" with quotes, or a value with a space falls apart into two.',
+);
+l(
+  'condition',
+  'A script asks by running a command: it worked, or it did not. grep -q answers "is this text in there", and [ ] compares numbers, texts and files.',
+  [
+    ['if grep -q Failed auth.log; then echo found; fi', 'is the word in the file?'],
+    ['[ $n -ge 5 ] && echo many', 'the short form'],
+  ],
+  'Test the no as well. A check that always says yes looks fine until the day you need it.',
+);
+l(
+  'exit-code',
+  'Every program leaves a number when it ends. 0 means it worked, everything else is some kind of no. $? shows the last one. if, while, && and || all look at it.',
+  [
+    ['ping -c 1 web01; echo $?', 'did it answer?'],
+    ['grep -q root /etc/passwd && echo there', 'go on only if it worked'],
+  ],
+  '$? belongs to the last command only. Look at it at once, or keep it in a variable.',
+);
+l(
+  'script-argument',
+  'What you write behind the name of a script arrives inside as $1, $2, $3. $# is how many there are and "$@" is all of them. This way one script works for every machine.',
+  [['bash check.sh web01', 'inside, $1 is web01']],
+  'Check that it is there, for example with [ -z "$1" ].',
+);
+l(
+  'rate-limit',
+  'The server counts how often you ask. Above the limit it answers 429, which means too many requests, and does not look at what you sent. For a person the limit is far away. For a script it is the wall.',
+  [
+    ['curl -s -i http://shop.tayri.lab/login', 'the status is in the first line'],
+    ['sleep 2', 'wait, then ask the same thing again'],
+  ],
+  'A limit for each address alone is weak: an attacker has many addresses. Count for each account too.',
+);
+l(
+  'allowlist',
+  'You write down what is known and good, and a script leaves it alone whatever it finds. It is the safety catch of every automatic defense.',
+  [['grep -qxF 10.10.14.5 allow.txt && echo "leave it"', 'is this address on the list?']],
+  'Without one, somebody can make your script lock out your own people.',
 );
 l(
   'cron',

@@ -185,6 +185,38 @@ t(
   'A text file full of commands that run one after another, so you do not have to type them.',
   { names: ['script', 'scripts', 'shell script'], see: ['cmd:bash', 'cron'] },
 );
+t(
+  'loop',
+  'Basics',
+  'Loop',
+  'A part of a script that runs again and again, for every item in a list or until something changes.',
+  {
+    names: ['loop', 'loops'],
+    see: ['cmd:for', 'cmd:while', 'script'],
+  },
+);
+t(
+  'shell-variable',
+  'Basics',
+  'Variable',
+  'A name that holds a piece of text or a number, so that a script can use it again later.',
+  { names: ['variable', 'variables'], see: ['script', 'script-argument', 'environment-variable'] },
+);
+t('condition', 'Basics', 'Condition', 'A question in a script. Depending on the answer it does one thing or another.', {
+  names: ['condition', 'conditions'],
+  see: ['cmd:if', 'cmd:[', 'exit-code'],
+});
+t('exit-code', 'Basics', 'Exit code', 'The number a program leaves behind when it ends. 0 means that it worked.', {
+  names: ['exit code', 'exit codes', 'exit status'],
+  see: ['condition', 'cmd:if'],
+});
+t(
+  'script-argument',
+  'Basics',
+  'Argument',
+  'What you write behind the name of a script or function. Inside, the first one is called $1.',
+  { names: ['argument', 'arguments'], see: ['script', 'shell-variable'] },
+);
 t('cron', 'Basics', 'Cron job', 'A command that the system runs by itself on a schedule, such as a nightly backup.', {
   names: ['cron', 'cron job', 'cron jobs', 'scheduled job', 'scheduled jobs'],
   why: 'If a root job runs a file that others can change, whoever changes it controls root.',
@@ -1149,6 +1181,20 @@ t(
   { names: ['ransomware'], see: ['malware', 'encryption', 'containment'] },
 );
 t(
+  'rate-limit',
+  'Defense',
+  'Rate limit',
+  'A limit on how often somebody may ask in a short time. It makes guessing slow.',
+  { names: ['rate limit', 'rate limits', 'rate limiting'], see: ['brute-force', 'http-status', 'cmd:sleep'] },
+);
+t(
+  'allowlist',
+  'Defense',
+  'Allowlist',
+  'A list of what is always permitted. Automatic defenses check it first, so that they never lock out your own people.',
+  { names: ['allowlist', 'allow list'], see: ['firewall', 'script'] },
+);
+t(
   'phishing',
   'Attack',
   'Phishing',
@@ -1417,7 +1463,7 @@ t(
   'Default deny',
   'Blocking everything first and then allowing only what is needed. Anything you forget about stays closed.',
   {
-    names: ['default deny', 'deny incoming by default', 'deny by default', 'allowlist'],
+    names: ['default deny', 'deny incoming by default', 'deny by default'],
     see: ['firewall', 'least-privilege'],
   },
 );

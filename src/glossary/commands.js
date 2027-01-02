@@ -245,20 +245,59 @@ export const CMD = {
     e: ['which nmap'],
     see: ['cmd:type', 'path-variable'],
   }),
-  for: c('Repeats a command for each item in a list. It saves typing the same thing for ten machines.', {
-    u: 'for x in LIST; do COMMAND; done',
-    e: ['for i in 20 30 40; do ping -c 1 10.10.10.$i; done'],
-    see: ['script', 'cmd:while'],
+  for: c('Repeats commands for each item in a list. It saves typing the same thing for ten machines.', {
+    see: ['loop', 'cmd:while', 'cmd:seq'],
   }),
-  while: c('Repeats commands for as long as a test is true.', {
-    u: 'while TEST; do COMMAND; done',
-    see: ['cmd:for', 'script'],
+  while: c('Repeats commands for as long as a test is true.', { see: ['loop', 'cmd:until', 'cmd:read'] }),
+  until: c('Repeats commands until a test becomes true. It is the opposite of while.', {
+    see: ['loop', 'cmd:while', 'cmd:sleep'],
   }),
-  if: c('Runs commands only when a test succeeds.', { u: 'if TEST; then COMMAND; fi', see: ['script'] }),
+  if: c('Runs commands only when a test succeeds.', { see: ['condition', 'exit-code', 'cmd:['] }),
+  case: c('Compares one value with several patterns and runs the commands behind the first that fits.', {
+    see: ['condition', 'cmd:if'],
+  }),
   function: c('Gives a name to a group of commands so you can run them all with one word.', {
-    u: 'function name { COMMANDS; }',
+    see: ['script-argument', 'cmd:local', 'cmd:return'],
+  }),
+  break: c('Leaves a loop at once.', { see: ['loop', 'cmd:continue'] }),
+  continue: c('Skips the rest of this round and goes on with the next item of the loop.', {
+    see: ['loop', 'cmd:break'],
+  }),
+  return: c('Ends a function and says whether it worked. 0 means yes.', { see: ['cmd:function', 'exit-code'] }),
+  local: c('Keeps a variable inside its function, so that it cannot overwrite one outside.', {
+    see: ['shell-variable', 'cmd:function'],
+  }),
+  shift: c('Throws away the first argument of a script and moves the others up by one.', { see: ['script-argument'] }),
+  read: c('Takes one line of text and puts it into variables, one word each.', {
+    see: ['shell-variable', 'cmd:while', 'loop'],
+  }),
+  test: c('Checks numbers, texts or files and answers with an exit code. [ ] is another way to write it.', {
+    see: ['cmd:[', 'condition', 'exit-code'],
+  }),
+  '[': c('Checks numbers, texts or files. It is a command, so it needs a space on both sides.', {
+    names: [],
+    see: ['cmd:test', 'condition', 'cmd:if'],
+  }),
+  ':': c('Does nothing and reports success. Used where a command has to stand but nothing should happen.', {
+    names: [],
+    same: 'true',
+  }),
+  set: c(
+    'Changes how the shell works. set -e ends a script at its first mistake, and set -x prints every command first.',
+    {
+      see: ['script', 'exit-code'],
+    },
+  ),
+  unset: c('Forgets a variable or a function.', { see: ['shell-variable'] }),
+  source: c('Runs a script inside your own shell, so that its variables and functions stay with you.', {
+    see: ['script', 'shell-variable'],
+  }),
+  '.': c('The short name of source.', { names: [], same: 'source' }),
+  wait: c('Waits for commands that run in the background. In this lab nothing does, so it returns at once.', {
     see: ['script'],
   }),
+  sleep: c('Waits for a number of seconds.', { see: ['loop', 'rate-limit'] }),
+  seq: c('Prints a row of numbers, for example from 1 to 20.', { see: ['cmd:for', 'loop'] }),
   true: c('Does nothing and reports success. Used in scripts.', { u: 'true', see: ['script'] }),
   false: c('Does nothing and reports failure. As a login shell it is a way to stop an account from logging in.', {
     u: 'false',
@@ -592,7 +631,7 @@ export const CMD = {
 /* Names that are also everyday English words. In running text they only become
    links where they are clearly used as a command (see match.js). */
 export const COMMON_WORDS = new Set(
-  'find cut sort who last file type which for while if function help man history clear exit logout host hostname date top kill id head tail less more touch service free strings true false export env uptime isolate submit edit stat groups diff ip w ss su answer arp mtr sh dash cat python bash ping echo defend replay inbox report keep wash'.split(
+  'find cut sort who last file type which for while if function help man history clear exit logout host hostname date top kill id head tail less more touch service free strings true false export env uptime isolate submit until case break continue return local shift read test set unset source wait sleep seq edit stat groups diff ip w ss su answer arp mtr sh dash cat python bash ping echo defend replay inbox report keep wash'.split(
     ' ',
   ),
 );
@@ -605,7 +644,7 @@ export const COMMAND_ENTRIES = Object.entries(CMD).map(([name, x]) => {
     title: name,
     cat: 'Commands',
     command: true,
-    names: [name],
+    names: x.names || [name],
     text: x.what,
     usage: MAN[name]?.u || x.u,
     examples: (MAN[name]?.e || x.e || []).slice(0, 3),

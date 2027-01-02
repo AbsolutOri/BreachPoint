@@ -185,6 +185,9 @@ const SPEC = {
       '-r': 'search every file in the folder',
       '-E': 'extended patterns, where | means "or"',
       '-o': 'print only the piece that matches, not the whole line',
+      '-q': 'print nothing, only say whether it is there',
+      '-x': 'only if it is the whole line',
+      '-F': 'take the text as it is, so that a dot is just a dot',
       '-l': 'print only the names of the files that match',
       '-A3': 'and the three lines after each match',
     },
@@ -287,7 +290,14 @@ const SPEC = {
   export: { a: 'the name and the value' },
   type: { a: 'the command to look up' },
   which: { a: 'the program to look for' },
-  bash: { a: 'the script to run', o: { '-p': 'keep the borrowed rights (from SUID) instead of dropping them' } },
+  bash: {
+    a: (s, i) => (i ? 'an argument for the script, which finds it in $' + i : 'the script to run'),
+    o: {
+      '-p': 'keep the borrowed rights (from SUID) instead of dropping them',
+      '-n': 'only look for mistakes, and run nothing',
+      '-x': 'print each command before it runs',
+    },
+  },
   sh: { a: 'the script to run' },
   dash: { a: 'the script to run' },
   ip: {
@@ -623,7 +633,54 @@ SPEC.for = {
     return m ? `repeat what follows with ${m[1]} set to each of these in turn: ${m[2]}` : 'repeat what follows';
   },
 };
-const WORDS = { do: 'the part to repeat starts here', done: 'the part to repeat ends here' };
+SPEC['['] = SPEC.test = {
+  rest: (s) => {
+    const m = s.replace(/\s*\]$/, '').match(/^(\S+|"[^"]*") (-eq|-ne|-lt|-le|-gt|-ge|=|!=) (.+)$/),
+      is = {
+        '-eq': 'equals',
+        '-ne': 'is not',
+        '-lt': 'is less than',
+        '-le': 'is at most',
+        '-gt': 'is more than',
+        '-ge': 'is at least',
+        '=': 'is the same text as',
+        '!=': 'is another text than',
+      };
+    if (m) return `the question: ${m[1]} ${is[m[2]]} ${m[3]}?`;
+    const f = s.match(/^(-\w) (\S+)/);
+    const ask = {
+      '-f': 'is there a file',
+      '-d': 'is there a folder',
+      '-e': 'is there',
+      '-z': 'is this empty:',
+      '-n': 'is there any text in',
+    };
+    return f && ask[f[1]] ? `the question: ${ask[f[1]]} ${f[2]}?` : 'the question to answer';
+  },
+};
+SPEC.sleep = { a: 'how many seconds' };
+SPEC.seq = { a: (s, i, all) => (all.length === 1 || i ? 'the last number' : 'the first number') };
+SPEC.read = {
+  o: { '-r': 'take the line exactly as it is', '-p': ['the text to ask with'], '-s': 'do not show what is typed' },
+  a: 'the variable that gets the next word. The last one gets the rest of the line',
+};
+SPEC.set = { o: { '-e': 'end the script at the first command that fails', '-x': 'print each command before it runs' } };
+SPEC.source = { a: 'the script to run in this shell' };
+SPEC.local = { a: 'the variable, and what to put in it' };
+SPEC.return = SPEC.exit = { a: '0 for success, any other number for a mistake' };
+SPEC.unset = { a: 'the variable to forget' };
+const WORDS = {
+  do: 'the part to repeat starts here',
+  done: 'the part to repeat ends here',
+  then: 'if the answer was yes',
+  else: 'if the answer was no',
+  fi: 'the end of this if',
+  if: 'run the next command, and look whether it worked',
+  while: 'for as long as the next command works, repeat',
+  until: 'repeat until the next command works',
+  '!': 'turn the answer around',
+  '}': 'the end of the group',
+};
 
 /* split into words and operators; quotes stay visible but do not split */
 function words(line) {
@@ -676,6 +733,42 @@ export function explain(line, about = () => '') {
     if (WORDS[name]) {
       push(name, WORDS[name]);
       i++;
+      continue;
+    }
+    if (name === 'case') {
+      let e = i;
+      while (e < w.length - 1 && w[e].v !== 'esac') e++;
+      push(
+        w
+          .slice(i, e + 1)
+          .map((x) => x.raw)
+          .join(' '),
+        'hold the value next to each pattern, and run the commands behind the first that fits',
+      );
+      i = e + 1;
+      continue;
+    }
+    if (/^\w+\(\)$/.test(name) && w[i + 1]?.v === '{') {
+      push(`${name} {`, `give the commands that follow a name: ${name.slice(0, -2)}`);
+      i += 2;
+      continue;
+    }
+    const sets = name.match(/^(\w+)(\+?)=([\s\S]*)$/);
+    if (sets) {
+      push(
+        w[i].raw,
+        sets[3].startsWith('$((')
+          ? `calculate this, and keep the result in the variable ${sets[1]}`
+          : sets[3].startsWith('$(')
+            ? `run the command inside $( ), and keep what it prints in the variable ${sets[1]}`
+            : `put this into the variable ${sets[1]}`,
+      );
+      i++;
+      continue;
+    }
+    if (name === '<' && w[i + 1]?.v) {
+      push(`< ${w[i + 1].raw}`, 'read from this file instead of the keyboard');
+      i += 2;
       continue;
     }
     if (name === 'sudo' && w[i + 1] && !w[i + 1].op && w[i + 1].v[0] !== '-') {
