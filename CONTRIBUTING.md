@@ -37,7 +37,7 @@ this when `src/main.cjs` or `package.json` changes, and keeps the EXE for a week
 | `purple.mjs`   | purple team missions played in unusual ways           |
 | `wifi.mjs`     | Wi-Fi repairs done wrong, and commands typed wrong    |
 | `phishing.mjs` | sorting, tracing and mail rules, done wrong           |
-| `malware.mjs`  | samples, the cage and YARA rules, done wrong           |
+| `malware.mjs`  | samples, the cage and YARA rules, done wrong          |
 | `random.mjs`   | random networks, from the first scan to the last flag |
 | `misuse.mjs`   | commands typed wrong                                  |
 | `campaign.mjs` | the campaign, down every decision                     |
