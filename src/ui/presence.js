@@ -236,6 +236,34 @@ const FORMS = {
       c.stroke();
     }
   },
+  /* rows of the same mark, all moving in one step; a few fall out of line when it is hit */
+  legion(c, W, H, t, s, ink, hot) {
+    const gx = 15,
+      gy = 13,
+      cols = Math.floor((W * 0.9) / gx),
+      rows = Math.max(3, Math.floor((H * 0.84) / gy)),
+      x0 = (W - (cols - 1) * gx) / 2,
+      y0 = (H - (rows - 1) * gy) / 2,
+      pace = t * (0.9 + 1.3 * s.fury),
+      beat = Math.max(0, Math.sin((pace % 1) * TAU)) ** 3;
+    for (let i = 0; i < cols * rows; i++) {
+      if (seeded(i + 3) > s.hp + 0.08) continue;
+      const col = i % cols,
+        row = Math.floor(i / cols),
+        wave = Math.sin(col * 0.34 + row * 0.5 - pace * 2.1),
+        lost = seeded(i + 21) < 0.5 * s.struck,
+        x = x0 + col * gx + (lost ? (seeded(i) - 0.5) * 26 * s.struck : 0),
+        y = y0 + row * gy - beat * 3.4 + (lost ? (seeded(i + 1) - 0.5) * 30 * s.struck : 0),
+        tall = 3.2 + 2.4 * beat;
+      c.strokeStyle = (seeded(i + 8) < s.fury * 0.35 ? hot : ink)(0.24 + 0.3 * Math.max(0, wave) + 0.3 * beat);
+      c.lineWidth = 1.5;
+      c.beginPath();
+      c.moveTo(x - 3, y + tall / 2);
+      c.lineTo(x, y - tall / 2);
+      c.lineTo(x + 3, y + tall / 2);
+      c.stroke();
+    }
+  },
   /* a voice: waves that run together into one line, and small lights that drift towards it */
   siren(c, W, H, t, s, ink, hot) {
     const mid = H / 2,

@@ -1950,8 +1950,16 @@ def('hydra', async (x) => {
   return got ? 0 : 1;
 });
 def('ssh', async (x) => {
-  const { f, _ } = opt(x.args, 'i p l o');
-  const [t, ...r] = _;
+  /* everything from the second word on belongs to the far side, options included */
+  let cut = 0;
+  for (let n = 0; cut < x.args.length; cut++) {
+    const a = x.args[cut];
+    if (/^-[iplo]$/.test(a)) cut++;
+    else if (a[0] !== '-' && ++n === 2) break;
+  }
+  const { f, _ } = opt(x.args.slice(0, cut), 'i p l o');
+  const t = _[0],
+    r = x.args.slice(cut);
   if (!t) throw E('usage: ssh [-i key] user@host [command]');
   const [un, hn] = t.includes('@') ? t.split('@') : [f.l || x.sh.f.u.name, t];
   const ip = x.w.resolve(hn, x.h);

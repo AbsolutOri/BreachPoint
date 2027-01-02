@@ -1,5 +1,5 @@
 /* The referee for every boss fight. A boss file gives { build, tick, on, phases }, and phases check the
-   state of the machines, so any command that gets there counts. */
+   state of the machines, so any command that gets there counts. A phase may show a `script` under its how-to. */
 import { COMMANDS } from '../engine/commands.js';
 
 export const PACE = {
@@ -16,7 +16,7 @@ export const howParts = (text) =>
       t,
       cmd:
         /^sudo -l$/.test(t) ||
-        (!/^(for|if|then|while)\b/.test(t) && !!COMMANDS[t.replace(/^sudo\s+/, '').split(/\s/)[0]]),
+        (!/^(for|if|then|while)\b(?!.*; do )/.test(t) && !!COMMANDS[t.replace(/^sudo\s+/, '').split(/\s/)[0]]),
     }));
 
 export class Fight {

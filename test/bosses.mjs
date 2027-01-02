@@ -358,6 +358,20 @@ const WIN = {
     await g.run("sudo sed -i 's/^passphrase=.*/passphrase=seven-slow-green-boats/' /etc/fleet/wifi.conf");
     await g.run('sudo systemctl restart fleet');
   },
+  async legion(g) {
+    const all = (c) => g.run(`for m in $(cat machines.txt); do ssh ops@$m ${c}; done`);
+    const save = (t) => g.w.hosts.soc.fs.put('/home/analyst/clean.sh', t, { owner: 'analyst' });
+    for (let i = 0; i < 4 && g.f.at === 0; i++) await all('sudo pkill -f legion');
+    await g.run('ssh ops@ws01 "cat /etc/agent.id; ps aux"');
+    await g.run('nano clean.sh');
+    await g.wait(30);
+    save(g.f.text('script'));
+    for (let i = 0; i < 4 && g.f.at === 1; i++) await all('bash -s < clean.sh');
+    await g.run(`ssh ops@${g.f.standing()[0].id} cat /etc/cron.d/*`);
+    await g.run('nano clean.sh');
+    save(g.f.text('script').replace('ADDRESS', g.grab(/http:\/\/([\d.]+)/, g.all)));
+    for (let i = 0; i < 4 && g.f.at === 2; i++) await all('bash -s < clean.sh');
+  },
   async siren(g) {
     await g.run('cat contacts.txt');
     await g.run('grep -E "^From|href" inbox/*.eml');

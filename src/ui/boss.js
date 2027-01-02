@@ -189,6 +189,8 @@ function BossApp(fight, session, wm) {
         ),
       );
     linkTerms(hint);
+    const script = fight.text('script');
+    if (script) hint.append(h('pre', { class: 'sample' }, script));
     addHintLinks(hint, how, {});
     task.append(hint);
     if (!same) {
