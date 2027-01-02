@@ -1,5 +1,7 @@
 import { h, ansi, esc } from './dom.js';
 import { Shell } from '../engine/shell.js';
+import { unfinished } from '../engine/syntax.js';
+import { c as ink } from '../engine/util.js';
 import { coach } from '../engine/coach.js';
 import { play } from './sound.js';
 import { seen } from './motion.js';
@@ -26,6 +28,7 @@ export class Terminal {
     this.busy = false;
     this.abort = null;
     this.queue = [];
+    this.open = ''; // the lines of a block that is not closed yet
     this.pendingPrompt = null;
     this.autoAnswers = [];
     this.out = h('div', { class: 'term-out' });
@@ -224,6 +227,8 @@ export class Terminal {
       else {
         this.write(this.rendered() + el.value + '^C\n');
         this.hi = this.hist.length;
+        this.open = '';
+        this.setPrompt();
       }
       el.value = '';
     } else if (c === 'l') {
@@ -262,6 +267,7 @@ export class Terminal {
     el.scrollLeft = el.scrollWidth;
   }
   rendered() {
+    if (this.open) return '> ';
     return promptText(this.sh.ps1, looks().prompt);
   }
   tab() {
@@ -289,11 +295,21 @@ export class Terminal {
     }
     this.stick = true;
     this.write(this.rendered() + line + '\n');
-    if (line.trim()) {
-      this.hist.push(line);
-      this.sh.hist.push(line);
-    }
+    if (line.trim()) this.hist.push(line);
     this.hi = this.hist.length;
+    /* a loop or an if goes on over several lines until it is closed */
+    const first = !this.open;
+    if (this.open) line = this.open + '\n' + line;
+    this.open = unfinished(line) ? line : '';
+    if (this.open) {
+      if (first && !this.told)
+        this.write(ink.dim('This block is still open. Type the rest of it, or Ctrl+C to drop it.\n'));
+      this.told = true;
+      this.setPrompt();
+      if (this.queue.length) await this.submit(this.queue.shift());
+      return;
+    }
+    if (line.trim()) this.sh.hist.push(line);
     this.busy = true;
     this.promptEl.innerHTML = '';
     this.abort = new AbortController();

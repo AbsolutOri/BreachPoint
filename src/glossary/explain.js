@@ -658,6 +658,9 @@ SPEC['['] = SPEC.test = {
     return f && ask[f[1]] ? `the question: ${ask[f[1]]} ${f[2]}?` : 'the question to answer';
   },
 };
+SPEC.basename = SPEC.dirname = { a: 'the path to cut' };
+SPEC.wc.o['-c'] = 'count the characters';
+Object.assign(SPEC.cut.o, { '-d': ['the character between the columns'], '-f': ['which column to print'] });
 SPEC.sleep = { a: 'how many seconds' };
 SPEC.seq = { a: (s, i, all) => (all.length === 1 || i ? 'the last number' : 'the first number') };
 SPEC.read = {

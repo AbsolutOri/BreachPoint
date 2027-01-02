@@ -297,6 +297,8 @@ export const CMD = {
     see: ['script'],
   }),
   sleep: c('Waits for a number of seconds.', { see: ['loop', 'rate-limit'] }),
+  basename: c('Cuts the folders off a path and leaves the name of the file.', { see: ['path', 'cmd:dirname'] }),
+  dirname: c('Cuts the file name off a path and leaves the folder it is in.', { see: ['path', 'cmd:basename'] }),
   seq: c('Prints a row of numbers, for example from 1 to 20.', { see: ['cmd:for', 'loop'] }),
   true: c('Does nothing and reports success. Used in scripts.', { u: 'true', see: ['script'] }),
   false: c('Does nothing and reports failure. As a login shell it is a way to stop an account from logging in.', {

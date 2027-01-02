@@ -123,6 +123,17 @@ export function installScript({ def, opt, E }) {
     await x.sleep(m[1] * { '': 1, s: 1, m: 60, h: 3600 }[m[2]] * 1000);
     x.sh.steps = 0;
   });
+  def('basename', (x) => {
+    if (!x.args[0]) throw E('basename: missing operand');
+    let n = x.args[0].replace(/\/+$/, '').replace(/.*\//, '') || '/';
+    if (x.args[1] && n !== x.args[1] && n.endsWith(x.args[1])) n = n.slice(0, -x.args[1].length);
+    x.out(n + '\n');
+  });
+  def('dirname', (x) => {
+    if (!x.args[0]) throw E('dirname: missing operand');
+    const p = x.args[0].replace(/\/+$/, '');
+    x.out((p.includes('/') ? p.replace(/\/[^/]*$/, '') || '/' : '.') + '\n');
+  });
   def('seq', (x) => {
     const wide = x.args[0] === '-w',
       a = x.args.slice(+wide);

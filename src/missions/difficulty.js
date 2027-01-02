@@ -150,6 +150,26 @@ export const GOALS = {
   'wifi-jam': {
     goal: 'Somebody is throwing laptops off `Tayri-Office` right now, and has more than that. Make **ap01** and **ap02** ignore the forged messages, find the unknown device, and throw it out for good without locking out the company laptops, which follow **fleet01**. `labcheck` shows what is still open and gives you the flag.',
   },
+  'sc-loop': {
+    goal: 'Somewhere between `10.10.30.21` and `10.10.30.40` stands a machine that is not an info screen. Write a script that finds all machines that are up and reads their web pages. Submit the flag from the odd one out.',
+    must: [2],
+  },
+  'sc-pin': {
+    goal: 'The lock at `http://door.tayri.lab/open?pin=0000` takes a code with four digits, and half of it is in `~/note.txt`. After ten wrong codes it stops listening for two seconds. Write a script that opens it, and submit the flag.',
+  },
+  'sc-tickets': {
+    goal: '`http://files.tayri.lab/export` hands out a file in pieces, and with each piece the ticket for the next, as in `/export?ticket=...`. A ticket works once. Write a script that collects all pieces, unpack them, and submit the flag.',
+  },
+  'sc-fleet': {
+    goal: 'Root may no longer log in over SSH on the servers in `~/servers.txt` (`ssh ops@NAME`), except on the one in `~/exceptions.txt`, which stays as it is. Write `~/report.csv` with a line `NAME,STATE` for each, where the state is **ok**, **fixed**, **exception** or **offline**. `labcheck` gives you the flag.',
+  },
+  'sc-guard': {
+    goal: 'On **web01** (`ssh ops@web01`), write `~/guard.sh`. It reads `/var/log/auth.log` and blocks every address with five or more failed logins in the firewall, except those in `~/allow.txt`. `labcheck` also runs it on another night with another list, and gives you the flag.',
+  },
+  'sc-watch': {
+    goal: 'Somebody keeps changing the website in `/var/www/site` on **web01** (`ssh ops@web01`). Write `/usr/local/bin/watch.sh`. It puts back what differs from `/srv/golden`, and moves files that do not belong there to `/srv/quarantine`. Let cron start it. `labcheck` gives you the flag.',
+    must: [2],
+  },
   'ph-inbox': {
     goal: 'Nine forwarded messages are in `~/inbox`. Some are phishing and some are genuine. Decide about every one with `report NUMBER` or `keep NUMBER`, without a single mistake. The partners of the company are in `~/contacts.txt`. `labcheck` gives you the flag.',
   },

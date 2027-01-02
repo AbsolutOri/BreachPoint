@@ -2,6 +2,7 @@ import { h, md, ansi, esc, el } from './dom.js';
 import { ICON, roleIcon } from './icons.js';
 import { Terminal } from './term.js';
 import { runQuery } from '../engine/siem.js';
+import { mistake } from '../engine/syntax.js';
 import { MAN } from '../engine/man.js';
 import { progressOf, goalOf, mustOf, commandsIn, getLevel } from '../missions/difficulty.js';
 import { readCode, SIZES } from '../missions/random.js';
@@ -38,8 +39,36 @@ export function EditorApp(session, ctx, wm) {
   /* the keys of nano, and the ones Windows editors use */
   let kept = ta.value,
     warned = false;
+  /* scripts: which line the cursor is on, and the first mistake */
+  const place = h('span', { class: 'muted at' }),
+    wrong = h('button', { class: 'wrong', hidden: true, onclick: () => goTo(wrong.line) });
+  const isScript = () => /\.sh$/.test(path) || /^#!.*sh\b/.test(ta.value);
+  const goTo = (n) => {
+    const L = ta.value.split('\n'),
+      at = L.slice(0, n - 1).join('\n').length + (n > 1 ? 1 : 0);
+    ta.focus();
+    ta.setSelectionRange(at, at + (L[n - 1] || '').length);
+  };
+  const where = () => {
+    place.textContent = `Line ${ta.value.slice(0, ta.selectionStart).split('\n').length}`;
+  };
+  const proof = () => {
+    const m = isScript() ? mistake(ta.value) : null;
+    wrong.hidden = !m;
+    if (m) {
+      wrong.line = m.line;
+      wrong.textContent = `Line ${m.line}: ${m.text.replace(/^syntax error: /, '')}`;
+    }
+  };
+  for (const e of ['keyup', 'click', 'input']) ta.addEventListener(e, where);
+  let soon = 0;
+  ta.addEventListener('input', () => {
+    clearTimeout(soon);
+    soon = setTimeout(proof, 900);
+  });
   const save = (close) => {
     if (!canWrite) return;
+    proof();
     fs.put(path, ta.value, fs.get(path) ? {} : { owner: user.name });
     kept = ta.value;
     session.w.emit('fs', { host: host.name, path });
@@ -47,6 +76,15 @@ export function EditorApp(session, ctx, wm) {
     if (close) win.close();
   };
   ta.addEventListener('keydown', (e) => {
+    /* a new line starts where the one above it did */
+    if (e.key === 'Enter' && !e.ctrlKey && !e.altKey && !e.isComposing && canWrite) {
+      const pad = ta.value.slice(0, ta.selectionStart).match(/(?:^|\n)([ \t]*)[^\n]*$/)?.[1];
+      if (pad) {
+        e.preventDefault();
+        ta.setRangeText('\n' + pad, ta.selectionStart, ta.selectionEnd, 'end');
+        ta.dispatchEvent(new Event('input'));
+      }
+    }
     if (!e.ctrlKey || e.altKey) return;
     const k = e.code;
     if (k === 'KeyS' || k === 'KeyO') {
@@ -74,6 +112,8 @@ export function EditorApp(session, ctx, wm) {
       h('button', { class: 'cancel', onclick: () => win.close() }, 'Close'),
       canWrite && h('button', { class: 'save', onclick: () => save(true) }, 'Save and close'),
       canWrite && h('span', { class: 'muted' }, 'Ctrl+S saves, Ctrl+X closes'),
+      wrong,
+      place,
     ),
   );
   const app = {
@@ -198,7 +238,12 @@ export function LessonApp(session, wm, { again, next }) {
           level !== 'expert' && st.ask && askRow(session),
         );
       if (level !== 'expert' && st.hint) {
-        const hint = h('div', { class: 'hint', html: md(st.hint) }),
+        const hint = h(
+            'div',
+            { class: 'hint' },
+            h('div', { html: md(st.hint) }),
+            st.script && h('pre', { class: 'sample' }, st.script),
+          ),
           open = level === 'beginner';
         if (open) {
           hint.classList.add('show');

@@ -69,6 +69,10 @@ const CASES = [
     'codes',
     'true; echo $?; false; echo $?; ! true; echo $?; false || echo or; true && echo and; false && echo never; echo $?',
   ],
+  [
+    'code of a variable',
+    'x=$(false); echo $?; x=a; echo $?; if ! y=$(cat nope 2>/dev/null); then echo no; fi; z=$(echo k) && echo $z',
+  ],
   ['append', 'l=a; l+=" b"; l+=c; echo "$l"'],
   ['one-time variable', 'x=1; x=2 true; echo $x; IFS=: read a b <<< "1:2"; echo "$a $b"'],
   ['assign keeps spaces', 'x=$(echo "a  b"); echo "$x"; y=$x; echo "$y"'],

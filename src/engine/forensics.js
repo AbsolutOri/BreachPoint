@@ -204,11 +204,13 @@ export function installForensics({ def, opt, E }) {
     x.w.emit('fs', { host: x.h.name, path: dir });
   });
   def('cmp', (x) => {
-    const [a, b] = x.args.filter((q) => q[0] !== '-');
+    const [a, b] = x.args.filter((q) => q[0] !== '-'),
+      quiet = x.args.includes('-s');
     if (!b) throw E('cmp: missing operand. usage: cmp FILE1 FILE2');
     const A = x.read(a),
       B = x.read(b);
     if (A === B) return 0;
+    if (quiet) return 1;
     const n = Math.min(A.length, B.length);
     let i = 0;
     while (i < n && A[i] === B[i]) i++;

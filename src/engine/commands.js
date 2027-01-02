@@ -345,6 +345,7 @@ def('grep egrep', (x) => {
   if (f.F) pat = pat.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   else if (!f.E && !f.P && x.name !== 'egrep') pat = bre(pat);
   if (f.w) pat = `\\b(?:${pat})\\b`;
+  if (f.x) pat = `^(?:${pat})$`;
   const re = rx(pat, 'g' + (f.i ? 'i' : ''));
   let files = _;
   if (f.r || f.R)
@@ -616,7 +617,10 @@ def('sed', (x) => {
     } else if ((k = t.match(/^(\d+)(?:,(\d+))?d$/))) S.push((l, i) => (i >= +k[1] && i <= +(k[2] || k[1]) ? null : l));
     else if ((k = t.match(/^(\d+)(?:,(\d+))?p$/)) && f.n)
       S.push((l, i) => (i >= +k[1] && i <= +(k[2] || k[1]) ? l : null));
-    else throw E(`sed: unsupported expression: ${t}`);
+    else if ((k = t.match(/^\/(.+)\/p$/)) && f.n) {
+      const re = rx(ere ? k[1] : bre(k[1]));
+      S.push((l) => (re.test(l) ? l : null));
+    } else throw E(`sed: unsupported expression: ${t}`);
   }
   const go = (s) =>
     lines(s)
@@ -1047,7 +1051,23 @@ def('hostname', (x) => x.out(x.args.includes('-I') ? x.h.ips.join(' ') + '\n' : 
 def('uname', (x) =>
   x.out(x.args[0] === '-a' ? `Linux ${x.h.name} 6.1.0-28-amd64 #1 SMP x86_64 GNU/Linux\n` : 'Linux\n'),
 );
-def('date', (x) => x.out(new Date().toString() + '\n'));
+def('date', (x) => {
+  const d = new Date(),
+    f = x.args.find((a) => a[0] === '+');
+  const two = (n) => String(n).padStart(2, '0');
+  const P = {
+    Y: d.getFullYear(),
+    m: two(d.getMonth() + 1),
+    d: two(d.getDate()),
+    H: two(d.getHours()),
+    M: two(d.getMinutes()),
+    S: two(d.getSeconds()),
+    s: Math.floor(d / 1000),
+  };
+  P.F = `${P.Y}-${P.m}-${P.d}`;
+  P.T = `${P.H}:${P.M}:${P.S}`;
+  x.out((f ? f.slice(1).replace(/%([YmdHMSsFT])/g, (_, k) => P[k]) : d.toString()) + '\n');
+});
 def('uptime', (x) =>
   x.out(
     ` ${hms(Date.now())} up 9 days,  2:14,  ${x.h.sessions.length + 1} users,  load average: ${(x.h.procs.reduce((a, p) => a + p.cpu, 0) / 100 + 0.08).toFixed(2)}, 0.10, 0.09\n`,

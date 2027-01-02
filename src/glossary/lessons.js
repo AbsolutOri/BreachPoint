@@ -620,7 +620,7 @@ l(
 );
 l(
   'cmd:[',
-  'It looks like punctuation and is a command: [ reads its arguments up to the ] and answers with an exit code. Numbers are compared with -eq, -ne, -lt, -le, -gt and -ge, texts with = and !=. -f and -d ask whether a file or folder is there.',
+  'It looks like punctuation and is a command: [ reads its arguments up to the ] and answers with an exit code. Numbers are compared with -eq, -ne, -lt, -le, -gt and -ge, texts with = and !=. -f and -d ask whether a file or folder is there. With two brackets, [[ $answer == *word* ]] asks whether a word is somewhere in a text.',
   [
     ['[ $n -ge 5 ]', 'is n at least 5?'],
     ['[ "$name" = admin ]', 'is it this text?'],
@@ -636,6 +636,15 @@ l(
     ['read -p "Target: " ip', 'ask the person at the keyboard'],
   ],
   'Put < file behind done. In front of a pipe, as in cat file | while, the loop works on copies, and your counters are back at 0 afterwards.',
+);
+l(
+  'cmd:cut',
+  'It takes every line apart at one character, and prints the columns you ask for. -d names the character, -f the number of the column.',
+  [
+    ["cut -d ' ' -f 2 hosts.txt", 'the second word of every line'],
+    ['cut -d : -f 1 /etc/passwd', 'the names of all accounts'],
+  ],
+  'Two spaces in a row count as an empty column. For text like that, awk is better.',
 );
 l(
   'cmd:sleep',

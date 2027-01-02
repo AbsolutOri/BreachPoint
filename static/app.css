@@ -1034,6 +1034,19 @@ input:focus-visible {
   display: none;
   line-height: 1.55;
 }
+.step .hint .sample {
+  margin: 8px 0 2px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--term);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.55;
+  overflow-x: auto;
+  user-select: text;
+}
 .step .hint.show {
   display: block;
   animation: rise var(--enter) var(--ease);
@@ -2089,6 +2102,18 @@ input:focus-visible {
   background: var(--arch);
   color: var(--on-arch);
   font-weight: 600;
+}
+.editor .ef .at {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.editor .ef .wrong {
+  min-width: 0;
+  color: var(--red);
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .editor .ef .cancel {
   color: var(--dim);

@@ -18,6 +18,8 @@ const until = (line, re) => ({ line, until: re });
 const pw = (line, ...a) => ({ line, answers: a });
 const bg = (line) => ({ line, bg: true });
 const FLAG = 'FLAG';
+/* writes the script that the hint of this step shows into the file that nano opened last */
+const write = (edit = (s) => s) => ({ write: edit });
 /* the numbers of the fake or the genuine messages */
 const sorted = (o, fake) =>
   o.box
@@ -594,6 +596,71 @@ const PLAY = {
     ],
     ['labcheck', FLAG],
   ],
+  'sc-loop': [
+    ['for i in 1 2 3; do echo "round $i"; done'],
+    [
+      'for i in {21..40}; do ping -c 1 10.10.30.$i | grep "bytes from"; done',
+      (o) => `answer ${(o.match(/bytes from/g) || []).length}`,
+    ],
+    ['nano floor.sh', write(), 'bash floor.sh'],
+    ['nano floor.sh', write(), 'bash floor.sh', find(/== (\S+)\n<h1>Game/)],
+    ['bash floor.sh', FLAG],
+  ],
+  'sc-pin': [
+    ['cat note.txt', (o, m) => `curl "http://door.tayri.lab/open?pin=${m._half}00"`],
+    [
+      (o, m) =>
+        `for pin in {${m._half}00..${m._half}30}; do echo "$pin $(curl -s http://door.tayri.lab/open?pin=$pin)"; done`,
+      'answer 429',
+    ],
+    ['nano open.sh', write((s, m) => s.replace('4200..4299', `${m._half}00..${m._half}99`)), 'bash open.sh'],
+    ['echo $((10000 / 10 * 600 / 3600))', find(/(\d+)/)],
+    ['bash open.sh', FLAG],
+  ],
+  'sc-tickets': [
+    [
+      'curl -s http://files.tayri.lab/export',
+      (o) => `curl -s "http://files.tayri.lab/export?ticket=${o.match(/next: (\w+)/)[1]}"`,
+    ],
+    ["ticket=$(curl -s http://files.tayri.lab/export | grep next | cut -d ' ' -f 2)", 'echo $ticket'],
+    ['nano fetch.sh', write(), 'bash fetch.sh', 'wc -c all.b64'],
+    ['base64 -d all.b64'],
+    ['base64 -d all.b64', FLAG],
+  ],
+  'sc-fleet': [
+    ['for s in $(cat servers.txt); do ssh ops@$s hostname; done', find(/connect to host (\w+)/)],
+    [
+      'for s in $(cat servers.txt); do echo "$s $(ssh ops@$s grep PermitRootLogin /etc/ssh/sshd_config)"; done',
+      (o) => `answer ${o.match(/ yes$/gm).length}`,
+    ],
+    ['nano harden.sh', write(), 'bash harden.sh'],
+    ['cat report.csv'],
+    ['labcheck', FLAG],
+  ],
+  'sc-guard': [
+    [
+      'ssh ops@web01',
+      'sudo grep "Failed password" /var/log/auth.log | grep -o "from [0-9.]*" | sort | uniq -c | sort -rn',
+      (o) => `answer ${[...o.matchAll(/^ +(\d+) from/gm)].filter((m) => +m[1] >= 5).length}`,
+    ],
+    ['cat allow.txt', (o, m) => `answer ${m._ours}`],
+    ['nano guard.sh', write(), 'bash guard.sh', 'sudo ufw status'],
+    ['labcheck', FLAG],
+  ],
+  'sc-watch': [
+    [
+      'ssh ops@web01',
+      'for f in /srv/golden/*; do cmp $f /var/www/site/${f##*/}; done',
+      find(/\/var\/www\/site\/(\S+) differ/),
+    ],
+    ['sudo nano /usr/local/bin/watch.sh', write(), 'sudo bash /usr/local/bin/watch.sh', 'ls /var/www/site'],
+    [
+      'echo "* * * * * root bash /usr/local/bin/watch.sh" | sudo tee /etc/cron.d/watch',
+      until('cat /var/log/watch.log', /(restored|moved)[^]*(restored|moved)/),
+      'LISTEN',
+    ],
+    ['labcheck', FLAG],
+  ],
   'ph-inbox': [
     [
       'cat contacts.txt',
@@ -791,7 +858,8 @@ async function play(m) {
   const mk = () => new Shell(w, w.hosts[r.entry.host], r.entry.user, {});
   const sh = mk();
   let sh2 = mk(),
-    bgRun = null;
+    bgRun = null,
+    opened = null;
   let all = '';
   const done = (i) => {
     try {
@@ -839,6 +907,12 @@ async function play(m) {
         await Promise.race([bgRun, new Promise((q) => setTimeout(q, 3000))]);
         continue;
       }
+      if (cmd.write) {
+        if (!m.steps[i].script) fail(m, `step ${i + 1} shows no script`);
+        const { fs: disk, path, user } = opened;
+        disk.put(path, cmd.write(m.steps[i].script, m), disk.get(path) ? {} : { owner: user.name });
+        continue;
+      }
       if (cmd.says) {
         if (!cmd.says.test(o)) fail(m, `step ${i + 1} does not say ${cmd.says}:\n${o.slice(-900)}`);
         continue;
@@ -849,7 +923,7 @@ async function play(m) {
       }
       const c = typeof cmd === 'string' ? { line: cmd } : cmd;
       const A = [...(c.answers || [])];
-      const io = { out: say, prompt: async () => (A.length ? A.shift() : null), clear() {}, edit() {} };
+      const io = { out: say, prompt: async () => (A.length ? A.shift() : null), clear() {}, edit: (x) => (opened = x) };
       if (V) say(`$ ${c.line}\n`);
       if (c.bg) {
         sh2 = mk();

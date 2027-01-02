@@ -535,6 +535,8 @@ export const MAN = {
   source: m('Scripts', 'run a script in this shell', 'source file', ['source settings.sh']),
   wait: m('Scripts', 'wait for background commands', 'wait', ['wait']),
   sleep: m('Scripts', 'wait some seconds', 'sleep SECONDS', ['sleep 2']),
+  basename: m('Scripts', 'the last part of a path', 'basename PATH', ['basename /var/log/auth.log']),
+  dirname: m('Scripts', 'the folder part of a path', 'dirname PATH', ['dirname /var/log/auth.log']),
   seq: m('Scripts', 'print a row of numbers', 'seq [FIRST] LAST', ['seq 5', 'seq 20 40']),
   bash: m(
     'Scripts',

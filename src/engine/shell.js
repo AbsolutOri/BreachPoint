@@ -273,6 +273,7 @@ export class Shell {
     } catch (e) {
       if (!(e instanceof Jump)) throw e;
     } finally {
+      this.subbed = this.last;
       this.frames.splice(depth - 1);
     }
     return strip(o).replace(/\n+$/, '');
@@ -595,6 +596,7 @@ export class Shell {
     const cmd = cmds[i],
       last = i === cmds.length - 1;
     if (cmd.kind === 'function') return this.compound(cmd, io);
+    this.subbed = null;
     const words = await this.expand(cmd.words, io);
     if (this.f.trace && words.length) (io.err || io.out)(c.dim(`+ ${words.join(' ')}`) + '\n');
     let outTo = null,
@@ -710,7 +712,7 @@ export class Shell {
         env = this.f.env,
         old = env[k];
       this.set(k, (more ? (old ?? '') : '') + v);
-      if (words.length === 1) return 0;
+      if (words.length === 1) return this.subbed ?? 0; // name=$(command) is as good as its command
       /* in front of a command it counts for that command only */
       try {
         return await this.call(args, x, asUser);
@@ -850,7 +852,10 @@ export class Shell {
     try {
       const { list, err } = program(text);
       this.last = 0;
-      if (!o.check) await this.run(list, io);
+      if (!o.check) {
+        this.w.emit('script', { host: this.f.h.name, user: u.name, text, args });
+        await this.run(list, io);
+      }
       if (err) this.complain(err, io);
       return this.last;
     } catch (e) {

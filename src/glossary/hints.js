@@ -77,6 +77,12 @@ const MAP = {
   'wifi-harden': 'wpa3, wpa3 pmf $nano $systemctl, wps $sed wpa2, segmentation $sed access-point, $labcheck hardening',
   'wifi-jam':
     'deauth $tail bssid, pmf $sed $systemctl, mac-address $hostapd_cli, wpa2 $sed $systemctl, $labcheck incident-response',
+  'sc-loop': 'loop $for, $for $ping, script $nano $if, shell-variable $curl script, flag $submit',
+  'sc-pin': 'http $curl, rate-limit http-status $for, condition $while $sleep, rate-limit brute-force, flag $submit',
+  'sc-tickets': 'token $curl, shell-variable $cut $grep, $while loop $if, encoding $base64, flag $submit',
+  'sc-fleet': 'loop $ssh $for, $grep $ssh, condition $if $sed, script redirect-output, $labcheck loop',
+  'sc-guard': 'log $uniq $grep, allowlist $cat, $read condition $ufw, $labcheck allowlist',
+  'sc-watch': 'loop $cmp, script condition $cp, cron $tee, $labcheck shell-variable',
   'ph-inbox':
     'lookalike-domain domain $grep, url lookalike-domain $grep, phishing social-engineering $inbox $report, $labcheck phishing',
   'ph-trace':
