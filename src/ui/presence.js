@@ -301,6 +301,41 @@ const FORMS = {
       c.fill();
     }
   },
+  /* a row of masks that all look the same. Behind one of them something moves, and then it is behind another */
+  mimic(c, W, H, t, s, ink, hot) {
+    const n = 11,
+      step = Math.min(W / (n + 1), H * 0.5),
+      r = step * 0.36,
+      slot = Math.floor(t * (0.35 + 0.9 * s.fury)),
+      at = Math.floor(seeded(slot + 3) * n);
+    for (let i = 0; i < n; i++) {
+      const on = i === at,
+        x = W / 2 + (i - (n - 1) / 2) * step,
+        shake = on ? (seeded(Math.floor(t * 18) + i) - 0.5) * r * (0.16 + 0.5 * s.fury + 0.8 * s.struck) : 0,
+        y = H / 2 + Math.sin(t * 0.7 + i * 0.6) * H * 0.03;
+      if (!on && seeded(i + 21) > s.hp + 0.25) continue;
+      const line = on ? hot(0.9) : ink(0.45);
+      c.lineWidth = on ? 1.8 : 1.1;
+      c.strokeStyle = line;
+      c.beginPath();
+      c.moveTo(x - r + shake, y - r);
+      c.quadraticCurveTo(x, y - r * 1.5, x + r + shake, y - r);
+      c.quadraticCurveTo(x + r * 1.05, y + r * 0.7, x + shake * 0.6, y + r * 1.5);
+      c.quadraticCurveTo(x - r * 1.05, y + r * 0.7, x - r + shake, y - r);
+      c.stroke();
+      c.fillStyle = line;
+      for (const side of [-1, 1]) {
+        const blink = on ? 1 : Math.abs(Math.sin(t * 0.5 + i * 2.1)) > 0.05 ? 0.55 : 0.1;
+        c.beginPath();
+        c.ellipse(x + side * r * 0.42 + shake, y - r * 0.25, r * 0.2, r * 0.13 * blink + 0.3, side * 0.25, 0, TAU);
+        c.fill();
+      }
+      c.beginPath();
+      c.moveTo(x - r * 0.4 + shake, y + r * 0.55);
+      c.quadraticCurveTo(x + shake, y + r * (on ? 1 + 0.3 * s.fury : 0.55), x + r * 0.4 + shake, y + r * 0.55);
+      c.stroke();
+    }
+  },
   /* a sheet of paper that burns from the edge, and what rises from it */
   ash(c, W, H, t, s, ink, hot) {
     const w = Math.min(W * 0.5, H * 2.6),

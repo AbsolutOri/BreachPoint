@@ -1,6 +1,16 @@
 /* t(id, category, title, text, { names, why, see }). The lessons are in lessons.js.
    names: spellings to link in mission text. Ones with a capital letter match exactly. */
-export const CATEGORIES = ['Commands', 'Basics', 'Networking', 'Web', 'Attack', 'Defense', 'Forensics', 'Crypto'];
+export const CATEGORIES = [
+  'Commands',
+  'Basics',
+  'Networking',
+  'Web',
+  'Attack',
+  'Defense',
+  'Forensics',
+  'Malware',
+  'Crypto',
+];
 export const TERMS = [];
 const t = (id, cat, title, text, x = {}) =>
   TERMS.push({ id, cat, title, text, names: x.names || [title], why: x.why, see: x.see || [] });
@@ -1819,4 +1829,123 @@ t(
   'Certificate',
   'A digital ID card for a website. A trusted company, called a certificate authority, signs it to confirm who controls the domain.',
   { names: ['certificate', 'certificates', 'certificate authority'], see: ['tls', 'signature'] },
+);
+
+/* ================= MALWARE ================= */
+t(
+  'static-analysis',
+  'Malware',
+  'Static analysis',
+  'Examining a program without running it: its texts, its functions, its hash. Nothing can go wrong while you only read.',
+  { names: ['static analysis'], see: ['dynamic-analysis', 'cmd:strings', 'imports'] },
+);
+t(
+  'dynamic-analysis',
+  'Malware',
+  'Dynamic analysis',
+  'Running a program in a closed place and writing down what it does.',
+  {
+    names: ['dynamic analysis'],
+    why: 'It shows what the texts hide. But you only see what the program chose to do this time.',
+    see: ['static-analysis', 'virtual-machine', 'cmd:strace'],
+  },
+);
+t(
+  'virtual-machine',
+  'Malware',
+  'Virtual machine',
+  'A computer that exists only as a program inside another computer. You can copy it, break it and throw it away.',
+  {
+    names: ['virtual machine', 'virtual machines'],
+    why: 'Malware can be run there without harm, as long as no network cable leads out.',
+    see: ['snapshot', 'dynamic-analysis', 'cmd:virsh'],
+  },
+);
+t(
+  'snapshot',
+  'Malware',
+  'Snapshot',
+  'The complete state of a virtual machine at one moment. You can go back to it at any time.',
+  { names: ['snapshot', 'snapshots'], see: ['virtual-machine', 'cmd:virsh'] },
+);
+t(
+  'system-call',
+  'Malware',
+  'System call',
+  'A request from a program to the operating system. Opening a file, sending data or starting another program all need one.',
+  { names: ['system call', 'system calls'], see: ['cmd:strace', 'imports'] },
+);
+t(
+  'imports',
+  'Malware',
+  'Imported functions',
+  'Functions that a program does not contain itself but borrows from the system. The list shows what it is able to do.',
+  { names: ['imported function', 'imported functions', 'imports'], see: ['cmd:nm', 'static-analysis'] },
+);
+t(
+  'obfuscation',
+  'Malware',
+  'Obfuscation',
+  'Writing a program so that people and scanners find it hard to read, while it still does the same.',
+  { names: ['obfuscation', 'obfuscated'], see: ['encoding', 'packer', 'macro'] },
+);
+t(
+  'macro',
+  'Malware',
+  'Macro',
+  'A small program inside an office document. Some macros run as soon as the document is opened.',
+  { names: ['macro', 'macros'], see: ['cmd:olevba', 'phishing', 'obfuscation'] },
+);
+t(
+  'packer',
+  'Malware',
+  'Packer',
+  'A tool that compresses a program and adds a small part that unpacks it again when it runs. From the outside you see only noise.',
+  { names: ['packer', 'packers', 'packed', 'UPX'], see: ['entropy', 'cmd:upx', 'obfuscation'] },
+);
+t(
+  'entropy',
+  'Malware',
+  'Entropy',
+  'A measure of how random data is. For bytes it goes from 0, always the same, to 8, no pattern at all.',
+  { names: ['entropy'], see: ['cmd:ent', 'packer', 'encryption'] },
+);
+t(
+  'xor',
+  'Malware',
+  'XOR',
+  'A way to combine two numbers bit by bit. Combine the result with the same key again, and the original is back.',
+  { names: ['XOR'], see: ['cmd:xortool-xor', 'encryption', 'obfuscation'] },
+);
+t(
+  'infection-marker',
+  'Malware',
+  'Infection marker',
+  'Something that malware leaves behind to recognize a machine it has already taken, such as a file or a fixed text.',
+  { names: ['infection marker', 'infection markers'], see: ['yara-rule', 'kill-switch', 'ioc'] },
+);
+t(
+  'yara-rule',
+  'Malware',
+  'YARA rule',
+  'A description of malware: texts or bytes to look for, and a condition that says how many of them must be there.',
+  {
+    names: ['YARA', 'YARA rule', 'YARA rules'],
+    why: 'A hash fits one file. A good rule fits the whole family, including files that do not exist yet.',
+    see: ['cmd:yara', 'ioc', 'false-positive'],
+  },
+);
+t(
+  'kill-switch',
+  'Malware',
+  'Kill switch',
+  'A built-in brake. The malware checks something before it starts, for example whether a certain domain exists, and stops if it does.',
+  { names: ['kill switch', 'kill switches'], see: ['sinkhole', 'malware', 'infection-marker'] },
+);
+t(
+  'sinkhole',
+  'Malware',
+  'Sinkhole',
+  'A DNS entry that sends a dangerous name to a machine of your own, where nothing happens.',
+  { names: ['sinkhole', 'sinkholes'], see: ['dns', 'kill-switch', 'beacon'] },
 );

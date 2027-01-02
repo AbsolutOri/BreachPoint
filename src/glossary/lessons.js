@@ -2695,3 +2695,185 @@ l(
   [['grep "uploads" access.log', 'who opens pages in the upload folder?']],
   'Look for scripts in folders that should hold only pictures.',
 );
+
+/* ================= MALWARE ================= */
+l('cmd:rev', 'It takes one line after the other and prints it from the last letter to the first.', [
+  ['echo "moc.live" | rev', 'turn a hidden text around'],
+]);
+l(
+  'cmd:ent',
+  'It counts how often each of the 256 possible bytes occurs. Text uses only a few of them, a program uses more, and compressed data uses all of them equally often.',
+  [['ent sample.bin', 'how random is it?']],
+  'A high value is a reason to look closer, not a proof. Photos and zip files are close to 8 too.',
+);
+l(
+  'cmd:nm',
+  'A program calls the system by name, so the names have to be in the file. U means that the function is undefined here and comes from somewhere else. connect means it can use the network, XGetImage that it can see the screen.',
+  [['nm -D sample.bin', 'what is it able to do?']],
+  'A packed program shows nothing here. Unpack it first.',
+);
+l(
+  'cmd:upx',
+  'UPX compresses the program and leaves its mark in the header, so that it can find its own files again. With -d it undoes everything and gives you the original.',
+  [
+    ['upx -l sample.bin', 'is it packed with UPX?'],
+    ['upx -d sample.bin -o open.bin', 'unpack it into a new file'],
+  ],
+  'Malware often has a damaged mark. The program still runs, and upx says "not packed". Repair the mark in a copy.',
+);
+l(
+  'cmd:strace',
+  'It starts the program and stands between it and the system. Each line is one request with its answer: openat opens a file, connect calls another machine, unlink deletes, and ENOENT means "not there".',
+  [
+    ['strace -f -o trace.txt ./sample.bin', 'run it and keep a record'],
+    ['grep openat trace.txt', 'which files did it want?'],
+    ['grep connect trace.txt', 'whom did it call?'],
+  ],
+  'strace really runs the program. Use it only in a machine that you can throw away.',
+);
+l(
+  'cmd:olevba',
+  'New office documents are zip archives, and the macros lie in a part called vbaProject.bin. olevba takes them out as text. The table below names the parts that start by themselves and the words that are often used to hide something.',
+  [['olevba offer.docm', 'read the macros, do not run them']],
+  'The table only points at words. Honest macros use some of them too.',
+);
+l(
+  'cmd:xortool-xor',
+  'It repeats the key until it is as long as the file and combines them byte by byte. Give it two files instead, one locked and one open, and the key itself appears.',
+  [
+    ['xortool-xor -r secret -f data.bin', 'decode a file with a known key'],
+    ['xortool-xor -f locked.txt -f open.txt', 'find the key from a file you have twice'],
+  ],
+  'If the result is not readable, the key is wrong.',
+);
+l(
+  'cmd:yara',
+  'It reads your rules, goes through the files and prints a line for each one that fits. First test a rule on files that must fit, then on files that must not.',
+  [
+    ['yara family.yar samples', 'does it find what it should?'],
+    ['yara -s family.yar samples', 'which text did it find, and where?'],
+    ['yara -r family.yar /srv/share', 'search everything'],
+  ],
+  'No output means that nothing fits. That is good news in a folder of clean files, and bad news among samples.',
+);
+l(
+  'cmd:virsh',
+  'The commands go to the virtual machine from the outside, so nothing inside it can prevent them. Each one takes the name of the machine first.',
+  [
+    ['virsh domiflist cage', 'which networks is it connected to?'],
+    ['virsh domif-setlink cage vnet1 down', 'pull that cable'],
+    ['virsh snapshot-create-as cage clean', 'remember this moment'],
+    ['virsh snapshot-revert cage clean', 'go back to it'],
+  ],
+  'Take the snapshot before you run anything, not after.',
+);
+l(
+  'static-analysis',
+  'You look at the file as data. The hash tells you whether somebody knows it already, the texts show addresses and messages, and the borrowed functions show what it is able to do.',
+  [
+    ['sha256sum sample.bin', 'its fingerprint'],
+    ['strings sample.bin', 'its texts'],
+    ['nm -D sample.bin', 'its functions'],
+  ],
+  'It tells you what a program could do. Whether it does it is the next question.',
+);
+l(
+  'dynamic-analysis',
+  'Prepare a virtual machine, cut it off from the real network, take a snapshot, run the sample and record it. Afterwards go back to the snapshot.',
+  [['strace -f -o trace.txt ./sample.bin', 'run it and write everything down']],
+  'Some samples look around first and do nothing if the machine seems unused. Doing nothing is also a result.',
+);
+l(
+  'virtual-machine',
+  'The real computer lends it some memory, a file that it takes for a disk, and network cards that are only software. That is why you can pull a cable with a command.',
+  [['virsh domiflist cage', 'which networks can it reach?']],
+  'The wall is only as good as its doors. Check every network card before you run a sample.',
+);
+l(
+  'snapshot',
+  'The disk and the running programs are saved together. When you go back, everything that happened since then is gone, including what you never noticed.',
+  [
+    ['virsh snapshot-create-as cage clean', 'save'],
+    ['virsh snapshot-revert cage clean', 'go back'],
+  ],
+  'Your own notes inside the machine are gone as well. Copy them out first.',
+);
+l(
+  'system-call',
+  'A program cannot touch a disk or a network card by itself. It has to ask the system, and the system does it. Whoever watches these questions sees everything that matters.',
+  [['strace -f -o trace.txt ./sample.bin', 'write all of them down']],
+);
+l(
+  'imports',
+  'Nobody writes the code for opening a connection again. It is in a library of the system, and the program only names it. So its list of names works like a shopping list.',
+  [['nm -D sample.bin', 'read the list']],
+  'One function alone proves nothing. Ask whether it fits what the program claims to be.',
+);
+l(
+  'obfuscation',
+  'Texts are written backwards, as numbers or with a key, and names mean nothing. But the program has to read its own texts, so the way back is always in it.',
+  [
+    ['echo "moc.live" | rev', 'backwards'],
+    ['echo 6576696c | xxd -r -p', 'as hex numbers'],
+  ],
+  'You do not have to understand every line. Follow the texts that end up as an address or a command.',
+);
+l(
+  'macro',
+  'Parts with names such as AutoOpen or Document_Open run when the document is opened. Office programs block them at first, and that is why such documents beg you to press "Enable content".',
+  [['olevba offer.docm', 'take the macros out and read them']],
+  'A letter that needs a macro to be readable is not a letter.',
+);
+l(
+  'packer',
+  'When the program starts, the small part unpacks the rest into memory and jumps into it. So a scanner that reads the file sees nothing, and somebody who unpacks it sees everything.',
+  [
+    ['ent sample.bin', 'close to 8? Then it is probably packed'],
+    ['upx -d sample.bin -o open.bin', 'unpack it'],
+  ],
+  'Some honest programs are packed too, to save space.',
+);
+l(
+  'entropy',
+  'In a text, the letter e is common and the letter q is rare, and that is a pattern. Compression and encryption remove every pattern, so all bytes occur equally often and the value comes close to 8.',
+  [['ent sample.bin', 'measure it']],
+  'Programs are usually between 4 and 6.5. Above 7.5, something is hidden or compressed.',
+);
+l(
+  'xor',
+  'Two equal bits give 0, two different bits give 1. That makes it fast and easy to undo. But if an attacker has one file both locked and open, combining the two gives the key.',
+  [
+    ['xortool-xor -r secret -f data.bin', 'undo it with the key'],
+    ['xortool-xor -f locked.txt -f open.txt', 'get the key from both versions'],
+  ],
+  'It hides things, but with a short key it is not real encryption.',
+);
+l(
+  'infection-marker',
+  'Infecting a machine twice would make it slow and noisy, so malware checks first. The check has to stay the same in all versions, and that makes it a good text for a rule. Sometimes you can create the marker yourself, and the malware stays away.',
+  [['strings samples/* | sort | uniq -c | sort -rn', 'which text do all samples share?']],
+);
+l(
+  'yara-rule',
+  'A rule has strings and a condition. "$a" means that this text is there, and "any of them" and "all of them" count them. uint32(0) == 0x464c457f asks whether the file begins like a Linux program.',
+  [
+    ['yara family.yar samples', 'must find all of them'],
+    ['yara family.yar clean', 'must find nothing'],
+  ],
+  'Choose a text that an honest program would never contain. /bin/sh is in thousands of them.',
+);
+l(
+  'kill-switch',
+  'Some authors want to be able to stop their malware, or want to notice that it runs in a laboratory. In 2017 a researcher registered a strange domain that he had found in a worm called WannaCry, and it stopped spreading around the world.',
+  [['grep "A?" trace.txt', 'which name does it ask for first?']],
+  'It stops the malware from starting. It does not repair what it has already done.',
+);
+l(
+  'sinkhole',
+  'You enter the name on your own DNS server. Every infected machine that asks for it is sent to you instead of the attacker, and your log shows who asked.',
+  [
+    ['echo "bad.example. IN A 10.10.20.9" | sudo tee -a /etc/bind/db.sinkhole', 'add a name'],
+    ['sudo systemctl reload named', 'make the server read it'],
+  ],
+  'Without the dot at the end, the server adds its own domain to the name.',
+);

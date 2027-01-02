@@ -624,6 +624,38 @@ export const CMD = {
   cmp: c('Compares two files byte by byte. If they are identical it says nothing at all.', {
     see: ['cmd:diff', 'cmd:sha256sum'],
   }),
+  rev: c('Writes every line backwards. It undoes a simple trick for hiding text.', {
+    see: ['encoding', 'obfuscation'],
+  }),
+  ent: c('Measures how random the bytes of a file are, from 0 to 8. Packed and encrypted files come close to 8.', {
+    see: ['entropy', 'packer'],
+  }),
+  nm: c(
+    'Lists the names in a program. With -D you see the functions it borrows from the system, which shows what it is able to do.',
+    { see: ['imports', 'static-analysis', 'cmd:strings'] },
+  ),
+  upx: c('Packs programs so that they become smaller, and unpacks them again with -d.', {
+    see: ['packer', 'entropy'],
+  }),
+  strace: c(
+    'Runs a program and writes down every request it makes to the system: files it opens, machines it talks to, programs it starts.',
+    { see: ['system-call', 'dynamic-analysis', 'virtual-machine'] },
+  ),
+  olevba: c('Takes the macros out of an office document without opening it, and points at suspicious words in them.', {
+    see: ['macro', 'static-analysis'],
+  }),
+  'xortool-xor': c(
+    'Combines a file with a key, or two files with each other, by XOR. Doing it twice gives the original.',
+    {
+      see: ['xor', 'encryption'],
+    },
+  ),
+  yara: c('Searches files with rules that you write yourself. It prints the name of the rule and the file that fits.', {
+    see: ['yara-rule', 'ioc'],
+  }),
+  virsh: c('Controls virtual machines from the outside: their network cables, their snapshots, and whether they run.', {
+    see: ['virtual-machine', 'snapshot'],
+  }),
   iconv: c(
     'Converts text from one encoding to another. Text from Windows often has an extra empty byte behind every letter, and this removes it.',
     { see: ['encoding', 'cmd:base64'] },
@@ -633,7 +665,7 @@ export const CMD = {
 /* Names that are also everyday English words. In running text they only become
    links where they are clearly used as a command (see match.js). */
 export const COMMON_WORDS = new Set(
-  'find cut sort who last file type which for while if function help man history clear exit logout host hostname date top kill id head tail less more touch service free strings true false export env uptime isolate submit until case break continue return local shift read test set unset source wait sleep seq edit stat groups diff ip w ss su answer arp mtr sh dash cat python bash ping echo defend replay inbox report keep wash'.split(
+  'find cut sort who last file type which for while if function help man history clear exit logout host hostname date top kill id head tail less more touch service free strings true false export env uptime isolate submit until case break continue return local shift read test set unset source wait sleep seq edit stat groups diff ip w ss su answer arp mtr sh dash cat python bash ping echo defend replay inbox report keep wash rev ent'.split(
     ' ',
   ),
 );

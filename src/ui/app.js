@@ -220,7 +220,8 @@ function startMission(m, run = {}) {
   }
   if (w.inbox) wm.open(MailApp(session, wm), { ws: 1, tag: 'mail' });
   if (hasAir(w)) wm.open(AirApp(session), { ws: 1, tag: 'air' });
-  if (m.track !== 'Forensics') wm.open(MapApp(session, wm), { ws: 2, tag: 'map' }); // evidence is studied on one machine
+  if (!['Forensics', 'Malware Analysis'].includes(m.track) || Object.keys(w.hosts).length > 1)
+    wm.open(MapApp(session, wm), { ws: 2, tag: 'map' }); // evidence is studied on one machine
   // missions can react to what the learner searches for in Log Search
   if (m.onLogQuery)
     session.onLogQuery = (q, res) => {

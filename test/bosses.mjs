@@ -381,6 +381,25 @@ const WIN = {
     await g.run("sudo sed -i 's/RejectFailures false/RejectFailures true/' /etc/opendmarc.conf");
     await g.run('sudo systemctl restart opendmarc');
   },
+  async mimic(g) {
+    await g.run('sha256sum -c baseline.sha256');
+    await g.run(`answer ${g.grab(/bin\/(\w+): FAILED/)}`);
+    await g.run('strings caught/* | sort | uniq -c | sort -rn | head');
+    const line = g.grab(/2 ((?:i am|we are) .*)/);
+    await g.run(`sed 's/TEXT/${line}/' template.yar > mimic.yar`);
+    const sweep = async () => {
+      await g.run('yara mimic.yar /usr/local/bin');
+      for (const [, n] of g.out.matchAll(/mimic \/usr\/local\/bin\/(\w+)/g))
+        await g.run(`sudo cp /var/backups/bin/${n} /usr/local/bin/${n}`);
+    };
+    for (let i = 0; i < 4 && g.f.at < 3; i++) await sweep();
+    await g.run('strings caught/first | grep seal');
+    const key = g.grab(/seal key: (\w+)/);
+    await g.run(`echo ${g.grab(/seal: ([0-9a-f]+)/)} | xxd -r -p > seal`);
+    await g.run(`xortool-xor -r ${key} -f seal`);
+    await g.run(`sudo touch ${g.grab(/(\/run\/\S+)/)}`);
+    await sweep();
+  },
   async ash(g) {
     await g.run('lsblk');
     await g.run('sudo blockdev --setro /dev/sdb');

@@ -83,6 +83,17 @@ const MAP = {
   'sc-fleet': 'loop $ssh $for, $grep $ssh, condition $if $sed, script redirect-output, $labcheck loop',
   'sc-guard': 'log $uniq $grep, allowlist $cat, $read condition $ufw, $labcheck allowlist',
   'sc-watch': 'loop $cmp, script condition $cp, cron $tee, $labcheck shell-variable',
+  'mw-triage':
+    'static-analysis permissions $chmod, integrity $sha256sum hash, static-analysis $strings ip-address, imports $nm, ioc hash $grep, $strings $grep',
+  'mw-cage':
+    'virtual-machine $virsh, snapshot $virsh, dynamic-analysis system-call $strace $scp, $strace dynamic-analysis, persistence $strace $grep, ioc dns $cat, snapshot $virsh, $grep',
+  'mw-macro': 'macro $olevba, obfuscation $rev macro, hex $xxd, xor $xortool-xor, static-analysis $cat, $grep',
+  'mw-packed':
+    'entropy packer $ent, packer $upx $xxd, $sed $upx packer, static-analysis $strings, ioc $sha256sum $strings false-positive, $labcheck ioc',
+  'mw-yara':
+    'infection-marker $strings $uniq, yara-rule $yara $sed, false-positive yara-rule magic-bytes, $yara $rm yara-rule, $labcheck yara-rule',
+  'mw-outbreak':
+    'dynamic-analysis $strace virtual-machine, kill-switch dynamic-analysis, sinkhole kill-switch $tee $systemctl, xor $xortool-xor $scp, $xortool-xor ransomware, $labcheck incident-response',
   'ph-inbox':
     'lookalike-domain domain $grep, url lookalike-domain $grep, phishing social-engineering $inbox $report, $labcheck phishing',
   'ph-trace':

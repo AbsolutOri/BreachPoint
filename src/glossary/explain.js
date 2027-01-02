@@ -129,6 +129,50 @@ const SPEC = {
   less: { a: file },
   more: { a: file },
   file: { a: file },
+  rev: { a: file },
+  ent: { a: file },
+  nm: { o: { '-D': 'the functions it borrows from the system (D for dynamic)' }, a: 'the program to look at' },
+  upx: {
+    o: { '-d': 'unpack', '-l': 'only look, change nothing', '-o': ['the new file for the result'] },
+    a: 'the packed program',
+  },
+  strace: {
+    o: {
+      '-f': 'follow every program it starts as well',
+      '-o': ['write the record into this file instead of on the screen'],
+    },
+    a: 'the program to run and watch',
+  },
+  olevba: { a: 'the document. It is only read, never opened' },
+  'xortool-xor': {
+    o: {
+      '-r': ['the key, as plain text'],
+      '-h': ['the key, as hex numbers'],
+      '-f': ['a file to combine with the rest'],
+      '-n': 'no line break at the end',
+    },
+  },
+  yara: {
+    o: {
+      '-r': 'search all folders inside as well',
+      '-s': 'show which text was found, and where',
+      '-n': 'show the files that do not fit',
+    },
+    a: (s, i) => (i ? 'where to search' : 'the file with your rules'),
+  },
+  virsh: {
+    o: {
+      list: 'which virtual machines are there?',
+      domiflist: 'list the network cards of a machine',
+      'domif-setlink': 'pull a network cable, or plug it in',
+      'snapshot-create-as': 'remember the machine exactly as it is now',
+      'snapshot-list': 'list the remembered moments',
+      'snapshot-revert': 'go back to a remembered moment. Everything since then is gone',
+      up: 'plugged in',
+      down: 'pulled out',
+    },
+    a: (s, i) => (i ? (/^vnet/.test(s) ? 'the network card' : 'the name of the snapshot') : 'the virtual machine'),
+  },
   stat: { a: file },
   strings: { a: file },
   touch: { a: 'the file to create' },
@@ -175,7 +219,10 @@ const SPEC = {
             ? 'the program to run: a shell'
             : 'where to search',
   },
-  chmod: { a: (s, i) => (i ? 'the file to change' : mode(s)) },
+  chmod: {
+    o: { '-x': 'take away the right to run it, from everybody' },
+    a: (s, i) => (i ? 'the file to change' : mode(s)),
+  },
   chown: { a: (s, i) => (i ? 'the file to change' : 'the new owner') },
   grep: {
     o: {
