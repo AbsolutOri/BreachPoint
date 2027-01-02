@@ -1034,7 +1034,7 @@ input:focus-visible {
   display: none;
   line-height: 1.55;
 }
-.step .hint .sample {
+.hint .sample {
   margin: 8px 0 2px;
   padding: 9px 11px;
   border: 1px solid var(--line);

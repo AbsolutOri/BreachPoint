@@ -57,7 +57,7 @@ export function EditorApp(session, ctx, wm) {
     wrong.hidden = !m;
     if (m) {
       wrong.line = m.line;
-      wrong.textContent = `Line ${m.line}: ${m.text.replace(/^syntax error: /, '')}`;
+      wrong.textContent = `Line ${m.line}: ${/end of file/.test(m.text) ? 'the text ends, but something is still open' : m.text.replace(/^syntax error: /, '')}`;
     }
   };
   for (const e of ['keyup', 'click', 'input']) ta.addEventListener(e, where);

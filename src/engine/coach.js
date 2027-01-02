@@ -138,6 +138,19 @@ function denied(p, ev, h, u) {
   return `${u.name} has no right to do that. ${q('ls -l')} shows who may.`;
 }
 
+/* a word or a sign at a place where the shell could not use it */
+const PAIRS = { done: 'do', fi: 'then', then: 'if', do: 'for', else: 'if', elif: 'if', esac: 'case', '}': '{' };
+function misplaced(t) {
+  if (t === 'newline') return `${q('>')} and ${q('<')} need a file name after them.`;
+  if (t === 'then' || t === 'do')
+    return `${q(t)} came too early. It follows ${t === 'do' ? `${q('for')} or ${q('while')}` : q('if')}, after a ${q(';')} or on a new line.`;
+  if (PAIRS[t])
+    return `The shell did not expect ${q(t)} yet. Look above it for a missing ${q(PAIRS[t])}, or a missing ${q(';')} in front of one.`;
+  if (/^\w/.test(t))
+    return `The shell did not expect ${q(t)} there. A ${q('do')}, ${q('then')} or ${q(';')} is missing in front of it.`;
+  return `${q(t)} needs a command on both sides.`;
+}
+
 export function coach(ev, w) {
   const h = w.hosts[ev.host],
     u = h?.users[ev.user];
@@ -149,16 +162,36 @@ export function coach(ev, w) {
   /* the shell could not read the line at all */
   if (/unexpected EOF while looking for matching/.test(out))
     return say('quote', 'A quote mark was opened and never closed. They come in pairs.');
-  if ((m = out.match(/syntax error near unexpected token `(.+?)'$/m)))
+  if (/syntax error: unexpected end of file/.test(out))
     return say(
-      'syntax',
-      m[1] === 'newline'
-        ? `${q('>')} and ${q('<')} need a file name after them.`
-        : `${q(m[1])} needs a command on both sides.`,
+      'open',
+      `Something was opened and never closed. Every ${q('do')} needs a ${q('done')}, and every ${q('if')} a ${q('fi')}.`,
     );
+  if ((m = out.match(/syntax error near unexpected token `(.+?)'$/m))) return say('syntax', misplaced(m[1]));
   if (/^(curl|wget|gobuster)\b/.test(cmd) && /(^|\s)https?:\/\/[^\s'"]*&/.test(line))
     return say('amp', `The ${q('&')} cut your address in two. Put quotes around the whole address.`);
   if (ev.code === 130) return null;
+  if ((m = out.match(/^(?:bash|\S+: line \d+): (.+?): command not found$/m)) && /^\[+[^[]/.test(m[1]))
+    return say(
+      'bracket',
+      `${q('[')} is a command of its own, so it needs a space behind it, and one before ${q(']')}.`,
+    );
+  if (/^\[: missing|: \[: missing `\]'/m.test(out))
+    return say('bracket', `The ${q(']')} at the end is missing, or there is no space in front of it.`);
+  if ((m = line.match(/^([a-zA-Z_]\w*)\s+=/)) && out.includes(`${m[1]}: command not found`))
+    return say(
+      'assign',
+      `No spaces around the ${q('=')}. ${q(m[1] + '=5')} sets a value, with a space it looks for a command.`,
+    );
+  if ((m = out.match(/^(\S+): line (\d+): (\S+): command not found$/m))) {
+    const near = nearest(m[3], [...Object.keys(COMMANDS).filter((k) => COMMANDS[k].builtin), ...h.fs.list('/usr/bin')]);
+    return say(
+      'script',
+      near
+        ? `Line ${m[2]} of ${q(m[1])} says ${q(m[3])}. Did you mean ${q(near)}?`
+        : `Line ${m[2]} of ${q(m[1])} starts with ${q(m[3])}, and that is not a command. To set a value, leave out the spaces around ${q('=')}.`,
+    );
+  }
   if ((m = out.match(/^bash: (.+?): command not found$/m))) return say('cmd', unknownCommand(m[1], ev, w, h, u));
   /* grep that finds nothing says nothing; only speak up when capitals are the reason */
   if (cmd === 'grep' && ev.code === 1 && !out.trim()) {

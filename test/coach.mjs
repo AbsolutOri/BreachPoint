@@ -95,6 +95,19 @@ await say('chmod foo notes.txt', /640/);
 await say('nc -zv web01 81', null);
 await say('ls', null);
 await say('echo $HOME', null);
+/* scripts */
+await say('for i in 1 2; echo $i; done', /`do`/);
+await say('if [ 1 = 1 ] then echo hi; fi', /missing `then`/);
+await say('then echo hi', /too early.*`if`/);
+await say('do echo hi', /too early.*`for`/);
+await say('bash -c "for i in 1 2; do echo"', /never closed/);
+await say('[1 = 1]', /space behind/);
+await say('[ 1 = 1', /at the end/);
+await say('x = 5', /No spaces/);
+await say('bash a.sh', /Line 1.*`echo`/, { first: ['echo "ehco hi" > a.sh'] });
+await say('bash a.sh', /Line 1.*`=`/, { first: ['echo "x = 5" > a.sh'] });
+await say('bash run.sh', null);
+await say('for i in 1 2; do echo $i; done', null);
 await say('find / -nmae x', /-name/);
 /* nothing the coach says may name a hidden file */
 {

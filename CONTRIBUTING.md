@@ -27,28 +27,30 @@ this when `src/main.cjs` or `package.json` changes, and keeps the EXE for a week
 
 `npm test` runs these:
 
-| File           | What it checks                                        |
-| -------------- | ----------------------------------------------------- |
-| `smoke.mjs`    | the simulated shell and network                       |
-| `build.mjs`    | every mission builds                                  |
-| `play.mjs`     | the first nine missions, start to finish              |
-| `missions.mjs` | the other missions, step by step                      |
-| `variants.mjs` | other correct ways to solve a step                    |
-| `purple.mjs`   | purple team missions played in unusual ways           |
-| `wifi.mjs`     | Wi-Fi repairs done wrong, and commands typed wrong    |
-| `phishing.mjs` | sorting, tracing and mail rules, done wrong           |
-| `malware.mjs`  | samples, the cage and YARA rules, done wrong          |
-| `random.mjs`   | random networks, from the first scan to the last flag |
-| `misuse.mjs`   | commands typed wrong                                  |
-| `campaign.mjs` | the campaign, down every decision                     |
-| `bosses.mjs`   | winning and losing every boss fight, on every level   |
-| `live.mjs`     | how live defense can end                              |
-| `duel.mjs`     | multiplayer over a real connection, without screens   |
-| `progress.mjs` | XP, old saves and a year of daily challenges          |
-| `next.mjs`     | where the next mission button leads                   |
-| `backup.mjs`   | save backups, damaged files and a full disk           |
-| `glossary.mjs` | every command has an entry, and no links are dead     |
-| `coach.mjs`    | the hints you get after a wrong command               |
+| File            | What it checks                                        |
+| --------------- | ----------------------------------------------------- |
+| `smoke.mjs`     | the simulated shell and network                       |
+| `build.mjs`     | every mission builds                                  |
+| `play.mjs`      | the first nine missions, start to finish              |
+| `missions.mjs`  | the other missions, step by step                      |
+| `variants.mjs`  | other correct ways to solve a step                    |
+| `purple.mjs`    | purple team missions played in unusual ways           |
+| `wifi.mjs`      | Wi-Fi repairs done wrong, and commands typed wrong    |
+| `phishing.mjs`  | sorting, tracing and mail rules, done wrong           |
+| `malware.mjs`   | samples, the cage and YARA rules, done wrong          |
+| `script.mjs`    | the shell language, compared with real bash           |
+| `scripting.mjs` | the learner's own scripts, good and bad ones          |
+| `random.mjs`    | random networks, from the first scan to the last flag |
+| `misuse.mjs`    | commands typed wrong                                  |
+| `campaign.mjs`  | the campaign, down every decision                     |
+| `bosses.mjs`    | winning and losing every boss fight, on every level   |
+| `live.mjs`      | how live defense can end                              |
+| `duel.mjs`      | multiplayer over a real connection, without screens   |
+| `progress.mjs`  | XP, old saves and a year of daily challenges          |
+| `next.mjs`      | where the next mission button leads                   |
+| `backup.mjs`    | save backups, damaged files and a full disk           |
+| `glossary.mjs`  | every command has an entry, and no links are dead     |
+| `coach.mjs`     | the hints you get after a wrong command               |
 
 `npm run test:ui` runs these:
 
@@ -63,6 +65,7 @@ this when `src/main.cjs` or `package.json` changes, and keeps the EXE for a week
 | `wifi-ui.mjs`      | the Airwaves window                           |
 | `phishing-ui.mjs`  | the Mail window                               |
 | `malware-ui.mjs`   | malware missions and their boss               |
+| `scripting-ui.mjs` | the editor, loops at the prompt, the boss     |
 | `purple-ui.mjs`    | a purple team mission, both halves            |
 | `random-ui.mjs`    | random networks: the flags window and the map |
 | `duel-ui.mjs`      | two copies playing a multiplayer match        |
