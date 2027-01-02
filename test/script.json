@@ -1,0 +1,210 @@
+{
+ "for": [
+  "n 1\nn 2\nn 3\n",
+  0
+ ],
+ "range": [
+  "8 9 10 11 a b c x1y x2y 03 02 01 \n",
+  0
+ ],
+ "words of a variable": [
+  "[a]\n[b]\n[c]\n[a b  c]\n",
+  0
+ ],
+ "files": [
+  "list.txt\nlog.txt\n",
+  0
+ ],
+ "C style": [
+  "0\n2\n4\n",
+  0
+ ],
+ "while and math": [
+  "3\n2\n1\nend 0\n",
+  0
+ ],
+ "until": [
+  "3\n",
+  0
+ ],
+ "break continue": [
+  "1\n3\n",
+  0
+ ],
+ "break 2": [
+  "11\nout\n",
+  0
+ ],
+ "if": [
+  "small\nmid\nbig\n",
+  0
+ ],
+ "if command": [
+  "yes\nno\n",
+  0
+ ],
+ "case": [
+  "A\nB\nC\nD\n",
+  0
+ ],
+ "case lines": [
+  "two\nmore\n",
+  0
+ ],
+ "read": [
+  "10.0.0.1|fail\n10.0.0.2|ok\n10.0.0.1|fail\n10.0.0.3|fail\n",
+  0
+ ],
+ "read csv": [
+  "nora=3\nsam=12\nines=7\na b\n",
+  0
+ ],
+ "read whole lines": [
+  "<one>\n<two words>\n<three>\n",
+  0
+ ],
+ "count in a loop": [
+  "3\n",
+  0
+ ],
+ "count behind a pipe": [
+  "0\n",
+  0
+ ],
+ "count from a command": [
+  "3\n",
+  0
+ ],
+ "loop into a pipe": [
+  "1\n2\n",
+  0
+ ],
+ "loop into a file": [
+  "1\n2\nx\n",
+  0
+ ],
+ "here string": [
+  "1-2 3\n",
+  0
+ ],
+ "here document": [
+  "hi 5\n  10 $n\n$n\ndone\n",
+  0
+ ],
+ "function": [
+  "a 2 b c\n3 9\n",
+  0
+ ],
+ "function lines": [
+  "say a b\n2\n",
+  0
+ ],
+ "recursion": [
+  "120\n",
+  0
+ ],
+ "quotes in $( )": [
+  "fail 10.0.0.3\na  b a b\n",
+  0
+ ],
+ "nested $( )": [
+  "deep\n",
+  0
+ ],
+ "defaults": [
+  "none x y\n1 set 1\n",
+  0
+ ],
+ "cutting": [
+  "auth.log.gz /var/log/auth.log /var/log/auth var/log/auth.log.gz /var/LOG/auth.log.gz /var/LOG/auth.LOG.gz\n",
+  0
+ ],
+ "slices": [
+  "cdef bcd ef ABCDEF Abcdef\n",
+  0
+ ],
+ "math": [
+  "14 20 3 2 256 1 0 -3\n16 4 5 2\n",
+  0
+ ],
+ "tests": [
+  "f\nd\ne\nz\nne\na\nn\nnot\n",
+  0
+ ],
+ "[[ ]]": [
+  "glob\nquoted\nre\nboth\n",
+  0
+ ],
+ "codes": [
+  "0\n1\n1\nor\nand\n1\n",
+  0
+ ],
+ "append": [
+  "a bc\n",
+  0
+ ],
+ "one-time variable": [
+  "1\n1 2\n",
+  0
+ ],
+ "assign keeps spaces": [
+  "a  b\na  b\n",
+  0
+ ],
+ "empty word": [
+  "3\n",
+  0
+ ],
+ "each argument": [
+  "[a b]\n[c]\n<a b>\n<c>\nc 1\n",
+  0
+ ],
+ "errors": [
+  "no 1\nno 2\na\n",
+  1
+ ],
+ "seq": [
+  "2\n3\n4\n08\n09\n10\n1\n3\n5\n",
+  0
+ ],
+ "set -e": [
+  "ok\n",
+  1
+ ],
+ "exit in a loop": [
+  "1\n2\n",
+  4
+ ],
+ "comments": [
+  "a\n#d\n",
+  0
+ ],
+ "long line": [
+  "a b\n",
+  0
+ ],
+ "printf": [
+  "ab    |  5|\ncde   | 12|\n007\n",
+  0
+ ],
+ "pipe over lines": [
+  "10.0.0.1 2\n10.0.0.3 1\n",
+  0
+ ],
+ "star in quotes": [
+  "*.txt *.txt *.txt\n*.txt\nlist.txt log.txt\n",
+  0
+ ],
+ "uniq and awk": [
+  "10.0.0.1\n",
+  0
+ ],
+ "if with a pipe": [
+  "3 or more\n",
+  0
+ ],
+ "syntax keeps the start": [
+  "one\ntwo\n",
+  2
+ ]
+}

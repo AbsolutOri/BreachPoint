@@ -434,7 +434,12 @@ export class World {
   async run(host, user, line, extra = {}) {
     const sh = new Shell(this, host, user, { quiet: true, ...extra });
     let out = '';
-    const code = await sh.exec(line, { out: (s) => (out += s), prompt: async () => null, signal: extra.signal });
+    const code = await sh.exec(line, {
+      out: (s) => (out += s),
+      prompt: async () => null,
+      signal: extra.signal,
+      ...(extra.input == null ? {} : { input: { s: extra.input } }),
+    });
     return { out, code };
   }
 }

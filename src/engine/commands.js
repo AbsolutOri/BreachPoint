@@ -26,6 +26,7 @@ import { installNet } from './netcmds.js';
 import { cidr } from './net.js';
 import { installPurple } from './purple.js';
 import { installMail } from './mail.js';
+import { installScript } from './scriptcmds.js';
 import { installForensics, FORENSIC_BIN, isBinary } from './forensics.js';
 import { installMalware, MALWARE_BIN } from './malware.js';
 import { describe } from './disk.js';
@@ -126,13 +127,19 @@ def(
     if (fmt == null) throw E('printf: usage: printf format [arguments]');
     fmt = fmt.replace(/\\n/g, '\n').replace(/\\t/g, '\t');
     let i = 0;
-    x.out(
-      fmt.replace(/%%|%[-0-9.]*[sdxi]/g, (m) => {
+    const once = () =>
+      fmt.replace(/%%|%(-?)(0?)(\d*)[.\d]*([sdxi])/g, (m, left, zero, wide, k) => {
         if (m === '%%') return '%';
-        const v = a[i++] ?? '';
-        return /[dxi]$/.test(m) ? (m.endsWith('x') ? (parseInt(v) || 0).toString(16) : String(parseInt(v) || 0)) : v;
-      }),
-    );
+        const v = a[i++] ?? '',
+          t = k === 's' ? v : k === 'x' ? (parseInt(v) || 0).toString(16) : String(parseInt(v) || 0);
+        return left ? t.padEnd(+wide) : t.padStart(+wide, zero ? '0' : ' ');
+      });
+    /* the format is used again until every word is printed */
+    do {
+      const at = i;
+      x.out(once());
+      if (i === at) break;
+    } while (i < a.length);
   },
   { builtin: 1 },
 );
@@ -141,7 +148,7 @@ def(
   (x) => {
     for (const a of x.args) {
       const [k, v] = a.split(/=(.*)/s);
-      x.sh.f.env[k] = v ?? '';
+      x.sh.set(k, v ?? x.sh.f.env[k] ?? '');
     }
   },
   { builtin: 1 },
@@ -160,6 +167,7 @@ def('history', (x) => x.out(x.sh.hist.map((l, i) => `${lpad(i + 1, 5)}  ${l}`).j
 def(
   'exit logout',
   (x) => {
+    if (x.sh.f.file || x.sh.f.inner) x.jump('exit', x.args[0] == null ? x.sh.last : +x.args[0] & 255);
     if (x.sh.frames.length > 1) {
       const f = x.sh.frames.pop();
       if (f.pid) {
@@ -192,9 +200,9 @@ def(
   { builtin: 1 },
 );
 def(
-  'for while if function',
-  () => {
-    throw E('bash: loops and conditionals are not part of this simulated shell. Pipes, &&, ||, ; and $( ) work.', 2);
+  'for while until if case function',
+  (x) => {
+    throw E(`${x.name}: this word starts a block. man ${x.name} shows its parts`, 2);
   },
   { builtin: 1 },
 );
@@ -1159,20 +1167,36 @@ def('su', async (x) => {
   x.w.emit('priv', { host: x.h.name, user: n });
 });
 def('bash sh dash', async (x) => {
-  const p = x.args.includes('-p'),
-    a = x.args.filter((q) => q !== '-p' && q !== '-i');
+  const A = [...x.args],
+    o = {};
+  let p = false,
+    fromPipe = false;
+  while (/^-[a-z]+$/.test(A[0] || '') && A[0] !== '-c') {
+    const k = A.shift();
+    if (k.includes('p')) p = true;
+    if (k.includes('s')) fromPipe = true;
+    if (k.includes('x')) o.trace = true;
+    if (k.includes('e')) o.strict = true;
+    if (k.includes('n')) o.check = true;
+  }
   let u = x.u;
   if (x.u.suid) u = p ? x.u.suid : x.h.users[x.u.name];
-  if (a[0] === '-c') {
-    const f = { ...x.sh.f, u };
+  if (A[0] === '-c') {
+    const f = { ...x.sh.f, env: { ...x.sh.f.env }, u, inner: true, args: A.slice(3), ...o };
     x.sh.frames.push(f);
-    const d = x.sh.frames.length;
-    const rc = await x.sh.exec(a[1] || '', { ...x.io, out: x.out, nested: true });
-    if (x.sh.frames.length === d) x.sh.frames.pop();
-    return rc;
+    try {
+      return await x.sh.exec(A[1] || '', { ...x.io, out: x.out, err: x.err, nested: true });
+    } catch (e) {
+      if (e?.kind !== 'exit') throw e;
+      return e.n;
+    } finally {
+      const k = x.sh.frames.indexOf(f);
+      if (k >= 0) x.sh.frames.splice(k, 1);
+    }
   }
-  if (a[0]) return x.sh.script(x.read(a[0]), a.slice(1), x, u);
-  if (x.stdin) return x.sh.script(x.stdin, [], x, u);
+  if (A[0] && !fromPipe) return x.sh.script(x.read(A[0]), A.slice(1), { ...x, stdin: x.stdin ?? null }, u, A[0], o);
+  const piped = x.stdin || (fromPipe && x.sh.rest(x.io));
+  if (piped) return x.sh.script(piped, A, { ...x, stdin: null }, u, x.name, o);
   if (x.sh.quiet) return 0;
   x.sh.push(x.h, u.name, { cwd: x.sh.f.cwd, pid: x.sh.f.pid });
   if (u.uid === 0 && x.sh.frames.slice(0, -1).every((f) => f.h !== x.h || f.u.uid !== 0) && x.h.name !== 'tayri') {
@@ -1597,6 +1621,7 @@ installForensics({ def, opt, E });
 installPurple({ def, E });
 installMail({ def, E });
 installMalware({ def, opt, E });
+installScript({ def, opt, E });
 def('whois', (x) => {
   const r = x.w.whois?.[x.args[0]];
   if (!r) throw E(`No match for "${x.args[0] || ''}".`);
@@ -1949,7 +1974,7 @@ def('ssh', async (x) => {
     if (!res) return 255;
   }
   if (r.length) {
-    const q = await x.w.run(z.host, un, r.join(' '));
+    const q = await x.w.run(z.host, un, r.join(' '), { input: x.stdin });
     z.host.procs = z.host.procs.filter((p) => p.pid !== res.pid);
     z.host.conns = z.host.conns.filter((p) => p.pid !== res.pid);
     x.out(q.out);
