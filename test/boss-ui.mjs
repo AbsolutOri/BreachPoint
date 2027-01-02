@@ -1,6 +1,7 @@
 /* Boss fights in the browser: cards, a win, a loss, pause and saved records.
    node test/boss-ui.mjs [screenshot folder] [theme] */
 import { openApp } from './page.mjs';
+import { TRACKS } from '../src/missions/missions.js';
 const theme = process.argv[3] || 'crimson';
 /* an old save from before boss fights existed */
 const { page, errs, must, shot, type, text, done } = await openApp({
@@ -18,7 +19,7 @@ const js = (f, a) => page.evaluate(f, a),
       for (let i = 0; i < n && !f.over; i++) f.step(1);
     }, n);
 const xp0 = await js(() => __ch.progression.xp);
-must((await page.locator('.browser .bcard').count()) === 9, 'every category ends in a boss card');
+must((await page.locator('.browser .bcard').count()) === TRACKS.length, 'every category ends in a boss card');
 must(xp0 >= 200, 'an old save keeps its XP');
 await js(() => document.querySelectorAll('.bcard')[1].scrollIntoView({ block: 'end' }));
 await shot('1-list');
@@ -187,5 +188,5 @@ await page.reload();
 await page.waitForFunction(() => document.querySelector('.browser .bcard') && !document.querySelector('#boot'), null, {
   timeout: 15000,
 });
-must((await page.locator('.bcard').count()) === 9, 'a damaged record is ignored');
+must((await page.locator('.bcard').count()) === TRACKS.length, 'a damaged record is ignored');
 await done();

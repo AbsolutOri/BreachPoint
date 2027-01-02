@@ -1,5 +1,6 @@
 /* The forensics missions and their boss on screen.   node test/forensics-ui.mjs [folder] [theme] */
 import { openApp } from './page.mjs';
+import { MISSIONS } from '../src/missions/missions.js';
 const { page, must, shot, type, text, done } = await openApp({
   dir: process.argv[2],
   store: { 'bp-theme': process.argv[3] || 'crimson', 'bp-boss-met': ['ash'] },
@@ -18,7 +19,7 @@ await js(() =>
 await page.waitForTimeout(400);
 await shot('1-cards');
 must(
-  (await js(() => __ch.MISSIONS?.length ?? document.querySelectorAll('.browser .card').length)) === 47,
+  (await js(() => __ch.MISSIONS?.length ?? document.querySelectorAll('.browser .card').length)) === MISSIONS.length,
   'all missions are listed',
 );
 await js(() => __ch.startMission(__ch.byId('for-image')));

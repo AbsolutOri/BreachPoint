@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { openApp } from './page.mjs';
-const { MISSIONS } = await import('../src/missions/missions.js');
+const { MISSIONS, TRACKS } = await import('../src/missions/missions.js');
 const dir = process.argv[2] || path.join(os.tmpdir(), 'breachpoint-cards'),
   theme = process.argv[3] || 'crimson';
 const ids = MISSIONS.filter((m) => ['Forensics', 'Attack', 'Foundations'].includes(m.track))
@@ -43,7 +43,10 @@ await js(() => {
 });
 await page.waitForSelector('.cd-pic');
 await page.waitForTimeout(700);
-must((await page.locator('.cd-list button:disabled').count()) === 6, 'unfinished categories have no certificate');
+must(
+  (await page.locator('.cd-list button:disabled').count()) === TRACKS.length - 3,
+  'unfinished categories have no certificate',
+);
 await page.fill('.cd-name input', '');
 let f = await save('rank-noname');
 must(f.name === 'breachpoint-rank.png' && f.png, 'a card without a name works');

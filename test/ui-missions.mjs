@@ -2,6 +2,7 @@
    node test/ui-missions.mjs [folder for screenshots] [theme] */
 import fs from 'node:fs';
 import { serve, launch } from './page.mjs';
+import { MISSIONS } from '../src/missions/missions.js';
 const [dir, theme = 'crimson'] = process.argv.slice(2);
 const srv = await serve();
 const browser = await launch();
@@ -53,7 +54,7 @@ const cards = await page.evaluate(() => {
     b && { cards: b.querySelectorAll('.card').length, heads: [...b.querySelectorAll('h3')].map((h) => h.textContent) }
   );
 });
-must(cards?.cards === 47, `the picker shows 47 missions in: ${cards?.heads.join(', ')}`);
+must(cards?.cards === MISSIONS.length, `the picker shows ${MISSIONS.length} missions in: ${cards?.heads.join(', ')}`);
 await shot('picker');
 
 await start('creds-1');
