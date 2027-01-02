@@ -6,7 +6,8 @@
 
 Breachpoint is my desktop app for learning cybersecurity by actually doing it. You get a terminal and a small
 network called TAyriBox, and you attack it, defend it, and see what happens. It's a closed simulation that runs
-offline: the machines are fake and live in memory, so nothing you type leaves the app.
+offline: the machines are fake and live in memory, so nothing you type leaves the app. The one exception is a
+multiplayer match, where your commands go to your friend's copy and act on the fake machines there.
 
 It's still an alpha (0.4.1). I've run it on a real Windows PC. If something
 breaks for you, open an issue.
@@ -27,6 +28,8 @@ breaks for you, open an issue.
   the customer data.
 - Free play, with eight hidden flags to find and nobody telling you what to do. When you know that lab, ask for a
   random network: it has a different way in every time, and a short code to play it again or send to a friend.
+- Multiplayer for two PCs on the same Wi-Fi: one attacks, the other defends, then you swap. One of you hosts and
+  reads out a code. Windows will probably ask the host whether Breachpoint may use the network, and the answer is yes.
 - Three difficulty levels. Beginner explains every command, Expert only gives you the goal.
 - The Arch Knight, who shows you around the first time you open it. You can skip him.
 - A glossary: click an underlined word or press `F1`.

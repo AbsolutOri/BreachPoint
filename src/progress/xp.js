@@ -36,6 +36,8 @@ export const XP = {
   flag: 30,
   liveFirst: 200,
   liveDaily: 40,
+  duelFirst: 200,
+  duelDaily: 40,
   net: 20, // every new network
   netFirst: 150, // on top of it, the first time and then once a day
   netDaily: 40,
@@ -150,6 +152,8 @@ export function achievementsFor(missions, tracks) {
       1,
     ),
     count('live-5', 'swords', 'Standing watch', 'Win 5 live defenses.', 100, (c) => c.stat('liveWins'), 5),
+    count('duel-1', 'swords', 'Face to face', 'Finish a multiplayer match.', 50, (c) => c.stat('duels'), 1),
+    count('duel-win', 'swords', 'Better half', 'Win a multiplayer match.', 100, (c) => c.stat('duelWins'), 1),
     count('boss-1', 'swords', 'Still standing', 'Win a boss fight.', 50, (c) => c.bosses, 1),
     count(
       'boss-clean',
@@ -354,6 +358,14 @@ export class Progression {
     return this.s.awards['live:first']
       ? this.award('live:' + this.today, XP.liveDaily, 'Live defense')
       : this.award('live:first', XP.liveFirst, 'Live defense');
+  }
+  /* a multiplayer match that was played to the end, won or lost */
+  duel({ win }) {
+    this.bump('duels');
+    if (win) this.bump('duelWins');
+    return this.s.awards['duel:first']
+      ? this.award('duel:' + this.today, XP.duelDaily, 'Multiplayer match')
+      : this.award('duel:first', XP.duelFirst, 'Multiplayer match');
   }
   /* day is the date the puzzle belongs to, even if it is solved after midnight */
   daily(day, { secs, tries }) {

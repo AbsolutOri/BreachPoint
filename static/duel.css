@@ -1,0 +1,189 @@
+/* the Multiplayer window, src/ui/duel.js */
+.duel {
+  height: 100%;
+  overflow: auto;
+  padding: 18px;
+  line-height: 1.55;
+  user-select: text;
+}
+.duel > * {
+  max-width: 640px;
+}
+.duel h3 {
+  font-size: 16px;
+}
+.duel h4 {
+  margin-top: 16px;
+  font-size: 13px;
+}
+.duel p,
+.duel .bk-btns,
+.duel details,
+.du-row {
+  margin-top: 10px;
+}
+.duel p:empty {
+  display: none;
+}
+.duel .bk-btns {
+  margin-top: 16px;
+}
+.duel ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+.duel li {
+  margin-top: 4px;
+}
+.duel code {
+  font-family: var(--mono);
+  font-size: 0.92em;
+  color: var(--strong);
+}
+.duel summary {
+  cursor: pointer;
+  color: var(--dim);
+}
+.du-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.du-row label {
+  min-width: 190px;
+  color: var(--dim);
+}
+.du-row input,
+.du-row select {
+  padding: 6px 10px;
+  min-width: 170px;
+  border: 1px solid var(--line2);
+  border-radius: 5px;
+  background: var(--panel2);
+  color: var(--ink);
+  font: inherit;
+}
+.du-row .du-code {
+  width: 15em;
+  font-family: var(--mono);
+  text-transform: uppercase;
+}
+.du-row .du-code[readonly] {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--strong);
+}
+.du-note {
+  padding: 8px 12px;
+  border: 1px solid var(--yellow);
+  border-radius: 5px;
+}
+.du-wait {
+  color: var(--dim);
+}
+.du-wait .dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  animation: pulse 1.6s infinite;
+}
+.du-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.du-clock {
+  font-family: var(--mono);
+  font-size: 22px;
+  color: var(--strong);
+}
+.tray.late b,
+.du-head {
+  color: var(--yellow);
+}
+.du-sum b {
+  font-size: 20px;
+  color: var(--strong);
+}
+.du-flag .ic {
+  width: 16px;
+  height: 16px;
+}
+.du-flag {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--dim);
+}
+.du-flag .st {
+  margin-left: auto;
+}
+.du-flag.got {
+  color: var(--green);
+}
+.du-flag.gone,
+.du-down {
+  color: var(--red);
+}
+.du-down {
+  margin-top: 10px;
+}
+.du-srv {
+  display: flex;
+  gap: 16px;
+  font-family: var(--mono);
+  font-size: 13px;
+  margin-top: 4px;
+}
+.du-srv b {
+  min-width: 70px;
+}
+.duel .du-title {
+  font-size: 24px;
+  color: var(--strong);
+}
+.du-sides {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.du-side {
+  padding: 12px 14px;
+  border: 1px solid var(--line2);
+  border-radius: 6px;
+  background: var(--panel2);
+}
+.du-who {
+  overflow-wrap: anywhere;
+}
+.du-big {
+  font-size: 30px;
+  font-weight: 600;
+  color: var(--strong);
+}
+.du-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--dim);
+}
+.du-line.on {
+  color: var(--ink);
+}
+.du-spot {
+  margin: 10px 0 0 12px;
+}
+.du-spot p {
+  margin-top: 2px;
+}

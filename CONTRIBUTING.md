@@ -9,7 +9,7 @@ npm install
 npm start
 ```
 
-After changing anything in `src/` except `main.cjs`, run `npm run bundle` so the app picks it up. Run
+After changing anything in `src/` except the `.cjs` files, run `npm run bundle` so the app picks it up. Run
 `npm run format` before you commit.
 
 ## Tests
@@ -43,6 +43,7 @@ this when `src/main.cjs` or `package.json` changes, and keeps the EXE for a week
 | `campaign.mjs` | the campaign, down every decision                     |
 | `bosses.mjs`   | winning and losing every boss fight, on every level   |
 | `live.mjs`     | how live defense can end                              |
+| `duel.mjs`     | multiplayer over a real connection, without screens   |
 | `progress.mjs` | XP, old saves and a year of daily challenges          |
 | `next.mjs`     | where the next mission button leads                   |
 | `backup.mjs`   | save backups, damaged files and a full disk           |
@@ -64,6 +65,7 @@ this when `src/main.cjs` or `package.json` changes, and keeps the EXE for a week
 | `malware-ui.mjs`   | malware missions and their boss               |
 | `purple-ui.mjs`    | a purple team mission, both halves            |
 | `random-ui.mjs`    | random networks: the flags window and the map |
+| `duel-ui.mjs`      | two copies playing a multiplayer match        |
 | `glossary-ui.mjs`  | the glossary                                  |
 | `progress-ui.mjs`  | ranks and the daily challenge                 |
 | `card-ui.mjs`      | the rank card and certificates                |
@@ -80,10 +82,11 @@ src/engine/     the simulated machines: shell, commands, network, web apps
 src/missions/   missions, free play and live defense
 src/bosses/     boss fights, one file each, plus the referee (fight.js)
 src/campaign/   the story campaign
+src/duel/       multiplayer: the match, the room, and what travels between two PCs
 src/glossary/   glossary entries and links
 src/progress/   XP, ranks and the daily challenge
 src/ui/         everything on screen, bundled into static/bundle.js
-src/main.cjs    the Electron main process
+src/main.cjs    the Electron main process; net.cjs and preload.cjs are its network half
 static/         the page, styles, fonts and the built bundle
 test/           the tests
 docs/           screenshots for the README

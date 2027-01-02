@@ -32,6 +32,7 @@ import { liveMood, missionMood } from './mood.js';
 import { rewardsUpTo, setTier } from './looks.js';
 import { idleFor, lock, mountLock } from './lock.js';
 import { startPhoto, stopPhoto } from './photo.js';
+import { Duel } from './duel.js';
 
 let done = [];
 try {
@@ -62,7 +63,14 @@ progression.on(rankLooks);
 /* full-screen things that own the keyboard */
 const SCENES = '#boot, .lock, .kbrief:not(.out), .story:not(.bye), .bintro:not(.out), .bend:not(.out), .bpause';
 
-let wm, session, redteam, liveTray, campaign;
+let wm, session, redteam, liveTray, campaign, duel;
+
+/* a match is no place to start something else: the other player would sit there alone */
+function free() {
+  if (!duel?.playing) return true;
+  wm.toast('You are in a match. Leave it in the Multiplayer window first.', 'warn');
+  return false;
+}
 
 function clearAll() {
   stopPhoto();
@@ -99,7 +107,7 @@ function openMissions() {
   const app = BrowserApp(
     DONE,
     (m) => startMission(m),
-    () => campaign.open(),
+    () => free() && campaign.open(),
     fightBoss,
     goOn(),
   );
@@ -158,6 +166,7 @@ function goOn() {
   return n.last ? null : { ...n, button: DONE.size ? 'Continue' : 'Start' };
 }
 function fightBoss(boss) {
+  if (!free()) return;
   localStorage.setItem(LAST, 'boss:' + boss.id);
   return startBoss(boss, {
     wm,
@@ -180,6 +189,7 @@ function fightBoss(boss) {
 }
 /* run: the campaign passes { onStart, onWin, again } to wrap a chapter around the same screen */
 function startMission(m, run = {}) {
+  if (!free()) return;
   localStorage.setItem(LAST, run.onWin ? 'story' : m.id);
   clearAll();
   const w = newWorld({ speed: 1 });
@@ -251,6 +261,7 @@ function startMission(m, run = {}) {
 }
 /* the permanent lab, or the random network behind a code */
 function startSandbox(code) {
+  if (!free()) return;
   clearAll();
   const sb = code ? buildRandom(code) : buildSandbox();
   session = new Session({ w: sb.w, entry: sb.entry, targets: sb.targets, flags: sb.flags, kind: 'sandbox' });
@@ -278,6 +289,7 @@ function startSandbox(code) {
 /* A code, or a number of machines for a network nobody has seen. Without either, the size follows the difficulty. */
 const RECENT = [];
 function openNet(what = SIZES[rank(getLevel())]) {
+  if (!free()) return;
   if (!wm.may('run:TAyriBox random network')) return;
   const code = typeof what === 'number' ? newCode(what, RECENT) : what;
   RECENT.push(planOf(code).entry);
@@ -298,6 +310,7 @@ function countFlag(v) {
   if (all) progression.sweep();
 }
 function startDaily() {
+  if (!free()) return;
   clearAll();
   const puzzle = dailyFor(progression.today),
     w = newWorld({ speed: 1 }),
@@ -336,6 +349,7 @@ function openCard(track = '') {
   wm.open(CardApp(progression, TRACKS, { wm, show: track }), { tag: 'card' });
 }
 function startLive() {
+  if (!free()) return;
   clearAll();
   const L = buildLive({ speed: 1 });
   session = new Session({ w: L.w, entry: L.entry, kind: 'live', targets: [] });
@@ -423,7 +437,7 @@ const resting = () =>
   !wm.gate &&
   !document.hidden &&
   !document.querySelector(SCENES);
-const fighting = () => session?.kind === 'boss' || (session?.kind === 'live' && redteam?.alive);
+const fighting = () => session?.kind === 'boss' || duel?.playing || (session?.kind === 'live' && redteam?.alive);
 function lockNow() {
   if (document.querySelector(SCENES)) return;
   if (fighting()) wm.toast('Not now. They would not wait for you.', 'warn');
@@ -457,7 +471,7 @@ function registerLauncher() {
       run: () => goOn()?.go(),
     },
     { name: 'Missions', icon: ICON.book, desc: 'guided lessons', run: () => openMissions() },
-    { name: 'Story campaign', icon: ICON.play, desc: 'The Ninth Night', run: () => campaign.open() },
+    { name: 'Story campaign', icon: ICON.play, desc: 'The Ninth Night', run: () => free() && campaign.open() },
     { name: 'Boss fights', icon: ICON.swords, desc: 'one opponent per category', run: () => openBosses() },
     { name: 'TAyriBox free-play', icon: ICON.target, desc: 'attack the lab network', run: () => startSandbox() },
     {
@@ -467,6 +481,7 @@ function registerLauncher() {
       run: () => openNet(),
     },
     { name: 'Live defense (red vs blue)', icon: ICON.swords, desc: 'realtime', run: () => startLive() },
+    { name: 'Multiplayer', icon: ICON.swords, desc: 'against a friend on the same Wi-Fi', run: () => duel.open() },
     { name: 'Daily challenge', icon: PICON.day, desc: 'new every day', run: () => startDaily() },
     { name: 'Rank and achievements', icon: PICON.rank, desc: 'your progress', run: () => openProfile() },
     { name: 'Rank card', icon: ICON.shield, desc: 'save and share', run: () => openCard() },
@@ -497,7 +512,11 @@ function registerLauncher() {
         needLab(
           session?.targets.length,
           () => wm.open(ScoreApp(session, wm), { tag: 'flags' }),
-          session ? 'There are no flags to find in this one.' : undefined,
+          session?.kind === 'duel'
+            ? 'The flags of a match are in the Multiplayer window.'
+            : session
+              ? 'There are no flags to find in this one.'
+              : undefined,
         ),
     },
     { name: 'Wallpaper', icon: ICON.picture, desc: 'behind the windows', run: () => wm.themes.show('wall') },
@@ -530,7 +549,7 @@ function registerLauncher() {
         );
       },
     },
-    { name: 'Guided tour', icon: ICON.shield, desc: 'with the Arch Knight', run: () => runTour() },
+    { name: 'Guided tour', icon: ICON.shield, desc: 'with the Arch Knight', run: () => free() && runTour() },
     { name: 'Glossary', icon: ICON.glossary, desc: 'F1 · terms explained', run: () => openGlossary() },
     { name: 'Help', icon: ICON.help, desc: 'how to use this', run: () => wm.open(HelpApp()) },
   ];
@@ -658,6 +677,14 @@ async function main() {
   setSQL(SQL);
   wm = new WM(el('#root'));
   campaign = new Campaign({ wm, startMission, clearAll, startSandbox });
+  duel = new Duel({
+    wm,
+    clearAll,
+    progression,
+    setSession: (s) => {
+      session = s;
+    },
+  });
   registerLauncher();
   initGlossary({ open: openGlossary });
   wm.addBarButton(
@@ -730,6 +757,9 @@ window.__ch = {
   },
   get wm() {
     return wm;
+  },
+  get duel() {
+    return duel;
   },
   get redteam() {
     return redteam;
