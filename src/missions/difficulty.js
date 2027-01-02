@@ -150,6 +150,25 @@ export const GOALS = {
   'ph-wave': {
     goal: 'A phishing wave is landing in the mailboxes on **mail01** (`ssh ops@mail01`) right now, and one mailbox is already in the hands of the attacker. Stop the wave, remove every copy from `/var/mail` and nothing else, and throw the attacker out for good. `labcheck` shows what is still open and gives you the flag.',
   },
+  'mw-triage': {
+    goal: "Five downloaded programs are in `~/samples`, and the makers' hashes are in `~/vendors.sha256`. Make sure that none of them can be started, find the one that was changed, and name the machine in `~/inventory.csv` that has the same program. Submit the flag from its texts.",
+    must: [0, 4],
+  },
+  'mw-cage': {
+    goal: 'Find out what `~/samples/parcel-label` does, in the virtual machine `cage` (`ssh user@cage`, controlled with `virsh`). Nothing may reach the office network, the sample must not run on your bench, and in the end the cage has to be as clean as before. Its message home, with the flag, lands in `~/fakenet.log`.',
+  },
+  'mw-macro': {
+    goal: 'The macro in `~/case/offer.docm` fetches orders from a server and decodes them. A colleague saved them as `~/case/note.dat`. Read the macro, decode the orders into a file in your home folder, and submit the flag in them.',
+  },
+  'mw-packed': {
+    goal: 'One of the programs in `~/samples` is packed, and somebody has broken the unpacker on purpose. Open it, and write both hashes and every server it calls home into `~/iocs.txt`, with nothing harmless among them. `labcheck` gives you the flag.',
+  },
+  'mw-yara': {
+    goal: 'Write a YARA rule that finds every file in `~/family` and nothing in `~/clean`. Then clean `/srv/share` with it, without losing a harmless file. `labcheck` also tries the rule on files you have never seen, and gives you the flag.',
+  },
+  'mw-outbreak': {
+    goal: 'A worm is going through the office. You have a sample in `~/samples/tallow` and a `cage` to run it in. Find what makes it stop, and arrange that for the whole company on **ns1** (`ssh ops@ns1`). Then bring back `/srv/office/payroll.csv` on **files01** (`ssh ops@files01`). `~/notes.txt` helps, and `labcheck` gives you the flag.',
+  },
   'pt-key': {
     goal: 'The website at `shop.tayri.lab` still has an old folder that should be gone. Use what is in it to read `customers.csv` in the home folder of **deploy**. Then type `defend`, and stop your own attack on **web01** (`ssh ops@web01`). The key of the nightly build has to keep working. `replay` plays your attack back, and `labcheck` gives you the flag.',
   },

@@ -27,6 +27,7 @@ import { cidr } from './net.js';
 import { installPurple } from './purple.js';
 import { installMail } from './mail.js';
 import { installForensics, FORENSIC_BIN, isBinary } from './forensics.js';
+import { installMalware, MALWARE_BIN } from './malware.js';
 import { describe } from './disk.js';
 
 export const COMMANDS = {};
@@ -1595,6 +1596,7 @@ installNet({ def, opt, E });
 installForensics({ def, opt, E });
 installPurple({ def, E });
 installMail({ def, E });
+installMalware({ def, opt, E });
 def('whois', (x) => {
   const r = x.w.whois?.[x.args[0]];
   if (!r) throw E(`No match for "${x.args[0] || ''}".`);
@@ -1975,7 +1977,12 @@ def('scp', async (x) => {
   if (a.includes(':')) {
     const cmd = [...(f.i ? ['-i', f.i] : []), who, `cat ${path}`];
     const rc = await COMMANDS.ssh.run({ ...sub, args: cmd });
-    if (rc) throw E(o.v.trim() || 'scp: failed');
+    const u = z.host.users[un],
+      p = u && norm(path, u.home, u.home),
+      s = p && z.host.fs.read(p);
+    if (rc === 1 && s && isBinary(s) && z.host.fs.can(u, p, 'r'))
+      o.v = s; // cat does not print these
+    else if (rc) throw E(o.v.trim() || 'scp: failed');
     const l = x.path(b),
       d = x.fs.get(l)?.type === 'd' ? b.replace(/\/$/, '') + '/' + basename(path) : b;
     x.write(d, o.v);
@@ -2136,5 +2143,5 @@ export const OFFENSIVE_BIN = ['nmap', 'gobuster', 'hydra', 'john', 'hashcat', 'w
 export const BASE_BIN = Object.keys(COMMANDS).filter(
   (k) =>
     !COMMANDS[k].builtin &&
-    ![...OFFENSIVE_BIN, ...FORENSIC_BIN, 'volatility3', 'bash', 'sh', 'dash', 'isolate'].includes(k),
+    ![...OFFENSIVE_BIN, ...FORENSIC_BIN, ...MALWARE_BIN, 'volatility3', 'bash', 'sh', 'dash', 'isolate'].includes(k),
 );

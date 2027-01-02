@@ -351,6 +351,130 @@ const PLAY = {
     ],
     ['labcheck', FLAG],
   ],
+  'mw-triage': [
+    ['ls -l samples', 'chmod -x samples/*'],
+    ['sha256sum -c vendors.sha256', find(/samples\/(\S+): FAILED/)],
+    [(o, m) => `strings samples/${m._bad}`, find(/http:\/\/([\d.]+):/)],
+    [(o, m) => `nm -D samples/${m._bad}`, 'cat functions.txt', says(/U XGetImage/), 'answer XGetImage'],
+    [
+      (o, m) => `sha256sum samples/${m._bad}`,
+      (o) => `grep ${o.match(/[0-9a-f]{64}/)[0]} inventory.csv`,
+      find(/^(ws\d+),/m),
+    ],
+    [(o, m) => `strings samples/${m._bad} | grep batch`, FLAG],
+  ],
+  'mw-cage': [
+    ['virsh domiflist cage', (o) => `virsh domif-setlink cage ${o.match(/(\S+)\s+network\s+office/)[1]} down`],
+    ['virsh snapshot-create-as cage clean', 'virsh snapshot-list cage'],
+    [
+      'scp samples/parcel-label user@cage:',
+      'ssh user@cage',
+      'chmod +x parcel-label',
+      'strace -f -o trace.txt ./parcel-label',
+      'cat trace.txt',
+      find(/openat\(AT_FDCWD, "([^"]+)", O_RDONLY\|O_DIRECTORY/),
+    ],
+    ['touch Documents/holiday.txt', 'strace -f -o trace.txt ./parcel-label'],
+    ['grep O_CREAT trace.txt', find(/autostart\/([^"]+)"/)],
+    ['exit', 'cat fakenet.log', find(/asked for (\S+),/)],
+    ['virsh snapshot-revert cage clean', 'labcheck', says(/clean snapshot/)],
+    ['grep TCP fakenet.log', FLAG],
+  ],
+  'mw-macro': [
+    ['olevba case/offer.docm', find(/AutoExec\s*\|(\w+)/)],
+    [
+      'olevba case/offer.docm',
+      (o) => `echo "${o.match(/a = q\("([^"]+)"/)[1]}" | rev`,
+      find(/http:\/\/([\w.]+\.example)\//),
+    ],
+    [
+      'olevba case/offer.docm',
+      (o) => `echo ${o.match(/k = "([0-9a-f]+)"/)[1]} | xxd -r -p`,
+      (o) => 'answer ' + o.trim().split('\n').at(-1),
+    ],
+    [(o, m) => `xortool-xor -r ${m._key} -f case/note.dat > note.txt`],
+    ['cat note.txt', find(/lock the files on = (.+)/)],
+    ['grep batch note.txt', FLAG],
+  ],
+  'mw-packed': [
+    [
+      'ls samples',
+      (o) =>
+        o
+          .trim()
+          .split(/\s+/)
+          .map((n) => `echo ${n}; ent samples/${n}`)
+          .join('; '),
+      find(/(\w+)\nEntropy = 7\.9/),
+    ],
+    [
+      (o, m) => `upx -d samples/${m._file}`,
+      says(/not packed by UPX/),
+      (o, m) => `xxd -l 64 samples/${m._file}`,
+      (o) => 'answer ' + o.match(/\s(\S{3}!)/)[1],
+    ],
+    [(o, m) => `sed 's/${m._magic}/UPX!/g' samples/${m._file} > fixed`, 'upx -d fixed'],
+    ['strings fixed', find(/if running: (\w+)/)],
+    [
+      'strings fixed | grep home:',
+      (o, m) => `sha256sum samples/${m._file} fixed`,
+      (o) =>
+        `echo "${[...o.matchAll(/home: (\S+)|([0-9a-f]{64})/g)].map((q) => q[1] || q[2]).join(' ')}" | tee -a iocs.txt`,
+    ],
+    ['labcheck', FLAG],
+  ],
+  'mw-yara': [
+    ['strings family/* | sort | uniq -c | sort -rn | head -20', find(/4 only one: (\S+)/)],
+    [(o, m) => `sed 's/TEXT/${m._mark}/' template.yar > family.yar`, 'yara family.yar family'],
+    [
+      'yara family.yar clean',
+      says(/clean\/news\.txt/),
+      "sed -i 's/ \\$a$/ $a and uint32(0) == 0x464c457f/' family.yar",
+      'yara family.yar clean',
+    ],
+    [
+      'yara -r family.yar /srv/share',
+      (o) =>
+        'rm ' +
+        o
+          .trim()
+          .split('\n')
+          .map((l) => l.split(' ')[1])
+          .join(' '),
+    ],
+    ['labcheck', FLAG],
+  ],
+  'mw-outbreak': [
+    [
+      'scp samples/tallow user@cage:',
+      'ssh user@cage',
+      'chmod +x tallow',
+      'strace -f -o trace.txt ./tallow',
+      'cat trace.txt',
+      find(/A\? (\S+)"/),
+    ],
+    ['cat trace.txt', says(/exit_group/), 'answer stop'],
+    [
+      'exit',
+      'ssh ops@ns1',
+      (o, m) => `echo "${m._kill}. IN A 10.10.20.9" | sudo tee -a /etc/bind/db.sinkhole`,
+      'sudo systemctl reload named',
+      'exit',
+      until('tail -3 outbreak.log', /has stopped/),
+    ],
+    [
+      'scp ops@files01:/srv/office/handbook.txt.locked .',
+      'xortool-xor -f handbook.txt.locked -f handbook.txt',
+      find(/([a-z]+\d{3})/),
+    ],
+    [
+      'ssh ops@files01',
+      'cd /srv/office',
+      (o, m) => `xortool-xor -r ${m._key} -f payroll.csv.locked > payroll.csv`,
+      'cat payroll.csv',
+    ],
+    ['labcheck', FLAG],
+  ],
   'ph-inbox': [
     [
       'cat contacts.txt',

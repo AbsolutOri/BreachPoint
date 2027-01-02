@@ -24,6 +24,7 @@ import { NETDEFENSE } from './packs/netdefense.js';
 import { PHISHING } from './packs/phishing.js';
 import { PURPLE } from './packs/purple.js';
 import { FORENSICS } from './packs/forensics.js';
+import { MALWARE } from './packs/malware.js';
 
 /* A mission builds its own small world and lists ordered steps.
    Each step's check(p) reads the Progress object (src/missions/state.js). */
@@ -642,6 +643,7 @@ Log in to fix it with: **ssh ops@shop.tayri.lab** (password **TayriOps-2026**).`
   ...PHISHING,
   ...PURPLE,
   ...FORENSICS,
+  ...MALWARE,
 ].forEach(add);
 MISSIONS.sort((a, b) => a.level - b.level); // easiest first inside every category
 /* question steps are done once they are answered */
@@ -686,6 +688,7 @@ export const TRACKS = [
   'Phishing',
   'Purple Team',
   'Forensics',
+  'Malware Analysis',
 ];
 export const byId = (id) => MISSIONS.find((m) => m.id === id);
 void md5;

@@ -1,6 +1,7 @@
 import { norm, basename } from './fs.js';
 import { COMMANDS } from './commands.js';
 import { c, strip } from './util.js';
+import { specimenOf, runSpecimen } from './malware.js';
 
 export class ShErr extends Error {
   constructor(m, code = 1) {
@@ -454,9 +455,11 @@ export class Shell {
         x.err(`bash: ${name}: Permission denied\n`);
         return 126;
       } // root needs the x as well
-      const bin = node.content.match(/^\x7fELF (\S+)/);
-      if (!bin) return this.script(node.content, args, x, u);
-      def = COMMANDS[bin[1]] || null;
+      const bin = node.content.match(/^\x7fELF (\S+)/),
+        spec = !bin && specimenOf(this.w, node.content);
+      if (spec) def = { run: (ctx) => runSpecimen(ctx, spec, p) };
+      else if (!bin) return this.script(node.content, args, x, u);
+      else def = COMMANDS[bin[1]] || null;
       if (!def) {
         x.out(`${cmdName}: (simulated program, no output)\n`);
         return 0;
