@@ -335,6 +335,29 @@ const WIN = {
     await g.run('sudo find . -maxdepth 0 -exec /bin/bash \\;');
     await g.run('cat /root/core-3.txt');
   },
+  async mirage(g) {
+    await g.run('ssh ops@ap01');
+    await g.run("sudo sed -i 's/ieee80211w=0/ieee80211w=2/' /etc/hostapd/office.conf");
+    await g.run('sudo systemctl restart hostapd');
+    await g.run('exit');
+    await g.run('ssh ops@fleet01');
+    await g.run("sudo sed -i 's/security=any/security=wpa/' /etc/fleet/wifi.conf");
+    await g.run('sudo systemctl restart fleet');
+    await g.run('exit');
+    await g.run('cat devices.csv');
+    const ours = g.out;
+    await g.run('ssh ops@ap01');
+    await g.run('sudo hostapd_cli all_sta');
+    const foe = [...g.out.matchAll(/(\S+) {2}signal/g)].map((m) => m[1]).find((m) => !ours.includes(m));
+    await g.run(`echo "${foe}" | sudo tee -a /etc/hostapd/deny`);
+    await g.run('sudo systemctl restart hostapd');
+    await g.run("sudo sed -i 's/wpa_passphrase=.*/wpa_passphrase=seven-slow-green-boats/' /etc/hostapd/office.conf");
+    await g.run('sudo systemctl restart hostapd');
+    await g.run('exit');
+    await g.run('ssh ops@fleet01');
+    await g.run("sudo sed -i 's/^passphrase=.*/passphrase=seven-slow-green-boats/' /etc/fleet/wifi.conf");
+    await g.run('sudo systemctl restart fleet');
+  },
   async siren(g) {
     await g.run('cat contacts.txt');
     await g.run('grep -E "^From|href" inbox/*.eml');

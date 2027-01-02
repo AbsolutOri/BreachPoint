@@ -318,7 +318,9 @@ export function LessonApp(session, wm, { again, next }) {
       ? ICON.shield
       : ['Attack', 'Purple Team'].includes(m.track)
         ? ICON.target
-        : ICON.book,
+        : m.track === 'Wireless'
+          ? ICON.wifi
+          : ICON.book,
     title: 'Lesson',
     sub: m.title,
     node,

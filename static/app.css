@@ -1659,6 +1659,108 @@ input:focus-visible {
   border-color: var(--red);
 }
 
+/* airwaves */
+.airv {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  background: var(--panel);
+}
+.aw-top,
+.aw-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12.5px;
+  color: var(--dim);
+}
+.aw-top b {
+  font: 12.5px var(--mono);
+  color: var(--ink);
+}
+.aw-key {
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: var(--bg2);
+}
+.aw-key span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.aw-key i {
+  width: 10px;
+  height: 3px;
+  background: var(--tone);
+}
+.aw-box {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.aw-plot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.aw-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  grid-auto-flow: column;
+  gap: 5px;
+  font-size: 13px;
+  color: var(--dim);
+}
+.aw-empty[hidden] {
+  display: none;
+}
+.aw-empty code {
+  font: 12.5px var(--mono);
+  color: var(--ink);
+}
+.aw-grid {
+  stroke: var(--line);
+}
+.aw-tick {
+  font: 11px var(--mono);
+  fill: var(--faint);
+}
+.airv .good {
+  --tone: var(--cyan);
+}
+.airv .weak {
+  --tone: var(--yellow);
+}
+.airv .open {
+  --tone: var(--red);
+}
+.aw-ap path {
+  fill: var(--tone);
+  fill-opacity: 0.1;
+  stroke: var(--tone);
+  stroke-width: 1.5;
+}
+.aw-ap text {
+  font: 12px var(--mono);
+  fill: var(--ink);
+  paint-order: stroke;
+  stroke: var(--panel);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.aw-ap.hit path {
+  fill-opacity: 0.35;
+  stroke-width: 3;
+}
+.aw-ap:hover path {
+  fill-opacity: 0.28;
+}
+
 /* alerts */
 .alerts {
   height: 100%;

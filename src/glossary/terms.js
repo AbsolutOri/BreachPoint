@@ -609,6 +609,41 @@ t(
   { names: ['VLAN', 'VLANs'], see: ['segmentation', 'switch'] },
 );
 t(
+  'wifi',
+  'Networking',
+  'Wi-Fi',
+  'A network without cables. Everything goes through the air as radio, so everybody in range can hear it, and only encryption keeps it private.',
+  { names: ['Wi-Fi', 'wireless'], see: ['access-point', 'ssid', 'wpa2'] },
+);
+t(
+  'access-point',
+  'Networking',
+  'Access point',
+  'The box that sends out a Wi-Fi network and joins it to the cable. The router at home usually has one built in.',
+  { names: ['access point', 'access points'], see: ['wifi', 'bssid', 'cmd:hostapd_cli'] },
+);
+t(
+  'ssid',
+  'Networking',
+  'SSID',
+  'The name of a Wi-Fi network, the one you see in the list. It is only a label: anybody can send out the same name.',
+  { names: ['SSID', 'hidden network'], see: ['bssid', 'evil-twin'] },
+);
+t(
+  'bssid',
+  'Networking',
+  'BSSID',
+  'The address of one access point, written like a MAC address. A large network has one name and many BSSIDs.',
+  { names: ['BSSID', 'BSSIDs'], see: ['ssid', 'mac-address', 'access-point'] },
+);
+t(
+  'monitor-mode',
+  'Networking',
+  'Monitor mode',
+  'A mode in which a wireless card takes in everything in the air, and not only what is meant for it. It cannot be connected to a network at the same time.',
+  { names: ['monitor mode'], see: ['cmd:airmon-ng', 'sniffing', 'cmd:airodump-ng'] },
+);
+t(
   'segmentation',
   'Networking',
   'Network segmentation',
@@ -1159,6 +1194,30 @@ t(
   { names: ['sniffing', 'sniff', 'sniffer', 'eavesdropping'], see: ['cmd:tcpdump', 'packet', 'encryption'] },
 );
 t(
+  'wifi-handshake',
+  'Attack',
+  'Wi-Fi handshake',
+  'Four messages in which a device and an access point prove to each other that they know the password. With WPA2, a recording of them is enough to guess the password at home.',
+  {
+    names: ['Wi-Fi handshake', 'Wi-Fi handshakes', 'handshakes', 'four-way handshake'],
+    see: ['wpa2', 'wpa3', 'cracking', 'deauth'],
+  },
+);
+t(
+  'deauth',
+  'Attack',
+  'Deauthentication',
+  'A forged message that tells a device it has been disconnected. Old networks do not check who sent it. Attackers use it to annoy people, or to make a device show its handshake again.',
+  { names: ['deauthentication', 'deauth', 'forged disconnects'], see: ['pmf', 'wifi-handshake', 'ddos'] },
+);
+t(
+  'evil-twin',
+  'Attack',
+  'Evil twin',
+  'A false access point that carries the name of a real network. Whoever joins it sends everything through the hands of the attacker.',
+  { names: ['evil twin', 'evil twins'], see: ['ssid', 'bssid', 'mitm', 'phishing'] },
+);
+t(
   'mitm',
   'Attack',
   'Man in the middle',
@@ -1198,6 +1257,41 @@ t(
   'Purple team',
   'Red and blue team working together on the same attack: one side carries it out, the other learns to see it and stop it, and then they try again.',
   { names: ['purple team', 'purple teaming'], see: ['red-team', 'blue-team', 'cmd:replay'] },
+);
+t(
+  'wep',
+  'Defense',
+  'WEP',
+  'The first encryption for Wi-Fi, from 1997. It is broken: with enough recorded traffic any password falls within minutes.',
+  { names: ['WEP'], see: ['wpa2', 'wpa3'] },
+);
+t(
+  'wpa2',
+  'Defense',
+  'WPA2',
+  'The usual encryption for Wi-Fi since 2004. It is good as long as the password is long and not on any list.',
+  { names: ['WPA2', 'CCMP', 'TKIP'], see: ['wpa3', 'wifi-handshake', 'wps'] },
+);
+t(
+  'wpa3',
+  'Defense',
+  'WPA3',
+  'The newer encryption for Wi-Fi. Its handshake, called SAE, cannot be recorded and guessed at home. Old devices do not know it.',
+  { names: ['WPA3', 'SAE'], see: ['wpa2', 'pmf'] },
+);
+t(
+  'pmf',
+  'Defense',
+  'Signed management frames',
+  'Protection for the messages that run a Wi-Fi network, such as "you are disconnected". A device ignores the ones without a valid signature. The standard is called 802.11w.',
+  { names: ['signed management frames', 'management frames', 'ieee80211w', '802.11w'], see: ['deauth', 'wpa3'] },
+);
+t(
+  'wps',
+  'Defense',
+  'WPS',
+  'A shortcut that connects devices with a button or an eight digit PIN instead of the password. The PIN can be guessed in hours, so switch it off.',
+  { names: ['WPS'], see: ['cmd:reaver', 'cmd:wash', 'brute-force', 'wpa2'] },
 );
 t(
   'revocation',

@@ -27,6 +27,7 @@ import { cidr } from './net.js';
 import { installPurple } from './purple.js';
 import { installMail } from './mail.js';
 import { installScript } from './scriptcmds.js';
+import { installWifi, WIFI_BIN } from './wifi.js';
 import { installForensics, FORENSIC_BIN, isBinary } from './forensics.js';
 import { installMalware, MALWARE_BIN } from './malware.js';
 import { describe } from './disk.js';
@@ -1378,6 +1379,11 @@ def('systemctl', (x) => {
   }
   x.root();
   if (['start', 'restart', 'reload'].includes(act)) {
+    const why = s.check?.(); // settings the program refuses to start with
+    if (why) {
+      x.h.stopSvc(n);
+      throw E(`Job for ${n}.service failed because the control process exited with error code.\n${why}`);
+    }
     if (n === 'ssh' && !/^\s*Port \d+/im.test(x.fs.read('/etc/ssh/sshd_config')))
       x.err(c.dim('note: no Port line in sshd_config, using 22\n'));
     x.h.startSvc(n);
@@ -1622,6 +1628,7 @@ installPurple({ def, E });
 installMail({ def, E });
 installMalware({ def, opt, E });
 installScript({ def, opt, E });
+installWifi({ def, opt, E, wl });
 def('whois', (x) => {
   const r = x.w.whois?.[x.args[0]];
   if (!r) throw E(`No match for "${x.args[0] || ''}".`);
@@ -2168,5 +2175,15 @@ export const OFFENSIVE_BIN = ['nmap', 'gobuster', 'hydra', 'john', 'hashcat', 'w
 export const BASE_BIN = Object.keys(COMMANDS).filter(
   (k) =>
     !COMMANDS[k].builtin &&
-    ![...OFFENSIVE_BIN, ...FORENSIC_BIN, ...MALWARE_BIN, 'volatility3', 'bash', 'sh', 'dash', 'isolate'].includes(k),
+    ![
+      ...OFFENSIVE_BIN,
+      ...FORENSIC_BIN,
+      ...MALWARE_BIN,
+      ...WIFI_BIN,
+      'volatility3',
+      'bash',
+      'sh',
+      'dash',
+      'isolate',
+    ].includes(k),
 );

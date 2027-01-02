@@ -192,6 +192,50 @@ const FORMS = {
     for (let k = 0; k < 4; k++)
       grow(W * (0.5 + (k - 1.5) * 0.09), H / 2, k < 2 ? Math.PI + (k - 0.5) * 0.8 : (k - 2.5) * 0.8, L, 1, k * 101 + 5);
   },
+  /* one signal, and a second one beside it that is almost the same */
+  mirage(c, W, H, t, s, ink, hot) {
+    const y = H * 0.78,
+      gap = W * (0.1 + 0.05 * Math.sin(t * 0.35) + 0.1 * s.struck),
+      R = Math.min(W * 0.34, H * 1.05);
+    for (const [k, x] of [
+      [0, W / 2 - gap],
+      [1, W / 2 + gap],
+    ]) {
+      const color = k ? hot : ink,
+        here = k ? s.hp : 1;
+      for (let i = 0; i < 7; i++) {
+        const u = (((i / 7 + t * (0.09 + 0.07 * s.fury * k)) % 1) + 1) % 1,
+          a = (k ? 0.35 + 0.6 * s.fury : 0.6) * (1 - u) * here;
+        if (a < 0.02) continue;
+        c.beginPath();
+        for (let j = 0; j <= 60; j++) {
+          const w = Math.PI * (1 + j / 60),
+            heat = k ? Math.sin(j * 0.7 + t * 5) * H * (0.012 + 0.03 * s.fury + 0.05 * s.struck) * u : 0,
+            px = x + Math.cos(w) * (R * u + heat),
+            py = y + Math.sin(w) * (R * u + heat) * 0.72;
+          j ? c.lineTo(px, py) : c.moveTo(px, py);
+        }
+        c.lineWidth = k ? 1.2 : 1.6;
+        c.strokeStyle = color(a);
+        c.stroke();
+      }
+      c.fillStyle = color(0.9 * here);
+      c.beginPath();
+      c.arc(x, y, 3, 0, TAU);
+      c.fill();
+    }
+    /* the ground shimmers */
+    for (let i = 0; i < 5; i++) {
+      c.beginPath();
+      for (let x = 0; x <= W; x += 4) {
+        const dy = Math.sin(x * 0.03 + t * (1.2 + i * 0.3) + i * 2) * (1 + i * 0.7) * (1 + s.fury);
+        x ? c.lineTo(x, y + 8 + i * 6 + dy) : c.moveTo(x, y + 8 + i * 6 + dy);
+      }
+      c.lineWidth = 1;
+      c.strokeStyle = ink(0.28 - i * 0.045);
+      c.stroke();
+    }
+  },
   /* a voice: waves that run together into one line, and small lights that drift towards it */
   siren(c, W, H, t, s, ink, hot) {
     const mid = H / 2,

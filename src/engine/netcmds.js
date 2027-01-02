@@ -166,11 +166,12 @@ export function installNet({ def, opt, E }) {
         return;
       }
       if (!x.w.routed) {
-        h.ips.forEach((i, k) =>
+        h.ips.forEach((i, k) => {
+          const dev = h.nics.find((n) => n.addrs.some((q) => q.ip === i))?.dev || `eth${k}`;
           x.out(
-            `${k ? '' : `default via ${net24(i)}.1 dev eth0\n`}${net24(i)}.0/24 dev eth${k} proto kernel scope link src ${i}\n`,
-          ),
-        );
+            `${k && dev !== 'wlan0' ? '' : `default via ${net24(i)}.1 dev ${dev}\n`}${net24(i)}.0/24 dev ${dev} proto kernel scope link src ${i}\n`,
+          );
+        });
         return;
       }
       [...h.rt]

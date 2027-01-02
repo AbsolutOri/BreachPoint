@@ -436,6 +436,79 @@ l(
   'It names the provider, not the person. The provider knows its customer, and only tells the police.',
 );
 l(
+  'cmd:tail',
+  'Programs write new lines at the end of a log, so the end shows what has just happened. tail prints the last ten lines, or as many as you ask for.',
+  [
+    ['tail -5 /var/log/syslog', 'the five newest lines'],
+    ['tail -f /var/log/syslog', 'keep watching. Ctrl+C stops'],
+  ],
+  'For the top of a file there is head.',
+);
+l(
+  'cmd:nmcli',
+  'It asks the card which networks it hears and prints one line for each access point. SIGNAL goes from 0 to 100, and SECURITY says how the network is protected. Two dashes there mean that it is open, and two dashes as a name mean that it is hidden.',
+  [
+    ['nmcli dev wifi list', 'what is in the air?'],
+    ['nmcli dev wifi connect Tayri-Setup', 'join an open network'],
+    ['nmcli dev wifi connect Tayri-Studio password PASSWORD', 'join a protected one'],
+  ],
+  'It finds no card while monitor mode is on.',
+);
+l(
+  'cmd:airmon-ng',
+  'It gives the card a new job and a new name. wlan0 connects to networks, wlan0mon only listens and sends raw messages. One card cannot do both at once.',
+  [
+    ['sudo airmon-ng start wlan0', 'begin to listen'],
+    ['sudo airmon-ng stop wlan0mon', 'back to normal'],
+  ],
+  'Most trouble afterwards has one reason: the card is still listening. Stop it before you join a network.',
+);
+l(
+  'cmd:airodump-ng',
+  'It jumps from channel to channel and notes what it hears. The upper table lists access points: PWR is the signal, CH the channel, ENC the encryption. The lower table lists devices, where they are connected, and which names they have called out.',
+  [
+    ['sudo airodump-ng wlan0mon', 'look around'],
+    ['sudo airodump-ng -c 6 --bssid a4:2b:b0:12:34:56 -w office wlan0mon', 'stay with one network and record it'],
+  ],
+  'To record a handshake it has to run at the moment when a device connects. Start it first.',
+);
+l(
+  'cmd:aireplay-ng',
+  'A disconnect message carries only an address, and anybody can write any address in it. The tool writes the one of the access point, and the devices believe it. Seconds later they connect again.',
+  [
+    ['sudo aireplay-ng --deauth 5 -a a4:2b:b0:12:34:56 wlan0mon', 'push everybody off for a moment'],
+    ['sudo aireplay-ng --deauth 5 -a a4:2b:b0:12:34:56 -c 02:5a:11:ab:cd:ef wlan0mon', 'only one device'],
+  ],
+  'It interrupts people at work. Use it only with permission, and as little as you can.',
+);
+l(
+  'cmd:aircrack-ng',
+  'For each word on the list it computes what the handshake would have looked like, and compares that with the recording. If they are the same, the word is the password. The access point takes no part in this and cannot stop it.',
+  [['aircrack-ng -w /usr/share/wordlists/common.txt studio-01.cap', 'is the password a common one?']],
+  'KEY NOT FOUND does not mean that the password is strong. It was only not on this list.',
+);
+l(
+  'cmd:wash',
+  'Access points say in their announcements whether they offer WPS. wash collects those. Lck shows Yes when an access point has stopped taking PINs for now.',
+  [['sudo wash -i wlan0mon', 'who offers WPS?']],
+  'The list shows every network in range, also those of other people.',
+);
+l(
+  'cmd:reaver',
+  'It starts a WPS connection with one PIN after the other. The access point answers after the first four digits whether they were right, so the two halves are guessed one after the other.',
+  [['sudo reaver -i wlan0mon -b a4:2b:b0:12:34:56', 'try the PINs of this access point']],
+  'It talks to the access point the whole time, so unlike a recording this leaves traces.',
+);
+l(
+  'cmd:hostapd_cli',
+  'hostapd is the program that turns a Linux machine into an access point. all_sta prints one line for each connected device: its address, the signal, and how long it has been there.',
+  [
+    ['sudo hostapd_cli all_sta', 'who is connected?'],
+    ['sudo hostapd_cli status', 'which networks does it send out?'],
+  ],
+  'A device can change its address. One you know proves little, one you do not know is worth a look.',
+);
+l(
   'cmd:inbox',
   'It reads the files in ~/inbox and shows them as a mail program would. That is exactly the view a phishing message is made for. To see what is hidden behind it, open the same file with cat.',
   [
@@ -1705,6 +1778,99 @@ l(
     ['sudo rm /home/marek/.forward', 'back to normal'],
   ],
   'Ask before you delete. A rule that points to a colleague is probably a holiday.',
+);
+l(
+  'wifi',
+  'An access point and the devices around it share a channel, a small piece of the radio band. All of them hear all of it. The signal is given in negative numbers: -30 is right next to you, -70 is weak, and -90 is almost gone.',
+  [['nmcli dev wifi list', 'what is around me?']],
+  'Walls do not end a network. It can often be heard from the parking lot.',
+);
+l(
+  'access-point',
+  'It announces its network about ten times a second, takes in the devices that know the password, and passes their traffic on to the cable. On Linux the program hostapd does this, with its settings in /etc/hostapd.',
+  [['sudo hostapd_cli status', 'which networks does this one send out?']],
+  'Change the settings and nothing happens until hostapd restarts.',
+);
+l(
+  'ssid',
+  'Your devices remember the names of networks you have used, and join again when they hear one. If a network is hidden, they have to call out its name to find it, and everybody can hear that.',
+  [
+    ['nmcli dev wifi list', 'the names around you'],
+    ['sudo airodump-ng wlan0mon', 'the names that devices call out'],
+  ],
+  'Hiding the name is no protection.',
+);
+l(
+  'bssid',
+  'In a list with the same name several times, each line is another access point with its own BSSID. To find out whether one of them is yours, compare the BSSIDs with your own list.',
+  [['nmcli dev wifi list', 'the BSSID is in the second column']],
+  'An attacker can copy a BSSID too. Then the signal and the encryption give it away.',
+);
+l(
+  'monitor-mode',
+  'Normally the card throws away everything that is not meant for it. In monitor mode it keeps all of it, without being connected and without sending anything.',
+  [
+    ['sudo airmon-ng start wlan0', 'switch it on'],
+    ['iw dev', 'check the mode'],
+  ],
+  'You see who talks to whom. What they say stays encrypted, except on open networks.',
+);
+l(
+  'wifi-handshake',
+  'Both sides know the password, and neither says it. Each sends a random number, and a proof that can only be computed with the password. An attacker who recorded that can compute the proof for one guess after the other until it fits.',
+  [
+    ['sudo airodump-ng -c 6 --bssid a4:2b:b0:12:34:56 -w office wlan0mon', 'record it'],
+    ['aircrack-ng -w /usr/share/wordlists/common.txt office-01.cap', 'guess at home'],
+  ],
+  'Against this only the password helps. Make it long, or use WPA3.',
+);
+l(
+  'deauth',
+  'The message exists for good reasons, for example when an access point shuts down. Before 802.11w nobody signed it. A flood of it is easy to notice: people lose the Wi-Fi again and again, and a sensor writes it down.',
+  [['tail -5 /var/log/syslog', 'does the sensor report a flood?']],
+  'Somebody who does this may be collecting handshakes. Look for unknown devices as well.',
+);
+l(
+  'evil-twin',
+  'The attacker sends out a known name, often with a stronger signal. Without the password they cannot offer the same encryption, so the twin is usually open and shows a page that asks for a password.',
+  [
+    ['grep Tayri-Office sensors/*.csv', 'who uses our name?'],
+    ['nmcli dev wifi list', 'is one of them open?'],
+  ],
+  'Set devices so that they refuse an open network with a name they know as a protected one.',
+);
+l(
+  'wep',
+  'It mixes the password with a short number that repeats after a while. Two messages with the same number give away part of the secret, and after enough of them all of it.',
+  [['nmcli dev wifi list', 'is WEP still in the last column?']],
+  'If one old device needs it, replace the device. Until then give it a network of its own.',
+);
+l(
+  'wpa2',
+  'A password of 8 to 63 characters protects the network, and CCMP encrypts the traffic. TKIP is its older and weaker relative and should be off. What breaks WPA2 in practice is a short password, or one that can be looked up.',
+  [['sudo grep wpa /etc/hostapd/office.conf', 'how is this network protected?']],
+  'Four words that have nothing to do with each other are easier to remember than P4ssw0rd! and much harder to guess.',
+);
+l(
+  'wpa3',
+  'With SAE every guess needs a conversation with the access point, so nobody can try millions of them at home. It also requires signed management frames. In hostapd, "SAE WPA-PSK" offers WPA3 and WPA2 side by side.',
+  [['sudo grep wpa_key_mgmt /etc/hostapd/office.conf', 'SAE means WPA3']],
+  'As long as WPA2 is offered too, its weaknesses are still there. Long passwords stay important.',
+);
+l(
+  'pmf',
+  'When a device connects, both sides agree on a key for these messages. A forged one does not fit and is thrown away. In hostapd the setting is ieee80211w: 0 is off, 1 is for devices that can, 2 is for everybody.',
+  [["sudo sed -i 's/ieee80211w=0/ieee80211w=2/' /etc/hostapd/office.conf", 'require it']],
+  'With 2, devices that do not know it can no longer connect. Check your old ones first.',
+);
+l(
+  'wps',
+  'The PIN has eight digits, but the last is a checksum, and the access point confirms the first four before it looks at the rest. That leaves 10000 and 1000 tries instead of 100 million.',
+  [
+    ['sudo wash -i wlan0mon', 'which access points offer it?'],
+    ["sudo sed -i 's/wps_state=2/wps_state=0/' /etc/hostapd/annex.conf", 'switch it off'],
+  ],
+  'Some routers switch it on again after an update. Check now and then.',
 );
 l(
   'social-engineering',

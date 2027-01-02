@@ -35,6 +35,7 @@ this when `src/main.cjs` or `package.json` changes, and keeps the EXE for a week
 | `missions.mjs` | the other missions, step by step                      |
 | `variants.mjs` | other correct ways to solve a step                    |
 | `purple.mjs`   | purple team missions played in unusual ways           |
+| `wifi.mjs`     | Wi-Fi repairs done wrong, and commands typed wrong    |
 | `phishing.mjs` | sorting, tracing and mail rules, done wrong           |
 | `random.mjs`   | random networks, from the first scan to the last flag |
 | `misuse.mjs`   | commands typed wrong                                  |
@@ -57,6 +58,7 @@ this when `src/main.cjs` or `package.json` changes, and keeps the EXE for a week
 | `story-ui.mjs`     | campaign and difficulty screens               |
 | `boss-ui.mjs`      | boss fight screens                            |
 | `forensics-ui.mjs` | forensics screens                             |
+| `wifi-ui.mjs`      | the Airwaves window                           |
 | `phishing-ui.mjs`  | the Mail window                               |
 | `purple-ui.mjs`    | a purple team mission, both halves            |
 | `random-ui.mjs`    | random networks: the flags window and the map |

@@ -21,6 +21,7 @@ import { DEFENSE } from './packs/defense.js';
 import { NETBASICS } from './packs/netbasics.js';
 import { TRAFFIC } from './packs/traffic.js';
 import { NETDEFENSE } from './packs/netdefense.js';
+import { WIFI } from './packs/wifi.js';
 import { PHISHING } from './packs/phishing.js';
 import { PURPLE } from './packs/purple.js';
 import { FORENSICS } from './packs/forensics.js';
@@ -640,6 +641,7 @@ Log in to fix it with: **ssh ops@shop.tayri.lab** (password **TayriOps-2026**).`
   ...NETBASICS,
   ...TRAFFIC,
   ...NETDEFENSE,
+  ...WIFI,
   ...PHISHING,
   ...PURPLE,
   ...FORENSICS,
@@ -685,6 +687,7 @@ export const TRACKS = [
   'Attack',
   'Defense',
   'Network Defense',
+  'Wireless',
   'Phishing',
   'Purple Team',
   'Forensics',

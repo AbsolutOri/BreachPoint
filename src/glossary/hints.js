@@ -67,6 +67,16 @@ const MAP = {
     'process-tree $vol memory-image, fileless encoding $base64 $iconv, process-tree $vol pid, memory-image $vol socket, memory-image $vol, $strings memory-image',
   'for-timeline':
     'timeline $fls $mactime, timeline web-shell $grep, web-shell $icat log, timestomping timeline $istat, deleted-file $icat $fls, evidence $nano $labcheck, $labcheck',
+  'wifi-survey':
+    '$nmcli ssid bssid, wep $nmcli, monitor-mode $airmon-ng, $airodump-ng ssid, $nmcli monitor-mode, $ip $curl',
+  'wifi-handshake':
+    'monitor-mode $airodump-ng, $airodump-ng deauth $aireplay-ng, $aircrack-ng wifi-handshake wordlist, $nmcli $airmon-ng, $nmap $curl',
+  'wifi-wps': '$wash wps, wps brute-force, $reaver wps, $nmcli $ssh, wps $sed $systemctl, $labcheck wps',
+  'wifi-twin':
+    'evil-twin bssid $grep, evil-twin $grep, wifi $grep, evil-twin log $grep, evil-twin $sed $passwd, $labcheck evil-twin',
+  'wifi-harden': 'wpa3, wpa3 pmf $nano $systemctl, wps $sed wpa2, segmentation $sed access-point, $labcheck hardening',
+  'wifi-jam':
+    'deauth $tail bssid, pmf $sed $systemctl, mac-address $hostapd_cli, wpa2 $sed $systemctl, $labcheck incident-response',
   'ph-inbox':
     'lookalike-domain domain $grep, url lookalike-domain $grep, phishing social-engineering $inbox $report, $labcheck phishing',
   'ph-trace':

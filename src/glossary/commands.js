@@ -405,6 +405,39 @@ export const CMD = {
     'Plays your own attack back against the network you now defend, from a new address. It shows what each of your commands still gets. This command belongs to Breachpoint.',
     { see: ['purple-team', 'cmd:defend', 'cmd:labcheck'] },
   ),
+  nmcli: c(
+    'Lists the Wi-Fi networks around you and joins one. It is the command line side of the network menu on a Linux desktop.',
+    { see: ['wifi', 'ssid', 'cmd:iw', 'cmd:airmon-ng'] },
+  ),
+  iw: c('Shows the wireless card: what it is called, which mode it is in, and what it is connected to.', {
+    see: ['cmd:nmcli', 'monitor-mode'],
+  }),
+  'airmon-ng': c(
+    'Switches the wireless card to monitor mode, where it hears everything, and back again. While it listens, the card is called wlan0mon.',
+    { see: ['monitor-mode', 'cmd:airodump-ng'] },
+  ),
+  'airodump-ng': c(
+    'Shows every access point and device it can hear, and can record one network to a file. It only listens, so nobody notices.',
+    { see: ['monitor-mode', 'bssid', 'wifi-handshake', 'cmd:aireplay-ng'] },
+  ),
+  'aireplay-ng': c(
+    'Sends forged "you are disconnected" messages in the name of an access point. Devices leave and come back at once. Against networks that are not yours this is a crime.',
+    { see: ['deauth', 'pmf', 'cmd:airodump-ng'] },
+  ),
+  'aircrack-ng': c(
+    'Takes a recorded Wi-Fi handshake and tries passwords from a list against it. It needs no connection to the network.',
+    { see: ['wifi-handshake', 'wordlist', 'cracking'] },
+  ),
+  wash: c('Lists the access points nearby that offer WPS, and whether they lock themselves after wrong PINs.', {
+    see: ['wps', 'cmd:reaver'],
+  }),
+  reaver: c('Tries WPS PINs until the access point accepts one. The access point then hands over the Wi-Fi password.', {
+    see: ['wps', 'cmd:wash', 'brute-force'],
+  }),
+  hostapd_cli: c(
+    'Asks the access point program hostapd about its networks and the devices on them. You run it on the access point itself.',
+    { see: ['access-point', 'mac-address'] },
+  ),
   inbox: c(
     'Lists the messages of a phishing mission, the way a mail program shows them: with the name of the sender and not the address. With a number it opens one. This command belongs to Breachpoint.',
     { see: ['phishing', 'email-header', 'cmd:report', 'cmd:keep'] },
@@ -559,7 +592,7 @@ export const CMD = {
 /* Names that are also everyday English words. In running text they only become
    links where they are clearly used as a command (see match.js). */
 export const COMMON_WORDS = new Set(
-  'find cut sort who last file type which for while if function help man history clear exit logout host hostname date top kill id head tail less more touch service free strings true false export env uptime isolate submit edit stat groups diff ip w ss su answer arp mtr sh dash cat python bash ping echo defend replay inbox report keep'.split(
+  'find cut sort who last file type which for while if function help man history clear exit logout host hostname date top kill id head tail less more touch service free strings true false export env uptime isolate submit edit stat groups diff ip w ss su answer arp mtr sh dash cat python bash ping echo defend replay inbox report keep wash'.split(
     ' ',
   ),
 );

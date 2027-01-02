@@ -130,6 +130,26 @@ export const GOALS = {
   'privesc-cron': {
     goal: 'You are **deploy** on the web server (password `dragon2025`), without sudo. Something on this machine runs as root every few seconds. Use it to become root and submit the flag.',
   },
+  'wifi-survey': {
+    goal: 'Look at the Wi-Fi around you, within the permission in `~/scope.txt`. One network of ours hides its name: find it with monitor mode. Another is open to everybody: join it and submit the flag from the page at its `.1` address.',
+    must: [3],
+  },
+  'wifi-handshake': {
+    goal: 'You may test `Tayri-Studio`. Record a handshake, crack it with `/usr/share/wordlists/common.txt`, and join the network. The file storage in there shows a flag on its page.',
+  },
+  'wifi-wps': {
+    goal: 'You may test `Tayri-Annex`. Its password is strong, and there is a way around it. Use it, then repair it: log in to the access point with `~/handover.txt`, close the way in, and replace the password with one of 16 characters or more. `labcheck` gives you the flag.',
+  },
+  'wifi-twin': {
+    goal: 'Somebody sends out a false `Tayri-Office`. Name the **room** it is in, from `~/sensors`. Then, on **fleet01** (`ssh ops@fleet01`), make the laptops refuse open networks in `/etc/fleet/wifi.conf`, and give a new password to the person in `~/joins.log` who fell for it. `labcheck` gives you the flag.',
+    must: [2],
+  },
+  'wifi-harden': {
+    goal: 'Repair both networks of **ap01** (`ssh ops@ap01`, files in `/etc/hostapd`). The office network needs modern encryption and a good password, but every device in `~/devices.csv` has to keep working. Guests must reach neither the company nor each other. `labcheck` shows what is still open and gives you the flag.',
+  },
+  'wifi-jam': {
+    goal: 'Somebody is throwing laptops off `Tayri-Office` right now, and has more than that. Make **ap01** and **ap02** ignore the forged messages, find the unknown device, and throw it out for good without locking out the company laptops, which follow **fleet01**. `labcheck` shows what is still open and gives you the flag.',
+  },
   'ph-inbox': {
     goal: 'Nine forwarded messages are in `~/inbox`. Some are phishing and some are genuine. Decide about every one with `report NUMBER` or `keep NUMBER`, without a single mistake. The partners of the company are in `~/contacts.txt`. `labcheck` gives you the flag.',
   },

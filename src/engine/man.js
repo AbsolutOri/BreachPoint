@@ -266,6 +266,43 @@ export const MAN = {
     'hashcat -m 0 -a 0 hashes.txt /usr/share/wordlists/common.txt',
   ]),
   hashid: m('Attack', 'identify a hash type', 'hashid HASH', ['hashid 5f4dcc3b5aa765d61d8327deb882cf99']),
+  nmcli: m(
+    'Wi-Fi',
+    'list and join wireless networks',
+    'nmcli dev wifi [list | connect NAME password PASSWORD]',
+    ['nmcli dev wifi list', 'nmcli dev wifi connect Tayri-Office password PASSWORD'],
+    ['nmcli dev disconnect wlan0   leave the network', 'Joining does not work while the card is in monitor mode'],
+  ),
+  iw: m('Wi-Fi', 'show the state of the wireless card', 'iw dev [wlan0 link]', ['iw dev', 'iw dev wlan0 link']),
+  'airmon-ng': m('Wi-Fi', 'turn monitor mode on or off', 'airmon-ng start wlan0 | stop wlan0mon', [
+    'sudo airmon-ng start wlan0',
+    'sudo airmon-ng stop wlan0mon',
+  ]),
+  'airodump-ng': m(
+    'Wi-Fi',
+    'listen to the networks and devices in the air',
+    'airodump-ng [-c CHANNEL --bssid ADDRESS -w FILE] wlan0mon',
+    ['sudo airodump-ng wlan0mon', 'sudo airodump-ng -c 6 --bssid a4:2b:b0:12:34:56 -w office wlan0mon'],
+    [
+      'The upper table shows networks, the lower one devices',
+      '-w records one network until a device connects. Ctrl+C stops it',
+      'The real tool repeats the tables until you stop it',
+    ],
+  ),
+  'aireplay-ng': m('Wi-Fi', 'send forged disconnects', 'aireplay-ng --deauth N -a ACCESS-POINT [-c DEVICE] wlan0mon', [
+    'sudo aireplay-ng --deauth 5 -a a4:2b:b0:12:34:56 wlan0mon',
+  ]),
+  'aircrack-ng': m('Wi-Fi', 'try passwords against a recorded handshake', 'aircrack-ng -w WORDLIST FILE.cap', [
+    'aircrack-ng -w /usr/share/wordlists/common.txt office-01.cap',
+  ]),
+  wash: m('Wi-Fi', 'find access points that offer WPS', 'wash -i wlan0mon', ['sudo wash -i wlan0mon']),
+  reaver: m('Wi-Fi', 'guess the WPS PIN of an access point', 'reaver -i wlan0mon -b ACCESS-POINT', [
+    'sudo reaver -i wlan0mon -b a4:2b:b0:12:34:56',
+  ]),
+  hostapd_cli: m('Wi-Fi', 'ask an access point about itself', 'hostapd_cli status | all_sta', [
+    'sudo hostapd_cli status',
+    'sudo hostapd_cli all_sta',
+  ]),
   submit: m('Attack', 'hand in a flag you found', 'submit FLAG{...}', ['submit FLAG{example}']),
   answer: m('Help', 'answer a question in a mission step', 'answer YOUR ANSWER', ['answer 10.10.10.20']),
   labcheck: m('Help', 'check your work in a fix-it mission', 'labcheck', ['labcheck']),

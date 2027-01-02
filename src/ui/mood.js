@@ -2,7 +2,7 @@ import { tension } from './sound.js';
 
 /* How dangerous things are right now, from 0 to 1. The wallpaper and the background sound follow it.
    A boss fight sets its own, see src/ui/boss.js. */
-const DEFENDING = ['Defense', 'Network Defense', 'Phishing'];
+const DEFENDING = ['Defense', 'Network Defense', 'Wireless', 'Phishing'];
 
 export function liveMood(session, team) {
   const look = () => {

@@ -431,6 +431,42 @@ const SPEC = {
     a: (s, i) => (i ? wordlist : passHash),
   },
   hashid: { a: 'the hash to identify' },
+  nmcli: {
+    o: {
+      dev: 'work with the network cards',
+      wifi: 'the wireless one',
+      list: 'show the networks it can hear',
+      connect: [(s) => `join the network called ${s}`],
+      password: ['the password of that network'],
+      disconnect: 'leave the network',
+    },
+    a: 'the card',
+  },
+  iw: { o: { dev: 'work with the wireless cards', link: 'show what it is connected to' }, a: 'the card' },
+  'airmon-ng': {
+    o: { start: 'turn monitor mode on', stop: 'turn monitor mode off' },
+    a: (s) => (s === 'wlan0mon' ? 'the card, under the name it has while it listens' : 'the card'),
+  },
+  'airodump-ng': {
+    o: {
+      '-c': ['stay on this channel'],
+      '--bssid': ['only this access point'],
+      '-w': ['record to a file. The name gets -01.cap at the end'],
+    },
+    a: 'the card that listens',
+  },
+  'aireplay-ng': {
+    o: {
+      '--deauth': [(s) => `send ${s} rounds of forged disconnects`],
+      '-a': ['in the name of this access point'],
+      '-c': ['only to this device'],
+    },
+    a: 'the card that sends',
+  },
+  'aircrack-ng': { o: { '-w': [wordlist] }, a: 'the recording' },
+  wash: { o: { '-i': ['the card that listens'] } },
+  reaver: { o: { '-i': ['the card that sends'], '-b': ['the access point to try'] } },
+  hostapd_cli: { o: { all_sta: 'every device that is connected', status: 'name, channel and encryption' } },
   submit: { a: 'the flag you found' },
   inbox: { a: 'the number of the message to open' },
   report: { a: 'the number of the fake message' },
