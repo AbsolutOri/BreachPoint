@@ -6,7 +6,19 @@ import { pick, rand, sha256 } from '../engine/util.js';
 const HOME = '/home/analyst',
   BIN = '/usr/local/bin/',
   SAFE = '/var/backups/bin/';
-const PROGRAMS = ['payroll', 'badges', 'doors', 'cameras', 'heating', 'printers', 'phones', 'stock', 'tills', 'lifts'];
+const ROLE = {
+  payroll: 'wages on Friday',
+  badges: 'who may enter',
+  doors: 'every lock',
+  cameras: 'eyes',
+  heating: 'warm water',
+  printers: 'paper',
+  phones: 'switchboard',
+  stock: 'the warehouse',
+  tills: 'the shop',
+  lifts: 'all four of them',
+};
+const PROGRAMS = Object.keys(ROLE);
 const CALLS = ['fopen', 'fwrite', 'opendir', 'getaddrinfo', 'connect', 'send', 'recv', 'sleep', 'time', 'printf'];
 const mix = (a) => [...a].sort(() => Math.random() - 0.5);
 const H = (f) => f.w.hosts.bench,
@@ -119,7 +131,7 @@ export const MIMIC = {
     h.proc('root', BIN + first, { mimic: true, cpu: 3.1 });
     return {
       entry: { host: 'bench', user: 'analyst' },
-      units: PROGRAMS.map((n) => ({ id: n, label: n, note: BIN + n, group: 'Programs' })),
+      units: PROGRAMS.map((n) => ({ id: n, label: n, note: ROLE[n], group: 'Programs' })),
     };
   },
   on(f, e) {

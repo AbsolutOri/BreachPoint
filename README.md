@@ -19,7 +19,7 @@ breaks for you, open an issue.
 
 - An Arch-Linux-style tiling desktop: top bar, workspaces (`Alt`+`1..5`), an app launcher (`Ctrl`+`Space` or
   `Alt`+`D`) and a terminal with over 100 commands. Type `help` for the list, or `man nmap` to see how one works.
-- 47 missions, from basic shell work to web attacks, phishing, firewalls and forensics. The app checks each step as you go.
+- 53 missions, from basic shell work to web attacks, phishing, firewalls, forensics and taking malware apart. The app checks each step as you go.
 - A boss fight at the end of each category. They fight back: Moth eats your files, Ash burns the evidence.
 - A story campaign called _The Ninth Night_, eight chapters about one long breach. What you decide early on
   changes what happens later.

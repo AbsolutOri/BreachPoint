@@ -2047,8 +2047,10 @@ def('scp', async (x) => {
       q = z.host.fs.get(p)?.type === 'd' ? p + '/' + basename(a) : p;
     if (!z.host.fs.canCreate(u, q)) throw E(`scp: ${path}: Permission denied`);
     z.host.fs.put(q, s, { owner: un });
+    o.v = s;
+    o.name = basename(a);
   }
-  x.out(`${pad(basename(path), 30)} 100%  ${(o.v || '').length || ''} bytes\n`);
+  x.out(`${pad(o.name || basename(path), 30)} 100%  ${(o.v || '').length || ''} bytes\n`);
   x.w.emit('scp', { path, host: hn });
 });
 def('nc ncat netcat', async (x) => {
